@@ -53,7 +53,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 | File | What it is | Where it lives |
 |---|---|---|
-| `index.html` | The whole app: CSS, HTML template and one script (about 553 KB, or 155 KB gzipped) | Public app repo, served by GitHub Pages |
+| `index.html` | The whole app: CSS, HTML template and one script (about 569 KB, or 160 KB gzipped) | Public app repo, served by GitHub Pages |
 | `sw.js` | The offline helper (service worker), which caches the app | Public app repo, next to `index.html` |
 | `manifest.webmanifest` | App name, colors and icons for installing | Public app repo |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | App icons | Public app repo |
@@ -106,12 +106,12 @@ Line numbers drift as the file changes, so search for the section markers below 
 |---|---|---|
 | `= constants =` | Icons, link types, `LS_KEY`, `TITLE_MAX` | `cleanUrl`, `linkInfo` |
 | `= helpers =` | DOM, escaping, dates and time zones | `$`, `$$`, `esc`, `uid`, `addDays`, `zonedMs` |
-| `= state =` | The `state` and `ui` objects, plus loading and migrating data | `normalize`, `loadLocal`, `sampleState` |
+| `= state =` | The `state` and `ui` objects, loading and migrating data, and reading what's typed or pasted into add bars | `normalize`, `loadLocal`, `sampleState`, `parseWhen`, `splitTaskInput`, `pastedLines` |
 | `= saving =` | The change and save loop, and the status line | `commit`, `scheduleSave`, `trySave`, `setStatus`, `cacheLocal` |
-| `= GitHub sync` | The GitHub API, files, merging and connecting | `ghGet`, `ghPut`, `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `ghPush`, `openSync` |
+| `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghGet`, `ghPut`, `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `ghPush`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
-| `= to-do =` | Today's lists and Compass | `todoLists`, `renderTodo`, `renderCompass` |
-| `= Thesis:` | Research: stages, `TH_TOOLS`, the notebook, Markdown, marks, cards, sims | `normThesis`, `renderThesis`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
+| `= to-do =` | Today's lists, the bumblebee line and Compass | `todoLists`, `renderTodo`, `hardDay`, `BEE_HTML`, `renderCompass` |
+| `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Next time, Look back), the notebook, Markdown, marks, cards, sims | `normThesis`, `renderThesis`, `renderThHead`, `thNextHTML`, `lbToday`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
 | `run a sim's Python` | The Pyodide worker and sealed HTML pages | `pyWorker`, `thRunSim`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones) | `dragDown`, `applySort` |
 | `= Google Calendar` | One-way calendar sync | `gcalSync`, `gcalWanted`, `openGcal` |
@@ -178,6 +178,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | Field | Meaning |
 |---|---|
 | `title`, `question`, `advisor`, `due` | Shown in the Research header |
+| `next` | The **Next time** line at the top of Research (300) |
 | `stage` | Current stage: `lit`, `topic`, `proposal`, `method`, `results`, `writing` or `defense` |
 | `canvas` | `{forest, gap, leaf, method, scope, risks}`: the Research canvas (4000 each) |
 | `pages[]` | Notebook pages and card notes, below (up to 3000) |
@@ -190,20 +191,21 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **Page**: `id`, `title` (160), `kind` (`note` or `chat`), `source` (`claude`, `chatgpt` or empty), `stage`, `created`, `updated`, `parked`, `blocks[]` of `{role: you | ai | note, text}`, `proj` (the research project it belongs to), `card` (`'lit.papers|<cardId>'` for a reading card's note), `ord` and `pin` (a card note's order, and whether it's pinned; 2 pins per card at most), and `ann[]`. Each `ann` entry is a highlight: `{id, kind: yellow | red | tyellow | tred | strike | fade, q, pre, suf}`, found again in the text by the quoted words plus some text on each side.
 
-**Stage lists** (`thesis.lists`): `proposal.sections`, `proposal.feedback`, `lit.papers` (reading cards, 20 at most), `method.chain`, `results.runs`, `writing.chapters`, `writing.feedback`, `defense.prep`, `defense.questions` and `sims.list`. Each item is `{id, title (300), status, f: {field: text}, created}`. Reading cards and sims also have `links[]`, where each entry is either a link `{u, n}` or a file `{f: repo path, n: name, s: size, t: type, sha}` (12 per card). Reading cards have `g` (their group), and sims have `p` (the reading card they belong to). `TH_TOOLS` in the code defines each list's statuses and fields.
+**Stage lists** (`thesis.lists`): `proposal.sections`, `proposal.feedback`, `lit.papers` (reading cards, 20 at most), `method.chain`, `results.runs`, `writing.chapters`, `writing.feedback`, `defense.prep`, `defense.questions` and `sims.list`. Each item is `{id, title (300), status, f: {field: text}, created}`. Reading cards and sims also have `links[]`, where each entry is either a link `{u, n}` or a file `{f: repo path, n: name, s: size, t: type, sha}` (12 per card). Reading cards have `g` (their group) and `take` (a one-line takeaway, 300; only when filled), and sims have `p` (the reading card they belong to). `TH_TOOLS` in the code defines each list's statuses and fields.
 
 **Browser storage keys**
 
 | Key | Holds |
 |---|---|
 | `kepler:v1` | Offline copy of the board |
-| `kepler:github` | `{repo, branch, path, token}`: the GitHub connection for this browser |
+| `kepler:github` | `{repo, branch, path, token, exp}`: the GitHub connection for this browser; `exp` is the token's end date (optional) |
 | `kepler:v1:sync` | `{sha, rev, repo, path}`: the GitHub version this browser last matched (used for merging) |
 | `kepler:v1:view` | Last tab |
 | `kepler:v1:dismissed` | Reminders dismissed in the last week |
 | `kepler:v1:corrupt` | A saved copy that couldn't be read, kept untouched |
 | `polaris:backup` | The board from before the last merge or replacement (one copy) |
 | `polaris:th-page`, `polaris:th-src` | Last Research page; last chat source |
+| `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>` or `m:<markId>`), whether it was put away, and the day each item last came back (kept 60 days) |
 | `polaris:gcal-token`, `polaris:gcal-rev` | Google sign-in for this device (about 1 hour); last revision sent to the calendar |
 
 ---
@@ -212,9 +214,13 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **Header**: the board name (editable), the tabs, the status line, and badges for GitHub (G) and Google Calendar (C). The C badge only shows once the calendar is set up. Also here are **+ New project** and the ⋯ menu (Library, Weekly review, Parking lot, Backup, and Google Calendar until it's set up).
 
-**Reminders** (To-do only): deadlines and dated tasks due within 3 days, more than 3 tasks in Doing, more than 3 projects in orbit, tasks waiting for 7 days or more, projects with no update for 5 days, and a weekly recap (Monday to Wednesday). Two kinds show on every tab: a project that just reached its deadline, and notices about your data (a merge, a damaged copy, a full browser).
+**Reminders** (To-do): deadlines and dated tasks due within 3 days, more than 3 tasks in Doing, more than 3 projects in orbit, tasks waiting for 7 days or more, projects with no update for 5 days, and a weekly recap (Monday to Wednesday). A few also show on Timeline and the Library: a project that just reached its deadline, the Google Calendar sign-in, notices about your data (a merge, a damaged copy, a full browser) and the GitHub token warning (from 7 days before the token's end date, with **Renew**). Compass and Research never show reminders.
 
 **To-do**: the add bar reads dates from the end of what you type ("call the office fri 3pm"). The chip under it shows what it understood, and × keeps the text as typed. A pasted link becomes the task's link. Sections: **Today** (overdue, due, pulled in with the sun button, and quick tasks; drag to reorder), finished items as faded stars for 48 hours, **This week** (the next 7 days) and **Next steps** (the first open task of each project with nothing scheduled). Research and parked projects stay off this tab.
+
+**Paste a list**: paste two or more lines (up to 40) into the To-do add bar and each line becomes its own task, with its date read the same way as typing. Bullets, checkboxes and numbering are dropped. It also works in the project window's task bar (dates read too), a task's steps box, the research task bar and the reading-card bar (titles only there, as when typing). One line pastes as usual.
+
+**The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, a final deadline is within 3 days or the running research project is behind pace, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. The quote is popularly credited to NASA, but there's no record of NASA saying it, so the app labels it “often credited to NASA”.
 
 **Timeline**: one week around today (Earlier, Today, Later). Each project is a line, and each update is a dot (a check mark when it came from ticking a task). Deadlines show as flags, dated tasks as diamonds, and ended projects stop at a red ✕ and leave the board 7 days later. The Parking lot is a divider; drag a project below it to park it. Tap a lane to log a day, and tap a dot to see or edit that day.
 
@@ -224,11 +230,12 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **Research**
 
-- **Header**: the research title and question, the 7 stages (tap one to view it, and use "Make this the current stage"), the running research project for that stage with its next task, and the **Journal** button.
+- **Header**: the research title and question, the **Next time** line (one line for where to pick up next session; it's highlighted once filled, Enter finishes it and × clears it), the 7 stages (tap one to view it, and use "Make this the current stage"), the running research project for that stage with its next task, and the **Journal** button.
+- **Look back** (bottom of the header): once a day one older note or Important line comes back, preferably from about 3 days, 1 week, 2 weeks, 1 month, 2 or 3 months, half a year or a year ago, otherwise anything at least 3 days old. **Open** or **Dismiss** puts it away until tomorrow, and the same item doesn't come back within 30 days. It's picked per browser, so two devices can show different ones.
 - **Notebook** (left): + Paste a chat (it splits "You said / Claude said" into turns), + Note, and search (it also finds card notes and journal entries). There are pins for Important, the current stage's tool page, Sims and the Research canvas. Pages are grouped by stage, plus a Parking lot.
 - **Page** (right): edit text and title in place. An edited block is turned back into Markdown and saved after a short pause, and redrawn when you leave it. Select text to get the pen bar: Important, yellow or red highlight, yellow or red text, strike, ghost and clear. Math is drawn with KaTeX when it can load; otherwise the TeX stays as text.
 - **Stage tool pages**: Topic candidates (umbrellas, candidates and idea checks), Proposal sections and feedback, Reading cards, Method chain, Results log, Chapters and feedback, and Defense prep and questions.
-- **Reading cards** (literature stage): groups start folded and cards can be dragged between groups. Each card has a status (To read or Read), **+ File** (links and uploads to the private repo), **+ Note** (several notes, each with a main idea; drag to reorder; pin up to 2) and **+ Sim**.
+- **Reading cards** (literature stage): groups start folded and cards can be dragged between groups. Each card has a status (To read or Read), a one-line **Takeaway** (shown under the title while the card is closed), **+ File** (links and uploads to the private repo), **+ Note** (several notes, each with a main idea; drag to reorder; pin up to 2) and **+ Sim**.
 - **Sims**: a sim is a name plus a file. HTML sims open in a new tab inside a sealed frame. Python sims (`.py` plus data files) run in a Pyodide worker. The first run downloads about 12 MB, plus 10 to 15 MB more for numpy and matplotlib, and plots can be kept as files. The Sims library groups sims under their reading card.
 
 **Library**: tables of projects (including archived ones), all files and links, and updates. The updates table shows the latest 300 with a "Show all" button; search always looks through all of them.
@@ -288,6 +295,8 @@ flowchart TD
 - Use a fine-grained personal access token for the data repo only, with **Contents: Read and write**.
 - It is stored in this browser's localStorage, under `kepler:github`. Sims and uploaded HTML can't read it because they run sealed off.
 - It can expire. When it does, the status line shows **Not synced · Fix** and changes wait safely in the browser (section 9 explains how to renew it).
+- **End date and warning**: the GitHub window has an optional **Token expires** date, saved per browser as `exp` in `kepler:github`. From 7 days before, a reminder says how many days are left and offers **Renew**, which opens the GitHub window with the steps. Pasting a new token clears the old date so you can enter the new one. If the token still works after its date, the date was wrong and is dropped (`ghSeenExp()`).
+- GitHub also sends the end date in a `github-authentication-token-expiration` response header. Browsers can only read response headers that GitHub lists in `Access-Control-Expose-Headers`, and that one isn't listed, so in practice the date comes from the window. Polaris still reads the header, so it fills the date in by itself if GitHub ever exposes it.
 
 **The offline helper (`sw.js`, cache `polaris-v2`)**
 
@@ -319,6 +328,8 @@ These numbers come from desktop Chrome on a test machine. A phone is about 3 to 
 | Painting while scrolling for 2 s | 1,867 ms → 38 ms | 2,110 ms → 54 ms |
 | Opening the biggest page | 8.5 ms → about 12 ms (noise) | 28 ms → 23 ms |
 
+After Next time, Look back, takeaways, paste-a-list, the token warning and the bumblebee line were added (same day), one change at 35x data still takes 3 to 10 ms. Look back picks its item once a day: about 5 ms at the limits (3000 pages and 3000 Important lines), then about 0.01 ms per redraw.
+
 **What changed**
 
 - The starfield moved from a `background-attachment: fixed` body background, which repaints the whole screen on every scroll frame, to a fixed `body::before` layer.
@@ -331,7 +342,7 @@ These numbers come from desktop Chrome on a test machine. A phone is about 3 to 
 
 - One change: under 16 ms at today's size, and under 50 ms at 2 MB.
 - Redrawing a tab: under 16 ms.
-- `index.html`: under about 700 KB raw (200 KB gzipped). It's 553 KB and 155 KB now.
+- `index.html`: under about 700 KB raw (200 KB gzipped). It's 569 KB and 160 KB now.
 - Board size: the notebook warns at 3.5 MB. Browser storage holds about 5 MB per site. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
 
 **Rules that keep it fast**
@@ -375,6 +386,17 @@ These numbers come from desktop Chrome on a test machine. A phone is about 3 to 
 | Low | Dead code and a duplicate function | Removed |
 | Performance | Scroll repainting, double serialization on each change, a full serialization on each notebook redraw, and a storage write on each redraw | See section 7 |
 
+**Added after the check** (28 Nov 2026), each with its own browser tests (79 checks, all passing), the robustness tests and the smoke test re-run:
+
+| Feature | Where in the code |
+|---|---|
+| Next time line | `thNextHTML()`, `thesis.next`, `data-nt` input handler |
+| Look back | `lbToday()`, `lbHTML()`, `polaris:lookback` |
+| Reading-card takeaway | `L.take` on `lit.papers`, `it.take`, `data-tk` input handler |
+| Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, `#ms-step`, `#th-r-new` and card bars |
+| Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
+| Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
+
 **Known limits** (not bugs, or not worth fixing)
 
 - If a merge happens while a dialog is open, saving that dialog may change an outdated copy of the item. This is rare; close and reopen the dialog.
@@ -404,6 +426,9 @@ These numbers come from desktop Chrome on a test machine. A phone is about 3 to 
 | Math shows as `$…$` | KaTeX couldn't load (offline the first time, or the CDN is blocked) | Reload when you're online. |
 | "Python couldn't start here" | Pyodide needs internet the first time | Try again when online. |
 | A reminder is gone | It was dismissed for today | It comes back tomorrow if it still applies. |
+| "Your GitHub token expires in N days" | The end date entered in the GitHub window is within a week | Tap **Renew** and follow the steps below. Dismiss hides it until tomorrow. |
+| The bumblebee line sits at the top of To-do | Something is overdue, a final deadline is within 3 days, or the research project is behind pace | Nothing to fix. It goes back to the end of the page once the day eases. |
+| Look back shows something you don't need | It picks from your older notes and Important lines | **Dismiss**: it won't bring that one back for 30 days. |
 
 **Get an old version back**
 
@@ -414,11 +439,12 @@ These numbers come from desktop Chrome on a test machine. A phone is about 3 to 
 
 **Renew the GitHub token**
 
-1. Go to github.com/settings/personal-access-tokens/new to make a fine-grained token.
-2. Under Repository access, choose **Only select repositories**, then pick the data repo.
-3. Under Permissions → Repository permissions, set **Contents** to **Read and write**.
-4. Choose an expiration date and put a reminder in your calendar a week before it.
-5. In Polaris, tap the red **Fix** or the **G** badge, paste the token, then **Save and sync**. Do this on each device.
+1. Go to github.com/settings/personal-access-tokens. Either open the current token and choose **Regenerate token** (it keeps its settings), or make a new fine-grained token:
+   - Under Repository access, choose **Only select repositories**, then pick the data repo.
+   - Under Permissions → Repository permissions, set **Contents** to **Read and write**.
+2. Choose an expiration date and copy the token.
+3. In Polaris, tap **Renew** on the reminder, the red **Fix**, or the **G** badge. Paste the token, enter its date under **Token expires**, then **Save and sync**.
+4. Do this on each device. The old token stops working once it's regenerated or expires.
 
 **Set up a new device**
 

@@ -616,6 +616,25 @@ body[data-view="thesis"] #quick-add,body[data-view="thesis"] #reminders{display:
 .th-meta{margin:8px 0 0;font:500 12.5px var(--font-mono);color:var(--muted)}
 .th-meta b{color:var(--ink);font-weight:600}
 .th-meta .is-soon{color:var(--warn)}
+/* "Next time": where to pick up, first thing you see when you come back */
+.th-nt{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:3px 4px 3px 12px;border:1px dashed #3a3326;border-radius:10px;transition:border-color .15s,background-color .15s}
+.th-nt.is-set{border-style:solid;border-color:rgba(255,184,107,.5);background:rgba(255,184,107,.08)}
+.th-nt:focus-within{border-style:solid;border-color:var(--accent)}
+.th-nt-k{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:text}
+.th-nt.is-set .th-nt-k{color:var(--warn)}
+.th-nt-k .ico{width:13px;height:13px}
+.th-nt input{flex:1;min-width:0;padding:7px 0;border:0;background:none;font-size:14.5px}
+.th-nt input:focus-visible{outline:none}
+.th-nt-v{flex:1;min-width:0;padding:7px 0;font-size:14.5px;overflow-wrap:anywhere}
+.th-nt-x{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.th-nt-x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.th-nt:not(.is-set) .th-nt-x{display:none}
+/* Look back: one older note or Important line a day */
+.th-lbk{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 0 0;border-top:1px dashed #2e2a22}
+.th-lbk-k{flex:none;font:500 11.5px var(--font-mono);color:var(--muted)}
+.th-lbk-t{flex:1 1 200px;min-width:0;padding:0;border:0;background:none;color:#c9d0e2;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-lbk-t:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.th-lbk-x{flex:none;font-size:12.5px}
 .th-stages{list-style:none;margin:18px 0 0;padding:0;display:flex;gap:0}
 .th-stages li.is-view button .th-dot{box-shadow:0 0 0 3px rgba(224,123,255,.25)}
 .th-stages li.is-view .th-sname{color:var(--ink)}
@@ -895,6 +914,7 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-topic.is-dropped{opacity:.55}
 .th-topic-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:12px 14px;background:none;border:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .th-topic-t{flex:1;min-width:180px;font-size:14.5px;font-weight:500;line-height:1.4}
+.th-take{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;font-size:12.5px;font-weight:400;line-height:1.45;color:var(--muted)}
 .th-tag{display:inline-flex;align-items:center;gap:4px;font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:2px 8px}
 .th-tag .star{width:10px;height:10px}
 .th-tag.is-chosen{color:var(--warn);border-color:rgba(255,184,107,.5)}
@@ -1305,6 +1325,13 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .reminder.is-recap{border-color:rgba(138,180,255,.35);background:rgba(138,180,255,.07)}
 .reminder.is-recap .orbit{color:var(--accent)}
 .reminders-more{align-self:flex-start;font-size:13px}
+/* the bumblebee: a quiet line at the end of every tab; on hard days it sits at the top of To-do */
+.bee{margin:44px auto 0;max-width:68ch;padding:0 8px;text-align:center;font-size:12.5px;line-height:1.55;font-style:italic;color:var(--muted);opacity:.6;text-wrap:balance}
+.bee-ico{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;fill:none;stroke:#e2bd62;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.bee-by{margin-left:6px;font-style:normal;font-size:11.5px;white-space:nowrap}
+.bee-by::before{content:"— "}
+.bee.is-up{margin:-4px 0 12px;padding:0 2px;max-width:none;text-align:left;opacity:1;color:#cbbd9c;font-size:13px}
+.bee.is-up .bee-by{color:var(--muted)}
 
 /* dialogs */
 .field-label{font-size:13px;font-weight:500;color:var(--muted)}
@@ -1620,6 +1647,7 @@ td.c-break{display:none}
       </div>
     </section>
   </main>
+  <p class="bee" id="bee"></p>
 </div>
 
 <div class="hub" id="hub" hidden></div>
@@ -2252,6 +2280,20 @@ td.c-break{display:none}
     if (!v && url) v = linkTitle({ url: url, title: '' });
     return { title: v.slice(0, TITLE_MAX), url: url };
   }
+  // Paste a list into an add bar and each line becomes its own item, the way typing it and pressing Enter would.
+  // Bullets, checkboxes and numbering are dropped. One line (or more than 40) pastes as usual.
+  var PASTE_MAX = 40, LIST_MARK = /^\s*(?:[•‣◦▪▫·]\s*|[-*+>–—](?:\s+|$))?(?:\[[ xX✓✔]?\]\s*)?(?:\(?\d{1,3}[.)](?:\s+|$)|[a-z]\)\s+)?/;
+  function listLines(raw) {
+    return String(raw || '').split(/\r\n|\r|\n/).map(function (s) { return s.replace(LIST_MARK, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  }
+  function pastedLines(e) {
+    var cd = e.clipboardData, raw = cd ? cd.getData('text/plain') : '';
+    if (!raw || !/[\r\n]/.test(raw.trim())) return null;
+    var lines = listLines(raw);
+    if (lines.length < 2 || lines.length > PASTE_MAX) return null;
+    e.preventDefault();
+    return lines;
+  }
   // Google Calendar "new event" link for an all-day event
   // Everything with a date: final deadlines and milestones
   function dueItems() {
@@ -2444,7 +2486,7 @@ td.c-break{display:none}
   function loadGh() {
     try {
       var c = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
-      if (c && /^[\w.-]+\/[\w.-]+$/.test(c.repo) && c.token) return { repo: c.repo, branch: c.branch || 'main', path: c.path || 'data.json', token: c.token };
+      if (c && /^[\w.-]+\/[\w.-]+$/.test(c.repo) && c.token) return { repo: c.repo, branch: c.branch || 'main', path: c.path || 'data.json', token: c.token, exp: isISO(c.exp) ? c.exp : '' };
     } catch (e) {}
     return null;
   }
@@ -2478,9 +2520,20 @@ td.c-break{display:none}
     return fetch(url, opts).catch(function () {
       var e = new Error('Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; throw e;
     }).then(function (r) {
-      if (r.ok) return r.json();
+      if (r.ok) { ghSeenExp(c, r.headers.get('github-authentication-token-expiration')); return r.json(); }
       return r.json().catch(function () { return {}; }).then(function (j) { throw ghError(r.status, j); });
     });
+  }
+  // The token's end date: typed in the GitHub window, or read from GitHub's answer when the browser may see that header.
+  // A token that still works after its date had a wrong date, so the date goes.
+  function ghSeenExp(c, raw) {
+    var d = raw ? String(raw).slice(0, 10) : '';
+    if (isISO(d)) { if (c.exp === d) return; c.exp = d; }
+    else if (c.exp && c.exp < todayISO()) c.exp = '';
+    else return;
+    if (c !== gh) return;
+    try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (e) {}
+    try { renderReminders(todayISO()); } catch (e) {}
   }
   var FILE_MAX = 25 * 1024 * 1024;
   function ghPathUrl(c, path) { return 'https://api.github.com/repos/' + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'); }
@@ -2700,7 +2753,7 @@ td.c-break{display:none}
     });
   }
 
-  function openSync(problem) {
+  function openSync(problem, renew) {
     if (inViewer) return;
     var cur = gh || loadGh();
     var owner = /\.github\.io$/i.test(location.hostname) ? location.hostname.split('.')[0] : '';
@@ -2710,16 +2763,22 @@ td.c-break{display:none}
           '<p>Save your board as a file in your own GitHub repository. Every change becomes a commit, so you keep the full history, and every device you connect sees the same board.</p>' +
           (cur ? '<p class="muted" style="font-size:13px">Connected to <b>' + esc(cur.repo) + '</b> · ' + esc(cur.path) + '</p>' : '') +
           (typeof problem === 'string' && problem ? '<p class="form-error">' + esc(problem) + '</p>' : '') +
+          (renew ? '<p style="font-size:13.5px">On GitHub, <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener" style="color:var(--accent)">open your token</a> and regenerate it (or make a new one). Paste the new token below with its new end date.</p>' : '') +
           '<form id="gh-form" novalidate autocomplete="off">' +
           '<div class="field"><label for="gh-repo">Data repository</label><input id="gh-repo" type="text" spellcheck="false" placeholder="your-name/polaris-data" value="' + esc(cur ? cur.repo : (owner ? owner + '/polaris-data' : '')) + '"></div>' +
           '<div class="field-row"><div class="field"><label for="gh-branch">Branch</label><input id="gh-branch" type="text" spellcheck="false" value="' + esc(cur ? cur.branch : 'main') + '"></div>' +
           '<div class="field"><label for="gh-path">File</label><input id="gh-path" type="text" spellcheck="false" value="' + esc(cur ? cur.path : 'data.json') + '"></div></div>' +
-          '<div class="field"><label for="gh-token">Access token</label><input id="gh-token" type="password" spellcheck="false" placeholder="github_pat_…" value="' + esc(cur ? cur.token : '') + '"></div>' +
-          '<p class="muted" style="font-size:12.5px;margin:2px 0 0">Make a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent)">fine-grained token</a> for only this repository, with <b>Contents: Read and write</b>. The token stays in this browser.</p>' +
+          '<div class="field"><label for="gh-token">Access token</label><input id="gh-token" type="password" spellcheck="false" placeholder="github_pat_…" value="' + esc(cur ? cur.token : '') + '"' + (renew ? ' autofocus' : '') + '></div>' +
+          '<div class="field"><label for="gh-exp">Token expires <span class="muted">(optional)</span></label><input id="gh-exp" type="date" style="max-width:220px" value="' + esc(cur && cur.exp ? cur.exp : '') + '"></div>' +
+          '<p class="muted" style="font-size:12.5px;margin:2px 0 0">Make a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent)">fine-grained token</a> for only this repository, with <b>Contents: Read and write</b>. The token stays in this browser. With its end date, Polaris reminds you a week before it runs out.</p>' +
           '<p class="muted" id="gh-msg" style="font-size:13px;min-height:1.4em" role="status"></p>' +
           '<p class="form-error" id="gh-error" hidden></p>' +
           '<div class="modal-actions">' + (cur ? '<button type="button" class="btn btn-quiet" data-act="disconnect" style="margin-right:auto">Disconnect</button>' : '') +
           '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary" id="gh-go">' + (cur ? 'Save and sync' : 'Connect') + '</button></div></form>';
+      },
+      onInput: function (e) {   // a new token gets a new end date
+        if (e.target.id !== 'gh-token' || !cur || !cur.exp) return;
+        var ge = $('#gh-exp'); if (ge && ge.value === cur.exp && e.target.value.trim() !== cur.token) ge.value = '';
       },
       onClick: function (e) {
         if (e.target.closest('[data-act="disconnect"]')) {
@@ -2733,7 +2792,8 @@ td.c-break{display:none}
           repo: $('#gh-repo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, ''),
           branch: $('#gh-branch').value.trim() || 'main',
           path: $('#gh-path').value.trim().replace(/^\/+/, '') || 'data.json',
-          token: $('#gh-token').value.trim()
+          token: $('#gh-token').value.trim(),
+          exp: isISO($('#gh-exp').value) ? $('#gh-exp').value : ''
         };
         var err = $('#gh-error'), msg = $('#gh-msg'), go = $('#gh-go');
         var fail = function (m) { err.textContent = m; err.hidden = false; msg.textContent = ''; go.disabled = false; };
@@ -2748,7 +2808,7 @@ td.c-break{display:none}
         }).then(function (res) {
           var moved = !cur || cur.repo !== c.repo || cur.path !== c.path || cur.branch !== c.branch;
           try { localStorage.setItem(GH_KEY, JSON.stringify(c)); if (moved) localStorage.removeItem(SYNC_KEY); } catch (er) {}
-          gh = c; mode = 'github';
+          gh = c; mode = 'github'; renderReminders(todayISO());   // a renewed token's warning goes now
           if (res.missing) { ghSha = null; dirty = true; closeModal(); render(); return ghPush(); }
           ghSha = res.sha;
           if (!moved && syncRec()) { closeModal(); return ghReconcile(c, res, 0); }   // same file, new token: carry on
@@ -2791,6 +2851,7 @@ td.c-break{display:none}
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
     renderTodoCount(T);
+    var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis') renderThesis(T); else renderTables(T);
     if (ui.hub) renderHub();
     if (!inViewer && gcalState === 'off' && gcalCfg()) gcalBoot();
@@ -2907,6 +2968,13 @@ td.c-break{display:none}
       cards.push({ n: -99, html: '<div class="reminder">' + STAR + '<span class="msg">Your <b>Polaris calendar</b> is waiting: Google wants you to sign in again before it can add your latest changes.</span><span class="reminder-acts">' +
         '<button type="button" class="link-btn" data-act="gc-signin">Sign in</button>' + dismissBtn('gcal|' + T) + '</span></div>' });
     }
+    var tx = !inViewer && gh && gh.exp ? diffDays(T, gh.exp) : null;
+    if (tx !== null && tx <= 7 && !dismissed['token|' + T]) {
+      cards.push({ n: -97, html: '<div class="reminder' + (tx <= 1 ? ' is-today' : '') + '">' + ORBIT + '<span class="msg">' +
+        (tx < 0 ? 'Your GitHub token expired on <b>' + fmtLong(gh.exp) + '</b>. Polaris can’t save to GitHub until you renew it.'
+          : 'Your GitHub token expires <b>' + (tx === 0 ? 'today' : tx === 1 ? 'tomorrow' : 'in ' + plural(tx, 'day')) + '</b>' + (tx > 1 ? ' (' + fmtLong(gh.exp) + ')' : '') + '. Renew it so saving doesn’t stop.') +
+        '</span><span class="reminder-acts"><button type="button" class="link-btn" data-act="tok-renew">Renew</button>' + dismissBtn('token|' + T) + '</span></div>' });
+    }
     Object.keys(notices).forEach(function (k) {
       cards.push({ n: -98, html: '<div class="reminder is-recap">' + ORBIT + '<span class="msg">' + notices[k] + '</span><span class="reminder-acts"><button type="button" class="link-btn" data-act="notice-x" data-key="' + esc(k) + '">Dismiss</button></span></div>' });
     });
@@ -2930,7 +2998,7 @@ td.c-break{display:none}
     var rc = recapHTML(T);
     if (rc) cards.push({ n: 300, html: rc });
     // reminders live on To-do; other views only show what needs you right now (a project that just ended, a calendar sign-in)
-    if (currentView() !== 'todo') cards = cards.filter(function (c) { return c.n === 100 || c.n === -99 || c.n === -98; });
+    if (currentView() !== 'todo') cards = cards.filter(function (c) { return c.n === 100 || c.n === -99 || c.n === -98 || c.n === -97; });
     var cap = isPhone() ? 2 : 3;
     var shown = ui.allReminders ? cards : cards.slice(0, cap);
     box.innerHTML = shown.map(function (c) { return c.html; }).join('') +
@@ -3395,7 +3463,7 @@ td.c-break{display:none}
         st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Key points', 'What this section has to say']], add: 'Another section', cap: 10 },
       TH_FEEDBACK] },
     lit: { name: 'Reading cards', ico: CARDS_ICO, lists: [
-      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', showCap: true, links: true, groups: true, notes: true, sims: true,
+      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', showCap: true, links: true, groups: true, notes: true, sims: true, take: true,
         legacy: [['problem', 'Problem'], ['method', 'Method'], ['result', 'Result'], ['limit', 'What they didn’t do'], ['use', 'How it helps you']],
         add: 'A paper, book or chapter', cap: 20, capMsg: '20 cards: the limit. Cut one before adding another, or narrow your theme.', empty: 'No papers yet. Start with a survey or two and the classics.' }] },
     method: { name: 'Method chain', ico: CHAIN_ICO, sub: 'Each link leads to the next. Make one solid before leaning on it.', lists: [
@@ -3433,7 +3501,7 @@ td.c-break{display:none}
     TH_CANVAS.forEach(function (f) { canvas[f.id] = str(cv[f.id], 4000); });
     var old = th.v !== 2, was = function (id) { return old && id === 'topic' ? 'lit' : id; };
     var stage = stIds[was(th.stage)] ? was(th.stage) : TH_STAGES[0].id, out = { v: 2,
-      title: str(th.title, 200).trim(), question: str(th.question, 600).trim(), advisor: str(th.advisor, 120).trim(),
+      title: str(th.title, 200).trim(), question: str(th.question, 600).trim(), advisor: str(th.advisor, 120).trim(), next: str(th.next, 300).trim(),
       due: isISO(th.due) ? th.due : null, stage: stage, canvas: canvas, pages: [], marks: [], topics: []
     };
     var pids = {};
@@ -3488,6 +3556,7 @@ td.c-break{display:none}
           }
           if (L.groups && typeof it.g === 'string' && gIds[it.g]) o.g = it.g;
           if (L.paper && typeof it.p === 'string' && it.p) o.p = it.p.slice(0, 60);
+          if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);
           if (L.legacy && it.f) {   // the old five boxes become the card's notes
             var md = L.legacy.map(function (fd) { return typeof it.f[fd[0]] === 'string' && it.f[fd[0]].trim() ? '## ' + fd[1] + '\n' + it.f[fd[0]].trim() : ''; }).filter(Boolean).join('\n\n');
             if (md) legacyNotes.push({ c: key + '|' + o.id, title: o.title, md: md, created: o.created || Date.now() });
@@ -3866,6 +3935,57 @@ td.c-break{display:none}
       '<span class="th-rp-s">Completed ' + fmtShort(p.ended) + (tc.total ? ' · ' + tc.done + '/' + tc.total : '') + '</span>' +
       (nN ? '<button type="button" class="link-btn" data-act="th-plink-filter" data-pid="' + esc(p.id) + '">' + plural(nN, 'note') + '</button>' : '') + '</li>';
   }
+  // "Next time": one line for where to pick up, the first thing you see when you come back
+  var NT_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>';
+  function thNextHTML(th, ro) {
+    var nt = (th.next || '').trim();
+    if (ro) return nt ? '<p class="th-nt is-set"><span class="th-nt-k">' + NT_ICO + 'Next time</span><span class="th-nt-v">' + esc(nt) + '</span></p>' : '';
+    return '<div class="th-nt' + (nt ? ' is-set' : '') + '"><label class="th-nt-k" for="th-nt">' + NT_ICO + 'Next time</label>' +
+      '<input id="th-nt" data-nt="1" maxlength="300" autocomplete="off" enterkeyhint="done" placeholder="Where to pick up, like “fix the plot labels”" value="' + esc(nt) + '">' +
+      '<button type="button" class="th-nt-x" data-act="th-nt-x" aria-label="Clear next time" title="Clear">×</button></div>';
+  }
+  // Look back: once a day one older note or Important line comes back, preferably from a few days, a week or a month ago.
+  // Dismiss (or Open) puts it away until tomorrow; nothing comes back twice within 30 days. Kept per browser.
+  var LB_KEY = 'polaris:lookback', LB_GAPS = [[3, 4], [6, 8], [13, 16], [27, 34], [55, 66], [83, 98], [170, 190], [355, 375]], lbMem = null;
+  function lbRead() { var o = null; try { o = JSON.parse(localStorage.getItem(LB_KEY) || 'null'); } catch (e) {} return o && typeof o === 'object' ? o : {}; }
+  function lbWrite(o) { try { localStorage.setItem(LB_KEY, JSON.stringify(o)); } catch (e) {} }
+  function lbItem(ref) {
+    var id = String(ref).slice(2), th = state.thesis;
+    if (ref.charAt(0) === 'm') { for (var i = 0; i < th.marks.length; i++) if (th.marks[i].id === id) return { m: th.marks[i], at: th.marks[i].created }; return null; }
+    var pg = getThPage(id);
+    return pg && pg.blocks.length ? { pg: pg, at: pg.created } : null;
+  }
+  function lbToday(T) {
+    if (lbMem && lbMem.day === T) return lbMem.off || !lbMem.ref ? null : lbItem(lbMem.ref);
+    var o = lbRead(), seen = o.seen && typeof o.seen === 'object' && !Array.isArray(o.seen) ? o.seen : {};
+    if (o.day === T) { lbMem = { day: T, ref: typeof o.ref === 'string' ? o.ref : '', off: o.off === T }; return lbToday(T); }
+    Object.keys(seen).forEach(function (k) { if (!isISO(seen[k]) || diffDays(seen[k], T) > 60) delete seen[k]; });
+    var near = [], far = [];
+    function consider(ref, at) {
+      if (seen[ref] && diffDays(seen[ref], T) < 30) return;
+      var age = diffDays(isoOf(at), T); if (age < 3) return;
+      (LB_GAPS.some(function (g) { return age >= g[0] && age <= g[1]; }) ? near : far).push(ref);
+    }
+    state.thesis.marks.forEach(function (m) { consider('m:' + m.id, m.created); });
+    state.thesis.pages.forEach(function (pg) { if (pg.blocks.length) consider('p:' + pg.id, pg.created); });
+    var pool = near.length ? near : far, ref = '';
+    if (pool.length) { pool.sort(); var h = 0; for (var i = 0; i < T.length; i++) h = (h * 31 + T.charCodeAt(i)) >>> 0; ref = pool[h % pool.length]; seen[ref] = T; }
+    lbMem = { day: T, ref: ref, off: false };
+    lbWrite({ day: T, ref: ref, off: '', seen: seen });
+    return ref ? lbItem(ref) : null;
+  }
+  function lbOff(T) { if (!lbMem) return; lbMem.off = true; var o = lbRead(); o.day = T; o.ref = lbMem.ref; o.off = T; lbWrite(o); }
+  function lbAgo(d) { return d < 7 ? plural(d, 'day') + ' ago' : d < 14 ? 'a week ago' : d < 28 ? Math.floor(d / 7) + ' weeks ago' : d < 60 ? 'a month ago' : d < 365 ? Math.round(d / 30) + ' months ago' : 'over a year ago'; }
+  function lbHTML(T) {
+    if (mode === 'readonly') return '';
+    var it = lbToday(T); if (!it) return '';
+    var txt, open;
+    if (it.m) { txt = '“' + thPlain(it.m.text) + '”'; open = it.m.page ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important"'; }
+    else { txt = it.pg.title; open = 'data-act="th-open" data-id="' + esc(it.pg.id) + '"'; }
+    return '<p class="th-lbk"><span class="th-lbk-k">Look back · ' + lbAgo(diffDays(isoOf(it.at), T)) + '</span>' +
+      '<button type="button" class="th-lbk-t" ' + open + ' data-lb="1" title="Open">' + esc(truncate(txt, 160)) + '</button>' +
+      '<button type="button" class="link-btn th-lbk-x" data-act="th-lb-x">Dismiss</button></p>';
+  }
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
     if (ae && head.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // you're typing up there
@@ -3893,12 +4013,12 @@ td.c-break{display:none}
       (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' +
       '<div class="th-head-acts"><button type="button" class="btn btn-sm th-hot" data-act="th-journal" aria-pressed="' + (thCurrent() === 'th:journal') + '">' + BOOK_ICO + 'Journal' +
         (th.journal.length ? '<span class="th-hot-n">' + th.journal.length + '</span>' : '') + '</button>' +
-      (ro ? '' : '<button type="button" class="btn btn-sm" data-act="th-edit">Edit</button>') + '</div></div>' +
+      (ro ? '' : '<button type="button" class="btn btn-sm" data-act="th-edit">Edit</button>') + '</div></div>' + thNextHTML(th, ro) +
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         var hasR = state.projects.some(function (p) { return isResearch(p) && p.rstage === x.id; });
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + (hasR ? ' has-r' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
           (i === si ? ' aria-current="step"' : '') + ' aria-pressed="' + (x.id === vs) + '"><span class="th-dot">' + (i < si ? CK : i + 1) + '</span><span class="th-sname">' + esc(x.name) + '</span></button></li>';
-      }).join('') + '</ol>' + panel;
+      }).join('') + '</ol>' + panel + lbHTML(T);
   }
   function thSnippet(pg, q) {
     for (var i = 0; i < pg.blocks.length; i++) {
@@ -4138,6 +4258,8 @@ td.c-break{display:none}
       var mySims = L.sims ? (state.thesis.lists['sims.list'] || []).filter(function (x) { return x.p === it.id; }) : [];
       body = '<div class="th-topic-body">' +
         (ro ? '' : '<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>') +
+        (!L.take ? '' : ro ? (it.take ? '<div class="th-cf"><span class="th-lbl">Takeaway</span><p style="margin:0">' + esc(it.take) + '</p></div>' : '')
+          : '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Takeaway</label><input id="th-tk-' + id + '" data-tk="1"' + dk + ' value="' + esc(it.take || '') + '" maxlength="300" autocomplete="off" placeholder="The one thing to remember from it"></div>') +
         '<div class="th-card-row"><div class="th-seg" role="group" aria-label="Status">' + L.st.map(function (x) {
           return '<button type="button" class="chip tone-' + (x[2] || 'none') + '" data-act="th-card-status"' + dk + ' data-st="' + x[0] + '" aria-pressed="' + (it.status === x[0]) + '"' + (ro ? ' disabled' : '') + '>' + esc(x[1]) + '</button>';
         }).join('') + '</div>' +
@@ -4178,7 +4300,7 @@ td.c-break{display:none}
       (ro ? '' : '<button type="button" class="th-grip" data-grip="card" aria-label="Move ' + esc(it.title) + ' (drag, or use the arrow keys)" title="Drag to move">' + GRIP_ICO + '</button>') +
       '<button type="button" class="th-topic-h" data-act="th-card-toggle" data-id="' + id + '" aria-expanded="' + open + '">' +
       '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
-      (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + '</span>' +
+      (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + (L.take && it.take && !open ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
       '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span></button></div>' + body + '</article>';
   }
   // files from your computer go up to the private data repository, one after another; the card keeps only a reference
@@ -4839,6 +4961,9 @@ td.c-break{display:none}
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, T = todayISO(), id = b.dataset.id;
+      if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
+      if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
+      if (a === 'th-nt-x') { var nti = $('#th-nt'); if (nti) { nti.value = ''; nti.blur(); } commit(function (s) { s.thesis.next = ''; }); return; }
       if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
@@ -5105,11 +5230,18 @@ td.c-break{display:none}
       }
     });
     box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.id === 'th-nt') { e.preventDefault(); e.target.blur(); return; }
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && (e.target.id === 'th-mark-new' || e.target.id === 'th-j-text' || /^th-je-/.test(e.target.id))) { e.preventDefault(); var f = e.target.closest('form'); if (f.requestSubmit) f.requestSubmit(); }
     });
     box.addEventListener('input', function (e) {
       var t = e.target;
       if (t.id === 'th-q') { ui.thQuery = t.value; renderThList(); return; }
+      if (t.dataset.nt) { var ntv = t.value.slice(0, 300); t.parentNode.classList.toggle('is-set', !!ntv.trim()); thQuiet(function (s) { s.thesis.next = ntv; }); return; }
+      if (t.dataset.tk) {
+        var tkk = t.dataset.k, tkid = t.dataset.id, tkv = t.value.trim().slice(0, 300);
+        thQuiet(function (s) { (s.thesis.lists[tkk] || []).forEach(function (it) { if (it.id !== tkid) return; if (tkv) it.take = tkv; else delete it.take; }); });
+        return;
+      }
       var edEl = t.closest && t.closest('[data-ed]');
       if (edEl && edEl.isContentEditable) { thEdMark(edEl); return; }
       if (t.hasAttribute('data-grow')) thGrow(t);
@@ -5125,6 +5257,26 @@ td.c-break{display:none}
       }
     });
     box.addEventListener('paste', function (e) {
+      // a pasted list in the research task bar or a card bar: one item per line
+      var pf = mode !== 'readonly' && e.target.tagName === 'INPUT' && e.target.closest && e.target.closest('form[data-form="th-r-add"], form[data-form="th-card-add"]');
+      if (pf) {
+        var pl = pastedLines(e); if (!pl) return;
+        e.target.blur();
+        if (pf.dataset.form === 'th-r-add') {
+          var rpp = getProject(pf.dataset.pid); if (!rpp) return;
+          commit(function (s) { s.projects.forEach(function (x) { if (x.id === rpp.id) pl.forEach(function (ln) { x.milestones.push(newPiece(ln, x.milestones.length)); }); }); });
+          var rag = $('#th-r-new'); if (rag) rag.focus();
+        } else {
+          var pk = pf.dataset.k, PL = thListDef(pk); if (!PL) return;
+          var room = PL.cap ? Math.max(0, PL.cap - (state.thesis.lists[pk] || []).length) : pl.length;
+          var psel = pf.querySelector('select[data-addg]'), pgid = psel ? psel.value : '', pnow = Date.now();
+          if (room) commit(function (s) {
+            var arr = s.thesis.lists[pk] = s.thesis.lists[pk] || [];
+            pl.slice(0, room).forEach(function (ln, i) { var it = { id: uid(), title: ln.slice(0, 300), status: PL.st[0][0], f: {}, created: pnow + i }; if (PL.links) it.links = []; if (pgid) it.g = pgid; arr.push(it); });
+          });
+        }
+        return;
+      }
       if (e.target.matches && e.target.matches('textarea[data-md-paste]')) { thOnPaste(e); return; }
       var edEl = e.target.closest && e.target.closest('[data-ed]'); if (!edEl || !edEl.isContentEditable || !e.clipboardData) return;
       // paste as text (Markdown from rich copies): it's formatted when the page redraws
@@ -5307,6 +5459,18 @@ td.c-break{display:none}
     });
   }
 
+  // The bumblebee line. Always at the end of the page; on a hard day (something overdue, a final deadline within
+  // 3 days, or the research project behind) it moves to the top of To-do. No box, no buttons.
+  var beeUp = false;
+  var BEE_HTML = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
+    '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>' +
+    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><span class="bee-by">often credited to NASA</span>';
+  function hardDay(L, T) {
+    if (L.today.some(function (x) { return x.kind === 'deadline' || (x.kind === 'ms' && x.m.date && x.m.date < T); })) return true;
+    if (L.week.some(function (x) { return x.kind === 'deadline' && diffDays(T, x.date) <= 3; })) return true;
+    var ar = activeResearch(), pc = ar ? paceOf(ar) : null;
+    return !!pc && pc.key === 'behind';
+  }
   function renderTodo(T) {
     renderTodoProjects();
     var L = todoLists(T), ro = mode === 'readonly';
@@ -5391,7 +5555,9 @@ td.c-break{display:none}
       (L.week.length ? '<ul class="task-list">' + L.week.map(weekRow).join('') + '</ul>' : '<p class="todo-empty">Nothing due in the next 7 days.</p>') + '</section>';
     var nextSec = L.next.length ? '<section class="hsec" aria-labelledby="td-h-next"><div class="hsec-h"><h3 id="td-h-next">Next steps</h3></div>' +
       '<ul class="task-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul></section>' : '';
-    $('#todo-body').innerHTML = '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + '</div></div>';
+    beeUp = hardDay(L, T);
+    var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
+    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + '</div></div>';
   }
 
   // A quick task: rename it, attach a link, or move it into one of your projects.
@@ -6265,6 +6431,7 @@ td.c-break{display:none}
         whenWire('ms'); drawSteps();
         var si = $('#ms-step');
         if (si) si.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addStep(); } });
+        if (si) si.addEventListener('paste', function (e) { var sl = pastedLines(e); if (sl) addSteps(sl); });
       },
       onClick: function (e) {
         var b = e.target.closest('[data-act]'); if (!b) return;
@@ -6296,17 +6463,22 @@ td.c-break{display:none}
         closeModal();
       }
     };
+    function addSteps(list) {
+      commit(function () {
+        list.forEach(function (v, k) {
+          var x = newPiece(v, k); x.parent = m.id;
+          // keep steps right after their piece and its other steps
+          var S = stepsOf(p, m), after = S.length ? S[S.length - 1] : m, i = p.milestones.indexOf(after);
+          p.milestones.splice(i + 1, 0, x);
+        });
+      });
+      drawSteps(); var el = $('#ms-step'); if (el) el.focus();
+    }
     function addStep() {
       var el = $('#ms-step'), v = el ? el.value.trim() : '';
       if (!v) { if (el) el.focus(); return; }
       el.value = '';
-      commit(function () {
-        var x = newPiece(v); x.parent = m.id;
-        // keep steps right after their piece and its other steps
-        var S = stepsOf(p, m), after = S.length ? S[S.length - 1] : m, i = p.milestones.indexOf(after);
-        p.milestones.splice(i + 1, 0, x);
-      });
-      drawSteps(); el.focus();
+      addSteps([v]);
     }
     openModal(ctx);
   }
@@ -6946,6 +7118,7 @@ td.c-break{display:none}
       }
       else if (a === 'more-reminders') { ui.allReminders = !ui.allReminders; render(); }
       else if (a === 'notice-x') noticeClear(b.dataset.key);
+      else if (a === 'tok-renew') openSync('', true);
       else if (a === 'kept-dl') downloadKept(b.dataset.key);
       else if (a === 'gc-signin') gcalSignIn('');
       else if (a === 'review') openReview();
@@ -6994,6 +7167,23 @@ td.c-break{display:none}
       });
       whenWatch('#td-text', '#td-when');
       inp.focus();
+    });
+    $('#td-text').addEventListener('paste', function (e) {
+      if (mode === 'readonly') return;
+      var lines = pastedLines(e); if (!lines) return;
+      var T = todayISO(), pid = $('#td-project').value, p = pid ? getProject(pid) : null, now = Date.now();
+      commit(function (s) {
+        lines.forEach(function (ln, i) {
+          var x = splitTaskInput(ln); if (!x.title) return;
+          var w = parseWhen(x.title, T); if (w) x.title = w.title;
+          if (p) {
+            var np = newPiece(x.title, i); np.url = x.url;
+            if (w) { var v = moment(w.date, w.time, ''); np.date = v.date; np.time = v.time; np.at = v.at; np.tz = v.tz; } else np.today = T;
+            p.milestones.push(np);
+          }
+          else s.tasks.push({ id: uid(), title: x.title, url: x.url, day: w ? w.date : T, created: now + i, done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null });
+        });
+      });
     });
     $('#view-todo').addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
@@ -7185,6 +7375,21 @@ td.c-break{display:none}
       else if (a === 'hub-th-note') { var hn = b.dataset.id; closeHub(); ui.thPage = hn; try { localStorage.setItem(TH_PAGE_KEY, hn); } catch (e) {} if (currentView() === 'thesis') { thOpen(hn, true); return; }
         var toR = function () { location.hash = '#research'; };
         if (backN) window.addEventListener('popstate', function once() { window.removeEventListener('popstate', once); setTimeout(toR, 0); }); else toR(); }
+    });
+    hub.addEventListener('paste', function (e) {
+      if (e.target.id !== 'ta-title' || mode === 'readonly') return;
+      var p = getProject(ui.hub); if (!p) return;
+      var lines = pastedLines(e); if (!lines) return;
+      var T = todayISO();
+      commit(function () {
+        lines.forEach(function (ln, i) {
+          var x = splitTaskInput(ln); if (!x.title) return;
+          var w = parseWhen(x.title, T); if (w) x.title = w.title;
+          var np = newPiece(x.title, i), v = moment(w ? w.date : null, w ? w.time : null, '');
+          np.date = v.date; np.time = v.time; np.at = v.at; np.tz = v.tz; np.url = x.url; p.milestones.push(np);
+        });
+      });
+      var t2 = $('#ta-title'); if (t2) t2.focus();
     });
     hub.addEventListener('submit', function (e) {
       e.preventDefault();
