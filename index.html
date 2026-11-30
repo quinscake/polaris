@@ -1134,6 +1134,14 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-attach:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .th-file-err{margin:0 0 8px;font-size:13px;color:var(--warn)}
 .th-shelf{border-radius:10px;transition:background .12s,box-shadow .12s}
+/* files on a note or chat: small chips under the title, the × only on hover */
+.th-pf{margin:-4px 0 16px}
+.th-pf:empty{display:none}
+.th-pf .th-links{margin:0}
+.th-pclip{padding-left:9px;padding-right:9px}
+.th-pclip svg{width:15px;height:15px}
+#th-page.is-drop{outline:2px dashed rgba(138,180,255,.55);outline-offset:-8px}
+@media (hover: hover){.th-pf .th-link-x{opacity:0;transition:opacity .12s}.th-pf li:hover .th-link-x,.th-pf li:focus-within .th-link-x{opacity:1}}
 .th-shelf.is-drop{background:rgba(138,180,255,.07);box-shadow:0 0 0 2px rgba(138,180,255,.45)}
 .th-drop-hint{color:#59617a}
 @media (hover:none){.th-drop-hint{display:none}}
@@ -3451,6 +3459,7 @@ td.c-break{display:none}
   var GRIP_ICO = '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="7" cy="13" r="1.2"/></svg>';
   var PIN_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M5.75 2.25h4.5l-.6 4.1 2.6 2.65H3.75l2.6-2.65z"/><path d="M8 9v4.75"/></svg>';
   var FILE_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 1.75h5.25L12.5 5v9.25H4z"/><path d="M9 1.75V5.25h3.5"/></svg>';
+  var PCLIP_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7.6 8.2 12.4a3.2 3.2 0 0 1-4.5-4.5l5.1-5.1a2.1 2.1 0 0 1 3 3L6.7 10.9a1 1 0 0 1-1.5-1.5L9.9 4.7"/></svg>';
   var CLIP_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1A2.5 2.5 0 014 9l1-1"/></svg>';
   var PENCIL_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.9l2.5 2.5-7.4 7.4-3.2.7.7-3.2z"/></svg>';
   var MIC_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2.2" width="4" height="7.3" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2v1.8"/></svg>';
@@ -3493,6 +3502,8 @@ td.c-break{display:none}
   function thCardPage(k, id) { return thCardPages(k, id)[0] || null; }
   function thCardOf(c) { var i = String(c || '').indexOf('|'); if (i < 0) return null; var k = c.slice(0, i), id = c.slice(i + 1); return { k: k, id: id, it: (state.thesis.lists[k] || []).filter(function (x) { return x.id === id; })[0] || null }; }
   function thListDef(key) { var p = key.split('.'), t = TH_TOOLS[p[0]]; return t && t.lists ? t.lists.filter(function (L) { return L.key === p[1]; })[0] : null; }
+  // a file's place in the data repository: plain names and folders only, never "." or ".." steps
+  function thRepoPath(f) { return typeof f === 'string' && /^[\w.\- \/]+$/.test(f) && !/(^|\/)\.{1,2}(\/|$)/.test(f); }
   function normThesis(s) {
     var th = s.thesis && typeof s.thesis === 'object' ? s.thesis : {};
     var stIds = {}; TH_STAGES.forEach(function (g) { stIds[g.id] = true; });
@@ -3512,11 +3523,14 @@ td.c-break{display:none}
       var blocks = (Array.isArray(pg.blocks) ? pg.blocks : []).filter(function (b) { return b && typeof b.text === 'string' && b.text.trim(); }).slice(0, 600)
         .map(function (b) { return { role: b.role === 'you' || b.role === 'ai' ? b.role : 'note', text: b.text.slice(0, TH_MAX_BLOCK) }; });
       var cr = Number(pg.created) || Date.now();
+      var pfs = (Array.isArray(pg.files) ? pg.files : []).filter(function (x) { return x && thRepoPath(x.f); }).slice(0, 12)
+        .map(function (x) { return { f: x.f.slice(0, 300), n: typeof x.n === 'string' ? x.n.slice(0, 80) : '', s: Number(x.s) || 0, t: typeof x.t === 'string' ? x.t.slice(0, 100) : '', sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '' }; });
       out.pages.push({ id: id, title: str(pg.title, 160).trim() || 'Untitled', kind: pg.kind === 'chat' ? 'chat' : 'note',
         source: pg.source === 'claude' || pg.source === 'chatgpt' ? pg.source : '', stage: stIds[was(pg.stage)] ? was(pg.stage) : stage,
         created: cr, updated: Number(pg.updated) || cr, blocks: blocks, parked: isISO(pg.parked) ? pg.parked : null, card: typeof pg.card === 'string' && /^[\w.]+\|[\w.\-]+$/.test(pg.card) ? pg.card.slice(0, 120) : null, ord: typeof pg.ord === 'number' && isFinite(pg.ord) ? Math.max(0, Math.min(9999, Math.round(pg.ord))) : undefined, pin: pg.pin === true ? true : undefined, proj: typeof pg.proj === 'string' && pg.proj ? pg.proj.slice(0, 40) : pg.proj === null ? null : undefined,
         ann: (Array.isArray(pg.ann) ? pg.ann : []).filter(function (a) { return a && TH_PENS[a.kind] && typeof a.q === 'string' && a.q.trim(); }).slice(0, 800)
           .map(function (a) { return { id: typeof a.id === 'string' && a.id ? a.id.slice(0, 40) : uid(), kind: a.kind, q: a.q.slice(0, 20000), pre: str(a.pre, 40), suf: str(a.suf, 40) }; }) });
+      if (pfs.length) out.pages[out.pages.length - 1].files = pfs;
     });
     (Array.isArray(th.marks) ? th.marks : []).slice(0, 3000).forEach(function (m) {
       if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
@@ -3547,7 +3561,7 @@ td.c-break{display:none}
           var f = {}; (L.fields || []).forEach(function (fd) { if (it.f && typeof it.f[fd[0]] === 'string' && it.f[fd[0]]) f[fd[0]] = it.f[fd[0]].slice(0, 4000); });
           var o = { id: typeof it.id === 'string' && it.id ? it.id.slice(0, 60) : uid(), title: it.title.trim().slice(0, 300), status: ids.indexOf(it.status) >= 0 ? it.status : ids[0], f: f, created: Number(it.created) || 0 };
           if (L.links) {
-            o.links = (Array.isArray(it.links) ? it.links : []).filter(function (x) { return x && ((typeof x.u === 'string' && x.u) || (typeof x.f === 'string' && /^[\w.\- \/]+$/.test(x.f))); }).slice(0, 12).map(function (x) {
+            o.links = (Array.isArray(it.links) ? it.links : []).filter(function (x) { return x && ((typeof x.u === 'string' && x.u) || thRepoPath(x.f)); }).slice(0, 12).map(function (x) {
               var nm = typeof x.n === 'string' ? x.n.slice(0, 80) : '';
               if (x.f) return { f: x.f.slice(0, 300), n: nm, s: Number(x.s) || 0, t: typeof x.t === 'string' ? x.t.slice(0, 100) : '', sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '' };
               return { u: x.u.slice(0, 2000), n: nm };
@@ -4025,6 +4039,11 @@ td.c-break{display:none}
       var t = thPlain(pg.blocks[i].text), k = t.toLowerCase().indexOf(q);
       if (k >= 0) { var a = Math.max(0, k - 30); return (a ? '…' : '') + esc(t.slice(a, k)) + '<mark>' + esc(t.slice(k, k + q.length)) + '</mark>' + esc(t.slice(k + q.length, k + q.length + 50)) + '…'; }
     }
+    var fl = (pg.files || []);
+    for (var j = 0; j < fl.length; j++) {
+      var n = fl[j].n || '', kf = n.toLowerCase().indexOf(q);
+      if (kf >= 0) return 'File: ' + esc(n.slice(0, kf)) + '<mark>' + esc(n.slice(kf, kf + q.length)) + '</mark>' + esc(n.slice(kf + q.length));
+    }
     return '';
   }
   function renderThList() {
@@ -4081,7 +4100,8 @@ td.c-break{display:none}
     if (id.indexOf('th:') === 0) return id + '|' + state.rev + '|' + mode + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thJEdit || '') + '|' + JSON.stringify([ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
-      '|' + (pg.ann || []).map(function (a) { return a.id + a.kind; }).join(',') + '|' + thLinkKey(pg);
+      '|' + (pg.ann || []).map(function (a) { return a.id + a.kind; }).join(',') + '|' + thLinkKey(pg) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
+      '|' + (ui.thUp && ui.thUp.id === 'pg:' + id ? ui.thUp.name : '') + '|' + (ui.thFileErr && ui.thFileErr.id === 'pg:' + id ? ui.thFileErr.msg : '');
   }
   function renderThPage() {
     if (ui.thDrag) return;   // a card or group is being dragged; the drop redraws
@@ -4096,6 +4116,7 @@ td.c-break{display:none}
     var back = '<button type="button" class="link-btn th-back" data-act="th-back">← Notebook</button>';
     el.innerHTML = back + (id === 'th:journal' ? thJournalHTML() : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
     if (same) el.scrollTop = y;
+    if (id.indexOf('th:') !== 0 && gh && mode !== 'readonly') { el.dataset.drop = '1'; el.dataset.pg = id; } else { delete el.dataset.drop; delete el.dataset.pg; }
     if (id.indexOf('th:') !== 0) { thPaint(el, id); thTypeset(el); }
     else {
       var prevs = el.querySelectorAll('.th-cnote-prev[data-pg]');
@@ -4142,6 +4163,54 @@ td.c-break{display:none}
   function thHeader(kicker, title, sub, acts) {
     return '<header class="th-ph"><div class="th-ph-main">' + (kicker ? '<p class="th-kicker">' + kicker + '</p>' : '') + '<h2 class="th-ptitle">' + title + '</h2>' + (sub ? '<p class="th-sub">' + sub + '</p>' : '') + '</div>' + (acts || '') + '</header>';
   }
+  // Files on a note or chat: they go up to the private data repository like a card's; the page keeps a reference.
+  function thPageFilesHTML(pg, ro) {
+    var key = 'pg:' + pg.id, F = pg.files || [], up = ui.thUp && ui.thUp.id === key ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === key ? ui.thFileErr.msg : '';
+    var items = F.map(function (x, li) {
+      var nm = x.n || x.f.split('/').pop();
+      return '<li class="is-file"><button type="button" class="th-file" data-act="th-pfile-open" data-pg="' + esc(pg.id) + '" data-li="' + li + '"' + (gh ? '' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(nm) + '</span>' + (x.s ? '<i>' + thSize(x.s) + '</i>' : '') + '</button>' +
+        (ro ? '' : '<button type="button" class="th-link-x" data-act="th-pfile-del" data-pg="' + esc(pg.id) + '" data-li="' + li + '" title="Remove" aria-label="Remove ' + esc(nm) + '">×</button>') + '</li>';
+    });
+    if (up) items.push('<li class="is-file is-up"><span class="th-file">' + FILE_ICO + '<span>' + esc(up.name) + '</span><i>uploading…</i></span></li>');
+    return '<div class="th-pf" id="th-pf" data-pg="' + esc(pg.id) + '">' + (items.length ? '<ul class="th-links">' + items.join('') + '</ul>' : '') + (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') + '</div>';
+  }
+  // redraw just the file chips, so they update even while you're typing in the page
+  function thPfRefresh(pid) { var el = $('#th-pf'), pg = getThPage(pid); if (el && pg && el.dataset.pg === pid) el.outerHTML = thPageFilesHTML(pg, mode === 'readonly'); }
+  function thFileErrShow(key, msg) { ui.thFileErr = { id: key, msg: msg }; renderThPage(); if (key.indexOf('pg:') === 0) thPfRefresh(key.slice(3)); }
+  // a pasted picture arrives as "image.png": give it a name of its own so it doesn't replace the last one
+  function thPastedName(f) {
+    var m = /^image\.(\w+)$/i.exec(f.name || ''); if (!m) return f;
+    var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    try { return new File([f], 'Pasted image ' + todayISO() + ' ' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.' + m[1].toLowerCase(), { type: f.type }); } catch (e) { return f; }
+  }
+  function thUploadPageFiles(pid, files) {
+    var key = 'pg:' + pid, pg0 = getThPage(pid);
+    if (!gh || !files.length || !pg0) return;
+    if (ui.thUp) { thFileErrShow(key, 'Another file is still uploading. Try again in a moment.'); return; }
+    var room = 12 - (pg0.files || []).length, big = files.filter(function (f) { return f.size > FILE_MAX; }), go = files.filter(function (f) { return f.size <= FILE_MAX; }).slice(0, Math.max(0, room));
+    var errs = big.map(function (f) { return '“' + f.name + '” is ' + thSize(f.size) + ' (25 MB at most).'; });
+    if (files.length - big.length > go.length) errs.push('A page holds 12 files.');
+    ui.thFileErr = errs.length ? { id: key, msg: errs.join(' ') } : null;
+    var show = function () { renderThPage(); thPfRefresh(pid); };
+    var next = function (i) {
+      if (i >= go.length) { ui.thUp = null; show(); return; }
+      ui.thUp = { id: key, name: go[i].name + (go.length > 1 ? ' (' + (i + 1) + ' of ' + go.length + ')' : '') }; show();
+      ghUploadFile(gh, go[i], null).then(function (ref) {
+        ui.thUp = null;
+        var old = null;
+        commit(function (s) { s.thesis.pages.forEach(function (p) {
+          if (p.id !== pid) return; p.files = p.files || [];
+          var at = -1; p.files.forEach(function (x, j) { if (x.n === ref.n) at = j; });
+          if (at >= 0) { old = p.files[at]; p.files[at] = ref; } else p.files.push(ref);   // same name: the new version replaces the old
+          p.updated = Date.now();
+        }); });
+        thPfRefresh(pid);
+        if (old) thDropFiles([old], key);
+        next(i + 1);
+      }, function (e) { ui.thUp = null; thFileErrShow(key, (errs.length ? errs.join(' ') + ' ' : '') + 'Couldn’t upload “' + go[i].name + '”. ' + e.message); });
+    };
+    next(0);
+  }
   function thChatHTML(pg) {
     if (!pg) return '<p class="th-none">That page is gone.</p>';
     var ro = mode === 'readonly', you = pg.blocks.filter(function (b) { return b.role === 'you'; }), yi = 0;
@@ -4153,10 +4222,12 @@ td.c-break{display:none}
       ro ? esc(pg.title) : '<span class="th-edtitle" contenteditable="true" spellcheck="true" data-ed="t" role="textbox" aria-label="Page title">' + esc(pg.title) + '</span>', '',
       ro ? '' : '<div class="th-pacts"><button type="button" class="btn btn-sm" data-act="th-more">+ Add more</button>' +
         (pg.parked ? '<button type="button" class="btn btn-sm" data-act="th-unpark-page">Bring back</button>' : '') +
+        (gh ? '<label class="btn btn-sm btn-quiet th-pclip" title="Attach a file (or drop or paste one on the page)">' + PCLIP_ICO + '<span class="sr-only">Attach a file</span><input type="file" multiple class="sr-only" data-page-up="' + esc(pg.id) + '"></label>' : '') +
         '<details class="th-menu"><summary class="btn btn-sm btn-quiet" title="More" aria-label="More for this page">⋯</summary><div class="th-menu-pop">' +
           '<button type="button" data-act="th-edit-page" title="Edit the plain text, speaker lines and all">Raw text</button>' +
           (pg.parked || pg.card ? '' : '<button type="button" data-act="th-park-page" title="Set it aside without deleting it">Park</button>') +
           '<button type="button" class="is-danger" data-act="th-del-page">Delete</button></div></details></div>');
+    h += thPageFilesHTML(pg, ro);
     if (you.length > 1) h += '<nav class="th-toc" aria-label="Your questions"><p class="th-kicker">In this chat</p><ol>' + you.map(function (b, i) {
       return '<li><button type="button" class="th-toc-q" data-act="th-jump" data-i="' + i + '">' + esc(truncate(thPlain(b.text), 110)) + '</button></li>';
     }).join('') + '</ol></nav>';
@@ -4533,10 +4604,39 @@ td.c-break{display:none}
     return h + '</section>';
   }
   // files leave the data repository after their reference does (never blocks the board)
+  // open a file from the data repository in a new tab: PDFs, pictures, text and media as they are; HTML, SVG and XML sealed off; anything else downloads
+  function thOpenRepoFile(fx, b, errKey) {
+    if (!fx || !fx.f || !gh) return;
+    var fname = fx.n || fx.f.split('/').pop(), active = thActiveType(fx.t, fname);
+    var view = active || /^(application\/pdf|image\/|text\/|video\/|audio\/)/.test(fx.t || '');
+    var w = view ? window.open('', '_blank') : null;
+    if (w) { try { w.document.title = fx.n || 'File'; w.document.body.style.cssText = 'margin:0;background:#0b1020;color:#9aa3bd;font:14px system-ui;display:grid;place-items:center;height:100vh'; w.document.body.textContent = 'Opening ' + (fx.n || 'the file') + '…'; } catch (e) {} }
+    b.classList.add('is-loading');
+    ghReadFile(gh, fx).then(function (blob) {
+      b.classList.remove('is-loading');
+      if (active) {
+        return blob.text().then(function (txt) {
+          var svg = /svg/i.test(fx.t || '') || /\.svg$/i.test(fname), xml = !svg && (/xml$/i.test(fx.t || '') || /\.(xml|xsl|xslt)$/i.test(fname));
+          // HTML may run its scripts, sealed off; SVG shows without scripts; XML shows as text
+          var frame = xml ? '<iframe sandbox title="' + esc(fname) + '" srcdoc="' + esc('<pre style="white-space:pre-wrap;font:13px/1.5 monospace;margin:16px">' + esc(txt) + '</pre>') + '"></iframe>'
+            : '<iframe sandbox="' + (svg ? '' : SIM_SANDBOX) + '" title="' + esc(fname) + '" srcdoc="' + esc(txt) + '"></iframe>';
+          thOpenSealed(w, fname, frame);
+        });
+      }
+      if (/^text\//i.test(fx.t || '')) blob = new Blob([blob], { type: 'text/plain;charset=utf-8' });   // CSV, Markdown, code: shown as text, not downloaded into a blank tab
+      var url = URL.createObjectURL(blob);
+      if (w && !w.closed) { w.location.href = url; thRevokeWhenClosed(w, url); return; }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      var dl = document.createElement('a'); dl.href = url; dl.download = fname; document.body.appendChild(dl); dl.click(); dl.remove();
+    }, function (e) {
+      b.classList.remove('is-loading'); if (w) try { w.close(); } catch (er) {}
+      thFileErrShow(errKey, e.message);
+    });
+  }
   function thDropFiles(list, cardId) {
     if (!gh || !list.length) return;
     list.reduce(function (pr, x) { return pr.then(function () { return ghDeleteFile(gh, x); }); }, Promise.resolve()).catch(function (e) {
-      if (cardId) { ui.thFileErr = { id: cardId, msg: 'Removed here, but GitHub kept the file: ' + e.message }; renderThPage(); }
+      if (cardId) thFileErrShow(cardId, 'Removed here, but GitHub kept the file: ' + e.message);
     });
   }
   // Put a dragged card in its new group and order. Cards show grouped, so only the order inside each group matters;
@@ -5027,31 +5127,17 @@ td.c-break{display:none}
           onYes: function () { unlink(); thDropFiles([lx], id); } });
       }
       else if (a === 'th-file-open') {
-        var fk0 = b.dataset.k, fit = (state.thesis.lists[fk0] || []).filter(function (it) { return it.id === id; })[0], fx = fit && fit.links && fit.links[Number(b.dataset.li)]; if (!fx || !fx.f || !gh) return;
-        var fname = fx.n || fx.f.split('/').pop(), active = thActiveType(fx.t, fname);
-        var view = active || /^(application\/pdf|image\/|text\/|video\/|audio\/)/.test(fx.t || '');
-        var w = view ? window.open('', '_blank') : null;
-        if (w) { try { w.document.title = fx.n || 'File'; w.document.body.style.cssText = 'margin:0;background:#0b1020;color:#9aa3bd;font:14px system-ui;display:grid;place-items:center;height:100vh'; w.document.body.textContent = 'Opening ' + (fx.n || 'the file') + '…'; } catch (e) {} }
-        b.classList.add('is-loading');
-        ghReadFile(gh, fx).then(function (blob) {
-          b.classList.remove('is-loading');
-          if (active) {
-            return blob.text().then(function (txt) {
-              var svg = /svg/i.test(fx.t || '') || /\.svg$/i.test(fname), xml = !svg && (/xml$/i.test(fx.t || '') || /\.(xml|xsl|xslt)$/i.test(fname));
-              // HTML may run its scripts, sealed off; SVG shows without scripts; XML shows as text
-              var frame = xml ? '<iframe sandbox title="' + esc(fname) + '" srcdoc="' + esc('<pre style="white-space:pre-wrap;font:13px/1.5 monospace;margin:16px">' + esc(txt) + '</pre>') + '"></iframe>'
-                : '<iframe sandbox="' + (svg ? '' : SIM_SANDBOX) + '" title="' + esc(fname) + '" srcdoc="' + esc(txt) + '"></iframe>';
-              thOpenSealed(w, fname, frame);
-            });
-          }
-          var url = URL.createObjectURL(blob);
-          if (w && !w.closed) { w.location.href = url; thRevokeWhenClosed(w, url); return; }
-          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-          var dl = document.createElement('a'); dl.href = url; dl.download = fname; document.body.appendChild(dl); dl.click(); dl.remove();
-        }, function (e) {
-          b.classList.remove('is-loading'); if (w) try { w.close(); } catch (er) {}
-          ui.thFileErr = { id: id, msg: e.message }; renderThPage();
-        });
+        var fk0 = b.dataset.k, fit = (state.thesis.lists[fk0] || []).filter(function (it) { return it.id === id; })[0];
+        thOpenRepoFile(fit && fit.links && fit.links[Number(b.dataset.li)], b, id);
+      }
+      else if (a === 'th-pfile-open') { var opg = getThPage(b.dataset.pg); thOpenRepoFile(opg && opg.files && opg.files[Number(b.dataset.li)], b, 'pg:' + b.dataset.pg); }
+      else if (a === 'th-pfile-del') {
+        var dpid = b.dataset.pg, dpg = getThPage(dpid), dx = dpg && dpg.files && dpg.files[Number(b.dataset.li)]; if (!dx) return;
+        confirmDialog({ title: 'Delete “' + truncate(dx.n || dx.f, 50) + '”?', body: 'It’s removed from your data repository too.', yes: 'Delete file', danger: true,
+          onYes: function () {
+            commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== dpid || !p.files) return; p.files = p.files.filter(function (y) { return y.f !== dx.f; }); if (!p.files.length) delete p.files; }); });
+            thPfRefresh(dpid); thDropFiles([dx], 'pg:' + dpid);
+          } });
       }
       else if (a === 'th-card-status' || a === 'th-card-check') {
         var L0 = thListDef(b.dataset.k), nst = a === 'th-card-check' ? (b.checked ? L0.done : L0.st[0][0]) : b.dataset.st; if (!L0) return;
@@ -5066,7 +5152,7 @@ td.c-break{display:none}
             if (np0) { s.thesis.pages = s.thesis.pages.filter(function (x) { return !npIds[x.id]; }); s.thesis.marks.forEach(function (m) { if (npIds[m.page]) m.page = null; }); }
             if (k0 === 'lit.papers') (s.thesis.lists['sims.list'] || []).forEach(function (x) { if (x.p === id) delete x.p; });
           });
-          thDropFiles((it0.links || []).filter(function (x) { return x.f; }), null);
+          thDropFiles((it0.links || []).filter(function (x) { return x.f; }).concat([].concat.apply([], nps0.map(function (x) { return x.files || []; }))), null);
         };
         if (Object.keys(it0.f).length || (it0.links || []).length || np0) confirmDialog({ title: 'Delete “' + truncate(it0.title, 50) + '”?', body: 'Its notes and links go with it.', yes: 'Delete', danger: true, onYes: gone });
         else gone();
@@ -5119,8 +5205,9 @@ td.c-break{display:none}
       else if (a === 'th-edit-page') openThEditor('edit', thCurrent());
       else if (a === 'th-del-page') {
         var pid = thCurrent(), pg = getThPage(pid); if (!pg) return;
-        confirmDialog({ title: 'Delete “' + truncate(pg.title, 50) + '”?', body: 'The page goes away. Anything you marked Important from it stays on your Important page.', yes: 'Delete page', danger: true,
-          onYes: function () { commit(function (s) { s.thesis.pages = s.thesis.pages.filter(function (x) { return x.id !== pid; }); s.thesis.marks.forEach(function (m) { if (m.page === pid) m.page = null; }); }); ui.thPage = null; ui.thReading = false; layerClosed('th'); try { localStorage.removeItem(TH_PAGE_KEY); } catch (er) {} renderThesis(T); } });
+        var pgFiles = (pg.files || []).slice();
+        confirmDialog({ title: 'Delete “' + truncate(pg.title, 50) + '”?', body: 'The page goes away' + (pgFiles.length ? ', and its ' + plural(pgFiles.length, 'file') + ' leave your data repository' : '') + '. Anything you marked Important from it stays on your Important page.', yes: 'Delete page', danger: true,
+          onYes: function () { thDropFiles(pgFiles, null); commit(function (s) { s.thesis.pages = s.thesis.pages.filter(function (x) { return x.id !== pid; }); s.thesis.marks.forEach(function (m) { if (m.page === pid) m.page = null; }); }); ui.thPage = null; ui.thReading = false; layerClosed('th'); try { localStorage.removeItem(TH_PAGE_KEY); } catch (er) {} renderThesis(T); } });
       }
       else if (a === 'th-jump') { var q = $('#th-you-' + b.dataset.i); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else if (a === 'th-showall') { var sec = b.closest('.th-b, .th-jentry'); if (sec) sec.classList.remove('is-long'); b.remove(); }
@@ -5257,6 +5344,14 @@ td.c-break{display:none}
       }
     });
     box.addEventListener('paste', function (e) {
+      // a file or picture pasted on a note or chat is attached to it (text with it pastes as usual)
+      var cdf = e.clipboardData, pfl = cdf && cdf.files && cdf.files.length ? Array.prototype.slice.call(cdf.files) : null;
+      if (pfl && gh && mode !== 'readonly') {
+        var pzone = e.target.closest && e.target.closest('#th-page[data-pg]'), ptxt = (cdf.getData('text/plain') || '').trim();
+        if (pzone && (!ptxt || pfl.some(function (f) { return ptxt === f.name || ptxt.slice(-f.name.length - 1) === '/' + f.name; }))) {
+          e.preventDefault(); thUploadPageFiles(pzone.dataset.pg, pfl.map(thPastedName)); return;
+        }
+      }
       // a pasted list in the research task bar or a card bar: one item per line
       var pf = mode !== 'readonly' && e.target.tagName === 'INPUT' && e.target.closest && e.target.closest('form[data-form="th-r-add"], form[data-form="th-card-add"]');
       if (pf) {
@@ -5433,7 +5528,8 @@ td.c-break{display:none}
     box.addEventListener('dragleave', function (e) { var z = dropZone(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('is-drop'); });
     box.addEventListener('drop', function (e) {
       var z = dropZone(e); if (!z) return; e.preventDefault(); z.classList.remove('is-drop');
-      thUploadFiles(z.dataset.k, z.dataset.id, Array.prototype.slice.call(e.dataTransfer.files || []));
+      var dfl = Array.prototype.slice.call(e.dataTransfer.files || []);
+      if (z.dataset.pg) thUploadPageFiles(z.dataset.pg, dfl); else thUploadFiles(z.dataset.k, z.dataset.id, dfl);
     });
     box.addEventListener('change', function (e) {
       var t = e.target;
@@ -5448,6 +5544,7 @@ td.c-break{display:none}
         thUploadFiles('sims.list', nsid, nfiles);
       }
       else if (t.dataset.runmain) { ui.thRunMain = ui.thRunMain || {}; ui.thRunMain[t.dataset.runmain] = t.value; }
+      else if (t.dataset.pageUp) { var pgp = Array.prototype.slice.call(t.files || []); t.value = ''; thUploadPageFiles(t.dataset.pageUp, pgp); }
       else if (t.dataset.fileUp) { var picked = Array.prototype.slice.call(t.files || []); t.value = ''; thUploadFiles(t.dataset.k, t.dataset.id, picked); }
       else if (t.dataset.addg) { ui.thAddG = ui.thAddG || {}; ui.thAddG[t.dataset.addg] = t.value; }
       else if (t.dataset.cp) {
@@ -5464,7 +5561,7 @@ td.c-break{display:none}
   var beeUp = false;
   var BEE_HTML = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
     '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>' +
-    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><span class="bee-by">in the doors of NASA</span>';
+    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><span class="bee-by">often credited to NASA</span>';
   function hardDay(L, T) {
     if (L.today.some(function (x) { return x.kind === 'deadline' || (x.kind === 'ms' && x.m.date && x.m.date < T); })) return true;
     if (L.week.some(function (x) { return x.kind === 'deadline' && diffDays(T, x.date) <= 3; })) return true;

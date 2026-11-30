@@ -1,6 +1,6 @@
 # Polaris Handbook
 
-Checked and updated on 28 Nov 2026. This file is for the owner and for any AI helping later. It contains no personal data, so it can live in the public app repo (for example as `HANDBOOK.md`, `AGENTS.md` or `CLAUDE.md`).
+Checked on 28 Nov 2026, updated on 30 Nov 2026. This file is for the owner and for any AI helping later. It contains no personal data, so it can live in the public app repo (for example as `HANDBOOK.md`, `AGENTS.md` or `CLAUDE.md`).
 
 **Contents**
 
@@ -53,14 +53,14 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 | File | What it is | Where it lives |
 |---|---|---|
-| `index.html` | The whole app: CSS, HTML template and one script (about 569 KB, or 160 KB gzipped) | Public app repo, served by GitHub Pages |
+| `index.html` | The whole app: CSS, HTML template and one script (about 578 KB, or 162 KB gzipped) | Public app repo, served by GitHub Pages |
 | `sw.js` | The offline helper (service worker), which caches the app | Public app repo, next to `index.html` |
 | `manifest.webmanifest` | App name, colors and icons for installing | Public app repo |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | App icons | Public app repo |
 | `polaris-smoke-test.py` | Automated check of every tab with a fake GitHub (no personal data) | Public app repo (optional) |
 | `POLARIS-HANDBOOK.md` | This handbook | Public app repo (optional) |
 | `data.json` | The board: every project, task, note and setting | **Private** data repo only |
-| `files/YYYY-MM/xxxxxx-name.ext` | Files attached to reading cards (up to 25 MB each) | **Private** data repo |
+| `files/YYYY-MM/xxxxxx-name.ext` | Files attached to reading cards, notes and chats (up to 25 MB each) | **Private** data repo |
 | `sims/<sim-name>/xxxxxx-name.ext` | Sim files (HTML, or Python and its data) | **Private** data repo |
 | Browser storage | An offline copy of the board, the token and small settings (section 4) | Each browser |
 
@@ -189,7 +189,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `lists{}` | Stage lists keyed `stage.list`, below |
 | `groups{}` | `{'lit.papers': [{id, name}]}`: reading-card groups (12 at most) |
 
-**Page**: `id`, `title` (160), `kind` (`note` or `chat`), `source` (`claude`, `chatgpt` or empty), `stage`, `created`, `updated`, `parked`, `blocks[]` of `{role: you | ai | note, text}`, `proj` (the research project it belongs to), `card` (`'lit.papers|<cardId>'` for a reading card's note), `ord` and `pin` (a card note's order, and whether it's pinned; 2 pins per card at most), and `ann[]`. Each `ann` entry is a highlight: `{id, kind: yellow | red | tyellow | tred | strike | fade, q, pre, suf}`, found again in the text by the quoted words plus some text on each side.
+**Page**: `id`, `title` (160), `kind` (`note` or `chat`), `source` (`claude`, `chatgpt` or empty), `stage`, `created`, `updated`, `parked`, `blocks[]` of `{role: you | ai | note, text}`, `proj` (the research project it belongs to), `card` (`'lit.papers|<cardId>'` for a reading card's note), `ord` and `pin` (a card note's order, and whether it's pinned; 2 pins per card at most), `files[]` (attached files, the same `{f, n, s, t, sha}` shape as a card's files; 12 at most, saved only when there are some), and `ann[]`. Each `ann` entry is a highlight: `{id, kind: yellow | red | tyellow | tred | strike | fade, q, pre, suf}`, found again in the text by the quoted words plus some text on each side.
 
 **Stage lists** (`thesis.lists`): `proposal.sections`, `proposal.feedback`, `lit.papers` (reading cards, 20 at most), `method.chain`, `results.runs`, `writing.chapters`, `writing.feedback`, `defense.prep`, `defense.questions` and `sims.list`. Each item is `{id, title (300), status, f: {field: text}, created}`. Reading cards and sims also have `links[]`, where each entry is either a link `{u, n}` or a file `{f: repo path, n: name, s: size, t: type, sha}` (12 per card). Reading cards have `g` (their group) and `take` (a one-line takeaway, 300; only when filled), and sims have `p` (the reading card they belong to). `TH_TOOLS` in the code defines each list's statuses and fields.
 
@@ -233,6 +233,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 - **Header**: the research title and question, the **Next time** line (one line for where to pick up next session; it's highlighted once filled, Enter finishes it and × clears it), the 7 stages (tap one to view it, and use "Make this the current stage"), the running research project for that stage with its next task, and the **Journal** button.
 - **Look back** (bottom of the header): once a day one older note or Important line comes back, preferably from about 3 days, 1 week, 2 weeks, 1 month, 2 or 3 months, half a year or a year ago, otherwise anything at least 3 days old. **Open** or **Dismiss** puts it away until tomorrow, and the same item doesn't come back within 30 days. It's picked per browser, so two devices can show different ones.
 - **Notebook** (left): + Paste a chat (it splits "You said / Claude said" into turns), + Note, and search (it also finds card notes and journal entries). There are pins for Important, the current stage's tool page, Sims and the Research canvas. Pages are grouped by stage, plus a Parking lot.
+- **Files on notes and chats**: the paperclip next to **+ Add more** attaches files (up to 25 MB each, 12 per page). You can also drop files on the page, or paste a picture or file while writing (pasted text stays text). Files show as small chips under the title; the × appears on hover (always on touch screens) and removes the file from the data repo too. Deleting a page, or the reading card a note belongs to, removes its files. Search finds file names. Files need GitHub, like a card's.
 - **Page** (right): edit text and title in place. An edited block is turned back into Markdown and saved after a short pause, and redrawn when you leave it. Select text to get the pen bar: Important, yellow or red highlight, yellow or red text, strike, ghost and clear. Math is drawn with KaTeX when it can load; otherwise the TeX stays as text.
 - **Stage tool pages**: Topic candidates (umbrellas, candidates and idea checks), Proposal sections and feedback, Reading cards, Method chain, Results log, Chapters and feedback, and Defense prep and questions.
 - **Reading cards** (literature stage): groups start folded and cards can be dragged between groups. Each card has a status (To read or Read), a one-line **Takeaway** (shown under the title while the card is closed), **+ File** (links and uploads to the private repo), **+ Note** (several notes, each with a main idea; drag to reorder; pin up to 2) and **+ Sim**.
@@ -342,7 +343,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 
 - One change: under 16 ms at today's size, and under 50 ms at 2 MB.
 - Redrawing a tab: under 16 ms.
-- `index.html`: under about 700 KB raw (200 KB gzipped). It's 569 KB and 160 KB now.
+- `index.html`: under about 700 KB raw (200 KB gzipped). It's 578 KB and 162 KB now.
 - Board size: the notebook warns at 3.5 MB. Browser storage holds about 5 MB per site. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
 
 **Rules that keep it fast**
@@ -381,6 +382,8 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Medium | A PDF's tab lost its file after 2 minutes, so Download and Print failed | Memory is freed when the tab closes instead |
 | Medium | Task titles were cut at 140 characters without warning | The limit is now 300, and the fields stop at 300 |
 | Medium | Notebook pages over 500 were dropped on load | The cap is now 3000 |
+| Low (30 Nov) | A file path in `data.json` containing `..` would have been followed by GitHub API calls | Paths with `.` or `..` steps are dropped on load (`thRepoPath()`) |
+| Low (30 Nov) | Opening a CSV or other text file left a blank tab and downloaded it | Text files open as plain text |
 | Low | Dragging steps inside a task did nothing | It now saves the new order |
 | Low | Sim pages were never freed from memory | Freed when their tab closes |
 | Low | Dead code and a duplicate function | Removed |
@@ -396,6 +399,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, `#ms-step`, `#th-r-new` and card bars |
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
+| Files on notes and chats (30 Nov) | `page.files`, `thPageFilesHTML()`, `thUploadPageFiles()`, `thOpenRepoFile()` (shared with cards), `#th-page[data-pg]` for drops, the paste listener in `initThesis()` |
 
 **Known limits** (not bugs, or not worth fixing)
 
@@ -423,6 +427,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Blank page after an update | A JavaScript error in the new version | Revert the commit in the public repo, then reload. Check the console for the error. |
 | The C badge is grey | Google sign-in on this device expired | Tap **C** and choose Sign in with Google. |
 | A sim or file won't open | Pop-ups are blocked, GitHub isn't connected, or the file is missing | Allow pop-ups for the site, check the G badge, then re-add the file. |
+| No paperclip on a note | GitHub isn't connected in this browser (files live in the data repo) | Connect GitHub with the **G** badge. |
 | Math shows as `$…$` | KaTeX couldn't load (offline the first time, or the CDN is blocked) | Reload when you're online. |
 | "Python couldn't start here" | Pyodide needs internet the first time | Try again when online. |
 | A reminder is gone | It was dismissed for today | It comes back tomorrow if it still applies. |
