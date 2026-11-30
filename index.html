@@ -867,6 +867,9 @@ mark.th-a-yellow mark.th-a-tred,mark.th-a-yellow mark.th-a-tred *{color:#c3141b 
 mark.th-a-red mark.th-a-tred,mark.th-a-red mark.th-a-tred *{color:#5e0909 !important}
 mark.th-a-red mark.th-a-tyellow,mark.th-a-red mark.th-a-tyellow *{color:#fff2a8 !important}
 mark.th-a-red{background:#f06464;color:#220909}
+mark.th-a-done{background:rgba(111,214,160,.15);color:#a7ecc6;box-shadow:inset 0 -1px 0 rgba(111,214,160,.4)}
+mark.th-a-done *{color:inherit !important}
+mark.th-a-done.is-first::before{content:"";display:inline-block;width:.8em;height:.8em;margin:0 .32em 0 .18em;vertical-align:-.04em;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 8.4 6.7 11.2 12.3 5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 8.4 6.7 11.2 12.3 5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 mark.th-a-strike{text-decoration:line-through;text-decoration-thickness:1.6px;text-decoration-color:currentColor}
 mark.th-a-fade{opacity:.24;transition:opacity .2s}
 mark.th-a-fade:hover{opacity:.5}
@@ -883,6 +886,8 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-pen .sw{width:15px;height:15px;border-radius:50%;display:block}
 .th-pen .sw-y{background:#ffde40;box-shadow:0 0 8px rgba(255,222,64,.45)}
 .th-pen .sw-r{background:#ff5a5a;box-shadow:0 0 8px rgba(255,90,90,.45)}
+.th-pen .sw-g{display:grid;place-items:center;background:var(--ok);box-shadow:0 0 8px rgba(111,214,160,.45);color:#0c2a1b}
+.th-pen .sw-g svg{width:11px;height:11px}
 .th-pen .pen-a{font:700 16px var(--font-body);line-height:1;padding-bottom:2px;border-bottom:3px solid currentColor}
 .th-pen .pen-a-y{color:#ffd84d}
 .th-pen .pen-a-r{color:#ff6e6e}
@@ -3443,9 +3448,9 @@ td.c-break{display:none}
     { id: 'risks', name: 'Risks and plan B', hint: 'What could stop you, and what you do then' }
   ];
   var TH_MAX_BLOCK = 200000, TH_PAGE_KEY = 'polaris:th-page';
-  var TH_PENS = { yellow: 1, red: 1, tyellow: 1, tred: 1, strike: 1, fade: 1 };
+  var TH_PENS = { yellow: 1, red: 1, done: 1, tyellow: 1, tred: 1, strike: 1, fade: 1 };
   // one layer each: highlight, text color, strike, ghost. Layers stack; inside a layer the newest wins.
-  function penLayer(k) { return k === 'yellow' || k === 'red' ? 'hl' : k === 'tyellow' || k === 'tred' ? 'tc' : k; }
+  function penLayer(k) { return k === 'yellow' || k === 'red' || k === 'done' ? 'hl' : k === 'tyellow' || k === 'tred' ? 'tc' : k; }
   var TARGET_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.6"/></svg>';
   var CANVAS_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M2.5 7h11M7 7v6.5"/></svg>';
 
@@ -4779,6 +4784,7 @@ td.c-break{display:none}
       var m = make(); node.parentNode.insertBefore(m, node); m.appendChild(node);
     });
   }
+  var DONE_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 8.4 6.7 11.2 12.3 5"/></svg>';
   function thPaint(el, pid) {
     var root = el.querySelector('.th-blocks'); ui.thAnnPos = {}; if (!root) return;
     var pg = getThPage(pid);
@@ -4807,12 +4813,14 @@ td.c-break{display:none}
         return false;
       });
     });
-    var order = { fade: 0, yellow: 1, red: 1, tyellow: 2, tred: 2, strike: 3 };
+    var order = { fade: 0, yellow: 1, red: 1, done: 1, tyellow: 2, tred: 2, strike: 3 };
     ((pg && pg.ann) || []).slice().sort(function (a, b) { return order[a.kind] - order[b.kind]; }).forEach(function (a) {
       var idx = thTextIndex(root), at = thFind(idx.full, a); if (at < 0) return;
       ui.thAnnPos[a.id] = [at, at + a.q.length];
       thWrap(idx, at, at + a.q.length, function () { var x = document.createElement('mark'); x.className = 'th-ann th-a-' + a.kind; x.setAttribute('data-aid', a.id); return x; });
     });
+    var seenDone = {};
+    Array.prototype.forEach.call(root.querySelectorAll('mark.th-a-done'), function (x) { var k = x.getAttribute('data-aid'); if (!seenDone[k]) { seenDone[k] = 1; x.classList.add('is-first'); } });
   }
   // Cut the range o out of the marks that match: what's left of each mark on either side stays.
   function thCarve(anns, o, idx, match) {
@@ -4882,6 +4890,7 @@ td.c-break{display:none}
     var bar = document.createElement('div');
     bar.id = 'th-pen'; bar.className = 'th-pen'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Mark the selected text'); bar.hidden = true;
     bar.innerHTML = '<button type="button" class="pen-imp" data-pen="important" title="Keep it on your Important page" aria-label="Important">' + STAR + '<span class="pen-lbl">Important</span></button><i class="pen-sep"></i>' +
+      '<button type="button" data-pen="done" title="Done (tap again to undo)" aria-label="Mark done"><i class="sw sw-g">' + DONE_TICK + '</i></button>' +
       '<button type="button" data-pen="yellow" title="Yellow highlight" aria-label="Yellow highlight"><i class="sw sw-y"></i></button>' +
       '<button type="button" data-pen="red" title="Red highlight" aria-label="Red highlight"><i class="sw sw-r"></i></button><i class="pen-sep"></i>' +
       '<button type="button" data-pen="tyellow" title="Yellow text" aria-label="Yellow text"><span class="pen-a pen-a-y">A</span></button>' +
@@ -4925,8 +4934,9 @@ td.c-break{display:none}
         commit(function (s) {
           s.thesis.pages.forEach(function (pg) {
             if (pg.id !== x.page) return;
-            pg.ann = thCarve(pg.ann, x.o, x.idx, function (a) { return penLayer(a.kind) === penLayer(pen); });
-            pg.ann.push({ id: uid(), kind: pen, q: x.a.q, pre: x.a.pre, suf: x.a.suf });
+            var undo = pen === 'done' && pg.ann.some(function (a) { var P = (ui.thAnnPos || {})[a.id]; return a.kind === 'done' && P && P[0] <= x.o.s && P[1] >= x.o.e; });
+            pg.ann = thCarve(pg.ann, x.o, x.idx, function (a) { return undo ? a.kind === 'done' : penLayer(a.kind) === penLayer(pen); });
+            if (!undo) pg.ann.push({ id: uid(), kind: pen, q: x.a.q, pre: x.a.pre, suf: x.a.suf });
           });
         });
       }
