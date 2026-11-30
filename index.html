@@ -811,6 +811,7 @@ body[data-view="thesis"] #quick-add,body[data-view="thesis"] #reminders{display:
 .th-b.is-long .md{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .th-showall{margin-top:4px;font-size:12.5px}
 .th-b.is-ai,.th-b.is-note{padding:2px 2px 6px}
+.th-b.is-add{margin-top:22px;padding-top:14px;border-top:1px dashed #2c3449}
 .th-tip{margin:22px 0 0;font-size:12.5px;color:#6c748c;display:flex;align-items:center;gap:6px}
 .th-tip .star{width:12px;height:12px;color:var(--warn)}
 .th-note{margin:0 0 12px;font-size:13px;color:var(--muted)}
@@ -3526,7 +3527,7 @@ td.c-break{display:none}
       var id = typeof pg.id === 'string' && pg.id ? pg.id.slice(0, 40) : uid();
       if (pids[id]) return; pids[id] = true;
       var blocks = (Array.isArray(pg.blocks) ? pg.blocks : []).filter(function (b) { return b && typeof b.text === 'string' && b.text.trim(); }).slice(0, 600)
-        .map(function (b) { return { role: b.role === 'you' || b.role === 'ai' ? b.role : 'note', text: b.text.slice(0, TH_MAX_BLOCK) }; });
+        .map(function (b) { var o = { role: b.role === 'you' || b.role === 'ai' ? b.role : 'note', text: b.text.slice(0, TH_MAX_BLOCK) }; if (o.role === 'note' && Number(b.at) > 0) o.at = Number(b.at); return o; });
       var cr = Number(pg.created) || Date.now();
       var pfs = (Array.isArray(pg.files) ? pg.files : []).filter(function (x) { return x && thRepoPath(x.f); }).slice(0, 12)
         .map(function (x) { return { f: x.f.slice(0, 300), n: typeof x.n === 'string' ? x.n.slice(0, 80) : '', s: Number(x.s) || 0, t: typeof x.t === 'string' ? x.t.slice(0, 100) : '', sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '' }; });
@@ -3631,9 +3632,23 @@ td.c-break{display:none}
     blocks.forEach(function (b) { var last = out[out.length - 1]; if (last && last.role === b.role) last.text += '\n\n' + b.text; else out.push({ role: b.role, text: b.text.slice(0, TH_MAX_BLOCK) }); });
     return { blocks: out, source: source, split: found > 0 };
   }
+  // "Follow-up, 2026-11-30:" lines in the raw text mark where each follow-up starts
+  function thSplitFollowUps(raw, oldBlocks) {
+    var parts = String(raw).split(/^Follow-up(?:, (\d{4}-\d{2}-\d{2}))?:[ \t]*$/m), used = {}, adds = [];
+    var olds = (oldBlocks || []).filter(function (b) { return b.role === 'note' && b.at; });
+    for (var k = 1; k < parts.length; k += 2) {
+      var d = parts[k], txt = (parts[k + 1] || '').replace(/^\s*\n/, '').replace(/\s+$/, ''), at = 0;
+      if (!txt.trim()) continue;
+      olds.forEach(function (b, j) { if (!at && !used[j] && (!d || isoOf(b.at) === d)) { at = b.at; used[j] = 1; } });
+      if (!at) at = d ? new Date(d + 'T12:00:00').getTime() : Date.now();
+      adds.push({ role: 'note', text: txt.slice(0, TH_MAX_BLOCK), at: at });
+    }
+    return { head: parts[0], adds: adds };
+  }
   function thSerialize(pg) {
     var ai = pg.source === 'chatgpt' ? 'ChatGPT' : pg.source === 'claude' ? 'Claude' : 'AI';
     return pg.blocks.map(function (b, i) {
+      if (b.role === 'note' && i > 0) return 'Follow-up' + (b.at ? ', ' + isoOf(b.at) : '') + ':\n\n' + b.text;
       if (b.role === 'note' || (i === 0 && b.role === 'ai' && pg.blocks.length === 1)) return b.text;
       return (b.role === 'you' ? 'You said:' : ai + ' said:') + '\n\n' + b.text;
     }).join('\n\n');
@@ -3642,7 +3657,8 @@ td.c-break{display:none}
   // keep the math as TeX, and mark who said what when the page tells us.
   function htmlToMd(html) {
     var doc = new DOMParser().parseFromString(html, 'text/html');
-    var md = mdOf(doc.body, false).replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+\n/g, '\n\n').replace(/\n{3,}/g, '\n\n').trim();
+    var md = mdOf(doc.body, false).replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+\n/g, '\n\n').replace(/\n{3,}/g, '\n\n')
+      .replace(/\s*\u0002(?:\s*\u0002)*\s*/g, function (m0) { return '\n\n' + new Array(m0.split('\u0002').length).join('\n'); }).trim();
     // pages often say who's speaking twice (a hidden heading and the message itself): keep one plain line
     md = md.replace(/^#{1,6}[ \t]*((?:You|ChatGPT|Claude) said:)[ \t]*$/gm, '$1');
     for (var k = 0; k < 3; k++) md = md.replace(/(^|\n)((?:You|ChatGPT|Claude) said:)\n+\2(?=\n|$)/g, '$1$2');
@@ -3696,7 +3712,11 @@ td.c-break{display:none}
       case 'blockquote': return '\n\n' + mdOf(n, pre).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().split('\n').map(function (l) { return l.trim() ? '> ' + l : '>'; }).join('\n') + '\n\n';
       case 'ul': case 'ol': return '\n\n' + listMd(n, tag === 'ol') + '\n\n';
       case 'table': return '\n\n' + tableMd(n) + '\n\n';
-      case 'p': case 'div': case 'section': case 'article': case 'header': case 'footer': case 'main': case 'aside': case 'figure': case 'figcaption':
+      case 'p': case 'div':
+        // an empty line (what Enter leaves behind) stands for one blank line; lists, quotes and tables keep their own spacing
+        if (n.childNodes.length === 1 && n.firstChild.nodeType === 1 && n.firstChild.tagName === 'BR' && !n.parentNode.closest('li, blockquote, td, th')) return '\n\n\u0002\n\n';
+        return '\n\n' + mdOf(n, pre) + '\n\n';
+      case 'section': case 'article': case 'header': case 'footer': case 'main': case 'aside': case 'figure': case 'figcaption':
       case 'details': case 'summary': case 'dl': case 'dd': case 'dt': case 'li': case 'body': case 'nav':
         return '\n\n' + mdOf(n, pre) + '\n\n';
       default: return mdOf(n, pre);
@@ -3752,7 +3772,7 @@ td.c-break{display:none}
   function mdIsStart(l) {
     return /^\s*(```|~~~|\$\$|\\\[|#{1,6}\s|>)/.test(l) || /^\s*([-*+]|\d+[.)])\s+\S/.test(l) || /^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l);
   }
-  function mdToHtml(src) {
+  function mdToHtml(src, gaps) {
     var L = String(src || '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n'), out = [], lev = [], i = 0, m;
     function put(h, lv) { out.push(h); lev.push(lv || 0); }
     var SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
@@ -3764,7 +3784,12 @@ td.c-break{display:none}
     }
     while (i < L.length) {
       var l = L[i];
-      if (!l.trim()) { i++; continue; }
+      if (!l.trim()) {
+        // one blank line separates paragraphs; each blank line beyond that is kept as an empty line (notes only, up to 8)
+        var run = 0; while (i < L.length && !L[i].trim()) { run++; i++; }
+        if (gaps && out.length && i < L.length) for (var g = 1; g < Math.min(run, 9); g++) put('<p class="md-gap"><br></p>');
+        continue;
+      }
       if ((m = l.match(/^\s*(```+|~~~+)\s*([^\s`]*)/))) {
         var fence = m[1], code = []; i++;
         while (i < L.length && L[i].trim().indexOf(fence) !== 0) code.push(L[i++]);
@@ -4239,8 +4264,10 @@ td.c-break{display:none}
     var ed = ro ? '' : ' contenteditable="true" spellcheck="true" data-ed="b"';
     h += '<div class="th-blocks">' + (pg.blocks.length ? pg.blocks.map(function (b, bi) {
       var who = b.role === 'you' ? 'You' : b.role === 'ai' ? thAiName(pg) : '', long = b.role === 'you' && b.text.length > 700;
-      return '<section class="th-b is-' + b.role + (long ? ' is-long' : '') + '"' + (b.role === 'you' ? ' id="th-you-' + (yi++) + '"' : '') + '>' +
-        (who ? '<p class="th-who">' + who + '</p>' : '') + '<div class="md"' + ed + ' data-bi="' + bi + '">' + mdToHtml(b.text) + '</div>' +
+      var add = b.role === 'note' && bi > 0;   // "+ Add more" on a note: a follow-up of its own, not run into the text above
+      if (add) who = 'Follow-up' + (b.at ? ' · ' + fmtLong(isoOf(b.at)) : '');
+      return '<section class="th-b is-' + b.role + (add ? ' is-add' : '') + (long ? ' is-long' : '') + '"' + (b.role === 'you' ? ' id="th-you-' + (yi++) + '"' : '') + '>' +
+        (who ? '<p class="th-who">' + who + '</p>' : '') + '<div class="md"' + ed + ' data-bi="' + bi + '">' + mdToHtml(b.text, b.role === 'note') + '</div>' +
         (long ? '<button type="button" class="link-btn th-showall" data-act="th-showall">Show all</button>' : '') + '</section>';
     }).join('') : ro ? '' : '<section class="th-b is-note"><div class="md"' + ed + ' data-bi="0" data-ph="Write here…"></div></section>') + '</div>';
     return h;
@@ -4984,7 +5011,7 @@ td.c-break{display:none}
     var ctx = {
       wide: true,
       draw: function () {
-        var title = how === 'edit' ? 'Edit page' : how === 'more' ? 'Add to “' + esc(truncate(pg.title, 40)) + '”' : how === 'note' ? 'New note' : 'Paste a chat';
+        var title = how === 'edit' ? 'Edit page' : how === 'more' ? (pg.kind === 'note' ? 'Follow-up to “' : 'Add to “') + esc(truncate(pg.title, 40)) + '”' : how === 'note' ? 'New note' : 'Paste a chat';
         var stageSel = '<select id="thp-stage">' + TH_STAGES.map(function (g) { return '<option value="' + g.id + '"' + ((pg ? pg.stage : state.thesis.stage) === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>';
         var seg = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['', 'My note']].map(function (o) {
           return '<button type="button" class="chip" data-act="thp-src" data-src="' + o[0] + '" aria-pressed="' + (d.source === o[0]) + '">' + o[1] + '</button>';
@@ -4996,7 +5023,7 @@ td.c-break{display:none}
           '<div class="field"><label for="thp-text">' + (how === 'edit' ? 'Text' : isNote() ? 'Your note' : 'Paste here') + '</label><textarea id="thp-text" rows="12" class="thp-text"' + (how === 'edit' ? '' : ' autofocus') + ' placeholder="' +
             (isNote() ? 'Write freely. **bold**, - lists, # headings and $math$ all work.' : 'Copy the whole chat (select all, then copy) or one answer with its copy button, then paste here.') + '"></textarea></div>' +
           '<p class="thp-found" id="thp-found"></p><p class="form-error" id="thp-error" hidden></p>' +
-          '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (how === 'edit' ? 'Save' : how === 'more' ? 'Add to page' : 'Save page') + '</button></div></form>';
+          '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (how === 'edit' ? 'Save' : how === 'more' ? (pg.kind === 'note' ? 'Add follow-up' : 'Add to page') : 'Save page') + '</button></div></form>';
         var ta = $('#thp-text');
         if (how === 'edit' && !ta.value) ta.value = thSerialize(pg);
         ta.addEventListener('paste', thOnPaste);
@@ -5020,7 +5047,10 @@ td.c-break{display:none}
       onSubmit: function () {
         var raw = $('#thp-text').value, err = $('#thp-error');
         if (!raw.trim()) { err.textContent = how === 'note' || isNote() ? 'Write something first.' : 'Paste something first.'; err.hidden = false; return; }
-        var r = isNote() ? { blocks: [{ role: 'note', text: raw.replace(/\s+$/, '').slice(0, TH_MAX_BLOCK) }], source: '' } : parseChat(raw, d.source);
+        var fu = how === 'edit' ? thSplitFollowUps(raw, pg.blocks) : { head: raw, adds: [] }, body = fu.head.replace(/\s+$/, '');
+        var r = !body.trim() ? { blocks: [], source: isNote() ? '' : d.source } : isNote() ? { blocks: [{ role: 'note', text: body.replace(/^\s*\n/, '').slice(0, TH_MAX_BLOCK) }], source: '' } : parseChat(body, d.source);
+        r.blocks = r.blocks.concat(fu.adds);
+        if (how === 'more') r.blocks.forEach(function (b) { if (b.role === 'note') b.at = Date.now(); });
         if (d.source) { try { localStorage.setItem('polaris:th-src', d.source); } catch (er) {} }
         var tIn = $('#thp-title'), title = tIn ? tIn.value.trim().slice(0, 160) : '', stage = $('#thp-stage') ? $('#thp-stage').value : null, now = Date.now(), newId = null;
         commit(function (s) {
