@@ -135,6 +135,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 - Dialogs use `openModal({ draw, onClick, onSubmit, onInput, onClose, wide })`. `confirmDialog({ title, body, yes, danger, onYes })` escapes the title, but **not the body**, so escape any user text you put in the body.
 - The phone back button closes the top dialog or page through `layerOpen` and `layerClosed`, which add history entries.
 - Small state that isn't saved lives in `ui` (open cards, folded groups, forms that are open).
+- **Colour: one theme, "North Star"**, set in `:root`. The night sky and its greys (`--space`, `--panel`, `--panel-2`, `--ink`, `--muted`, `--rule`); one accent, Polaris gold (`--accent` `#f0c46c`, `--accent-hi`, `--accent-rgb` for see-through tints, `--on-accent` for text on gold) for where you are and what you can act on: the current tab, primary buttons, links, focus, the current stage, the logo's glow; and three colours that only ever mean something: flare `--warn` (soon, behind, waiting, quiet), ember `--stop` (overdue, remove, ended) and sage `--ok` (done, on pace). Write new colours as these variables (`rgba(var(--accent-rgb),.1)` for a tint), never as a new hex. Project colours `--c0` to `--c6` are one family of the same weight. The highlighter pens and the stars in the sky keep their own colours. Changing the accent is a one-line change in `:root`. The app icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the favicon and touch icon inside `index.html`) are the same gold star on the night sky.
 - Files from the data repo that can run code (HTML, SVG, XML) open only through `thOpenSealed()`, never as a same-origin `blob:` page.
 
 ---
@@ -217,13 +218,13 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 ## 5. Features, tab by tab
 
-**Header**: the board name (editable), the tabs, the status line, and badges for GitHub (G) and Google Calendar (C). The C badge only shows once the calendar is set up. Also here are **+ New project** (on Compass it's **Journal** instead, and the slot is empty while the Journal is open; elsewhere it makes an ordinary project, never a research one) and the ⋯ menu (Library, Weekly review, Parking lot, Backup, and Google Calendar until it's set up).
+**Header**: the board name (editable), the tabs, the status line, and badges for GitHub (G) and Google Calendar (C). The C badge only shows once the calendar is set up. Also here are **+ New project** (on Compass it's **Journal** instead, and the slot is empty while the Journal is open; Research has none, since it has no projects; elsewhere it makes an ordinary project, or an application on Launchpad) and the ⋯ menu (Library, Weekly review, Parking lot, Backup, and Google Calendar until it's set up).
 
 **Reminders** (To-do): deadlines and dated tasks due within 3 days, more than 3 tasks in Doing, more than 3 projects in orbit, tasks waiting for 7 days or more, projects with no update for 5 days, and a weekly recap (Monday to Wednesday). A few also show on Timeline and the Library: a project that just reached its deadline, the Google Calendar sign-in, notices about your data (a merge, a damaged copy, a full browser) and the GitHub token warning (from 7 days before the token's end date, with **Renew**). Compass and Research never show reminders.
 
 **To-do**: the add bar reads dates from the end of what you type ("call the office fri 3pm"). The chip under it shows what it understood, and × keeps the text as typed. A pasted link becomes the task's link. Sections: **Today** (overdue, due, pulled in with the sun button, and quick tasks; drag to reorder), finished items as faded stars for 3 hours (`STAR_HOURS`; the last hour counts down in minutes), **This week** (the next 7 days) and **Next steps** (the first open task of each project with nothing scheduled). Research and parked projects stay off this tab.
 
-**Projects** (bottom of To-do's side column): every project To-do covers (not research, not parked), soonest deadline first, with days left (orange when within a week or behind pace) and a progress bar of tasks done. Tap one for its project window. **Week view** opens the old Timeline, which is no longer in the tab bar.
+**Projects** (bottom of To-do's side column): every project To-do covers (not research, not parked), soonest deadline first, with days left (flare when within a week or behind pace) and a progress bar of tasks done. Tap one for its project window. **Week view** opens the old Timeline, which is no longer in the tab bar.
 
 **The To-do note**: a **Note** bar right under To-do's add bar, for anything that isn't research: errands, ideas, general to-dos. Folded, it shows the note's first line; tap it to open the note in place (it grows as you write, up to about two thirds of the screen). It's plain text, saved as you type and synced like everything else. It starts folded unless you left it open last time; tap the bar again or press Esc to fold it. A research page that's really a general note can go there with **⋯ → Move to To-do note** (not offered for card notes, Launchpad notes or pages with files): its text is added to the end of the note and the page leaves the notebook.
 
@@ -259,6 +260,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 - **References** on each document: the samples and templates you're basing it on, as links or files (**+ Reference**). They fold into one **References** line with the count, so the card stays small; tap it to open or fold the list. An upload in progress shows on that line. Files go to the data repo like a card's. Removing one, or deleting the document, removes its files from the repo too.
 - **Notes**: the same editor as Research (highlights, Done, follow-ups, files, kept spacing), filed under a document or under Other notes. In the left list every group starts folded; tap one to open or fold it (any number can be open, and all can be closed). Opening a note leaves the groups as they are; searching shows every match. The page header picks the document. The Important pen is hidden here, and notes can't be parked or linked to the research project. Deleting a document keeps its notes (they move to Other notes) and never touches the Google Doc.
 - The header is just the title, and the sections have no explanations under them (empty ones show only their heading and + button).
+- **The rocket**: fine grey line art (an original drawing: rocket, porthole, dotwork shading, an orbit ring, sparkles, flame and smoke) sits faintly behind the overview, at the lower right. It's `AP_ROCKET`, an inline SVG drawn in `currentColor` at 15% opacity, behind the sections (`z-index`), hidden from screen readers and not clickable. It shows only on the overview, never behind a note you write in.
 
 **Library**: tables of projects (including archived ones), all files and links, and updates. The updates table shows the latest 300 with a "Show all" button; search always looks through all of them.
 
@@ -302,7 +304,7 @@ flowchart TD
 | Status line | Meaning |
 |---|---|
 | (nothing) and a green G | Synced |
-| **Offline · saved on this device** (orange) | No connection, or GitHub can't be reached. Changes are kept and sent later. |
+| **Offline · saved on this device** (flare) | No connection, or GitHub can't be reached. Changes are kept and sent later. |
 | **Not synced · Fix** (red) | GitHub refused: an expired or mistyped token, a missing permission, or the repo or file was renamed. **Fix** opens the GitHub window with the reason. |
 | (nothing) and a grey G | GitHub isn't set up: the board is saved in this browser only |
 
@@ -423,7 +425,8 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
 | Journal moved to Compass, all note groups folded (1 Dec) | `cpJournalHTML()`, `renderCpJournal()` (skips redraws while you're in a Journal box), `cpJDraft()`, `CP_J_SHOW`, `ui.cpJOpen`, `#cp-bar` (← Compass), the handlers in `initCompass()`; `ui.thSecs` and `ui.apSecs` (in memory, so every visit starts folded) |
-| Research without a project layer; Journal in Compass's header (1 Dec, last) | `thFoldResearch()` in `normalize()`; removed `thProjBlock()`, `thPieceRow()`, `thPastRow()`, `thLinkChip()`, `thLinkKey()`, `thAutoLink()`, `openResearchProject()`, the `th-r-*` and `th-plink-*` actions and their styles; research pace left `hardDay()`; `#btn-journal` with the `body.cp-j-open` class |
+| One colour theme, the Launchpad rocket, no + New project on Research (1 Dec, last) | the `:root` tokens and every stray colour mapped onto them; the tabs are all alike (`is-hot` is gone) and the current one is gold; the notebook margin line is gold; `AP_ROCKET` in `apHomeHTML()` with `.ap-rocket`; `body[data-view="thesis"] #btn-new-project` hidden |
+| Research without a project layer; Journal in Compass's header (1 Dec) | `thFoldResearch()` in `normalize()`; removed `thProjBlock()`, `thPieceRow()`, `thPastRow()`, `thLinkChip()`, `thLinkKey()`, `thAutoLink()`, `openResearchProject()`, the `th-r-*` and `th-plink-*` actions and their styles; research pace left `hardDay()`; `#btn-journal` with the `body.cp-j-open` class |
 | Short, quiet starting texts; Apply renamed Launchpad; references folded (1 Dec) | placeholders in the markup, shorter `TH_CANVAS` hints and card field hints, `input::placeholder` colour `#4c546b`; the tab label and `apHeadHTML()`; `ui.apRefs` and `ap-refs` in `apAct()`, also in `thPageKey()` |
 | Note bar, 3-hour fade (1 Dec, later) | the `#nbar` bar with `fnoteOpen()`, `fnoteSync()`, `nbarGrow()`; `STAR_HOURS = 3` and `fadeNote()` |
 | Projects at a glance, To-do note, Launchpad references (1 Dec) | `trackHTML()`, `initFnote()`, `fnoteSync()`, `fnoteFlush()`, `thMoveToNote()`, `apRefsHTML()`, `apRefNew()`, `apRefUpload()`; also `thQuietFlush()` so typing in progress is saved when the page closes |
