@@ -23,7 +23,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 **What it is**
 
-- Tabs: To-do (today's list, projects at a glance, and a Note bar for general things), Compass (personal rules, with a button to the Journal), Research (stages, a notebook, reading cards with notes and sims) and Launchpad (application documents, applications and recommenders; it was called Apply, and inside the code it's still `apply`). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. There is also a project window and a Library of tables.
+- Tabs: To-do (today's list, projects at a glance, and a Note bar for general things), Compass (personal rules; the header button there is the Journal), Research (stages, a notebook, reading cards with notes and sims; the work lives in each stage's tool, not in a project) and Launchpad (application documents, applications and recommenders; it was called Apply, and inside the code it's still `apply`). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. There is also a project window and a Library of tables.
 - It runs entirely in the browser. There is no server, no build step, no framework and no npm package. It installs as an app (a PWA) and works offline.
 - Data is saved in the browser on every change and synced to a private GitHub repo (`polaris-data`), using a token the owner pastes in. Uploaded files and sims live in that repo too.
 - There is one user, the owner. Nothing is shared and there are no accounts.
@@ -165,7 +165,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `gcal` | `{clientId, calendarId}`: Google Calendar setup, shared by all devices |
 | `kindsV` | Migration marker (3) |
 
-**Project**: `id`, `name` (80), `color` (0 to 5; research is always 6), `start`, `ended` (a date or null), `endedBy` (`'deadline'` or null), `deadline` (a date), `deadlineAt` (the exact moment in ms, when a time was given), `deadlineTz`, `parked` (a date or null), `area`, `goal`, `pointsTotal`, `milestones[]`, `links[]`, `notes` (always empty; old notes became updates), `created`, `sample` and `rstage` (the research stage id). Only one research project can be running at a time.
+**Project**: `id`, `name` (80), `color` (0 to 5; research is always 6), `start`, `ended` (a date or null), `endedBy` (`'deadline'` or null), `deadline` (a date), `deadlineAt` (the exact moment in ms, when a time was given), `deadlineTz`, `parked` (a date or null), `area`, `goal`, `pointsTotal`, `milestones[]`, `links[]`, `notes` (always empty; old notes became updates), `created`, `sample` and `rstage` (the research stage id, on old research projects only). Research projects are no longer made: on load, `thFoldResearch()` turns a running one's open tasks (not steps, not done ones) into items of its stage's first list (Reading cards for Literature review; ids `rt<taskId>`, so devices agree and nothing doubles), and closes it as an ordinary project, kept in the Library. In Topic selection or Results, which have no such list, it becomes an ordinary To-do project instead. Old ended research projects keep their area.
 
 **Milestone** (shown as a "task"; a "step" when it has a parent): `id`, `title` (300), `status` (`todo`, `doing`, `waiting` or `done`), `done`, `doneOn`, `doneAt`, `date`, `time`, `at`, `tz`, `today` (the date it was pulled onto today's list), `url`, `rule` (1500), `points`, `parent` (the id of its task) and `waitSince`.
 
@@ -191,7 +191,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `lists{}` | Stage lists keyed `stage.list`, below |
 | `groups{}` | `{'lit.papers': [{id, name}]}`: reading-card groups (12 at most) |
 
-**Page**: `id`, `title` (160), `kind` (`note` or `chat`), `source` (`claude`, `chatgpt` or empty), `stage`, `created`, `updated`, `parked`, `blocks[]` of `{role: you | ai | note, text, at}` (`at`: when a follow-up was added; note blocks after the first are follow-ups), `proj` (the research project it belongs to), `card` (`'lit.papers|<cardId>'` for a reading card's note), `ord` and `pin` (a card note's order, and whether it's pinned; 2 pins per card at most), `files[]` (attached files, the same `{f, n, s, t, sha}` shape as a card's files; 12 at most, saved only when there are some), and `ann[]`. Each `ann` entry is a highlight: `{id, kind: yellow | red | done | tyellow | tred | strike | fade, q, pre, suf}`, found again in the text by the quoted words plus some text on each side.
+**Page**: `id`, `title` (160), `kind` (`note` or `chat`), `source` (`claude`, `chatgpt` or empty), `stage`, `created`, `updated`, `parked`, `blocks[]` of `{role: you | ai | note, text, at}` (`at`: when a follow-up was added; note blocks after the first are follow-ups), `proj` (old: the research project it belonged to; new pages get null and nothing shows it), `card` (`'lit.papers|<cardId>'` for a reading card's note), `ord` and `pin` (a card note's order, and whether it's pinned; 2 pins per card at most), `files[]` (attached files, the same `{f, n, s, t, sha}` shape as a card's files; 12 at most, saved only when there are some), and `ann[]`. Each `ann` entry is a highlight: `{id, kind: yellow | red | done | tyellow | tred | strike | fade, q, pre, suf}`, found again in the text by the quoted words plus some text on each side.
 
 **Stage lists** (`thesis.lists`): `proposal.sections`, `proposal.feedback`, `lit.papers` (reading cards, 20 at most), `method.chain`, `results.runs`, `writing.chapters`, `writing.feedback`, `defense.prep`, `defense.questions` and `sims.list`. Each item is `{id, title (300), status, f: {field: text}, created}`. Reading cards and sims also have `links[]`, where each entry is either a link `{u, n}` or a file `{f: repo path, n: name, s: size, t: type, sha}` (12 per card). Reading cards have `g` (their group) and `take` (a one-line takeaway, 300; only when filled), and sims have `p` (the reading card they belong to). `TH_TOOLS` in the code defines each list's statuses and fields.
 
@@ -217,7 +217,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 ## 5. Features, tab by tab
 
-**Header**: the board name (editable), the tabs, the status line, and badges for GitHub (G) and Google Calendar (C). The C badge only shows once the calendar is set up. Also here are **+ New project** and the ⋯ menu (Library, Weekly review, Parking lot, Backup, and Google Calendar until it's set up).
+**Header**: the board name (editable), the tabs, the status line, and badges for GitHub (G) and Google Calendar (C). The C badge only shows once the calendar is set up. Also here are **+ New project** (on Compass it's **Journal** instead, and the slot is empty while the Journal is open; elsewhere it makes an ordinary project, never a research one) and the ⋯ menu (Library, Weekly review, Parking lot, Backup, and Google Calendar until it's set up).
 
 **Reminders** (To-do): deadlines and dated tasks due within 3 days, more than 3 tasks in Doing, more than 3 projects in orbit, tasks waiting for 7 days or more, projects with no update for 5 days, and a weekly recap (Monday to Wednesday). A few also show on Timeline and the Library: a project that just reached its deadline, the Google Calendar sign-in, notices about your data (a merge, a damaged copy, a full browser) and the GitHub token warning (from 7 days before the token's end date, with **Renew**). Compass and Research never show reminders.
 
@@ -229,19 +229,19 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **Paste a list**: paste two or more lines (up to 40) into the To-do add bar and each line becomes its own task, with its date read the same way as typing. Bullets, checkboxes and numbering are dropped. It also works in the project window's task bar (dates read too), a task's steps box, the research task bar and the reading-card bar (titles only there, as when typing). One line pastes as usual.
 
-**The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, a final deadline is within 3 days or the running research project is behind pace, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. The quote is popularly credited to NASA, but there's no record of NASA saying it, so the app labels it “often credited to NASA”.
+**The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, or a final deadline is within 3 days, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. The quote is popularly credited to NASA, but there's no record of NASA saying it, so the app labels it “often credited to NASA”.
 
 **Week view** (the old Timeline; open it from To-do's Projects section or at `#timeline`): one week around today (Earlier, Today, Later). Each project is a line, and each update is a dot (a check mark when it came from ticking a task). Deadlines show as flags, dated tasks as diamonds, and ended projects stop at a red ✕ and leave the board 7 days later. The Parking lot is a divider; drag a project below it to park it. Tap a lane to log a day, and tap a dot to see or edit that day.
 
 **Project window**: tasks with a status pill, steps inside tasks (drag to reorder), Activity (log what you did, optionally about one task), Files & links, and Archive (finished tasks). Application projects can show an exact rule per task. Application and class projects can show points per task and a scoring bar.
 
-**Compass**: "Always" rules as big cards, then the stages in order. Tap a card to edit it. The **Journal** button (top right, with the number of entries) opens the Journal.
+**Compass**: "Always" rules as big cards, then the stages in order. Tap a card to edit it. **Journal** in the header (where + New project is on other tabs) opens the Journal.
 
 - **Journal**: its own page in place of the rules (not a pop-up); **← Compass** goes back. It stays open while you visit other tabs and starts closed after a reload. A box to write what you did (Ctrl/Cmd+Enter or **Add entry**; pick another date to backdate). Entries are newest first, grouped by day; the latest 20 show and **Show older** lists the rest. Each has Edit and Delete (Delete asks first). A "# Title" first line names an entry; Markdown, math and formatted pastes work as in notes; long entries are trimmed with **Show all**. What you're writing is kept if you leave or reload before adding it, and the Journal never redraws while you're in one of its boxes (it catches up when you leave).
 
 **Research**
 
-- **Header**: the research title and question, the 7 stages (tap one to view it, and use "Make this the current stage"), and the running research project for that stage with its next task.
+- **Header**: the research title and question and the 7 stages (tap one to view it; **Next stage →** or "Make this the current stage"). There is no research project: what you do in a stage lives in its tool (Reading cards, Proposal sections, Method chain, Results log, Chapters, Defense prep), whose count shows on its pin in the notebook. Notes aren't linked to projects.
 - **Look back** (bottom of the header): once a day one older note or Important line comes back, preferably from about 3 days, 1 week, 2 weeks, 1 month, 2 or 3 months, half a year or a year ago, otherwise anything at least 3 days old. **Open** or **Dismiss** puts it away until tomorrow, and the same item doesn't come back within 30 days. It's picked per browser, so two devices can show different ones.
 - **Notebook** (left): + Paste a chat (it splits "You said / Claude said" into turns), + Note, and search (it also finds card notes). There are pins for Important, the current stage's tool page, Sims and the Research canvas. Pages are grouped by stage, plus a Parking lot. Every group starts folded, including the current stage's; tap a group to open or fold it. Searching opens the groups that match.
 - **Files on notes and chats**: the paperclip next to **+ Add more** attaches files (up to 25 MB each, 12 per page). You can also drop files on the page, or paste a picture or file while writing (pasted text stays text). Files show as small chips under the title; the × appears on hover (always on touch screens) and removes the file from the data repo too. Deleting a page, or the reading card a note belongs to, removes its files. Search finds file names. Files need GitHub, like a card's.
@@ -422,8 +422,9 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, `#ms-step`, `#th-r-new` and card bars |
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
-| Journal moved to Compass, all note groups folded (1 Dec) | `cpJournalHTML()`, `renderCpJournal()` (skips redraws while you're in a Journal box), `cpJDraft()`, `CP_J_SHOW`, `ui.cpJOpen` and the `#cp-bar` button, the handlers in `initCompass()`; `ui.thSecs` and `ui.apSecs` (in memory, so every visit starts folded) |
-| Short, quiet starting texts; Apply renamed Launchpad; references folded (1 Dec, last) | placeholders in the markup, shorter `TH_CANVAS` hints and card field hints, `input::placeholder` colour `#4c546b`; the tab label and `apHeadHTML()`; `ui.apRefs` and `ap-refs` in `apAct()`, also in `thPageKey()` |
+| Journal moved to Compass, all note groups folded (1 Dec) | `cpJournalHTML()`, `renderCpJournal()` (skips redraws while you're in a Journal box), `cpJDraft()`, `CP_J_SHOW`, `ui.cpJOpen`, `#cp-bar` (← Compass), the handlers in `initCompass()`; `ui.thSecs` and `ui.apSecs` (in memory, so every visit starts folded) |
+| Research without a project layer; Journal in Compass's header (1 Dec, last) | `thFoldResearch()` in `normalize()`; removed `thProjBlock()`, `thPieceRow()`, `thPastRow()`, `thLinkChip()`, `thLinkKey()`, `thAutoLink()`, `openResearchProject()`, the `th-r-*` and `th-plink-*` actions and their styles; research pace left `hardDay()`; `#btn-journal` with the `body.cp-j-open` class |
+| Short, quiet starting texts; Apply renamed Launchpad; references folded (1 Dec) | placeholders in the markup, shorter `TH_CANVAS` hints and card field hints, `input::placeholder` colour `#4c546b`; the tab label and `apHeadHTML()`; `ui.apRefs` and `ap-refs` in `apAct()`, also in `thPageKey()` |
 | Note bar, 3-hour fade (1 Dec, later) | the `#nbar` bar with `fnoteOpen()`, `fnoteSync()`, `nbarGrow()`; `STAR_HOURS = 3` and `fadeNote()` |
 | Projects at a glance, To-do note, Launchpad references (1 Dec) | `trackHTML()`, `initFnote()`, `fnoteSync()`, `fnoteFlush()`, `thMoveToNote()`, `apRefsHTML()`, `apRefNew()`, `apRefUpload()`; also `thQuietFlush()` so typing in progress is saved when the page closes |
 | Launchpad tab, first called Apply (1 Dec) | `thSpace()`, `isApPage()`, `normApply()`, `apHomeHTML()`, `apHeadHTML()`, `renderApList()`, `apAct()`, `apDocEdit()`, `apRecEdit()`, `apMark()` for new pages, `opts.area` and `opts.starter` in `openProject()` |
@@ -437,7 +438,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 - Only one copy is kept in `polaris:backup`. The next merge or replacement overwrites it. GitHub's history keeps every saved version anyway.
 - Without GitHub, the board lives in one browser only. Clearing that browser's data deletes it, so connect GitHub or download backups.
 - KaTeX and Pyodide need internet the first time they're used.
-- Finished quick tasks are deleted after 30 days. Ended projects leave the board after 7 days but stay in the Library under Show archived. Only one research project can be running at a time.
+- Finished quick tasks are deleted after 30 days. Ended projects leave the board after 7 days but stay in the Library under Show archived. The project window doesn't offer Research as a kind (an old research project keeps it).
 - Built-in caps, by design: 20 reading cards, 12 links or files per card, 12 groups, 4 umbrellas, 300 items per list and 3000 pages.
 - The legacy `artifact` / `window.claude` code paths are unused.
 
@@ -462,7 +463,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | "Python couldn't start here" | Pyodide needs internet the first time | Try again when online. |
 | A reminder is gone | It was dismissed for today | It comes back tomorrow if it still applies. |
 | "Your GitHub token expires in N days" | The end date entered in the GitHub window is within a week | Tap **Renew** and follow the steps below. Dismiss hides it until tomorrow. |
-| The bumblebee line sits at the top of To-do | Something is overdue, a final deadline is within 3 days, or the research project is behind pace | Nothing to fix. It goes back to the end of the page once the day eases. |
+| The bumblebee line sits at the top of To-do | Something is overdue, or a final deadline is within 3 days | Nothing to fix. It goes back to the end of the page once the day eases. |
 | Look back shows something you don't need | It picks from your older notes and Important lines | **Dismiss**: it won't bring that one back for 30 days. |
 
 **Get an old version back**
