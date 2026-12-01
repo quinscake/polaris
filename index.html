@@ -1334,6 +1334,17 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 @media (hover: hover){.ap-refs .th-link-x{opacity:0;transition:opacity .12s}.ap-refs li:hover .th-link-x,.ap-refs li:focus-within .th-link-x{opacity:1}}
 /* Apply: documents, applications, recommenders */
 .ap-sec{margin:0 0 28px}
+.ap-todo-n{font:500 11.5px var(--font-mono);color:var(--muted)}
+.ap-todo-list{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}
+.ap-td{display:flex;align-items:center;gap:10px;min-height:36px;padding:2px 6px;border-radius:8px}
+.ap-td:hover{background:rgba(255,255,255,.025)}
+.ap-td-ck{flex:none;width:17px;height:17px;margin:0;accent-color:var(--ok);cursor:pointer}
+.ap-td-t{flex:1;min-width:0;padding:5px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.4;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ap-td.is-done .ap-td-t{color:#6c748c;cursor:default}
+.ap-td-star{flex:none;width:17px;height:17px;padding:0;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.ap-td-star .star{width:13px;height:13px}
+.ap-td-m{flex:none;font:500 11px var(--font-mono);color:var(--muted)}
+.ap-todo-add{margin:2px 0 4px}
 .ap-app.is-parked{opacity:.6}
 .ap-park{font:500 11px var(--font-mono);color:var(--muted)}
 .ap-sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
@@ -1374,12 +1385,13 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .ap-wait{margin-left:auto;font-size:12px;color:var(--muted)}
 .ap-wait.is-late{color:var(--warn)}
 /* the bumblebee: a quiet line at the end of every tab; on hard days it sits at the top of To-do */
-.bee{margin:44px auto 0;max-width:68ch;padding:0 8px;text-align:center;font-size:12.5px;line-height:1.55;font-style:italic;color:#f7d579;text-wrap:balance}
-.bee-ico{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
-.bee-by{margin-left:6px;font-style:normal;font-size:11.5px;white-space:nowrap}
+.bee{margin:44px auto 0;max-width:68ch;padding:0 8px;text-align:center;font-size:12.5px;line-height:1.55;font-style:italic;color:var(--muted);text-wrap:balance}
+.bee:not(.is-up) .bee-q,.bee:not(.is-up) .bee-by{opacity:.6}
+.bee-ico{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;fill:none;stroke:#f0c46c;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.bee-by{margin-left:6px;font-style:normal;font-weight:700;font-size:11.5px;white-space:nowrap}
 .bee-by::before{content:"— "}
-.bee.is-up{margin:-4px 0 12px;padding:0 2px;max-width:none;text-align:left;font-size:13px}
-
+.bee.is-up{margin:-4px 0 12px;padding:0 2px;max-width:none;text-align:left;opacity:1;color:#c3c8d6;font-size:13px}
+.bee.is-up .bee-by{color:var(--muted)}
 
 /* dialogs */
 .field-label{font-size:13px;font-weight:500;color:var(--muted)}
@@ -3701,6 +3713,12 @@ td.c-break{display:none}
         if (refs.length) o.refs = refs;
         return o;
       }),
+      // Launchpad's own to-do (never on the To-do tab). At most AP_TODO_MAX open at once; finished ones leave after 30 days.
+      todo: (Array.isArray(a.todo) ? a.todo : []).filter(function (x) { return x && typeof x.title === 'string' && x.title.trim() && (!x.done || (Number(x.doneAt) || 0) > Date.now() - 30 * 86400000); }).slice(0, 60).map(function (x) {
+        var o = { id: id(x), title: x.title.trim().slice(0, 200), created: Number(x.created) || 0 };
+        if (x.done) { o.done = true; o.doneAt = Number(x.doneAt) || Date.now(); }
+        return o;
+      }),
       recs: (Array.isArray(a.recs) ? a.recs : []).filter(named).slice(0, 30).map(function (x) {
         return { id: id(x), name: x.name.trim().slice(0, 80), role: typeof x.role === 'string' ? x.role.trim().slice(0, 80) : '', note: typeof x.note === 'string' ? x.note.trim().slice(0, 300) : '',
           status: ok(AP_REC_ST, x.status, 'todo'), asked: isISO(x.asked) ? x.asked : null };
@@ -4212,8 +4230,42 @@ td.c-break{display:none}
     if (!shown) h += '<p class="th-none">' + (q ? 'Nothing matches “' + esc(ui.thQuery.trim()) + '”.' : 'No notes yet.') + '</p>';
     $('#th-list').innerHTML = h;
   }
+  var AP_TODO_MAX = 3;   // open tasks on the Launchpad at once, strictly
+  function apTodoHTML(ro) {
+    var all = state.apply.todo || [], open = all.filter(function (t) { return !t.done; });
+    var done = all.filter(function (t) { return t.done && recentDone(t.doneAt); }).sort(function (a, b) { return b.doneAt - a.doneAt; });
+    var row = function (t) {
+      return '<li class="ap-td"><input type="checkbox" class="ap-td-ck" data-act="ap-todo-tick" data-id="' + esc(t.id) + '" aria-label="Done: ' + esc(t.title) + '"' + (ro ? ' disabled' : '') + '>' +
+        '<button type="button" class="ap-td-t" data-act="ap-todo-edit" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button></li>';
+    };
+    var drow = function (t) {
+      return '<li class="ap-td is-done"><button type="button" class="ap-td-star" data-act="ap-todo-back" data-id="' + esc(t.id) + '" title="Bring it back" aria-label="Bring back: ' + esc(t.title) + '"' + (ro ? ' disabled' : '') + '>' + STAR + '</button>' +
+        '<span class="ap-td-t">' + esc(t.title) + '</span><span class="ap-td-m">' + fadeNote(t.doneAt) + '</span></li>';
+    };
+    return '<section class="ap-sec ap-todo" aria-labelledby="ap-todo-h"><div class="ap-sec-h"><h3 id="ap-todo-h">To-do</h3><span class="ap-todo-n">' + open.length + ' of ' + AP_TODO_MAX + '</span></div>' +
+      (open.length ? '<ul class="ap-todo-list">' + open.map(row).join('') + '</ul>' : '') +
+      (!ro && open.length < AP_TODO_MAX ? '<form class="ap-todo-add" data-form="ap-todo-add"><label for="ap-todo-new" class="sr-only">New task</label><input id="ap-todo-new" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Add a task"></form>' : '') +
+      (done.length ? '<div class="td-done' + (ui.apTdDone ? ' is-open' : '') + '"><button type="button" class="td-done-h" data-act="ap-todo-fold" aria-expanded="' + !!ui.apTdDone + '">' +
+        '<svg class="td-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>Done<span class="td-done-n">' + done.length + '</span></button>' +
+        (ui.apTdDone ? '<ul class="ap-todo-list">' + done.map(drow).join('') + '</ul>' : '') + '</div>' : '') + '</section>';
+  }
+  function apTodoOpen() { return (state.apply.todo || []).filter(function (t) { return !t.done; }).length; }
+  function apTodoEdit(id) {
+    var t = (state.apply.todo || []).filter(function (x) { return x.id === id; })[0]; if (!t || mode === 'readonly') return;
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">Task</h2><form id="aptd-form" novalidate><div class="field"><label for="aptd-title">Task</label><input id="aptd-title" type="text" maxlength="200" value="' + esc(t.title) + '"></div>' +
+          '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="aptd-del" style="margin-right:auto">Delete</button><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
+      },
+      onClick: function (e) { if (e.target.closest('[data-act="aptd-del"]')) { commit(function (s) { s.apply.todo = s.apply.todo.filter(function (x) { return x.id !== id; }); }); closeModal(); } },
+      onSubmit: function () {
+        var v = $('#aptd-title').value.trim(); if (!v) { $('#aptd-title').focus(); return; }
+        commit(function (s) { s.apply.todo.forEach(function (x) { if (x.id === id) x.title = v.slice(0, 200); }); }); closeModal();
+      }
+    });
+  }
   function apHomeHTML(T) {
-    var ro = mode === 'readonly', A = state.apply, h = '';
+    var ro = mode === 'readonly', A = state.apply, h = apTodoHTML(ro);
     // documents
     h += '<section class="ap-sec" aria-labelledby="ap-docs-h"><div class="ap-sec-h"><h3 id="ap-docs-h">Documents</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-new">+ Document</button>') + '</div>';
     if (!A.docs.length) {
@@ -4313,11 +4365,18 @@ td.c-break{display:none}
   function apAct(a, b, T) {
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
+    if (a === 'ap-todo-fold') { ui.apTdDone = !ui.apTdDone; renderThPage(); return; }
     if (a === 'ap-refs') { ui.apRefs = ui.apRefs || {}; ui.apRefs[id] = !ui.apRefs[id]; renderThPage(); return; }
     if (a === 'ap-sec') { var sk = b.dataset.sec || ''; ui.apSecs = ui.apSecs || {}; ui.apSecs[sk] = !ui.apSecs[sk]; renderThList(); return; }
     if (a === 'ap-doc-notes') { var N = apNotes(id); if (N.length) thOpen(N[0].id, true); return; }
     if (a === 'ap-ref-open') { var od = apDoc(id), orf = od && (od.refs || [])[Number(b.dataset.ri)]; if (orf && orf.f) thOpenRepoFile(orf, b, 'ap:' + id); return; }
     if (mode === 'readonly') return;
+    if (a === 'ap-todo-tick') { var now = Date.now(); commit(function (s) { s.apply.todo.forEach(function (x) { if (x.id === id) { x.done = true; x.doneAt = now; } }); }); return; }
+    if (a === 'ap-todo-back') {
+      if (apTodoOpen() >= AP_TODO_MAX) { thToast('Three at a time. Finish one first.', true); return; }
+      commit(function (s) { s.apply.todo.forEach(function (x) { if (x.id === id) { delete x.done; delete x.doneAt; } }); }); return;
+    }
+    if (a === 'ap-todo-edit') { apTodoEdit(id); return; }
     if (a === 'ap-doc-pick') { var nm = b.dataset.name; commit(function (s) { s.apply.docs.push({ id: uid(), name: nm, url: '', status: 'draft' }); }); }
     else if (a === 'ap-doc-new') apDocEdit(null);
     else if (a === 'ap-doc-edit') apDocEdit(id);
@@ -4575,7 +4634,7 @@ td.c-break{display:none}
     $('#th-list').innerHTML = h;
   }
   function thPageKey(id) {
-    if (id.indexOf('th:') === 0) return id + '|' + state.rev + '|' + mode + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.apRefs || {}, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (id.indexOf('th:') === 0) return id + '|' + state.rev + '|' + mode + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind; }).join(',') + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -5682,6 +5741,14 @@ td.c-break{display:none}
     box.addEventListener('submit', function (e) {
       var f = e.target.closest('[data-form]'); if (!f) return;
       e.preventDefault();
+      if (f.dataset.form === 'ap-todo-add') {
+        var tin = f.querySelector('input'), tval = tin.value.trim(); if (!tval || mode === 'readonly') return;
+        if (apTodoOpen() >= AP_TODO_MAX) { thToast('Three at a time. Finish one first.', true); return; }
+        tin.value = ''; tin.blur();
+        commit(function (s) { s.apply.todo = s.apply.todo || []; s.apply.todo.push({ id: uid(), title: tval.slice(0, 200), created: Date.now() }); });
+        var tnext = $('#ap-todo-new'); if (tnext) tnext.focus();
+        return;
+      }
       if (f.dataset.form === 'th-mark-add') {
         var ta = $('#th-mark-new'), v = ta.value.trim(); if (!v) return;
         ta.value = ''; ta.blur();
@@ -5973,7 +6040,7 @@ td.c-break{display:none}
   var beeUp = false;
   var BEE_HTML = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
     '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>' +
-    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><strong class="bee-by">in the doors of NASA</strong>';
+    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><span class="bee-by">in the doors of NASA</span>';
   function hardDay(L, T) {
     if (L.today.some(function (x) { return x.kind === 'deadline' || (x.kind === 'ms' && x.m.date && x.m.date < T); })) return true;
     return L.week.some(function (x) { return x.kind === 'deadline' && diffDays(T, x.date) <= 3; });
