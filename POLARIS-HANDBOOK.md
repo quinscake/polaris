@@ -1,6 +1,6 @@
 # Polaris Handbook
 
-Checked on 28 Nov 2026, updated on 30 Nov 2026. This file is for the owner and for any AI helping later. It contains no personal data, so it can live in the public app repo (for example as `HANDBOOK.md`, `AGENTS.md` or `CLAUDE.md`).
+Checked on 28 Nov 2026, updated on 1 Dec 2026. This file is for the owner and for any AI helping later. It contains no personal data, so it can live in the public app repo (for example as `HANDBOOK.md`, `AGENTS.md` or `CLAUDE.md`).
 
 **Contents**
 
@@ -23,7 +23,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 **What it is**
 
-- Tabs: To-do (today's list), Timeline (projects as lines across a week), Compass (personal rules) and Research (stages, a notebook, reading cards with notes and sims). There is also a project window and a Library of tables.
+- Tabs: To-do (today's list), Timeline (projects as lines across a week), Compass (personal rules), Research (stages, a notebook, reading cards with notes and sims) and Apply (application documents, applications and recommenders). There is also a project window and a Library of tables.
 - It runs entirely in the browser. There is no server, no build step, no framework and no npm package. It installs as an app (a PWA) and works offline.
 - Data is saved in the browser on every change and synced to a private GitHub repo (`polaris-data`), using a token the owner pastes in. Uploaded files and sims live in that repo too.
 - There is one user, the owner. Nothing is shared and there are no accounts.
@@ -111,7 +111,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghGet`, `ghPut`, `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `ghPush`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
 | `= to-do =` | Today's lists, the bumblebee line and Compass | `todoLists`, `renderTodo`, `hardDay`, `BEE_HTML`, `renderCompass` |
-| `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Next time, Look back), the notebook, Markdown, marks, cards, sims | `normThesis`, `renderThesis`, `renderThHead`, `thNextHTML`, `lbToday`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
+| `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Next time, Look back), the notebook, Markdown, marks, cards, sims; also the Apply tab, which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `thNextHTML`, `lbToday`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
 | `run a sim's Python` | The Pyodide worker and sealed HTML pages | `pyWorker`, `thRunSim`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones) | `dragDown`, `applySort` |
 | `= Google Calendar` | One-way calendar sync | `gcalSync`, `gcalWanted`, `openGcal` |
@@ -157,7 +157,8 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `tasks[]` | Quick to-dos with no project, below |
 | `compass[]` | `{id, stage, title(120), text(1500), from(80)}`; stage is `always`, `choose`, `gap`, `build`, `share` or `feedback` |
 | `compassTests[]` | Idea checks: up to 15 strings, used by Topic candidates |
-| `thesis` | Everything in Research, below |
+| `thesis` | Everything in Research, below (Apply's notes live here too, as pages with `space: 'apply'`) |
+| `apply` | `{docs[], recs[]}`: Apply's documents `{id, name(80), url, status: draft \| review \| final}` and recommenders `{id, name(80), role(80), note(300), status: todo \| asked \| yes \| sent, asked}` (30 of each at most) |
 | `reviewWeek` | Monday of the last weekly review |
 | `dayOrder` | `{day, ids[]}`: today's manual order on To-do |
 | `gcal` | `{clientId, calendarId}`: Google Calendar setup, shared by all devices |
@@ -205,6 +206,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `kepler:v1:corrupt` | A saved copy that couldn't be read, kept untouched |
 | `polaris:backup` | The board from before the last merge or replacement (one copy) |
 | `polaris:th-page`, `polaris:th-src` | Last Research page; last chat source |
+| `polaris:ap-page` | Last page open in Apply |
 | `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>` or `m:<markId>`), whether it was put away, and the day each item last came back (kept 60 days) |
 | `polaris:gcal-token`, `polaris:gcal-rev` | Google sign-in for this device (about 1 hour); last revision sent to the calendar |
 
@@ -240,6 +242,13 @@ Line numbers drift as the file changes, so search for the section markers below 
 - **Stage tool pages**: Topic candidates (umbrellas, candidates and idea checks), Proposal sections and feedback, Reading cards, Method chain, Results log, Chapters and feedback, and Defense prep and questions.
 - **Reading cards** (literature stage): groups start folded and cards can be dragged between groups. Each card has a status (To read or Read), a one-line **Takeaway** (shown under the title while the card is closed), **+ File** (links and uploads to the private repo), **+ Note** (several notes, each with a main idea; drag to reorder; pin up to 2) and **+ Sim**.
 - **Sims**: a sim is a name plus a file. HTML sims open in a new tab inside a sealed frame. Python sims (`.py` plus data files) run in a Pyodide worker. The first run downloads about 12 MB, plus 10 to 15 MB more for numpy and matplotlib, and plots can be kept as files. The Sims library groups sims under their reading card.
+
+**Apply** (a quiet tab like Compass: no reminders or quick add)
+
+- It reuses the Research notebook: the same box (`#view-thesis`) shows the Apply "space" when the hash is `#apply`. `thSpace()` says which space is showing; `thCurrent()`, `thOpen()`, the list, the header and the page all follow it. Research never lists, searches or looks back at Apply notes, and Apply never shows research notes.
+- **Overview** page (`th:apply`): **Documents** (SOP, CV and so on), each with a status (Drafting → In review → Final, tap to move it along), a link to its Google Doc, and its notes. **Applications** are the projects in the Application area, so their deadlines still reach To-do and the Timeline; each shows its deadline and its tasks as a checklist you can tick. **+ Application** (and **+ New project** while on Apply) opens the usual project window with the area set and an optional starting checklist: Statement of purpose, CV, Letters of recommendation, Transcripts, Test scores, Application fee, Submit. **Recommenders**: name, role, a note, and a status (Not asked → Asked → Agreed → Letters in); asking records the date, and after 2 weeks without letters in it suggests a kind nudge.
+- **Notes**: the same editor as Research (highlights, Done, follow-ups, files, kept spacing), filed under a document or under Other notes. The page header picks the document. The Important pen is hidden here, and notes can't be parked or linked to the research project. Deleting a document keeps its notes (they move to Other notes) and never touches the Google Doc.
+- The header shows how many applications are in progress, the next deadline, and how many letters are still out.
 
 **Library**: tables of projects (including archived ones), all files and links, and updates. The updates table shows the latest 300 with a "Show all" button; search always looks through all of them.
 
@@ -401,6 +410,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, `#ms-step`, `#th-r-new` and card bars |
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
+| Apply tab (1 Dec) | `thSpace()`, `isApPage()`, `normApply()`, `apHomeHTML()`, `apHeadHTML()`, `renderApList()`, `apAct()`, `apDocEdit()`, `apRecEdit()`, `apMark()` for new pages, `opts.area` and `opts.starter` in `openProject()` |
 | Follow-ups and kept blank lines (30 Nov) | `block.at`, the `is-add` section in `thChatHTML()`, `thSplitFollowUps()` with `thSerialize()`, `mdToHtml(text, gaps)` and the `md-gap` lines, the empty-line rule in `htmlToMd()` |
 | Done mark in notes (30 Nov) | `done` in `TH_PENS` and `penLayer()`, `DONE_TICK`, the `is-first` check added in `thPaint()`, `mark.th-a-done` CSS |
 | Files on notes and chats (30 Nov) | `page.files`, `thPageFilesHTML()`, `thUploadPageFiles()`, `thOpenRepoFile()` (shared with cards), `#th-page[data-pg]` for drops, the paste listener in `initThesis()` |
