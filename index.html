@@ -1268,7 +1268,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 body.is-dragging-something,body.is-dragging-something *{cursor:grabbing !important;-webkit-user-select:none;user-select:none}
 body.is-dragging-something .tip{display:none !important}
 
-/* ---------- faded stars: done in the last 48 hours ---------- */
+/* ---------- faded stars: done in the last 3 hours ---------- */
 .task-stars{margin-top:8px;padding-top:6px;border-top:1px dashed var(--rule)}
 .task.is-star .tbox,.tbox.tstar{border-color:transparent;background:none;color:#59647f}
 .tbox.tstar svg{width:16px;height:16px;display:block}
@@ -1352,30 +1352,22 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .trk-bar{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font:500 11px var(--font-mono);color:var(--muted)}
 .trk-bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
 .trk-bar b{display:block;height:100%;border-radius:2px;background:var(--pc)}
-/* the To-do note: one floating note for anything that isn't research */
-.fnote-btn,.fnote{display:none}
-body[data-view="todo"] .wrap{padding-bottom:96px}   /* room for the Note button */
-body[data-view="todo"] .fnote-btn{display:inline-flex}
-body[data-view="todo"] .fnote:not([hidden]){display:flex}
-body[data-view="todo"] .fnote-btn[aria-expanded="true"]{display:none}
-.fnote-btn{position:fixed;right:max(22px, env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:35;align-items:center;gap:7px;padding:9px 15px 9px 12px;border:1px solid #3a3326;border-radius:999px;background:rgba(24,21,15,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8dcc0;font:500 13.5px var(--font-body);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
-.fnote-btn:hover{border-color:rgba(255,184,107,.5)}
-.fnote-btn svg{width:15px;height:15px;color:var(--warn)}
-.fnote-btn.has-text::after{content:"";width:6px;height:6px;margin-left:1px;border-radius:50%;background:var(--warn)}
-.fnote{position:fixed;right:max(22px, env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:36;flex-direction:column;width:min(380px, calc(100vw - 44px));height:min(460px, calc(100vh - 150px));border:1px solid #3a3326;border-radius:14px;background:#18150f;box-shadow:0 18px 48px rgba(0,0,0,.5)}
-.fnote-h{display:flex;align-items:center;gap:8px;padding:9px 8px 4px 15px}
-.fnote-h h2{margin:0;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--warn)}
-.fnote-x{margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
-.fnote-x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.fnote textarea{flex:1;min-height:0;margin:0;padding:6px 15px 15px;border:0;border-radius:0 0 14px 14px;background:none;resize:none;color:#efe6d2;font:14px/1.6 var(--font-body)}
-.fnote textarea:focus,.fnote textarea:focus-visible{outline:none}
-.fnote:focus-within{border-color:rgba(255,184,107,.55)}
-@media (max-width: 640px){
-  .fnote-btn{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));padding:9px 12px}
-  body[data-view="todo"] .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-  .fnote{left:8px;right:8px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom));height:min(52vh, 420px)}
-  .fnote textarea{font-size:16px}
-}
+/* the To-do note: a bar under the add bar that opens into the note (anything that isn't research) */
+.nbar{border:1px solid #3a3326;border-radius:12px;background:#17140f}
+.nbar.is-open,.nbar:focus-within{border-color:rgba(255,184,107,.5)}
+.nbar-h{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nbar-h:hover .nbar-p{color:#e8dcc0}
+.nbar-h > svg{flex:none;width:15px;height:15px;color:var(--warn)}
+.nbar-k{flex:none;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--warn)}
+.nbar-p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#cbbd9c}
+.nbar-p.is-empty{color:var(--muted)}
+.nbar-h .nbar-c{width:10px;height:10px;color:var(--muted);transition:transform .15s}
+.nbar.is-open .nbar-c{transform:rotate(90deg)}
+.nbar.is-open .nbar-p{visibility:hidden}
+.nbar-body{padding:0 14px 12px}
+.nbar textarea{display:block;width:100%;min-height:120px;max-height:60vh;margin:0;padding:2px 0 0;border:0;border-radius:0;background:none;resize:none;overflow-y:auto;color:#efe6d2;font:14px/1.6 var(--font-body)}
+.nbar textarea:focus,.nbar textarea:focus-visible{outline:none;box-shadow:none}
+@media (max-width: 640px){ .nbar textarea{font-size:16px} }
 /* Apply: references for a document */
 .ap-refs{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed var(--rule)}
 .ap-refs-h{font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -1690,6 +1682,10 @@ td.c-break{display:none}
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
+      <section class="nbar" id="nbar" aria-label="Note">
+        <button type="button" class="nbar-h" id="nbar-h" aria-expanded="false" aria-controls="nbar-body" title="Your note for anything that isn’t research"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg><span class="nbar-k">Note</span><span class="nbar-p is-empty" id="nbar-p">General notes, errands, anything that isn’t research</span><svg class="nbar-c" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l3.5 3L3 8"/></svg></button>
+        <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="General notes, errands, anything that isn’t research."></textarea></div>
+      </section>
       <div id="todo-body"></div>
     </section>
 
@@ -1749,9 +1745,6 @@ td.c-break{display:none}
     </section>
   </main>
   <p class="bee" id="bee"></p>
-  <button type="button" class="fnote-btn" id="fnote-btn" aria-expanded="false" aria-controls="fnote" title="Your To-do note: anything that isn’t research"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg><span>Note</span></button>
-  <section class="fnote" id="fnote" hidden aria-labelledby="fnote-h"><div class="fnote-h"><h2 id="fnote-h">Note</h2><button type="button" class="fnote-x" id="fnote-x" aria-label="Close the note" title="Close">×</button></div>
-    <label class="sr-only" for="fnote-text">Your To-do note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="General notes, errands, anything that isn’t research."></textarea></section>
 </div>
 
 <div class="hub" id="hub" hidden></div>
@@ -3387,10 +3380,13 @@ td.c-break{display:none}
   // that are due, overdue, or pulled in with the sun button. Unfinished items stay until done.
   var SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1"/></svg>';
   var todoShowDone = false, justStarred = null;
-  var STAR_HOURS = 48;   // a finished task stays as a faded star this long, then leaves the list
+  var STAR_HOURS = 3;   // a finished task stays as a faded star this long, then leaves the list
   function recentDone(at) { return !!at && Date.now() - at < STAR_HOURS * 3600000; }
   function agoText(at) { var mn = Math.round((Date.now() - at) / 60000); return mn < 1 ? 'just now' : mn < 60 ? mn + ' min ago' : mn < 1440 ? Math.round(mn / 60) + ' h ago' : 'yesterday'; }
-  function fadeNote(at) { var h = Math.max(1, Math.ceil((STAR_HOURS * 3600000 - (Date.now() - at)) / 3600000)); return 'done ' + agoText(at) + ' · fades in ' + h + ' h'; }
+  function fadeNote(at) {
+    var left = STAR_HOURS * 3600000 - (Date.now() - at), mins = Math.max(1, Math.ceil(left / 60000));
+    return 'done ' + agoText(at) + ' · fades in ' + (mins < 60 ? mins + ' min' : Math.ceil(mins / 60) + ' h');
+  }
   function starPop(id) { justStarred = id; setTimeout(function () { justStarred = null; }, 1000); }
   function isoOf(ms) { var d = new Date(ms || Date.now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
@@ -4045,6 +4041,7 @@ td.c-break{display:none}
   function thOpen(id, reading) {
     var ap = id === 'th:apply' || isApPage(getThPage(id));
     if (ap) ui.apPage = id; else ui.thPage = id;
+    if (ap && id !== 'th:apply') apSetOpen(getThPage(id).doc || '');   // its group opens
     if (reading !== undefined) ui.thReading = reading;
     if (reading === true && isPhone()) layerOpen('th');
     try { localStorage.setItem(ap ? AP_PAGE_KEY : TH_PAGE_KEY, id); } catch (e) {}
@@ -4164,18 +4161,35 @@ td.c-break{display:none}
     return '<div class="th-head-top"><div class="th-head-main"><h2 class="th-title">Applications</h2>' +
       '<p class="ap-head-sub">' + (bits.length ? bits.join(' · ') : 'Your documents, where each application stands, and who’s writing for you.') + '</p></div></div>';
   }
+  var AP_OPEN_KEY = 'polaris:ap-open';
+  function apOpenGroup(groups, cur) {
+    var has = function (id) { return id != null && groups.some(function (g) { return g.id === id; }); };
+    if (ui.apOpen === undefined) { try { ui.apOpen = localStorage.getItem(AP_OPEN_KEY); } catch (e) { ui.apOpen = null; } }
+    if (has(ui.apOpen)) return ui.apOpen;
+    var cp = getThPage(cur);
+    return isApPage(cp) && has(cp.doc || '') ? cp.doc || '' : groups.length ? groups[0].id : null;
+  }
+  function apSetOpen(id) { ui.apOpen = id; try { localStorage.setItem(AP_OPEN_KEY, id); } catch (e) {} }
   function renderApList() {
     var q = (ui.thQuery || '').trim().toLowerCase(), cur = thCurrent(), shown = 0;
     var pages = state.thesis.pages.filter(isApPage).sort(function (a, b) { return b.updated - a.updated; });
     var h = '<div class="th-pins"><button type="button" class="th-item th-pin' + (cur === 'th:apply' ? ' is-on' : '') + '" data-act="th-open" data-id="th:apply">' + AP_ICO + '<span class="th-iname">Overview</span></button></div>';
-    state.apply.docs.map(function (d) { return { id: d.id, name: d.name }; }).concat([{ id: '', name: 'Other notes' }]).forEach(function (g) {
-      var list = pages.filter(function (pg) { return (pg.doc || '') === g.id; }).map(function (pg) {
+    var groups = state.apply.docs.map(function (d) { return { id: d.id, name: d.name }; }).concat([{ id: '', name: 'Other notes' }]).map(function (g) {
+      g.list = pages.filter(function (pg) { return (pg.doc || '') === g.id; }).map(function (pg) {
         var sn = q ? (pg.title.toLowerCase().indexOf(q) >= 0 ? ' ' : thSnippet(pg, q)) : ' ';
         return sn ? { pg: pg, sn: sn.trim() } : null;
       }).filter(Boolean);
-      if (!list.length) return;
+      return g;
+    }).filter(function (g) { return g.list.length; });
+    // one group open at a time: the one you used last (kept between visits), else the open note's, else the first
+    var open = apOpenGroup(groups, cur);
+    groups.forEach(function (g) {
+      var list = g.list, isOpen = !!q || g.id === open;
       shown += list.length;
-      h += '<div class="th-sec"><p class="th-sec-h"><span>' + esc(g.name) + '</span><span class="th-sec-c">' + list.length + '</span></p>' + list.map(function (x) {
+      h += '<div class="th-sec' + (isOpen ? '' : ' is-folded') + '"><button type="button" class="th-sec-h" data-act="ap-sec" data-sec="' + esc(g.id) + '" aria-expanded="' + isOpen + '">' +
+        '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>' + esc(g.name) + '</span><span class="th-sec-c">' + list.length + '</span></button>';
+      if (!isOpen) { h += '</div>'; return; }
+      h += list.map(function (x) {
         return '<button type="button" class="th-item' + (cur === x.pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(x.pg.id) + '"><span class="th-iname">' + esc(x.pg.title) + '</span>' +
           '<span class="th-isub">' + (x.sn ? x.sn : thSourceName(x.pg) + ' · ' + fmtShort(isoOf(x.pg.updated))) + '</span></button>';
       }).join('') + '</div>';
@@ -4284,6 +4298,7 @@ td.c-break{display:none}
   function apAct(a, b, T) {
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
+    if (a === 'ap-sec') { apSetOpen(b.dataset.sec || ''); renderThList(); return; }   // opening one folds the others
     if (a === 'ap-doc-notes') { var N = apNotes(id); if (N.length) thOpen(N[0].id, true); return; }
     if (a === 'ap-ref-open') { var od = apDoc(id), orf = od && (od.refs || [])[Number(b.dataset.ri)]; if (orf && orf.f) thOpenRepoFile(orf, b, 'ap:' + id); return; }
     if (mode === 'readonly') return;
@@ -4373,35 +4388,47 @@ td.c-break{display:none}
     });
   }
   // ================================================================ the To-do note
-  // One floating note on To-do for general things, so the research notebook stays research. Saved with the board.
+  // A bar under To-do's add bar: it shows the note's first line and opens into the note. For anything that isn't
+  // research. Saved with the board. Folded at start unless you left it open last time.
   var FNOTE_KEY = 'polaris:fnote-open', fnTimer = 0;
+  function nbarGrow() {
+    var t = $('#fnote-text'), bd = $('#nbar-body'); if (!t || !bd || bd.hidden) return;
+    t.style.height = 'auto'; t.style.height = Math.max(120, Math.min(t.scrollHeight + 2, Math.round(window.innerHeight * 0.6))) + 'px';
+  }
   function fnoteOpen(on, focus) {
-    var p = $('#fnote'), b = $('#fnote-btn'); if (!p || !b) return;
-    p.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    var bar = $('#nbar'), h = $('#nbar-h'), bd = $('#nbar-body'); if (!bar) return;
+    bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
     try { localStorage.setItem(FNOTE_KEY, on ? '1' : ''); } catch (e) {}
-    if (on) { fnoteSync(); if (focus) { var t = $('#fnote-text'); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} } }
+    fnoteSync();
+    if (on) { nbarGrow(); if (focus) { var t = $('#fnote-text'); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} } }
   }
   function fnoteSync() {   // keep it in step with the saved note, unless you're typing in it
-    var t = $('#fnote-text'), b = $('#fnote-btn'); if (!t) return;
-    if (document.activeElement !== t && t.value !== (state.note || '')) t.value = state.note || '';
+    var t = $('#fnote-text'), p = $('#nbar-p'); if (!t) return;
+    if (document.activeElement !== t && t.value !== (state.note || '')) { t.value = state.note || ''; nbarGrow(); }
     t.readOnly = mode === 'readonly';
-    if (b) b.classList.toggle('has-text', !!(state.note || '').trim());
+    if (p) {
+      var first = (state.note || '').split('\n').map(function (l) { return l.replace(/^\s*(#+|[-*•]|\d+[.)])\s+/, '').trim(); }).filter(Boolean)[0] || '';
+      p.textContent = first || 'General notes, errands, anything that isn’t research'; p.classList.toggle('is-empty', !first);
+    }
   }
   function fnoteFlush() { if (fnTimer) { clearTimeout(fnTimer); fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); } }
   function initFnote() {
     var t = $('#fnote-text');
-    $('#fnote-btn').addEventListener('click', function () { fnoteOpen(true, true); });
-    $('#fnote-x').addEventListener('click', function () { fnoteFlush(); fnoteOpen(false); $('#fnote-btn').focus(); });
-    $('#fnote').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fnoteFlush(); fnoteOpen(false); $('#fnote-btn').focus(); } });
+    $('#nbar-h').addEventListener('click', function () { var on = $('#nbar-body').hidden; if (!on) fnoteFlush(); fnoteOpen(on, on); });
+    $('#nbar').addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || $('#nbar-body').hidden) return;
+      e.preventDefault(); e.stopPropagation(); fnoteFlush(); fnoteOpen(false); $('#nbar-h').focus();
+    });
     t.addEventListener('input', function () {
       if (mode === 'readonly') return;
       state.note = t.value.slice(0, NOTE_MAX);
-      $('#fnote-btn').classList.toggle('has-text', !!state.note.trim());
+      nbarGrow();
       clearTimeout(fnTimer); fnTimer = setTimeout(function () { fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); }, 500);
     });
-    t.addEventListener('blur', fnoteFlush);
+    t.addEventListener('blur', function () { fnoteFlush(); fnoteSync(); });
+    window.addEventListener('resize', nbarGrow);
     var on = false; try { on = localStorage.getItem(FNOTE_KEY) === '1'; } catch (e) {}
-    fnoteSync(); if (on) fnoteOpen(true, false);
+    fnoteOpen(on, false);
   }
   // a research page that's really a general note: its text goes to the end of the To-do note, then the page goes
   function thMoveToNote(pid) {
@@ -6149,7 +6176,7 @@ td.c-break{display:none}
     var todaySec = '<section class="hsec" aria-labelledby="td-h-today"><div class="hsec-h"><h3 id="td-h-today">Today</h3><span class="hsec-date">' + fmtLong(T) + '</span><span class="count">' + (openN || '') + '</span></div>' +
       (L.today.length ? '<ul class="task-list" data-sort-list="today">' + L.today.map(function (x) { return todayRow(x).replace('<li ', '<li' + sortAttr(todayKey(x)) + ' '); }).join('') + '</ul>'
         : '<p class="todo-empty">' + (L.done.length ? 'All done for today.' : 'Nothing for today.') + '</p>') +
-      (L.done.length ? '<ul class="task-list task-stars" aria-label="Done in the last 48 hours">' + L.done.map(doneRow).join('') + '</ul>' : '') +
+      (L.done.length ? '<ul class="task-list task-stars" aria-label="Done in the last 3 hours">' + L.done.map(doneRow).join('') + '</ul>' : '') +
       '</section>';
     var weekSec = '<section class="hsec" aria-labelledby="td-h-week"><div class="hsec-h"><h3 id="td-h-week">This week</h3><span class="count">' + (L.week.length || '') + '</span></div>' +
       (L.week.length ? '<ul class="task-list">' + L.week.map(weekRow).join('') + '</ul>' : '<p class="todo-empty">Nothing due in the next 7 days.</p>') + '</section>';
@@ -7258,7 +7285,7 @@ td.c-break{display:none}
 
   /* ================= project window ================= */
   // Everything about one project on one screen: where it stands, what to do next, its files, what happened, and notes.
-  var hubFocusBack = null, hubNotesBase = '', hubDownOnBackdrop = false;
+  var hubFocusBack = null, hubNotesBase = '';
 
   function hubHTML(p, T) {
     var ro = mode === 'readonly';
@@ -7945,9 +7972,8 @@ td.c-break{display:none}
 
     // project window
     var hub = $('#hub');
-    hub.addEventListener('mousedown', function (e) { hubDownOnBackdrop = e.target === hub; });
     hub.addEventListener('click', function (e) {
-      if (e.target === hub) { if (hubDownOnBackdrop) closeHub(); return; }
+      if (e.target === hub) return;   // clicking the dimmed background never closes the project window
       var b = e.target.closest('[data-act]'); if (!b) return;
       var pid = ui.hub, p = getProject(pid); if (!p) return;
       var a = b.dataset.act;
@@ -8046,7 +8072,7 @@ td.c-break{display:none}
     // modal
     var modal = $('#modal');
     modal.addEventListener('click', function (e) {
-      if (e.target === modal || e.target.closest('[data-close]')) { closeModal(); return; }
+      if (e.target.closest('[data-close]')) { closeModal(); return; }   // × or Cancel; clicking the dimmed background does nothing
       if (modalCtx && modalCtx.onClick) modalCtx.onClick(e);
     });
     modal.addEventListener('submit', function (e) { e.preventDefault(); if (modalCtx && modalCtx.onSubmit) modalCtx.onSubmit(e); });
@@ -8063,9 +8089,11 @@ td.c-break{display:none}
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !$('#modal').hidden) { closeModal(); return; }
       if (e.key === 'Escape' && ui.hub) { closeHub(); return; }
-      var tag = (document.activeElement && document.activeElement.tagName) || '';
-      if (e.key === '/' && $('#modal').hidden && !ui.hub && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && mode !== 'readonly') {
-        e.preventDefault(); (currentView() === 'todo' ? $('#td-text') : $('#qa-text')).focus();
+      // "/" jumps to the add bar, but only when you aren't writing anywhere (a note, a card, a field)
+      var ae = document.activeElement, tag = (ae && ae.tagName) || '', cv = currentView();
+      var go = cv === 'todo' ? $('#td-text') : cv === 'timeline' ? $('#qa-text') : null;
+      if (e.key === '/' && go && !e.ctrlKey && !e.metaKey && !e.altKey && $('#modal').hidden && !ui.hub && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !(ae && ae.isContentEditable) && mode !== 'readonly') {
+        e.preventDefault(); go.focus();
       }
     });
     $('#qa-text').addEventListener('blur', function () { if (dirty) scheduleSave(); });
