@@ -23,7 +23,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 **What it is**
 
-- Tabs: To-do (today's list, projects at a glance, and a Note bar for general things), Compass (personal rules and the Journal), Research (stages, a notebook, reading cards with notes and sims) and Apply (application documents, applications and recommenders). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. There is also a project window and a Library of tables.
+- Tabs: To-do (today's list, projects at a glance, and a Note bar for general things), Compass (personal rules, with a button to the Journal), Research (stages, a notebook, reading cards with notes and sims) and Launchpad (application documents, applications and recommenders; it was called Apply, and inside the code it's still `apply`). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. There is also a project window and a Library of tables.
 - It runs entirely in the browser. There is no server, no build step, no framework and no npm package. It installs as an app (a PWA) and works offline.
 - Data is saved in the browser on every change and synced to a private GitHub repo (`polaris-data`), using a token the owner pastes in. Uploaded files and sims live in that repo too.
 - There is one user, the owner. Nothing is shared and there are no accounts.
@@ -111,7 +111,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghGet`, `ghPut`, `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `ghPush`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
 | `= to-do =` | Today's lists, Projects at a glance, the bumblebee line and Compass with its Journal (the To-do note lives next to the Research header code) | `todoLists`, `renderTodo`, `hardDay`, `BEE_HTML`, `renderCompass`, `cpJournalHTML`, `renderCpJournal` |
-| `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Look back), the notebook, Markdown, marks, cards, sims; also the Apply tab, which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `lbToday`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
+| `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Look back), the notebook, Markdown, marks, cards, sims; also the Launchpad tab (`apply` in the code), which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `lbToday`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
 | `run a sim's Python` | The Pyodide worker and sealed HTML pages | `pyWorker`, `thRunSim`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones) | `dragDown`, `applySort` |
 | `= Google Calendar` | One-way calendar sync | `gcalSync`, `gcalWanted`, `openGcal` |
@@ -157,9 +157,9 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `tasks[]` | Quick to-dos with no project, below |
 | `compass[]` | `{id, stage, title(120), text(1500), from(80)}`; stage is `always`, `choose`, `gap`, `build`, `share` or `feedback` |
 | `compassTests[]` | Idea checks: up to 15 strings, used by Topic candidates |
-| `thesis` | Everything in Research, below (Apply's notes live here too, as pages with `space: 'apply'`) |
+| `thesis` | Everything in Research, below (Launchpad's notes live here too, as pages with `space: 'apply'`) |
 | `note` | The To-do note, plain text (20000) |
-| `apply` | `{docs[], recs[]}`: Apply's documents `{id, name(80), url, status: draft \| review \| final, refs[]}` (each reference `{id, title(120), u}` for a link or `{id, title, f, n, s, t, sha}` for a file; 20 at most) and recommenders `{id, name(80), role(80), note(300), status: todo \| asked \| yes \| sent, asked}` (30 of each at most) |
+| `apply` | `{docs[], recs[]}`: Launchpad's documents `{id, name(80), url, status: draft \| review \| final, refs[]}` (each reference `{id, title(120), u}` for a link or `{id, title, f, n, s, t, sha}` for a file; 20 at most) and recommenders `{id, name(80), role(80), note(300), status: todo \| asked \| yes \| sent, asked}` (30 of each at most) |
 | `reviewWeek` | Monday of the last weekly review |
 | `dayOrder` | `{day, ids[]}`: today's manual order on To-do |
 | `gcal` | `{clientId, calendarId}`: Google Calendar setup, shared by all devices |
@@ -207,7 +207,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `kepler:v1:corrupt` | A saved copy that couldn't be read, kept untouched |
 | `polaris:backup` | The board from before the last merge or replacement (one copy) |
 | `polaris:th-page`, `polaris:th-src` | Last Research page; last chat source |
-| `polaris:ap-page` | Last page open in Apply |
+| `polaris:ap-page` | Last page open in Launchpad |
 | `polaris:fnote-open` | Whether the To-do note was left open |
 | `polaris:jdraft` | A Journal entry you started but haven't added yet (cleared when you add it) |
 | `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>` or `m:<markId>`), whether it was put away, and the day each item last came back (kept 60 days) |
@@ -225,7 +225,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **Projects** (bottom of To-do's side column): every project To-do covers (not research, not parked), soonest deadline first, with days left (orange when within a week or behind pace) and a progress bar of tasks done. Tap one for its project window. **Week view** opens the old Timeline, which is no longer in the tab bar.
 
-**The To-do note**: a **Note** bar right under To-do's add bar, for anything that isn't research: errands, ideas, general to-dos. Folded, it shows the note's first line; tap it to open the note in place (it grows as you write, up to about two thirds of the screen). It's plain text, saved as you type and synced like everything else. It starts folded unless you left it open last time; tap the bar again or press Esc to fold it. A research page that's really a general note can go there with **⋯ → Move to To-do note** (not offered for card notes, Apply notes or pages with files): its text is added to the end of the note and the page leaves the notebook.
+**The To-do note**: a **Note** bar right under To-do's add bar, for anything that isn't research: errands, ideas, general to-dos. Folded, it shows the note's first line; tap it to open the note in place (it grows as you write, up to about two thirds of the screen). It's plain text, saved as you type and synced like everything else. It starts folded unless you left it open last time; tap the bar again or press Esc to fold it. A research page that's really a general note can go there with **⋯ → Move to To-do note** (not offered for card notes, Launchpad notes or pages with files): its text is added to the end of the note and the page leaves the notebook.
 
 **Paste a list**: paste two or more lines (up to 40) into the To-do add bar and each line becomes its own task, with its date read the same way as typing. Bullets, checkboxes and numbering are dropped. It also works in the project window's task bar (dates read too), a task's steps box, the research task bar and the reading-card bar (titles only there, as when typing). One line pastes as usual.
 
@@ -235,9 +235,9 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **Project window**: tasks with a status pill, steps inside tasks (drag to reorder), Activity (log what you did, optionally about one task), Files & links, and Archive (finished tasks). Application projects can show an exact rule per task. Application and class projects can show points per task and a scoring bar.
 
-**Compass**: "Always" rules as big cards, then the **Journal**, then the stages in order. Tap a card to edit it.
+**Compass**: "Always" rules as big cards, then the stages in order. Tap a card to edit it. The **Journal** button (top right, with the number of entries) opens the Journal.
 
-- **Journal**: a box to write what you did (Ctrl/Cmd+Enter or **Add entry**; pick another date to backdate). Entries are newest first, grouped by day; the latest 3 show and **Show older** lists the rest. Each has Edit and Delete (Delete asks first). A "# Title" first line names an entry; Markdown, math and formatted pastes work as in notes; long entries are trimmed with **Show all**. What you're writing is kept if you leave or reload before adding it, and the Journal never redraws while you're in one of its boxes (it catches up when you leave).
+- **Journal**: its own page in place of the rules (not a pop-up); **← Compass** goes back. It stays open while you visit other tabs and starts closed after a reload. A box to write what you did (Ctrl/Cmd+Enter or **Add entry**; pick another date to backdate). Entries are newest first, grouped by day; the latest 20 show and **Show older** lists the rest. Each has Edit and Delete (Delete asks first). A "# Title" first line names an entry; Markdown, math and formatted pastes work as in notes; long entries are trimmed with **Show all**. What you're writing is kept if you leave or reload before adding it, and the Journal never redraws while you're in one of its boxes (it catches up when you leave).
 
 **Research**
 
@@ -252,13 +252,13 @@ Line numbers drift as the file changes, so search for the section markers below 
 - **Reading cards** (literature stage): groups start folded and cards can be dragged between groups. Each card has a status (To read or Read), a one-line **Takeaway** (shown under the title while the card is closed), **+ File** (links and uploads to the private repo), **+ Note** (several notes, each with a main idea; drag to reorder; pin up to 2) and **+ Sim**.
 - **Sims**: a sim is a name plus a file. HTML sims open in a new tab inside a sealed frame. Python sims (`.py` plus data files) run in a Pyodide worker. The first run downloads about 12 MB, plus 10 to 15 MB more for numpy and matplotlib, and plots can be kept as files. The Sims library groups sims under their reading card.
 
-**Apply** (a quiet tab like Compass: no reminders or quick add)
+**Launchpad** (a quiet tab like Compass: no reminders or quick add; the hash is still `#apply`)
 
-- It reuses the Research notebook: the same box (`#view-thesis`) shows the Apply "space" when the hash is `#apply`. `thSpace()` says which space is showing; `thCurrent()`, `thOpen()`, the list, the header and the page all follow it. Research never lists, searches or looks back at Apply notes, and Apply never shows research notes.
-- **Overview** page (`th:apply`): **Documents** (SOP, CV and so on), each with a status (Drafting → In review → Final, tap to move it along), a link to its Google Doc, and its notes. **Applications** are the projects in the Application area, so their deadlines still reach To-do and the Timeline; each shows its deadline and its tasks as a checklist you can tick. **+ Application** (and **+ New project** while on Apply) opens the usual project window with the area set and an optional starting checklist: Statement of purpose, CV, Letters of recommendation, Transcripts, Test scores, Application fee, Submit. **Recommenders**: name, role, a note, and a status (Not asked → Asked → Agreed → Letters in); asking records the date, and after 2 weeks without letters in it suggests a kind nudge.
-- **References** on each document: the samples and templates you're basing it on, as links or files (**+ Reference**). Files go to the data repo like a card's. Removing one, or deleting the document, removes its files from the repo too.
+- It reuses the Research notebook: the same box (`#view-thesis`) shows the Launchpad "space" (`apply`) when the hash is `#apply`. `thSpace()` says which space is showing; `thCurrent()`, `thOpen()`, the list, the header and the page all follow it. Research never lists, searches or looks back at Launchpad notes, and Launchpad never shows research notes.
+- **Overview** page (`th:apply`): **Documents** (SOP, CV and so on), each with a status (Drafting → In review → Final, tap to move it along), a link to its Google Doc, and its notes. **Applications** are the projects in the Application area, so their deadlines still reach To-do and the week view; each shows its deadline and its tasks as a checklist you can tick. **+ Application** (and **+ New project** while on Launchpad) opens the usual project window with the area set and an optional starting checklist: Statement of purpose, CV, Letters of recommendation, Transcripts, Test scores, Application fee, Submit. **Recommenders**: name, role, a note, and a status (Not asked → Asked → Agreed → Letters in); asking records the date, and after 2 weeks without letters in it suggests a kind nudge.
+- **References** on each document: the samples and templates you're basing it on, as links or files (**+ Reference**). They fold into one **References** line with the count, so the card stays small; tap it to open or fold the list. An upload in progress shows on that line. Files go to the data repo like a card's. Removing one, or deleting the document, removes its files from the repo too.
 - **Notes**: the same editor as Research (highlights, Done, follow-ups, files, kept spacing), filed under a document or under Other notes. In the left list every group starts folded; tap one to open or fold it (any number can be open, and all can be closed). Opening a note leaves the groups as they are; searching shows every match. The page header picks the document. The Important pen is hidden here, and notes can't be parked or linked to the research project. Deleting a document keeps its notes (they move to Other notes) and never touches the Google Doc.
-- The header shows how many applications are in progress, the next deadline, and how many letters are still out.
+- The header is just the title, and the sections have no explanations under them (empty ones show only their heading and + button).
 
 **Library**: tables of projects (including archived ones), all files and links, and updates. The updates table shows the latest 300 with a "Show all" button; search always looks through all of them.
 
@@ -422,10 +422,11 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, `#ms-step`, `#th-r-new` and card bars |
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
-| Journal moved to Compass, no starting texts, all note groups folded (1 Dec, last) | `cpJournalHTML()`, `renderCpJournal()` (skips redraws while you're in a Journal box), `cpJDraft()`, `CP_J_SHOW`, the handlers in `initCompass()`; `ui.thSecs` and `ui.apSecs` (in memory, so every visit starts folded) |
+| Journal moved to Compass, all note groups folded (1 Dec) | `cpJournalHTML()`, `renderCpJournal()` (skips redraws while you're in a Journal box), `cpJDraft()`, `CP_J_SHOW`, `ui.cpJOpen` and the `#cp-bar` button, the handlers in `initCompass()`; `ui.thSecs` and `ui.apSecs` (in memory, so every visit starts folded) |
+| Short, quiet starting texts; Apply renamed Launchpad; references folded (1 Dec, last) | placeholders in the markup, shorter `TH_CANVAS` hints and card field hints, `input::placeholder` colour `#4c546b`; the tab label and `apHeadHTML()`; `ui.apRefs` and `ap-refs` in `apAct()`, also in `thPageKey()` |
 | Note bar, 3-hour fade (1 Dec, later) | the `#nbar` bar with `fnoteOpen()`, `fnoteSync()`, `nbarGrow()`; `STAR_HOURS = 3` and `fadeNote()` |
-| Projects at a glance, To-do note, Apply references (1 Dec) | `trackHTML()`, `initFnote()`, `fnoteSync()`, `fnoteFlush()`, `thMoveToNote()`, `apRefsHTML()`, `apRefNew()`, `apRefUpload()`; also `thQuietFlush()` so typing in progress is saved when the page closes |
-| Apply tab (1 Dec) | `thSpace()`, `isApPage()`, `normApply()`, `apHomeHTML()`, `apHeadHTML()`, `renderApList()`, `apAct()`, `apDocEdit()`, `apRecEdit()`, `apMark()` for new pages, `opts.area` and `opts.starter` in `openProject()` |
+| Projects at a glance, To-do note, Launchpad references (1 Dec) | `trackHTML()`, `initFnote()`, `fnoteSync()`, `fnoteFlush()`, `thMoveToNote()`, `apRefsHTML()`, `apRefNew()`, `apRefUpload()`; also `thQuietFlush()` so typing in progress is saved when the page closes |
+| Launchpad tab, first called Apply (1 Dec) | `thSpace()`, `isApPage()`, `normApply()`, `apHomeHTML()`, `apHeadHTML()`, `renderApList()`, `apAct()`, `apDocEdit()`, `apRecEdit()`, `apMark()` for new pages, `opts.area` and `opts.starter` in `openProject()` |
 | Follow-ups and kept blank lines (30 Nov) | `block.at`, the `is-add` section in `thChatHTML()`, `thSplitFollowUps()` with `thSerialize()`, `mdToHtml(text, gaps)` and the `md-gap` lines, the empty-line rule in `htmlToMd()` |
 | Done mark in notes (30 Nov) | `done` in `TH_PENS` and `penLayer()`, `DONE_TICK`, the `is-first` check added in `thPaint()`, `mark.th-a-done` CSS |
 | Files on notes and chats (30 Nov) | `page.files`, `thPageFilesHTML()`, `thUploadPageFiles()`, `thOpenRepoFile()` (shared with cards), `#th-page[data-pg]` for drops, the paste listener in `initThesis()` |

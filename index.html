@@ -118,7 +118,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 input[type="text"],input[type="date"],input[type="time"],input[type="search"],input[type="number"],input[type="url"],input[type="email"],input[type="password"],input:not([type]),select,textarea{
   width:100%;min-width:0;max-width:100%;padding:8px 11px;border:1px solid var(--rule);border-radius:8px;background:var(--panel-2);color:var(--ink);
 }
-input::placeholder,textarea::placeholder{color:#5f6780}
+input::placeholder,textarea::placeholder{color:#4c546b}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 textarea{resize:vertical;min-height:64px;line-height:1.45}
 input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;min-height:38px}
@@ -573,6 +573,10 @@ body[data-view="compass"] #quick-add,body[data-view="compass"] #reminders{displa
 .cp-always-h h3{display:flex;align-items:center;gap:8px;margin:0;font:600 11.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .cp-always-h h3 .star{width:13px;height:13px}
 .cp-journal{margin:0 0 26px}
+.cp-bar{display:flex;align-items:center;min-height:30px;margin:0 0 -12px}
+.cp-j-btn{margin-left:auto}
+.cp-j-back{font-size:13px;padding:0}
+.th-hot-n{margin-left:7px;font:700 10.5px var(--font-mono);background:rgba(27,20,7,.16);border-radius:999px;padding:1px 6px}
 .cp-j-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .cp-j-h h3{display:flex;align-items:center;gap:8px;margin:0;font:600 11.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--warn)}
 .cp-j-h h3 .ico{width:13px;height:13px}
@@ -1179,7 +1183,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-cv label{display:flex;align-items:center;gap:8px;font:600 13px var(--font-body);color:var(--ink)}
 .th-cvn{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 10.5px var(--font-mono);color:var(--warn);border:1px solid rgba(255,184,107,.45)}
 .th-cv textarea{background:transparent;border:0;padding:0;resize:none;min-height:48px;font-size:14.5px;line-height:1.55;color:var(--ink);box-shadow:none;outline:none}
-.th-cv textarea::placeholder{color:#59617a}
+.th-cv textarea::placeholder{color:#4a5268}
 
 /* the paste window */
 .thp-text{font:12.5px/1.5 var(--font-mono);min-height:240px;resize:vertical}
@@ -1352,6 +1356,7 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .nbar-h > svg{flex:none;width:15px;height:15px;color:var(--warn)}
 .nbar-k{flex:none;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--warn)}
 .nbar-p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#cbbd9c}
+.nbar-p.is-empty,.nbar-h:hover .nbar-p.is-empty{color:#6a6150}
 .nbar-h .nbar-c{width:10px;height:10px;color:var(--muted);transition:transform .15s}
 .nbar.is-open .nbar-c{transform:rotate(90deg)}
 .nbar.is-open .nbar-p{visibility:hidden}
@@ -1361,20 +1366,23 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 @media (max-width: 640px){ .nbar textarea{font-size:16px} }
 /* Apply: references for a document */
 .ap-refs{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed var(--rule)}
-.ap-refs-h{font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ap-refs:empty{display:none}
+.ap-refs-h{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 0;border:0;background:none;cursor:pointer;font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ap-refs-h:hover{color:var(--ink)}
+.ap-refs-h .th-chev{flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform:none}
+.ap-refs.is-open .ap-refs-h .th-chev{transform:rotate(90deg)}
+.ap-refs-n{font-weight:500;letter-spacing:0;color:#7d87a3}
+.ap-refs-up{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.ap-refs-up svg{flex:none;width:13px;height:13px}
 .ap-refs .th-links{margin:0}
 .ap-refs .th-links a span,.ap-refs .th-links li > span span,.ap-refs .th-file span{max-width:170px}
 .ap-refs .th-file-err{margin:0;font-size:12.5px}
 @media (hover: hover){.ap-refs .th-link-x{opacity:0;transition:opacity .12s}.ap-refs li:hover .th-link-x,.ap-refs li:focus-within .th-link-x{opacity:1}}
 /* Apply: documents, applications, recommenders */
-.ap-head-sub{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
-.ap-head-sub b{color:var(--ink);font-weight:500}
-.ap-head-sub .is-soon{color:var(--warn)}
 .ap-sec{margin:0 0 28px}
 .ap-sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
 .ap-sec-h h3{margin:0;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .ap-sec-h .link-btn{margin-left:auto}
-.ap-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
 .ap-picks{display:flex;flex-wrap:wrap;gap:6px}
 .ap-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .ap-doc{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:rgba(255,255,255,.02)}
@@ -1620,7 +1628,7 @@ td.c-break{display:none}
       <a class="view-tab" href="#todo" data-view="todo">To-do<span class="tab-n" id="todo-n" hidden></span></a>
       <a class="view-tab is-hot" href="#compass" data-view="compass">Compass</a>
       <a class="view-tab is-hot" href="#research" data-view="thesis">Research</a>
-      <a class="view-tab" href="#apply" data-view="apply">Apply</a>
+      <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
     </nav>
     <div class="top-actions">
       <span class="save-status" id="save-status" role="status"></span>
@@ -1668,14 +1676,14 @@ td.c-break{display:none}
       <form class="todo-add edit-only" id="todo-add" autocomplete="off">
         <label for="td-text" class="sr-only">New task</label>
         <div class="when-chip" id="td-when" hidden></div>
-        <input type="text" id="td-text" maxlength="2100">
+        <input type="text" id="td-text" maxlength="2100" placeholder="Add a task">
         <label for="td-project" class="sr-only">Project</label>
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
       <section class="nbar" id="nbar" aria-label="Note">
         <button type="button" class="nbar-h" id="nbar-h" aria-expanded="false" aria-controls="nbar-body" title="Your note for anything that isn’t research"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg><span class="nbar-k">Note</span><span class="nbar-p" id="nbar-p"></span><svg class="nbar-c" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l3.5 3L3 8"/></svg></button>
-        <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000"></textarea></div>
+        <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
       <div id="todo-body"></div>
     </section>
@@ -3433,10 +3441,15 @@ td.c-break{display:none}
   // today's rule: the same all day, different tomorrow; "Another" steps through the rest
   function compassFrom(r) { return r.from ? '<span class="cp-from">' + esc(r.from) + '</span>' : ''; }
   function compassText(t) { return esc(t).replace(/\n/g, '<br>'); }
-  var CP_J_SHOW = 3, CP_J_DRAFT = 'polaris:jdraft', cpJKey = '', cpJWait = false;
+  var BOOK_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 1-2-2z"/><path d="M3 11.2a2 2 0 0 1 2-2h7.5M6 5.5h4"/></svg>';
+  var CP_J_SHOW = 20, CP_J_DRAFT = 'polaris:jdraft', cpJKey = '', cpJWait = false;
   function renderCompass(T) {
     var box = $('#view-compass'); if (!box) return;
-    if (!$('#cp-journal')) { box.innerHTML = '<div id="cp-top"></div><section id="cp-journal" class="cp-journal" aria-labelledby="cps-journal"></section><div id="cp-rules"></div>'; cpJKey = ''; }
+    if (!$('#cp-journal')) { box.innerHTML = '<div id="cp-bar" class="cp-bar"></div><div id="cp-top"></div><section id="cp-journal" class="cp-journal" aria-labelledby="cps-journal" hidden></section><div id="cp-rules"></div>'; cpJKey = ''; }
+    var jo = !!ui.cpJOpen, nJ = state.thesis.journal.length;
+    $('#cp-bar').innerHTML = jo ? '<button type="button" class="link-btn cp-j-back" data-act="cp-j-close">← Compass</button>'
+      : '<button type="button" class="btn btn-sm th-hot cp-j-btn" data-act="cp-j-open">' + BOOK_ICO + 'Journal' + (nJ ? '<span class="th-hot-n">' + nJ + '</span>' : '') + '</button>';
+    $('#cp-top').hidden = jo; $('#cp-rules').hidden = jo;
     var R = state.compass || [], ro = mode === 'readonly', add = function (g) { return ro ? '' : '<button type="button" class="link-btn edit-only cp-add" data-act="cp-add" data-stage="' + g + '">+ Add</button>'; };
     var always = R.filter(function (r) { return r.stage === 'always'; });
     var h = '<section class="cp-always" aria-labelledby="cps-always"><div class="cp-always-h"><h3 id="cps-always">' + STAR + 'Always</h3>' + add('always') + '</div>' +
@@ -3470,7 +3483,7 @@ td.c-break{display:none}
     var J = state.thesis.journal, ro = mode === 'readonly', T = todayISO();
     var h = '<div class="cp-j-h"><h3 id="cps-journal">' + BOOK_ICO + 'Journal</h3></div>';
     if (!ro) h += '<form class="th-jnew" data-form="cp-j-add"><label for="cp-j-text" class="sr-only">New journal entry</label>' +
-      '<textarea id="cp-j-text" data-grow data-md-paste rows="3">' + esc(cpJDraft()) + '</textarea>' +
+      '<textarea id="cp-j-text" data-grow data-md-paste rows="3" placeholder="What you did today">' + esc(cpJDraft()) + '</textarea>' +
       '<div class="th-jnew-foot"><label for="cp-j-date" class="th-lbl">Date</label><input type="date" id="cp-j-date" value="' + T + '" max="' + T + '"><button type="submit" class="btn btn-sm th-hot">Add entry</button></div></form>';
     if (!J.length) return h;
     var all = J.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.created - a.created; });
@@ -3494,6 +3507,8 @@ td.c-break{display:none}
   // never redraw under your hands: while you're in a journal box it waits, then catches up when you leave
   function renderCpJournal(force) {
     var el = $('#cp-journal'); if (!el) return;
+    if (!ui.cpJOpen) { el.hidden = true; if (el.firstChild) el.innerHTML = ''; cpJKey = ''; cpJWait = false; return; }
+    el.hidden = false;
     var key = state.rev + '|' + mode + '|' + (ui.cpJEdit || '') + '|' + (ui.cpJAll ? 1 : 0) + '|' + todayISO();
     if (!force && key === cpJKey) return;
     var a = document.activeElement;
@@ -3501,7 +3516,6 @@ td.c-break{display:none}
     var keep = {};
     $$('#cp-journal textarea[id], #cp-journal input[id]').forEach(function (x) { keep[x.id] = x.value; });
     cpJKey = key; cpJWait = false;
-    el.hidden = mode === 'readonly' && !state.thesis.journal.length;
     el.innerHTML = cpJournalHTML();
     Object.keys(keep).forEach(function (k) { var x = document.getElementById(k); if (x) x.value = keep[k]; });
     $$('#cp-journal textarea[data-grow]').forEach(thGrow);
@@ -3563,6 +3577,7 @@ td.c-break{display:none}
       var a = b.dataset.act, id = b.dataset.id;
       if (a === 'cp-open') openCompassRule(id);
       else if (a === 'cp-add') openCompassRule(null, b.dataset.stage);
+      else if (a === 'cp-j-open' || a === 'cp-j-close') { ui.cpJOpen = a === 'cp-j-open'; ui.cpJEdit = null; renderCompass(todayISO()); window.scrollTo(0, 0); }
       else if (a === 'cp-j-all') { ui.cpJAll = !ui.cpJAll; renderCpJournal(); }
       else if (a === 'cp-j-long') { var le = b.closest('.th-jentry'); if (le) le.classList.remove('is-long'); b.remove(); }
       else if (a === 'cp-j-edit') { ui.cpJEdit = id; renderCpJournal(true); var et = $('#cp-je-' + id); if (et) { thGrow(et); et.focus(); } }
@@ -3610,12 +3625,12 @@ td.c-break{display:none}
     { id: 'defense', name: 'Defense', hint: 'Present it and answer the questions' }
   ];
   var TH_CANVAS = [
-    { id: 'forest', name: 'Big picture', hint: 'The bigger problem this lives in, and why anyone should care' },
-    { id: 'gap', name: 'The gap', hint: 'What is still unsolved, in one or two lines' },
-    { id: 'leaf', name: 'Your contribution', hint: 'What you add. Take it away and nothing new is left' },
-    { id: 'method', name: 'Method', hint: 'The effect, why it causes trouble, your fix, how you prove it, how you show it' },
-    { id: 'scope', name: 'Scope', hint: 'What you do first, and what you leave for future work' },
-    { id: 'risks', name: 'Risks and plan B', hint: 'What could stop you, and what you do then' }
+    { id: 'forest', name: 'Big picture', hint: 'The bigger problem, and why it matters' },
+    { id: 'gap', name: 'The gap', hint: 'What’s still unsolved' },
+    { id: 'leaf', name: 'Your contribution', hint: 'What you add' },
+    { id: 'method', name: 'Method', hint: 'The effect, your fix, how you prove it' },
+    { id: 'scope', name: 'Scope', hint: 'What comes first, what waits' },
+    { id: 'risks', name: 'Risks and plan B', hint: 'What could stop you' }
   ];
   var TH_MAX_BLOCK = 200000, TH_PAGE_KEY = 'polaris:th-page';
   var TH_PENS = { yellow: 1, red: 1, done: 1, tyellow: 1, tred: 1, strike: 1, fade: 1 };
@@ -3644,7 +3659,7 @@ td.c-break{display:none}
     topic: { name: 'Topic candidates', ico: TARGET_ICO },
     proposal: { name: 'Proposal', ico: DOC_ICO, sub: 'Write it section by section, then close every comment your advisor leaves.', lists: [
       { key: 'sections', title: 'Sections', seed: ['Problem and motivation', 'Objectives', 'Method and validation', 'Timeline', 'Expected contribution'],
-        st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Key points', 'What this section has to say']], add: 'Another section', cap: 10 },
+        st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Key points', 'What it has to say']], add: 'Another section', cap: 10 },
       TH_FEEDBACK] },
     lit: { name: 'Reading cards', ico: CARDS_ICO, lists: [
       { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', showCap: true, links: true, groups: true, notes: true, sims: true, take: true,
@@ -3652,20 +3667,20 @@ td.c-break{display:none}
         add: 'A paper, book or chapter', cap: 20, capMsg: '20 cards: the limit. Cut one before adding another, or narrow your theme.', empty: 'No papers yet. Start with a survey or two and the classics.' }] },
     method: { name: 'Method chain', ico: CHAIN_ICO, sub: 'Each link leads to the next. Make one solid before leaning on it.', lists: [
       { key: 'chain', title: 'The chain', numbered: true, seed: ['The effect', 'Why it causes trouble', 'Your fix', 'The proof', 'The simulation'],
-        st: [['open', 'Open', ''], ['working', 'Working on it', 'mid'], ['solid', 'Solid', 'go']], done: 'solid', doneWord: 'solid', fields: [['notes', 'Notes', 'Equations, choices, open questions']], add: 'Another link', cap: 8 }] },
+        st: [['open', 'Open', ''], ['working', 'Working on it', 'mid'], ['solid', 'Solid', 'go']], done: 'solid', doneWord: 'solid', fields: [['notes', 'Notes', 'Equations, open questions']], add: 'Another link', cap: 8 }] },
     results: { name: 'Results log', ico: CHART_ICO, sub: 'Log every run. A weak result is fine; an unexplained one isn’t.', lists: [
       { key: 'runs', title: 'Runs', st: [['solid', 'Solid', 'go'], ['weak', 'Weak', 'warn'], ['failed', 'Failed', 'bad']],
-        fields: [['expected', 'Expected', 'What you thought would happen'], ['saw', 'What you saw', 'Numbers, plots, where they live'], ['why', 'Why', 'Explain it, especially when it’s weak']],
+        fields: [['expected', 'Expected', 'What you expected'], ['saw', 'What you saw', 'Numbers, plots'], ['why', 'Why', 'Explain it']],
         add: 'What you ran', empty: 'No runs logged yet.' }] },
     writing: { name: 'Chapters', ico: PENCIL_ICO, sub: 'Draft in any order. Keep every chapter moving.', lists: [
       { key: 'chapters', title: 'Chapters', seed: ['Abstract', 'Introduction', 'Background', 'Method', 'Results', 'Discussion', 'Conclusion', 'References'],
-        st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['revised', 'Revised', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Notes', 'What’s left, word count, figures to make']], add: 'Another chapter', cap: 14 },
+        st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['revised', 'Revised', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Notes', 'What’s left']], add: 'Another chapter', cap: 14 },
       TH_FEEDBACK] },
     defense: { name: 'Defense prep', ico: MIC_ICO, sub: 'Know the questions before they ask them.', lists: [
       { key: 'prep', title: 'Ready to present', check: true, seed: ['Slides ready', 'Practiced out loud twice', 'Timed under the limit', 'Backup slides for the hard questions'],
         st: [['todo', 'To do', ''], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', add: 'Another step', cap: 10 },
       { key: 'questions', title: 'Questions they’ll ask', st: [['open', 'Not ready', ''], ['ready', 'Ready', 'go']], done: 'ready', doneWord: 'ready',
-        fields: [['answer', 'Your answer', 'Two or three lines you can say without notes']], add: 'A question you expect', empty: 'Add the questions you’d ask if you were on the committee.' }] },
+        fields: [['answer', 'Your answer', 'What you’d say']], add: 'A question you expect', empty: 'Add the questions you’d ask if you were on the committee.' }] },
     // not a stage: small simulations that check what you read; they use the Reading cards' groups
     sims: { name: 'Sims', ico: SIM_ICO, lists: [{ key: 'list', title: 'Sims', st: [['ok', 'Sim', '']], links: true, paper: true }] }
   };
@@ -4227,15 +4242,10 @@ td.c-break{display:none}
     return '<label class="sr-only" for="th-pdoc">Document</label><select id="th-pdoc" class="th-ksel" data-page-doc="1">' + state.apply.docs.map(function (x) {
       return '<option value="' + esc(x.id) + '"' + (d && d.id === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '<option value=""' + (d ? '' : ' selected') + '>No document</option></select>';
   }
-  function apHeadHTML(T) {
-    var live = apApps().filter(function (p) { return !p.ended; }), next = live.filter(function (p) { return p.deadline && p.deadline >= T; }).sort(function (a, b) { return a.deadline < b.deadline ? -1 : 1; })[0];
-    var out = (state.apply.recs || []).filter(function (r) { return r.status === 'asked' || r.status === 'yes'; }).length, bits = [];
-    if (live.length) bits.push(plural(live.length, 'application') + ' in progress');
-    if (next) { var n = diffDays(T, next.deadline); bits.push('next: <b>' + esc(truncate(next.name, 40)) + '</b>, <span class="' + (n <= 7 ? 'is-soon' : '') + '">' + apWhen(next.deadline, T) + '</span>'); }
-    if (out) bits.push(plural(out, 'letter') + ' still out');
-    return '<div class="th-head-top"><div class="th-head-main"><h2 class="th-title">Applications</h2>' +
-      '<p class="ap-head-sub">' + (bits.length ? bits.join(' · ') : 'Your documents, where each application stands, and who’s writing for you.') + '</p></div></div>';
+  function apHeadHTML() {
+    return '<div class="th-head-top"><div class="th-head-main"><h2 class="th-title">Launchpad</h2></div></div>';
   }
+
   function renderApList() {
     var q = (ui.thQuery || '').trim().toLowerCase(), cur = thCurrent(), shown = 0;
     var pages = state.thesis.pages.filter(isApPage).sort(function (a, b) { return b.updated - a.updated; });
@@ -4259,7 +4269,7 @@ td.c-break{display:none}
           '<span class="th-isub">' + (x.sn ? x.sn : thSourceName(x.pg) + ' · ' + fmtShort(isoOf(x.pg.updated))) + '</span></button>';
       }).join('') + '</div>';
     });
-    if (!shown) h += '<p class="th-none">' + (q ? 'Nothing matches “' + esc(ui.thQuery.trim()) + '”.' : 'No notes yet. Raw drafts and feedback go here, under their document.') + '</p>';
+    if (!shown) h += '<p class="th-none">' + (q ? 'Nothing matches “' + esc(ui.thQuery.trim()) + '”.' : 'No notes yet.') + '</p>';
     $('#th-list').innerHTML = h;
   }
   function apHomeHTML(T) {
@@ -4267,8 +4277,7 @@ td.c-break{display:none}
     // documents
     h += '<section class="ap-sec" aria-labelledby="ap-docs-h"><div class="ap-sec-h"><h3 id="ap-docs-h">Documents</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-new">+ Document</button>') + '</div>';
     if (!A.docs.length) {
-      h += '<p class="ap-hint">The documents you keep improving, each linked to its Google Doc, with notes for drafts and feedback.</p>' +
-        (ro ? '' : '<div class="ap-picks">' + AP_PICKS.map(function (n) { return '<button type="button" class="chip" data-act="ap-doc-pick" data-name="' + esc(n) + '">+ ' + esc(n) + '</button>'; }).join('') + '</div>');
+      h += (ro ? '' : '<div class="ap-picks">' + AP_PICKS.map(function (n) { return '<button type="button" class="chip" data-act="ap-doc-pick" data-name="' + esc(n) + '">+ ' + esc(n) + '</button>'; }).join('') + '</div>');
     } else h += '<div class="ap-docs">' + A.docs.map(function (d) {
       var nn = apNotes(d.id).length;
       return '<div class="ap-doc"><button type="button" class="ap-name" data-act="ap-doc-edit" data-id="' + esc(d.id) + '" title="Rename, link or remove">' + esc(d.name) + '</button>' +
@@ -4282,8 +4291,7 @@ td.c-break{display:none}
     // applications
     var apps = apApps(), live = apps.filter(function (p) { return !p.ended; }).sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1; }), done = apps.filter(function (p) { return p.ended; });
     h += '<section class="ap-sec" aria-labelledby="ap-apps-h"><div class="ap-sec-h"><h3 id="ap-apps-h">Applications</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-app-new">+ Application</button>') + '</div>';
-    if (!live.length) h += '<p class="ap-hint">Each application is a project, so its deadline shows up in To-do and on the Timeline.</p>';
-    else h += '<ul class="ap-apps">' + live.map(function (p) {
+    if (live.length) h += '<ul class="ap-apps">' + live.map(function (p) {
       var P = piecesOf(p), nd = P.filter(function (m) { return m.done; }).length, soon = p.deadline && diffDays(T, p.deadline) <= 7;
       return '<li class="ap-app"><div class="ap-app-top"><button type="button" class="ap-name" data-act="ap-app-open" data-id="' + esc(p.id) + '" title="Open the project">' + esc(p.name) + '</button>' +
         (p.deadline ? '<span class="ap-when' + (soon ? ' is-soon' : '') + '">' + apWhen(p.deadline, T) + '</span>' : '<span class="ap-when">No deadline yet</span>') +
@@ -4296,8 +4304,7 @@ td.c-break{display:none}
     h += '</section>';
     // recommenders
     h += '<section class="ap-sec" aria-labelledby="ap-recs-h"><div class="ap-sec-h"><h3 id="ap-recs-h">Recommenders</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-rec-new">+ Recommender</button>') + '</div>';
-    if (!A.recs.length) h += '<p class="ap-hint">Who’s writing your letters, and where each one stands.</p>';
-    else h += '<ul class="ap-recs">' + A.recs.map(function (r) {
+    if (A.recs.length) h += '<ul class="ap-recs">' + A.recs.map(function (r) {
       var w = r.asked && r.status !== 'sent' ? diffDays(r.asked, T) : null;
       return '<li class="ap-rec"><button type="button" class="ap-name" data-act="ap-rec-edit" data-id="' + esc(r.id) + '" title="Edit">' + esc(r.name) + '</button>' +
         (r.role ? '<span class="ap-when">' + esc(r.role) + '</span>' : '') +
@@ -4316,8 +4323,11 @@ td.c-break{display:none}
       if (r.f) return '<li class="is-file"><button type="button" class="th-file" data-act="ap-ref-open" data-id="' + esc(d.id) + '" data-ri="' + ri + '"' + (gh ? '' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(nm) + '</span>' + (r.s ? '<i>' + thSize(r.s) + '</i>' : '') + '</button>' + x0 + '</li>';
       return '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(r.u) + '">' + CLIP_ICO + '<span>' + esc(nm) + '</span><i aria-hidden="true">↗</i></a>' + x0 + '</li>';
     });
-    if (up) items.push('<li class="is-file is-up"><span class="th-file">' + FILE_ICO + '<span>' + esc(up.name) + '</span><i>uploading…</i></span></li>');
-    return '<div class="ap-refs"><span class="ap-refs-h">References</span>' + (items.length ? '<ul class="th-links">' + items.join('') + '</ul>' : '') + (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') + '</div>';
+    var open = !!(ui.apRefs || {})[d.id] && R.length > 0;
+    return '<div class="ap-refs' + (open ? ' is-open' : '') + '">' + (R.length ? '<button type="button" class="ap-refs-h" data-act="ap-refs" data-id="' + esc(d.id) + '" aria-expanded="' + open + '">' +
+      '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>References<span class="ap-refs-n">' + R.length + '</span></button>' : '') +
+      (open ? '<ul class="th-links">' + items.join('') + '</ul>' : '') +
+      (up ? '<span class="ap-refs-up">' + FILE_ICO + esc(truncate(up.name, 40)) + ' · uploading…</span>' : '') + (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') + '</div>';
   }
   function apRefNew(docId) {
     var d0 = apDoc(docId); if (!d0) return;
@@ -4363,6 +4373,7 @@ td.c-break{display:none}
   function apAct(a, b, T) {
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
+    if (a === 'ap-refs') { ui.apRefs = ui.apRefs || {}; ui.apRefs[id] = !ui.apRefs[id]; renderThPage(); return; }
     if (a === 'ap-sec') { var sk = b.dataset.sec || ''; ui.apSecs = ui.apSecs || {}; ui.apSecs[sk] = !ui.apSecs[sk]; renderThList(); return; }
     if (a === 'ap-doc-notes') { var N = apNotes(id); if (N.length) thOpen(N[0].id, true); return; }
     if (a === 'ap-ref-open') { var od = apDoc(id), orf = od && (od.refs || [])[Number(b.dataset.ri)]; if (orf && orf.f) thOpenRepoFile(orf, b, 'ap:' + id); return; }
@@ -4473,7 +4484,7 @@ td.c-break{display:none}
     t.readOnly = mode === 'readonly';
     if (p) {
       var first = (state.note || '').split('\n').map(function (l) { return l.replace(/^\s*(#+|[-*•]|\d+[.)])\s+/, '').trim(); }).filter(Boolean)[0] || '';
-      p.textContent = first;
+      p.textContent = first || 'General notes'; p.classList.toggle('is-empty', !first);
     }
   }
   function fnoteFlush() { if (fnTimer) { clearTimeout(fnTimer); fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); } }
@@ -4553,7 +4564,7 @@ td.c-break{display:none}
   }
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
-    if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(T); return; }
+    if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(); return; }
     if (ae && head.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // you're typing up there
     var th = state.thesis, ro = mode === 'readonly', si = thStageIndex(), meta = [];
     if (th.advisor) meta.push('Advisor: ' + esc(th.advisor));
@@ -4636,7 +4647,7 @@ td.c-break{display:none}
     $('#th-list').innerHTML = h;
   }
   function thPageKey(id) {
-    if (id.indexOf('th:') === 0) return id + '|' + state.rev + '|' + mode + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (id.indexOf('th:') === 0) return id + '|' + state.rev + '|' + mode + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.apRefs || {}, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind; }).join(',') + '|' + thLinkKey(pg) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -4670,7 +4681,6 @@ td.c-break{display:none}
   }
   function thGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(600, ta.scrollHeight + 2) + 'px'; }
   // The journal: what you did, in dated entries. "# Title" on the first line names an entry.
-  var BOOK_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 1-2-2z"/><path d="M3 11.2a2 2 0 0 1 2-2h7.5M6 5.5h4"/></svg>';
   function thJSplit(text) {
     var t = String(text || '').replace(/^\s*\n/, ''), first = t.split('\n')[0], m = first.match(/^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/);
     return m ? { title: m[1], body: t.slice(first.length).replace(/^\n+/, '') } : { title: '', body: t };
@@ -4792,7 +4802,7 @@ td.c-break{display:none}
       }).join('') + '</ul>' : '') +
         (U.length ? '<div class="th-cf"><label for="th-tu-' + esc(tp.id) + '" class="th-lbl">Umbrella</label><select id="th-tu-' + esc(tp.id) + '" data-topic-umb="' + esc(tp.id) + '"' + (ro ? ' disabled' : '') + '>' +
           U.map(function (u) { return '<option value="' + esc(u.id) + '"' + (tp.umb === u.id ? ' selected' : '') + '>' + esc(u.name) + '</option>'; }).join('') + '<option value=""' + (!tp.umb ? ' selected' : '') + '>No umbrella</option></select></div>' : '') +
-        '<label for="th-tn-' + esc(tp.id) + '" class="th-lbl">Notes</label><textarea id="th-tn-' + esc(tp.id) + '" data-topic-notes="' + esc(tp.id) + '" data-grow rows="2"' + (ro ? ' readonly' : '') + '>' + esc(tp.notes) + '</textarea>' +
+        '<label for="th-tn-' + esc(tp.id) + '" class="th-lbl">Notes</label><textarea id="th-tn-' + esc(tp.id) + '" data-topic-notes="' + esc(tp.id) + '" data-grow rows="2"' + (ro ? ' readonly' : ' placeholder="Why it’s interesting"') + '>' + esc(tp.notes) + '</textarea>' +
         (ro ? '' : '<div class="th-topic-acts">' + (tp.status !== 'chosen' ? '<button type="button" class="btn btn-sm primary" data-act="th-topic-status" data-id="' + esc(tp.id) + '" data-status="chosen">' + STAR + 'Choose this one</button>' : '<button type="button" class="btn btn-sm" data-act="th-topic-status" data-id="' + esc(tp.id) + '" data-status="exploring">Unchoose</button>') +
           (tp.status !== 'dropped' ? '<button type="button" class="btn btn-sm btn-quiet" data-act="th-topic-status" data-id="' + esc(tp.id) + '" data-status="dropped">Drop</button>' : '<button type="button" class="btn btn-sm" data-act="th-topic-status" data-id="' + esc(tp.id) + '" data-status="exploring">Bring back</button>') +
           '<button type="button" class="btn btn-sm btn-quiet" data-act="th-topic-del" data-id="' + esc(tp.id) + '" style="margin-left:auto">Delete</button></div>') + '</div>';
@@ -4850,7 +4860,7 @@ td.c-break{display:none}
       body = '<div class="th-topic-body">' +
         (ro ? '' : '<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>') +
         (!L.take ? '' : ro ? (it.take ? '<div class="th-cf"><span class="th-lbl">Takeaway</span><p style="margin:0">' + esc(it.take) + '</p></div>' : '')
-          : '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Takeaway</label><input id="th-tk-' + id + '" data-tk="1"' + dk + ' value="' + esc(it.take || '') + '" maxlength="300" autocomplete="off"></div>') +
+          : '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Takeaway</label><input id="th-tk-' + id + '" data-tk="1"' + dk + ' value="' + esc(it.take || '') + '" maxlength="300" autocomplete="off" placeholder="One thing to remember"></div>') +
         '<div class="th-card-row"><div class="th-seg" role="group" aria-label="Status">' + L.st.map(function (x) {
           return '<button type="button" class="chip tone-' + (x[2] || 'none') + '" data-act="th-card-status"' + dk + ' data-st="' + x[0] + '" aria-pressed="' + (it.status === x[0]) + '"' + (ro ? ' disabled' : '') + '>' + esc(x[1]) + '</button>';
         }).join('') + '</div>' +
@@ -4881,9 +4891,9 @@ td.c-break{display:none}
             : '') + '</div>' : '') +
         (L.fields || []).map(function (fd) {
           var fid = 'th-cf-' + id + '-' + fd[0], v = it.f[fd[0]] || '';
-          if (fd[3] === 'url') return '<div class="th-cf"><label class="th-lbl" for="' + fid + '">' + esc(fd[1]) + '</label><div class="th-url"><input type="url" id="' + fid + '" data-cf="' + fd[0] + '"' + dk + ' value="' + esc(v) + '"' + (ro ? ' readonly' : '') + '>' +
+          if (fd[3] === 'url') return '<div class="th-cf"><label class="th-lbl" for="' + fid + '">' + esc(fd[1]) + '</label><div class="th-url"><input type="url" id="' + fid + '" data-cf="' + fd[0] + '"' + dk + ' value="' + esc(v) + '"' + (ro ? ' readonly' : ' placeholder="' + esc(fd[2]) + '"') + '>' +
             (/^https?:\/\//i.test(v) ? '<a class="btn btn-sm" href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') + '</div></div>';
-          return '<div class="th-cf"><label class="th-lbl" for="' + fid + '">' + esc(fd[1]) + '</label><textarea id="' + fid + '" data-cf="' + fd[0] + '"' + dk + ' data-grow rows="1"' + (ro ? ' readonly' : '') + '>' + esc(v) + '</textarea></div>';
+          return '<div class="th-cf"><label class="th-lbl" for="' + fid + '">' + esc(fd[1]) + '</label><textarea id="' + fid + '" data-cf="' + fd[0] + '"' + dk + ' data-grow rows="1"' + (ro ? ' readonly' : ' placeholder="' + esc(fd[2]) + '"') + '>' + esc(v) + '</textarea></div>';
         }).join('') +
         (ro ? '' : '<div class="th-topic-acts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-card-del"' + dk + ' style="margin-left:auto">Delete</button></div>') + '</div>';
     }
@@ -5249,7 +5259,7 @@ td.c-break{display:none}
     var th = state.thesis, ro = mode === 'readonly';
     return thHeader('', 'Research canvas', '') +
       '<div class="th-canvas">' + TH_CANVAS.map(function (f, i) {
-        return '<div class="th-cv"><label for="th-cv-' + f.id + '"><span class="th-cvn">' + (i + 1) + '</span>' + esc(f.name) + '</label><textarea id="th-cv-' + f.id + '" data-cv="' + f.id + '" data-grow rows="2"' + (ro ? ' readonly' : '') + '>' + esc(th.canvas[f.id]) + '</textarea></div>';
+        return '<div class="th-cv"><label for="th-cv-' + f.id + '"><span class="th-cvn">' + (i + 1) + '</span>' + esc(f.name) + '</label><textarea id="th-cv-' + f.id + '" data-cv="' + f.id + '" data-grow rows="2"' + (ro ? ' readonly' : ' placeholder="' + esc(f.hint) + '"') + '>' + esc(th.canvas[f.id]) + '</textarea></div>';
       }).join('') + '</div>';
   }
   // Marks are anchored to the page's text (the words, plus a little context on each side),
@@ -5473,8 +5483,8 @@ td.c-break{display:none}
     openModal({
       draw: function () {
         $('#modal-body').innerHTML = '<h2 id="modal-title">Your research</h2><form id="the-form" novalidate>' +
-          '<div class="field"><label for="the-title">Working title</label><input id="the-title" type="text" maxlength="200" value="' + esc(th.title) + '" ></div>' +
-          '<div class="field"><label for="the-q">Research question</label><textarea id="the-q" rows="2" maxlength="600" >' + esc(th.question) + '</textarea></div>' +
+          '<div class="field"><label for="the-title">Working title</label><input id="the-title" type="text" maxlength="200" value="' + esc(th.title) + '" placeholder="It can change"></div>' +
+          '<div class="field"><label for="the-q">Research question</label><textarea id="the-q" rows="2" maxlength="600" placeholder="One sentence">' + esc(th.question) + '</textarea></div>' +
           '<div class="field-row"><div class="field"><label for="the-adv">Advisor</label><input id="the-adv" type="text" maxlength="120" value="' + esc(th.advisor) + '"></div>' +
           '<div class="field"><label for="the-due">Due <span class="muted">(optional)</span></label><input id="the-due" type="date" value="' + (th.due || '') + '"></div></div>' +
           '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
