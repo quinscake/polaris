@@ -601,7 +601,9 @@ body[data-view="compass"] #quick-add,body[data-view="compass"] #reminders{displa
 
 
 /* ---------- thesis ---------- */
-body[data-view="thesis"] #quick-add,body[data-view="thesis"] #reminders{display:none !important}
+body[data-view="thesis"] #quick-add,body[data-view="thesis"] #reminders,body[data-view="apply"] #quick-add,body[data-view="apply"] #reminders{display:none !important}
+/* Apply: no "Important" pen there (that page belongs to Research) */
+body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-imp + .pen-sep{display:none}
 .view-thesis{display:flex;flex-direction:column;gap:16px;padding-bottom:30px}
 .th-kicker{margin:0 0 8px;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
 .th-kicker .th-ksel,.th-kicker .th-plink{flex:none;max-width:100%}
@@ -1339,6 +1341,49 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .reminder.is-recap{border-color:rgba(138,180,255,.35);background:rgba(138,180,255,.07)}
 .reminder.is-recap .orbit{color:var(--accent)}
 .reminders-more{align-self:flex-start;font-size:13px}
+/* Apply: documents, applications, recommenders */
+.ap-head-sub{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.ap-head-sub b{color:var(--ink);font-weight:500}
+.ap-head-sub .is-soon{color:var(--warn)}
+.ap-sec{margin:0 0 28px}
+.ap-sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+.ap-sec-h h3{margin:0;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ap-sec-h .link-btn{margin-left:auto}
+.ap-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.ap-picks{display:flex;flex-wrap:wrap;gap:6px}
+.ap-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ap-doc{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:rgba(255,255,255,.02)}
+.ap-name{padding:0;border:0;background:none;color:var(--ink);font:600 14.5px var(--font-body);text-align:left;cursor:pointer}
+.ap-name:hover{text-decoration:underline;text-underline-offset:3px}
+.ap-row{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.ap-row .link-btn{padding:0;font-size:12.5px}
+.ap-open{color:var(--accent);text-decoration:none}
+.ap-open:hover{text-decoration:underline}
+.ap-st{padding:2px 9px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--muted);font:500 11.5px var(--font-body);cursor:pointer;white-space:nowrap}
+.ap-st:hover{color:var(--ink)}
+.ap-st.is-review,.ap-st.is-asked{color:var(--warn);border-color:rgba(255,184,107,.45)}
+.ap-st.is-yes{color:var(--accent);border-color:rgba(138,180,255,.45)}
+.ap-st.is-final,.ap-st.is-sent{color:var(--ok);border-color:rgba(111,214,160,.45)}
+.ap-apps,.ap-recs{list-style:none;margin:0;padding:0}
+.ap-apps{display:flex;flex-direction:column;gap:8px}
+.ap-app{padding:12px 14px;border:1px solid var(--rule);border-radius:12px}
+.ap-app-top{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.ap-when{font-size:12.5px;color:var(--muted)}
+.ap-when.is-soon{color:var(--warn)}
+.ap-count{margin-left:auto;font:500 12px var(--font-mono);color:var(--muted)}
+.ap-checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.ap-ck{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 7px;border:1px solid var(--rule);border-radius:999px;background:none;color:#c9d0e2;font:500 12.5px var(--font-body);cursor:pointer}
+.ap-ck i{display:grid;place-items:center;width:13px;height:13px;border:1.5px solid #5b6684;border-radius:4px}
+.ap-ck svg{width:9px;height:9px;opacity:0}
+.ap-ck.is-done{color:var(--muted);border-color:rgba(111,214,160,.35)}
+.ap-ck.is-done i{background:var(--ok);border-color:var(--ok);color:#0c2a1b}
+.ap-ck.is-done svg{opacity:1}
+.ap-fin{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.ap-fin .link-btn{padding:0 2px;font-size:12.5px}
+.ap-rec{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed var(--rule)}
+.ap-rec:last-child{border-bottom:0}
+.ap-wait{margin-left:auto;font-size:12px;color:var(--muted)}
+.ap-wait.is-late{color:var(--warn)}
 /* the bumblebee: a quiet line at the end of every tab; on hard days it sits at the top of To-do */
 .bee{margin:44px auto 0;max-width:68ch;padding:0 8px;text-align:center;font-size:12.5px;line-height:1.55;font-style:italic;color:var(--muted);opacity:.6;text-wrap:balance}
 .bee-ico{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;fill:none;stroke:#e2bd62;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
@@ -1551,6 +1596,7 @@ td.c-break{display:none}
       <a class="view-tab" href="#timeline" data-view="timeline">Timeline</a>
       <a class="view-tab is-hot" href="#compass" data-view="compass">Compass</a>
       <a class="view-tab is-hot" href="#research" data-view="thesis">Research</a>
+      <a class="view-tab" href="#apply" data-view="apply">Apply</a>
     </nav>
     <div class="top-actions">
       <span class="save-status" id="save-status" role="status"></span>
@@ -1906,6 +1952,9 @@ td.c-break{display:none}
     });
     var thOld = !(s.thesis && s.thesis.v === 2);
     out.thesis = normThesis(s);
+    out.apply = normApply(s.apply);
+    var apDocIds = {}; out.apply.docs.forEach(function (d) { apDocIds[d.id] = 1; });
+    out.thesis.pages.forEach(function (pg) { if (pg.space === 'apply' && pg.doc && !apDocIds[pg.doc]) pg.doc = null; });
     out.compassTests = (Array.isArray(s.compassTests) ? s.compassTests : []).filter(function (t) { return typeof t === 'string' && t.trim(); }).slice(0, 15).map(function (t) { return t.trim().slice(0, 160); });
     var areaIds = {};
     (Array.isArray(s.areas) ? s.areas : DEFAULT_AREAS).forEach(function (a) {
@@ -2843,8 +2892,9 @@ td.c-break{display:none}
     if (h === '#timeline') return 'timeline';
     if (h === '#compass') return 'compass';
     if (h === '#research' || h === '#thesis') return 'thesis';
+    if (h === '#apply') return 'apply';
     var saved = null; try { saved = localStorage.getItem(VIEW_KEY); } catch (e) {}
-    return saved === 'timeline' || saved === 'compass' || saved === 'thesis' ? saved : 'todo';
+    return saved === 'timeline' || saved === 'compass' || saved === 'thesis' || saved === 'apply' ? saved : 'todo';
   }
 
   function render() {
@@ -2861,12 +2911,12 @@ td.c-break{display:none}
     $('#view-timeline').hidden = view !== 'timeline';
     $('#view-todo').hidden = view !== 'todo';
     $('#view-compass').hidden = view !== 'compass';
-    $('#view-thesis').hidden = view !== 'thesis';
+    $('#view-thesis').hidden = view !== 'thesis' && view !== 'apply';   // Apply uses the notebook too, in its own space
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
     renderTodoCount(T);
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
-    if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis') renderThesis(T); else renderTables(T);
+    if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply') renderThesis(T); else renderTables(T);
     if (ui.hub) renderHub();
     if (!inViewer && gcalState === 'off' && gcalCfg()) gcalBoot();
     whenWatch('#td-text', '#td-when'); if (ui.hub) whenWatch('#ta-title', '#ta-when');
@@ -3510,6 +3560,24 @@ td.c-break{display:none}
   function thListDef(key) { var p = key.split('.'), t = TH_TOOLS[p[0]]; return t && t.lists ? t.lists.filter(function (L) { return L.key === p[1]; })[0] : null; }
   // a file's place in the data repository: plain names and folders only, never "." or ".." steps
   function thRepoPath(f) { return typeof f === 'string' && /^[\w.\- \/]+$/.test(f) && !/(^|\/)\.{1,2}(\/|$)/.test(f); }
+  // Apply: running documents (each linked to its Google Doc) and recommenders. Applications themselves are projects.
+  var AP_DOC_ST = [['draft', 'Drafting'], ['review', 'In review'], ['final', 'Final']];
+  var AP_REC_ST = [['todo', 'Not asked'], ['asked', 'Asked'], ['yes', 'Agreed'], ['sent', 'Letters in']];
+  function normApply(a) {
+    a = a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+    var ok = function (list, v, d) { return list.some(function (x) { return x[0] === v; }) ? v : d; };
+    var id = function (x) { return typeof x.id === 'string' && x.id ? x.id.slice(0, 40) : uid(); };
+    var named = function (x) { return x && typeof x.name === 'string' && x.name.trim(); };
+    return {
+      docs: (Array.isArray(a.docs) ? a.docs : []).filter(named).slice(0, 30).map(function (x) {
+        return { id: id(x), name: x.name.trim().slice(0, 80), url: (typeof x.url === 'string' && cleanUrl(x.url)) || '', status: ok(AP_DOC_ST, x.status, 'draft') };
+      }),
+      recs: (Array.isArray(a.recs) ? a.recs : []).filter(named).slice(0, 30).map(function (x) {
+        return { id: id(x), name: x.name.trim().slice(0, 80), role: typeof x.role === 'string' ? x.role.trim().slice(0, 80) : '', note: typeof x.note === 'string' ? x.note.trim().slice(0, 300) : '',
+          status: ok(AP_REC_ST, x.status, 'todo'), asked: isISO(x.asked) ? x.asked : null };
+      })
+    };
+  }
   function normThesis(s) {
     var th = s.thesis && typeof s.thesis === 'object' ? s.thesis : {};
     var stIds = {}; TH_STAGES.forEach(function (g) { stIds[g.id] = true; });
@@ -3537,6 +3605,10 @@ td.c-break{display:none}
         ann: (Array.isArray(pg.ann) ? pg.ann : []).filter(function (a) { return a && TH_PENS[a.kind] && typeof a.q === 'string' && a.q.trim(); }).slice(0, 800)
           .map(function (a) { return { id: typeof a.id === 'string' && a.id ? a.id.slice(0, 40) : uid(), kind: a.kind, q: a.q.slice(0, 20000), pre: str(a.pre, 40), suf: str(a.suf, 40) }; }) });
       if (pfs.length) out.pages[out.pages.length - 1].files = pfs;
+      if (pg.space === 'apply') {   // a note in the Apply tab: kept out of the research notebook
+        var lap = out.pages[out.pages.length - 1];
+        lap.space = 'apply'; lap.doc = typeof pg.doc === 'string' && pg.doc ? pg.doc.slice(0, 40) : null; lap.card = null; lap.proj = null; lap.parked = null;
+      }
     });
     (Array.isArray(th.marks) ? th.marks : []).slice(0, 3000).forEach(function (m) {
       if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
@@ -3900,21 +3972,31 @@ td.c-break{display:none}
     var t = thPlain(h && !y ? h[1] : b0.text.split('\n').filter(function (x) { return x.trim(); })[0] || '');
     return truncate(t || 'Untitled', 70);
   }
+  var AP_PAGE_KEY = 'polaris:ap-page';
+  function thSpace() { return currentView() === 'apply' ? 'apply' : 'research'; }
+  function isApPage(pg) { return !!pg && pg.space === 'apply'; }
   function thCurrent() {
+    if (thSpace() === 'apply') {
+      var a = ui.apPage; if (!a) { try { a = localStorage.getItem(AP_PAGE_KEY); } catch (e) {} }
+      return a && a !== 'th:apply' && isApPage(getThPage(a)) ? a : 'th:apply';
+    }
     var id = ui.thPage;
     if (!id) { try { id = localStorage.getItem(TH_PAGE_KEY); } catch (e) {} }
     if (id === 'th:topics') id = 'th:stage';
-    if (id && (id === 'th:important' || id === 'th:stage' || id === 'th:sims' || id === 'th:canvas' || id === 'th:journal' || getThPage(id))) return id;
-    var P = state.thesis.pages.slice().sort(function (a, b) { return (a.parked ? 1 : 0) - (b.parked ? 1 : 0) || b.updated - a.updated; });
+    if (id && (id === 'th:important' || id === 'th:stage' || id === 'th:sims' || id === 'th:canvas' || id === 'th:journal' || (getThPage(id) && !isApPage(getThPage(id))))) return id;
+    var P = state.thesis.pages.filter(function (p) { return !isApPage(p); }).sort(function (a, b) { return (a.parked ? 1 : 0) - (b.parked ? 1 : 0) || b.updated - a.updated; });
     return P.length ? P[0].id : 'th:stage';
   }
   function thOpen(id, reading) {
-    ui.thPage = id; if (reading !== undefined) ui.thReading = reading;
+    var ap = id === 'th:apply' || isApPage(getThPage(id));
+    if (ap) ui.apPage = id; else ui.thPage = id;
+    if (reading !== undefined) ui.thReading = reading;
     if (reading === true && isPhone()) layerOpen('th');
-    try { localStorage.setItem(TH_PAGE_KEY, id); } catch (e) {}
+    try { localStorage.setItem(ap ? AP_PAGE_KEY : TH_PAGE_KEY, id); } catch (e) {}
     renderThesis(todayISO());
   }
 
+  var thLastSpace = null;
   function renderThesis(T) {
     var box = $('#view-thesis'); if (!box) return;
     if (!$('#th-list')) {
@@ -3922,6 +4004,12 @@ td.c-break{display:none}
         '<aside class="th-index" aria-label="Notebook"><div class="th-tools edit-only"><button type="button" class="btn btn-sm primary" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
         '<label for="th-q" class="sr-only">Search the notebook</label><input id="th-q" class="th-search" type="search" placeholder="Search the notebook" autocomplete="off">' +
         '<nav id="th-list" aria-label="Pages"></nav></aside><article class="th-page" id="th-page"></article></div>';
+    }
+    var sp = thSpace();
+    if (sp !== thLastSpace) {   // switching between Research and Apply: fresh search, redraw the page
+      thLastSpace = sp; ui.thQuery = '';
+      var qi = $('#th-q'); if (qi) { qi.value = ''; qi.placeholder = sp === 'apply' ? 'Search applications' : 'Search the notebook'; }
+      $('#th-page').dataset.key = '';
     }
     renderThHead(T); renderThList(); renderThPage();
   }
@@ -3979,6 +4067,198 @@ td.c-break{display:none}
       '<span class="th-rp-s">Completed ' + fmtShort(p.ended) + (tc.total ? ' · ' + tc.done + '/' + tc.total : '') + '</span>' +
       (nN ? '<button type="button" class="link-btn" data-act="th-plink-filter" data-pid="' + esc(p.id) + '">' + plural(nN, 'note') + '</button>' : '') + '</li>';
   }
+  // ================================================================ Apply
+  // Documents you keep running (SOP, CV…) with their Google Doc and their notes; applications (Application-area
+  // projects, so deadlines reach To-do and the Timeline); recommenders. Notes here are notebook pages with space 'apply'.
+  var AP_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.2 8 3.5l5.5 2.7L8 8.9z"/><path d="M4.6 7.3v3.1c0 .9 1.6 1.9 3.4 1.9s3.4-1 3.4-1.9V7.3M13.5 6.2v3.6"/></svg>';
+  var AP_STARTER = ['Statement of purpose', 'CV', 'Letters of recommendation', 'Transcripts', 'Test scores', 'Application fee', 'Submit'];
+  var AP_PICKS = ['Statement of purpose', 'CV', 'Research statement', 'Personal statement', 'Writing sample'];
+  var AP_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 8.4 6.7 11.2 12.3 5"/></svg>';
+  function apApps() { return state.projects.filter(function (p) { return p.area === 'application' && !p.sample; }); }
+  function apDoc(id) { return (state.apply.docs || []).filter(function (d) { return d.id === id; })[0] || null; }
+  function apRec(id) { return (state.apply.recs || []).filter(function (r) { return r.id === id; })[0] || null; }
+  function apNotes(docId) { return state.thesis.pages.filter(function (pg) { return isApPage(pg) && (pg.doc || '') === (docId || ''); }).sort(function (a, b) { return b.updated - a.updated; }); }
+  function apStLabel(list, v) { var x = list.filter(function (y) { return y[0] === v; })[0]; return x ? x[1] : v; }
+  function apNextSt(list, v) { var i = 0; list.forEach(function (y, j) { if (y[0] === v) i = j; }); return list[(i + 1) % list.length][0]; }
+  function apWhen(iso, T) { var n = diffDays(T, iso); return fmtLong(iso) + ' · ' + (n < 0 ? plural(-n, 'day') + ' ago' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + plural(n, 'day')); }
+  // a new page made while in Apply belongs there, under the document you're in (or the one picked)
+  function apMark(pg, docPick) {
+    if (thSpace() !== 'apply') return pg;
+    var cur = getThPage(thCurrent()), doc = docPick !== undefined ? docPick : ui.apNewDoc !== undefined ? ui.apNewDoc : isApPage(cur) ? cur.doc : null;
+    ui.apNewDoc = undefined;
+    pg.space = 'apply'; pg.doc = doc && apDoc(doc) ? doc : null; pg.proj = null; pg.card = null; pg.parked = null;
+    return pg;
+  }
+  function apDocPicker() {
+    var cur = getThPage(thCurrent()), pick = ui.apNewDoc !== undefined ? ui.apNewDoc : isApPage(cur) ? cur.doc : null;
+    return '<select id="thp-doc">' + state.apply.docs.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === pick ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') +
+      '<option value=""' + (pick ? '' : ' selected') + '>No document</option></select>';
+  }
+  function apDocSel(pg, ro) {
+    var d = pg.doc ? apDoc(pg.doc) : null;
+    if (ro) return esc(d ? d.name : 'Other notes');
+    return '<label class="sr-only" for="th-pdoc">Document</label><select id="th-pdoc" class="th-ksel" data-page-doc="1">' + state.apply.docs.map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (d && d.id === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '<option value=""' + (d ? '' : ' selected') + '>No document</option></select>';
+  }
+  function apHeadHTML(T) {
+    var live = apApps().filter(function (p) { return !p.ended; }), next = live.filter(function (p) { return p.deadline && p.deadline >= T; }).sort(function (a, b) { return a.deadline < b.deadline ? -1 : 1; })[0];
+    var out = (state.apply.recs || []).filter(function (r) { return r.status === 'asked' || r.status === 'yes'; }).length, bits = [];
+    if (live.length) bits.push(plural(live.length, 'application') + ' in progress');
+    if (next) { var n = diffDays(T, next.deadline); bits.push('next: <b>' + esc(truncate(next.name, 40)) + '</b>, <span class="' + (n <= 7 ? 'is-soon' : '') + '">' + apWhen(next.deadline, T) + '</span>'); }
+    if (out) bits.push(plural(out, 'letter') + ' still out');
+    return '<div class="th-head-top"><div class="th-head-main"><h2 class="th-title">Applications</h2>' +
+      '<p class="ap-head-sub">' + (bits.length ? bits.join(' · ') : 'Your documents, where each application stands, and who’s writing for you.') + '</p></div></div>';
+  }
+  function renderApList() {
+    var q = (ui.thQuery || '').trim().toLowerCase(), cur = thCurrent(), shown = 0;
+    var pages = state.thesis.pages.filter(isApPage).sort(function (a, b) { return b.updated - a.updated; });
+    var h = '<div class="th-pins"><button type="button" class="th-item th-pin' + (cur === 'th:apply' ? ' is-on' : '') + '" data-act="th-open" data-id="th:apply">' + AP_ICO + '<span class="th-iname">Overview</span></button></div>';
+    state.apply.docs.map(function (d) { return { id: d.id, name: d.name }; }).concat([{ id: '', name: 'Other notes' }]).forEach(function (g) {
+      var list = pages.filter(function (pg) { return (pg.doc || '') === g.id; }).map(function (pg) {
+        var sn = q ? (pg.title.toLowerCase().indexOf(q) >= 0 ? ' ' : thSnippet(pg, q)) : ' ';
+        return sn ? { pg: pg, sn: sn.trim() } : null;
+      }).filter(Boolean);
+      if (!list.length) return;
+      shown += list.length;
+      h += '<div class="th-sec"><p class="th-sec-h"><span>' + esc(g.name) + '</span><span class="th-sec-c">' + list.length + '</span></p>' + list.map(function (x) {
+        return '<button type="button" class="th-item' + (cur === x.pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(x.pg.id) + '"><span class="th-iname">' + esc(x.pg.title) + '</span>' +
+          '<span class="th-isub">' + (x.sn ? x.sn : thSourceName(x.pg) + ' · ' + fmtShort(isoOf(x.pg.updated))) + '</span></button>';
+      }).join('') + '</div>';
+    });
+    if (!shown) h += '<p class="th-none">' + (q ? 'Nothing matches “' + esc(ui.thQuery.trim()) + '”.' : 'No notes yet. Raw drafts and feedback go here, under their document.') + '</p>';
+    $('#th-list').innerHTML = h;
+  }
+  function apHomeHTML(T) {
+    var ro = mode === 'readonly', A = state.apply, h = '';
+    // documents
+    h += '<section class="ap-sec" aria-labelledby="ap-docs-h"><div class="ap-sec-h"><h3 id="ap-docs-h">Documents</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-new">+ Document</button>') + '</div>';
+    if (!A.docs.length) {
+      h += '<p class="ap-hint">The documents you keep improving, each linked to its Google Doc, with notes for drafts and feedback.</p>' +
+        (ro ? '' : '<div class="ap-picks">' + AP_PICKS.map(function (n) { return '<button type="button" class="chip" data-act="ap-doc-pick" data-name="' + esc(n) + '">+ ' + esc(n) + '</button>'; }).join('') + '</div>');
+    } else h += '<div class="ap-docs">' + A.docs.map(function (d) {
+      var nn = apNotes(d.id).length;
+      return '<div class="ap-doc"><button type="button" class="ap-name" data-act="ap-doc-edit" data-id="' + esc(d.id) + '" title="Rename, link or remove">' + esc(d.name) + '</button>' +
+        '<div class="ap-row"><button type="button" class="ap-st is-' + d.status + '" data-act="ap-doc-st" data-id="' + esc(d.id) + '" title="Tap to move it along"' + (ro ? ' disabled' : '') + '>' + apStLabel(AP_DOC_ST, d.status) + '</button>' +
+          (d.url ? '<a class="ap-open" href="' + esc(d.url) + '" target="_blank" rel="noopener">Open doc ↗</a>' : ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-edit" data-id="' + esc(d.id) + '">+ Link its doc</button>') + '</div>' +
+        '<div class="ap-row">' + (nn ? '<button type="button" class="link-btn" data-act="ap-doc-notes" data-id="' + esc(d.id) + '">' + plural(nn, 'note') + '</button>' : '<span>No notes yet</span>') +
+          (ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-note" data-id="' + esc(d.id) + '">+ Note</button>') + '</div></div>';
+    }).join('') + '</div>';
+    h += '</section>';
+    // applications
+    var apps = apApps(), live = apps.filter(function (p) { return !p.ended; }).sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1; }), done = apps.filter(function (p) { return p.ended; });
+    h += '<section class="ap-sec" aria-labelledby="ap-apps-h"><div class="ap-sec-h"><h3 id="ap-apps-h">Applications</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-app-new">+ Application</button>') + '</div>';
+    if (!live.length) h += '<p class="ap-hint">Each application is a project, so its deadline shows up in To-do and on the Timeline.</p>';
+    else h += '<ul class="ap-apps">' + live.map(function (p) {
+      var P = piecesOf(p), nd = P.filter(function (m) { return m.done; }).length, soon = p.deadline && diffDays(T, p.deadline) <= 7;
+      return '<li class="ap-app"><div class="ap-app-top"><button type="button" class="ap-name" data-act="ap-app-open" data-id="' + esc(p.id) + '" title="Open the project">' + esc(p.name) + '</button>' +
+        (p.deadline ? '<span class="ap-when' + (soon ? ' is-soon' : '') + '">' + apWhen(p.deadline, T) + '</span>' : '<span class="ap-when">No deadline yet</span>') +
+        (P.length ? '<span class="ap-count">' + nd + ' of ' + P.length + '</span>' : '') + '</div>' +
+        (P.length ? '<ul class="ap-checks">' + P.map(function (m) {
+          return '<li><button type="button" class="ap-ck' + (m.done ? ' is-done' : '') + '" data-act="ap-task" data-id="' + esc(p.id) + '" data-mid="' + esc(m.id) + '" aria-pressed="' + !!m.done + '"' + (ro ? ' disabled' : '') + '><i>' + AP_TICK + '</i>' + esc(truncate(m.title, 40)) + '</button></li>';
+        }).join('') + '</ul>' : '') + '</li>';
+    }).join('') + '</ul>';
+    if (done.length) h += '<p class="ap-fin">Finished: ' + done.map(function (p) { return '<button type="button" class="link-btn" data-act="ap-app-open" data-id="' + esc(p.id) + '">' + esc(truncate(p.name, 40)) + '</button>'; }).join(' · ') + '</p>';
+    h += '</section>';
+    // recommenders
+    h += '<section class="ap-sec" aria-labelledby="ap-recs-h"><div class="ap-sec-h"><h3 id="ap-recs-h">Recommenders</h3>' + (ro ? '' : '<button type="button" class="link-btn" data-act="ap-rec-new">+ Recommender</button>') + '</div>';
+    if (!A.recs.length) h += '<p class="ap-hint">Who’s writing your letters, and where each one stands.</p>';
+    else h += '<ul class="ap-recs">' + A.recs.map(function (r) {
+      var w = r.asked && r.status !== 'sent' ? diffDays(r.asked, T) : null;
+      return '<li class="ap-rec"><button type="button" class="ap-name" data-act="ap-rec-edit" data-id="' + esc(r.id) + '" title="Edit">' + esc(r.name) + '</button>' +
+        (r.role ? '<span class="ap-when">' + esc(r.role) + '</span>' : '') +
+        '<button type="button" class="ap-st is-' + r.status + '" data-act="ap-rec-st" data-id="' + esc(r.id) + '" title="Tap to move it along"' + (ro ? ' disabled' : '') + '>' + apStLabel(AP_REC_ST, r.status) + '</button>' +
+        (w !== null ? '<span class="ap-wait' + (w >= 14 ? ' is-late' : '') + '">asked ' + fmtShort(r.asked) + (w >= 14 ? ' · ' + w + ' days, maybe a kind nudge' : '') + '</span>' : '') +
+        (r.note ? '<span class="ap-wait" style="margin-left:0;flex-basis:100%">' + esc(r.note) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+    return h + '</section>';
+  }
+  function apNewNote(docId) {
+    if (mode === 'readonly') return;
+    var nid = uid(), now = Date.now();
+    commit(function (s) { s.thesis.pages.push({ id: nid, title: 'Untitled', kind: 'note', source: '', stage: s.thesis.stage, created: now, updated: now, blocks: [], parked: null, ann: [], proj: null, card: null, space: 'apply', doc: docId || null }); });
+    thOpen(nid, true);
+    setTimeout(function () { var t = $('#th-page .th-edtitle'); if (t) { t.focus(); try { document.execCommand('selectAll', false, null); } catch (e) {} } }, 30);
+  }
+  function apAct(a, b, T) {
+    var id = b.dataset.id;
+    if (a === 'ap-app-open') { openHub(id); return; }
+    if (a === 'ap-doc-notes') { var N = apNotes(id); if (N.length) thOpen(N[0].id, true); return; }
+    if (mode === 'readonly') return;
+    if (a === 'ap-doc-pick') { var nm = b.dataset.name; commit(function (s) { s.apply.docs.push({ id: uid(), name: nm, url: '', status: 'draft' }); }); }
+    else if (a === 'ap-doc-new') apDocEdit(null);
+    else if (a === 'ap-doc-edit') apDocEdit(id);
+    else if (a === 'ap-doc-st') commit(function (s) { s.apply.docs.forEach(function (d) { if (d.id === id) d.status = apNextSt(AP_DOC_ST, d.status); }); });
+    else if (a === 'ap-doc-note') apNewNote(id);
+    else if (a === 'ap-app-new') {
+      if (!state.areas.some(function (x) { return x.id === 'application'; })) commit(function (s) { s.areas.push({ id: 'application', name: 'Application' }); });
+      openProject(null, { area: 'application', starter: AP_STARTER });
+    }
+    else if (a === 'ap-task') commit(function (s) {
+      var p = s.projects.filter(function (x) { return x.id === id; })[0], m = p && p.milestones.filter(function (x) { return x.id === b.dataset.mid; })[0];
+      if (m) { if (!m.done) starPop(m.id); setTaskDone(s, p, m, !m.done, T); }
+    });
+    else if (a === 'ap-rec-new') apRecEdit(null);
+    else if (a === 'ap-rec-edit') apRecEdit(id);
+    else if (a === 'ap-rec-st') commit(function (s) { s.apply.recs.forEach(function (r) { if (r.id !== id) return; r.status = apNextSt(AP_REC_ST, r.status); if (r.status === 'todo') r.asked = null; else if (!r.asked) r.asked = T; }); });
+  }
+  function apDocEdit(id) {
+    var d0 = id ? apDoc(id) : null; if (id && !d0) return;
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">' + (d0 ? 'Edit document' : 'New document') + '</h2><form id="apd-form" novalidate>' +
+          '<div class="field"><label for="apd-name">Name</label><input id="apd-name" type="text" maxlength="80" value="' + esc(d0 ? d0.name : '') + '" placeholder="Statement of purpose"' + (d0 ? '' : ' autofocus') + '>' +
+            (d0 ? '' : '<div class="ap-picks" style="margin-top:8px">' + AP_PICKS.filter(function (n) { return !state.apply.docs.some(function (x) { return x.name === n; }); }).map(function (n) {
+              return '<button type="button" class="chip" data-act="apd-pick" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>') + '</div>' +
+          '<div class="field"><label for="apd-url">Google Doc <span class="muted">(link)</span></label><input id="apd-url" type="url" inputmode="url" value="' + esc(d0 ? d0.url : '') + '" placeholder="https://docs.google.com/…"' + (d0 ? ' autofocus' : '') + '></div>' +
+          '<p class="form-error" id="apd-error" hidden></p><div class="modal-actions">' + (d0 ? '<button type="button" class="btn btn-quiet" data-act="apd-del" style="margin-right:auto">Delete</button>' : '') +
+          '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (d0 ? 'Save' : 'Add') + '</button></div></form>';
+      },
+      onClick: function (e) {
+        var pk = e.target.closest('[data-act="apd-pick"]'); if (pk) { $('#apd-name').value = pk.dataset.name; $('#apd-url').focus(); return; }
+        if (!e.target.closest('[data-act="apd-del"]')) return;
+        var n = apNotes(id).length;
+        confirmDialog({ title: 'Delete “' + truncate(d0.name, 50) + '”?', body: n ? 'Its ' + plural(n, 'note') + ' stay, under Other notes. The Google Doc isn’t touched.' : 'The Google Doc isn’t touched.', yes: 'Delete', danger: true,
+          onYes: function () { commit(function (s) { s.apply.docs = s.apply.docs.filter(function (x) { return x.id !== id; }); s.thesis.pages.forEach(function (pg) { if (pg.doc === id) pg.doc = null; }); }); } });
+      },
+      onSubmit: function () {
+        var nm = $('#apd-name').value.trim(), raw = $('#apd-url').value.trim(), url = raw ? cleanUrl(raw) : '', err = $('#apd-error');
+        if (!nm) { err.textContent = 'Give it a name.'; err.hidden = false; return; }
+        if (raw && !url) { err.textContent = 'That doesn’t look like a web link.'; err.hidden = false; return; }
+        commit(function (s) {
+          if (d0) s.apply.docs.forEach(function (x) { if (x.id === id) { x.name = nm.slice(0, 80); x.url = url; } });
+          else s.apply.docs.push({ id: uid(), name: nm.slice(0, 80), url: url, status: 'draft' });
+        });
+        closeModal();
+      }
+    });
+  }
+  function apRecEdit(id) {
+    var r0 = id ? apRec(id) : null; if (id && !r0) return;
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">' + (r0 ? 'Edit recommender' : 'New recommender') + '</h2><form id="apr-form" novalidate>' +
+          '<div class="field-row"><div class="field"><label for="apr-name">Name</label><input id="apr-name" type="text" maxlength="80" value="' + esc(r0 ? r0.name : '') + '" autofocus></div>' +
+          '<div class="field"><label for="apr-role">Role <span class="muted">(optional)</span></label><input id="apr-role" type="text" maxlength="80" value="' + esc(r0 ? r0.role : '') + '" placeholder="Research mentor"></div></div>' +
+          '<div class="field"><label for="apr-note">Note <span class="muted">(optional)</span></label><input id="apr-note" type="text" maxlength="300" value="' + esc(r0 ? r0.note : '') + '" placeholder="Which schools, what they need from you"></div>' +
+          '<p class="form-error" id="apr-error" hidden></p><div class="modal-actions">' + (r0 ? '<button type="button" class="btn btn-quiet" data-act="apr-del" style="margin-right:auto">Delete</button>' : '') +
+          '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (r0 ? 'Save' : 'Add') + '</button></div></form>';
+      },
+      onClick: function (e) {
+        if (!e.target.closest('[data-act="apr-del"]')) return;
+        commit(function (s) { s.apply.recs = s.apply.recs.filter(function (x) { return x.id !== id; }); }); closeModal();
+      },
+      onSubmit: function () {
+        var nm = $('#apr-name').value.trim(), err = $('#apr-error');
+        if (!nm) { err.textContent = 'Add their name.'; err.hidden = false; return; }
+        var v = { name: nm.slice(0, 80), role: $('#apr-role').value.trim().slice(0, 80), note: $('#apr-note').value.trim().slice(0, 300) };
+        commit(function (s) {
+          if (r0) s.apply.recs.forEach(function (x) { if (x.id === id) Object.assign(x, v); });
+          else s.apply.recs.push(Object.assign({ id: uid(), status: 'todo', asked: null }, v));
+        });
+        closeModal();
+      }
+    });
+  }
   // "Next time": one line for where to pick up, the first thing you see when you come back
   var NT_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>';
   function thNextHTML(th, ro) {
@@ -4010,8 +4290,8 @@ td.c-break{display:none}
       var age = diffDays(isoOf(at), T); if (age < 3) return;
       (LB_GAPS.some(function (g) { return age >= g[0] && age <= g[1]; }) ? near : far).push(ref);
     }
-    state.thesis.marks.forEach(function (m) { consider('m:' + m.id, m.created); });
-    state.thesis.pages.forEach(function (pg) { if (pg.blocks.length) consider('p:' + pg.id, pg.created); });
+    state.thesis.marks.forEach(function (m) { if (!isApPage(m.page && getThPage(m.page))) consider('m:' + m.id, m.created); });
+    state.thesis.pages.forEach(function (pg) { if (pg.blocks.length && !isApPage(pg)) consider('p:' + pg.id, pg.created); });
     var pool = near.length ? near : far, ref = '';
     if (pool.length) { pool.sort(); var h = 0; for (var i = 0; i < T.length; i++) h = (h * 31 + T.charCodeAt(i)) >>> 0; ref = pool[h % pool.length]; seen[ref] = T; }
     lbMem = { day: T, ref: ref, off: false };
@@ -4032,6 +4312,7 @@ td.c-break{display:none}
   }
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
+    if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(T); return; }
     if (ae && head.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // you're typing up there
     var th = state.thesis, ro = mode === 'readonly', si = thStageIndex(), meta = [];
     if (th.advisor) meta.push('Advisor: ' + esc(th.advisor));
@@ -4077,6 +4358,7 @@ td.c-break{display:none}
     return '';
   }
   function renderThList() {
+    if (thSpace() === 'apply') return renderApList();
     var th = state.thesis, q = (ui.thQuery || '').trim().toLowerCase(), cur = thCurrent();
     function pin(id, ico, name, n) {
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
@@ -4087,7 +4369,7 @@ td.c-break{display:none}
       pin('th:sims', SIM_ICO, 'Sims', '') +
       pin('th:canvas', CANVAS_ICO, 'Research canvas', filled + '/' + TH_CANVAS.length) + '</div>';
     var lf = ui.thLink && getProject(ui.thLink); if (!lf) ui.thLink = null;
-    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(function (pg) { return !lf || pg.proj === lf.id; }), shown = 0;
+    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(function (pg) { return !isApPage(pg) && (!lf || pg.proj === lf.id); }), shown = 0;
     if (lf) h += '<div class="th-lfilter"><span class="th-plink-n">' + (lf.ended ? STAR : '<i class="th-plink-dot"></i>') + esc(truncate(lf.name, 40)) + '</span><span class="th-sec-c">' + plural(pages.length, 'note') + '</span>' +
       '<button type="button" class="link-btn" data-act="th-plink-clear">Show all</button></div>';
     TH_STAGES.concat([{ id: '__parked', name: 'Parking lot' }, { id: '__cards', name: 'Card notes' }]).forEach(function (g) {
@@ -4144,7 +4426,8 @@ td.c-break{display:none}
     var same = el.dataset.id === id, y = el.scrollTop;
     el.dataset.key = key; el.dataset.id = id;
     var back = '<button type="button" class="link-btn th-back" data-act="th-back">← Notebook</button>';
-    el.innerHTML = back + (id === 'th:journal' ? thJournalHTML() : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
+    if (thSpace() === 'apply') back = '<button type="button" class="link-btn th-back" data-act="th-back">← Applications</button>';
+    el.innerHTML = back + (id === 'th:apply' ? apHomeHTML(todayISO()) : id === 'th:journal' ? thJournalHTML() : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
     if (same) el.scrollTop = y;
     if (id.indexOf('th:') !== 0 && gh && mode !== 'readonly') { el.dataset.drop = '1'; el.dataset.pg = id; } else { delete el.dataset.drop; delete el.dataset.pg; }
     if (id.indexOf('th:') !== 0) { thPaint(el, id); thTypeset(el); }
@@ -4245,17 +4528,18 @@ td.c-break{display:none}
     if (!pg) return '<p class="th-none">That page is gone.</p>';
     var ro = mode === 'readonly', you = pg.blocks.filter(function (b) { return b.role === 'you'; }), yi = 0;
     var cardOf = pg.card ? thCardOf(pg.card) : null;
-    var secSel = cardOf ? '' : ro || pg.parked ? (pg.parked ? 'Parked ' + fmtShort(pg.parked) : esc(thStageName(pg.stage))) : '<label class="sr-only" for="th-psec">Section</label><select id="th-psec" class="th-ksel" data-page-stage="1">' +
+    var apP = isApPage(pg);
+    var secSel = apP ? apDocSel(pg, ro) : cardOf ? '' : ro || pg.parked ? (pg.parked ? 'Parked ' + fmtShort(pg.parked) : esc(thStageName(pg.stage))) : '<label class="sr-only" for="th-psec">Section</label><select id="th-psec" class="th-ksel" data-page-stage="1">' +
       TH_STAGES.map(function (g) { return '<option value="' + g.id + '"' + (g.id === pg.stage ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>';
     var h = thHeader(cardOf ? '<button type="button" class="th-cardback" data-act="th-card-back" data-card="' + esc(pg.card) + '">← ' + (cardOf.k === 'sims.list' ? 'Sim' : 'Reading card') + '</button> · ' + fmtLong(isoOf(pg.created))
-        : esc(thSourceName(pg)) + ' · ' + fmtLong(isoOf(pg.created)) + ' · ' + secSel + thLinkChip(pg),
+        : esc(thSourceName(pg)) + ' · ' + fmtLong(isoOf(pg.created)) + ' · ' + secSel + (apP ? '' : thLinkChip(pg)),
       ro ? esc(pg.title) : '<span class="th-edtitle" contenteditable="true" spellcheck="true" data-ed="t" role="textbox" aria-label="Page title">' + esc(pg.title) + '</span>', '',
       ro ? '' : '<div class="th-pacts"><button type="button" class="btn btn-sm" data-act="th-more">+ Add more</button>' +
         (pg.parked ? '<button type="button" class="btn btn-sm" data-act="th-unpark-page">Bring back</button>' : '') +
         (gh ? '<label class="btn btn-sm btn-quiet th-pclip" title="Attach a file (or drop or paste one on the page)">' + PCLIP_ICO + '<span class="sr-only">Attach a file</span><input type="file" multiple class="sr-only" data-page-up="' + esc(pg.id) + '"></label>' : '') +
         '<details class="th-menu"><summary class="btn btn-sm btn-quiet" title="More" aria-label="More for this page">⋯</summary><div class="th-menu-pop">' +
           '<button type="button" data-act="th-edit-page" title="Edit the plain text, speaker lines and all">Raw text</button>' +
-          (pg.parked || pg.card ? '' : '<button type="button" data-act="th-park-page" title="Set it aside without deleting it">Park</button>') +
+          (pg.parked || pg.card || apP ? '' : '<button type="button" data-act="th-park-page" title="Set it aside without deleting it">Park</button>') +
           '<button type="button" class="is-danger" data-act="th-del-page">Delete</button></div></details></div>');
     h += thPageFilesHTML(pg, ro);
     if (you.length > 1) h += '<nav class="th-toc" aria-label="Your questions"><p class="th-kicker">In this chat</p><ol>' + you.map(function (b, i) {
@@ -4930,7 +5214,7 @@ td.c-break{display:none}
     function update() {
       thSelRaf = 0;
       var sel = window.getSelection(), root = $('#th-page .th-blocks');
-      if (mode === 'readonly' || currentView() !== 'thesis' || !root || !sel || sel.isCollapsed || !sel.rangeCount) return hide();
+      if (mode === 'readonly' || !/^(thesis|apply)$/.test(currentView()) || !root || !sel || sel.isCollapsed || !sel.rangeCount) return hide();
       var r = sel.getRangeAt(0), t = sel.toString().replace(/\s+\n/g, '\n').trim();
       if (!root.contains(r.commonAncestorContainer) || !t) return hide();
       var idx = thTextIndex(root), o = thOffsets(idx, r);
@@ -5012,13 +5296,13 @@ td.c-break{display:none}
       wide: true,
       draw: function () {
         var title = how === 'edit' ? 'Edit page' : how === 'more' ? (pg.kind === 'note' ? 'Follow-up to “' : 'Add to “') + esc(truncate(pg.title, 40)) + '”' : how === 'note' ? 'New note' : 'Paste a chat';
-        var stageSel = '<select id="thp-stage">' + TH_STAGES.map(function (g) { return '<option value="' + g.id + '"' + ((pg ? pg.stage : state.thesis.stage) === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>';
+        var stageSel = thSpace() === 'apply' && how !== 'more' && how !== 'edit' ? apDocPicker() : '<select id="thp-stage">' + TH_STAGES.map(function (g) { return '<option value="' + g.id + '"' + ((pg ? pg.stage : state.thesis.stage) === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>';
         var seg = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['', 'My note']].map(function (o) {
           return '<button type="button" class="chip" data-act="thp-src" data-src="' + o[0] + '" aria-pressed="' + (d.source === o[0]) + '">' + o[1] + '</button>';
         }).join('');
         $('#modal-body').innerHTML = '<h2 id="modal-title">' + title + '</h2><form id="thp-form" novalidate>' +
           (how === 'more' ? '' : '<div class="field-row"><div class="field"><label for="thp-title">Title <span class="muted">(optional)</span></label><input id="thp-title" type="text" maxlength="160" value="' + esc(pg ? pg.title : '') + '" placeholder="Made from the first line if empty"></div>' +
-            '<div class="field"><label for="thp-stage">Section</label>' + stageSel + '</div></div>') +
+            '<div class="field"><label for="' + (thSpace() === 'apply' && how !== 'edit' ? 'thp-doc">Document' : 'thp-stage">Section') + '</label>' + stageSel + '</div></div>') +
           '<div class="field"><span class="th-lbl">From</span><div class="chips">' + seg + '</div></div>' +
           '<div class="field"><label for="thp-text">' + (how === 'edit' ? 'Text' : isNote() ? 'Your note' : 'Paste here') + '</label><textarea id="thp-text" rows="12" class="thp-text"' + (how === 'edit' ? '' : ' autofocus') + ' placeholder="' +
             (isNote() ? 'Write freely. **bold**, - lists, # headings and $math$ all work.' : 'Copy the whole chat (select all, then copy) or one answer with its copy button, then paste here.') + '"></textarea></div>' +
@@ -5059,7 +5343,7 @@ td.c-break{display:none}
           else if (how === 'edit' && P) { P.blocks = r.blocks; P.title = title || thAutoTitle(r.blocks); P.stage = stage || P.stage; P.kind = isNote() ? 'note' : 'chat'; P.source = d.source; P.updated = now; }
           else {
             newId = uid();
-            s.thesis.pages.push({ id: newId, title: title || thAutoTitle(r.blocks), kind: isNote() ? 'note' : 'chat', source: d.source, stage: stage || s.thesis.stage, created: now, updated: now, blocks: r.blocks, proj: thAutoLink() });
+            s.thesis.pages.push(apMark({ id: newId, title: title || thAutoTitle(r.blocks), kind: isNote() ? 'note' : 'chat', source: d.source, stage: stage || s.thesis.stage, created: now, updated: now, blocks: r.blocks, proj: thAutoLink() }, $('#thp-doc') ? $('#thp-doc').value : undefined));
           }
         });
         closeModal();
@@ -5101,6 +5385,7 @@ td.c-break{display:none}
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, T = todayISO(), id = b.dataset.id;
+      if (a.indexOf('ap-') === 0) { apAct(a, b, T); return; }
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
       if (a === 'th-nt-x') { var nti = $('#th-nt'); if (nti) { nti.value = ''; nti.blur(); } commit(function (s) { s.thesis.next = ''; }); return; }
@@ -5109,7 +5394,7 @@ td.c-break{display:none}
       else if (a === 'th-paste') openThEditor('new');
       else if (a === 'th-note') {
         var nid = uid(), now = Date.now();
-        commit(function (s) { s.thesis.pages.push({ id: nid, title: 'Untitled', kind: 'note', source: '', stage: s.thesis.stage, created: now, updated: now, blocks: [], parked: null, ann: [], proj: thAutoLink() }); });
+        commit(function (s) { s.thesis.pages.push(apMark({ id: nid, title: 'Untitled', kind: 'note', source: '', stage: s.thesis.stage, created: now, updated: now, blocks: [], parked: null, ann: [], proj: thAutoLink() })); });
         thOpen(nid, true); if (isPhone()) window.scrollTo(0, 0);
         var tt = $('#th-page [data-ed="t"]');
         if (tt) { tt.focus(); try { var rr = document.createRange(); rr.selectNodeContents(tt); var ss = getSelection(); ss.removeAllRanges(); ss.addRange(rr); } catch (er) {} }
@@ -5573,6 +5858,7 @@ td.c-break{display:none}
     });
     box.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.dataset.pageDoc) { var dpid2 = thCurrent(), dv = t.value || null; commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === dpid2) x.doc = dv; }); }); return; }
       if (t.dataset.pageStage) { var spid = thCurrent(), sv = t.value; commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === spid) x.stage = sv; }); }); return; }
       if (t.id === 'th-topic-umb') ui.thUmbSel = t.value;
       else if (t.dataset.simnew) {
@@ -6260,7 +6546,7 @@ td.c-break{display:none}
     if (pid && !p0) return;
     var isNew = !p0, rOnly = !!opts.research, rTaken = activeResearch(), rFree = !rTaken || (p0 && rTaken.id === p0.id);
     var d = isNew
-      ? { name: opts.name || '', area: rOnly ? 'research' : ui.area !== 'all' && ui.area !== 'research' ? ui.area : null, goal: null, color: leastUsedColor(), start: T, deadline: null, note: '', dl: {}, pts: '', stages: true }
+      ? { name: opts.name || '', area: rOnly ? 'research' : opts.area || (ui.area !== 'all' && ui.area !== 'research' ? ui.area : null), goal: null, color: leastUsedColor(), start: T, deadline: null, note: '', dl: {}, pts: '', stages: true }
       : { name: p0.name, area: p0.area, goal: p0.goal, color: p0.color, start: p0.start, deadline: p0.deadline, note: '',
           dl: { date: p0.deadline, time: p0.deadlineAt ? localTimeOf(p0.deadlineAt) : '', at: p0.deadlineAt, tz: p0.deadlineTz }, pts: p0.pointsTotal || '' };
     function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (v === (cur || '') ? ' selected' : '') + '>' + esc(label) + '</option>'; }
@@ -6298,7 +6584,7 @@ td.c-break{display:none}
           '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (isNew ? 'Create project' : 'Save') + '</button></div></form>';
         whenWire('pj-dl');
         var kindUpd = function () {
-          var k = $('#pj-area').value, st = KIND_STAGES[k], row = $('#pj-stages-row');
+          var k = $('#pj-area').value, st = opts.starter && k === opts.area ? opts.starter : KIND_STAGES[k], row = $('#pj-stages-row');
           if (row) { row.hidden = !st; if (st) $('#pj-stages-txt').textContent = 'Start with these tasks: ' + st.join(', '); }
           $('#pj-kind-hint').hidden = !(isNew && k === 'application');
           $('#pj-pts-row').hidden = k !== 'application' && !d.pts;
@@ -6339,7 +6625,8 @@ td.c-break{display:none}
             var np = { id: id, name: name.slice(0, 80), color: col, rstage: rst, start: d.start, ended: null, deadline: null, deadlineAt: 0, deadlineTz: '', endedBy: null,
               area: d.area, goal: d.goal, milestones: [], links: [], notes: '', created: Date.now(), sample: false, pointsTotal: pts };
             applyDeadline(np, d.when);
-            if (d.stages && KIND_STAGES[d.area]) KIND_STAGES[d.area].forEach(function (t, i) { np.milestones.push(newPiece(t, i)); });
+            var stl = opts.starter && d.area === opts.area ? opts.starter : KIND_STAGES[d.area];
+            if (d.stages && stl) stl.forEach(function (t, i) { np.milestones.push(newPiece(t, i)); });
             s.projects.push(np);
             if (rst) s.thesis.stage = rst;   // starting a research project makes its stage the current one
             if (note) s.updates.push({ id: uid(), projectId: id, date: d.start, text: note, created: Date.now() });
@@ -6363,6 +6650,7 @@ td.c-break{display:none}
   function openNewProject() {
     var v = currentView();
     if (v === 'thesis' || v === 'compass') return openResearchProject(v === 'thesis' ? thViewStage() : state.thesis.stage);
+    if (v === 'apply') return apAct('ap-app-new', document.body, todayISO());   // from Apply, a new project is an application
     openProject(null);
   }
   function openResearchProject(rstage) {
