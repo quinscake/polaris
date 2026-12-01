@@ -1341,6 +1341,48 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .reminder.is-recap{border-color:rgba(138,180,255,.35);background:rgba(138,180,255,.07)}
 .reminder.is-recap .orbit{color:var(--accent)}
 .reminders-more{align-self:flex-start;font-size:13px}
+/* To-do: projects at a glance (what the Timeline tab was for) */
+.hsec-h .trk-week{margin-left:12px;font-size:12.5px}
+.trk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.trk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:baseline;padding:7px 8px 8px 10px;border-left:3px solid var(--pc);border-radius:4px 8px 8px 4px;background:rgba(255,255,255,.015)}
+.trk-n{min-width:0;padding:0;border:0;background:none;color:var(--ink);font:500 13.5px var(--font-body);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trk-n:hover{text-decoration:underline;text-underline-offset:3px}
+.trk-d{font-size:12px;color:var(--muted);white-space:nowrap}
+.trk-d.is-soon{color:var(--warn)}
+.trk-bar{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font:500 11px var(--font-mono);color:var(--muted)}
+.trk-bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.trk-bar b{display:block;height:100%;border-radius:2px;background:var(--pc)}
+/* the To-do note: one floating note for anything that isn't research */
+.fnote-btn,.fnote{display:none}
+body[data-view="todo"] .wrap{padding-bottom:96px}   /* room for the Note button */
+body[data-view="todo"] .fnote-btn{display:inline-flex}
+body[data-view="todo"] .fnote:not([hidden]){display:flex}
+body[data-view="todo"] .fnote-btn[aria-expanded="true"]{display:none}
+.fnote-btn{position:fixed;right:max(22px, env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:35;align-items:center;gap:7px;padding:9px 15px 9px 12px;border:1px solid #3a3326;border-radius:999px;background:rgba(24,21,15,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e8dcc0;font:500 13.5px var(--font-body);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+.fnote-btn:hover{border-color:rgba(255,184,107,.5)}
+.fnote-btn svg{width:15px;height:15px;color:var(--warn)}
+.fnote-btn.has-text::after{content:"";width:6px;height:6px;margin-left:1px;border-radius:50%;background:var(--warn)}
+.fnote{position:fixed;right:max(22px, env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:36;flex-direction:column;width:min(380px, calc(100vw - 44px));height:min(460px, calc(100vh - 150px));border:1px solid #3a3326;border-radius:14px;background:#18150f;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.fnote-h{display:flex;align-items:center;gap:8px;padding:9px 8px 4px 15px}
+.fnote-h h2{margin:0;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--warn)}
+.fnote-x{margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.fnote-x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.fnote textarea{flex:1;min-height:0;margin:0;padding:6px 15px 15px;border:0;border-radius:0 0 14px 14px;background:none;resize:none;color:#efe6d2;font:14px/1.6 var(--font-body)}
+.fnote textarea:focus,.fnote textarea:focus-visible{outline:none}
+.fnote:focus-within{border-color:rgba(255,184,107,.55)}
+@media (max-width: 640px){
+  .fnote-btn{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));padding:9px 12px}
+  body[data-view="todo"] .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  .fnote{left:8px;right:8px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom));height:min(52vh, 420px)}
+  .fnote textarea{font-size:16px}
+}
+/* Apply: references for a document */
+.ap-refs{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed var(--rule)}
+.ap-refs-h{font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ap-refs .th-links{margin:0}
+.ap-refs .th-links a span,.ap-refs .th-links li > span span,.ap-refs .th-file span{max-width:170px}
+.ap-refs .th-file-err{margin:0;font-size:12.5px}
+@media (hover: hover){.ap-refs .th-link-x{opacity:0;transition:opacity .12s}.ap-refs li:hover .th-link-x,.ap-refs li:focus-within .th-link-x{opacity:1}}
 /* Apply: documents, applications, recommenders */
 .ap-head-sub{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
 .ap-head-sub b{color:var(--ink);font-weight:500}
@@ -1593,7 +1635,6 @@ td.c-break{display:none}
     </div>
     <nav class="views" aria-label="Views">
       <a class="view-tab" href="#todo" data-view="todo">To-do<span class="tab-n" id="todo-n" hidden></span></a>
-      <a class="view-tab" href="#timeline" data-view="timeline">Timeline</a>
       <a class="view-tab is-hot" href="#compass" data-view="compass">Compass</a>
       <a class="view-tab is-hot" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Apply</a>
@@ -1708,6 +1749,9 @@ td.c-break{display:none}
     </section>
   </main>
   <p class="bee" id="bee"></p>
+  <button type="button" class="fnote-btn" id="fnote-btn" aria-expanded="false" aria-controls="fnote" title="Your To-do note: anything that isn’t research"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg><span>Note</span></button>
+  <section class="fnote" id="fnote" hidden aria-labelledby="fnote-h"><div class="fnote-h"><h2 id="fnote-h">Note</h2><button type="button" class="fnote-x" id="fnote-x" aria-label="Close the note" title="Close">×</button></div>
+    <label class="sr-only" for="fnote-text">Your To-do note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="General notes, errands, anything that isn’t research."></textarea></section>
 </div>
 
 <div class="hub" id="hub" hidden></div>
@@ -1735,6 +1779,7 @@ td.c-break{display:none}
   var lastScrollKey = null;
   var DUE_SOON = 3;                       // remind this many days before a deadline
   var TITLE_MAX = 300;                    // longest task or to-do title kept
+  var NOTE_MAX = 20000;   // the To-do note
   var BASE_TITLE = document.title || 'Polaris';
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -1953,6 +1998,7 @@ td.c-break{display:none}
     var thOld = !(s.thesis && s.thesis.v === 2);
     out.thesis = normThesis(s);
     out.apply = normApply(s.apply);
+    out.note = typeof s.note === 'string' ? s.note.slice(0, NOTE_MAX) : '';   // the To-do note
     var apDocIds = {}; out.apply.docs.forEach(function (d) { apDocIds[d.id] = 1; });
     out.thesis.pages.forEach(function (pg) { if (pg.space === 'apply' && pg.doc && !apDocIds[pg.doc]) pg.doc = null; });
     out.compassTests = (Array.isArray(s.compassTests) ? s.compassTests : []).filter(function (t) { return typeof t === 'string' && t.trim(); }).slice(0, 15).map(function (t) { return t.trim().slice(0, 160); });
@@ -2915,6 +2961,7 @@ td.c-break{display:none}
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
     renderTodoCount(T);
+    fnoteSync();
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply') renderThesis(T); else renderTables(T);
     if (ui.hub) renderHub();
@@ -3570,7 +3617,15 @@ td.c-break{display:none}
     var named = function (x) { return x && typeof x.name === 'string' && x.name.trim(); };
     return {
       docs: (Array.isArray(a.docs) ? a.docs : []).filter(named).slice(0, 30).map(function (x) {
-        return { id: id(x), name: x.name.trim().slice(0, 80), url: (typeof x.url === 'string' && cleanUrl(x.url)) || '', status: ok(AP_DOC_ST, x.status, 'draft') };
+        var refs = (Array.isArray(x.refs) ? x.refs : []).filter(function (r) { return r && (thRepoPath(r.f) || (typeof r.u === 'string' && cleanUrl(r.u))); }).slice(0, 20).map(function (r) {
+          var o = { id: id(r), title: typeof r.title === 'string' ? r.title.trim().slice(0, 120) : '' };
+          if (thRepoPath(r.f)) { o.f = r.f.slice(0, 300); o.n = typeof r.n === 'string' ? r.n.slice(0, 80) : ''; o.s = Number(r.s) || 0; o.t = typeof r.t === 'string' ? r.t.slice(0, 100) : ''; o.sha = typeof r.sha === 'string' ? r.sha.slice(0, 64) : ''; }
+          else o.u = cleanUrl(r.u);
+          return o;
+        });
+        var o = { id: id(x), name: x.name.trim().slice(0, 80), url: (typeof x.url === 'string' && cleanUrl(x.url)) || '', status: ok(AP_DOC_ST, x.status, 'draft') };
+        if (refs.length) o.refs = refs;
+        return o;
       }),
       recs: (Array.isArray(a.recs) ? a.recs : []).filter(named).slice(0, 30).map(function (x) {
         return { id: id(x), name: x.name.trim().slice(0, 80), role: typeof x.role === 'string' ? x.role.trim().slice(0, 80) : '', note: typeof x.note === 'string' ? x.note.trim().slice(0, 300) : '',
@@ -4141,7 +4196,8 @@ td.c-break{display:none}
         '<div class="ap-row"><button type="button" class="ap-st is-' + d.status + '" data-act="ap-doc-st" data-id="' + esc(d.id) + '" title="Tap to move it along"' + (ro ? ' disabled' : '') + '>' + apStLabel(AP_DOC_ST, d.status) + '</button>' +
           (d.url ? '<a class="ap-open" href="' + esc(d.url) + '" target="_blank" rel="noopener">Open doc ↗</a>' : ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-edit" data-id="' + esc(d.id) + '">+ Link its doc</button>') + '</div>' +
         '<div class="ap-row">' + (nn ? '<button type="button" class="link-btn" data-act="ap-doc-notes" data-id="' + esc(d.id) + '">' + plural(nn, 'note') + '</button>' : '<span>No notes yet</span>') +
-          (ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-note" data-id="' + esc(d.id) + '">+ Note</button>') + '</div></div>';
+          (ro ? '' : '<button type="button" class="link-btn" data-act="ap-doc-note" data-id="' + esc(d.id) + '">+ Note</button>') +
+          (ro || (d.refs || []).length >= 20 ? '' : '<button type="button" class="link-btn" data-act="ap-ref-new" data-id="' + esc(d.id) + '">+ Reference</button>') + '</div>' + apRefsHTML(d, ro) + '</div>';
     }).join('') + '</div>';
     h += '</section>';
     // applications
@@ -4172,6 +4228,52 @@ td.c-break{display:none}
     }).join('') + '</ul>';
     return h + '</section>';
   }
+  // References: the examples a document is modelled on, as links or files (files go to the data repo like a card's)
+  function apRefsHTML(d, ro) {
+    var key = 'ap:' + d.id, R = d.refs || [], up = ui.thUp && ui.thUp.id === key ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === key ? ui.thFileErr.msg : '';
+    if (!R.length && !up && !er) return '';
+    var items = R.map(function (r, ri) {
+      var nm = r.title || r.n || (r.u ? thLinkName({ u: r.u }) : 'Reference'), x0 = ro ? '' : '<button type="button" class="th-link-x" data-act="ap-ref-x" data-id="' + esc(d.id) + '" data-ri="' + ri + '" title="Remove" aria-label="Remove ' + esc(nm) + '">×</button>';
+      if (r.f) return '<li class="is-file"><button type="button" class="th-file" data-act="ap-ref-open" data-id="' + esc(d.id) + '" data-ri="' + ri + '"' + (gh ? '' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(nm) + '</span>' + (r.s ? '<i>' + thSize(r.s) + '</i>' : '') + '</button>' + x0 + '</li>';
+      return '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(r.u) + '">' + CLIP_ICO + '<span>' + esc(nm) + '</span><i aria-hidden="true">↗</i></a>' + x0 + '</li>';
+    });
+    if (up) items.push('<li class="is-file is-up"><span class="th-file">' + FILE_ICO + '<span>' + esc(up.name) + '</span><i>uploading…</i></span></li>');
+    return '<div class="ap-refs"><span class="ap-refs-h">References</span>' + (items.length ? '<ul class="th-links">' + items.join('') + '</ul>' : '') + (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') + '</div>';
+  }
+  function apRefNew(docId) {
+    var d0 = apDoc(docId); if (!d0) return;
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">Reference for “' + esc(truncate(d0.name, 40)) + '”</h2><form id="apf-form" novalidate>' +
+          '<p class="muted" style="margin:0 0 12px;font-size:13px">Something you’re basing this document on, like a sample or a template.</p>' +
+          '<div class="field"><label for="apf-title">Name <span class="muted">(optional)</span></label><input id="apf-title" type="text" maxlength="120" placeholder="A sample I like" autofocus></div>' +
+          '<div class="field"><label for="apf-url">Link</label><input id="apf-url" type="url" inputmode="url" placeholder="https://…"></div>' +
+          (gh ? '<div class="field"><label for="apf-file">Or a file</label><input id="apf-file" type="file"></div>' : '') +
+          '<p class="form-error" id="apf-error" hidden></p><div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Add</button></div></form>';
+      },
+      onSubmit: function () {
+        var title = $('#apf-title').value.trim().slice(0, 120), raw = $('#apf-url').value.trim(), fi = $('#apf-file'), file = fi && fi.files && fi.files[0], err = $('#apf-error');
+        var fail = function (m) { err.textContent = m; err.hidden = false; };
+        if (file) {
+          if (ui.thUp) return fail('Another file is still uploading. Try again in a moment.');
+          if (file.size > FILE_MAX) return fail('That file is ' + thSize(file.size) + ' (25 MB at most).');
+          closeModal(); apRefUpload(docId, file, title); return;
+        }
+        var url = raw ? cleanUrl(raw) : '';
+        if (!url) return fail(raw ? 'That doesn’t look like a web link.' : 'Add a link or a file.');
+        commit(function (s) { s.apply.docs.forEach(function (d) { if (d.id === docId) { d.refs = d.refs || []; d.refs.push({ id: uid(), title: title, u: url }); } }); });
+        closeModal();
+      }
+    });
+  }
+  function apRefUpload(docId, file, title) {
+    var key = 'ap:' + docId;
+    ui.thFileErr = null; ui.thUp = { id: key, name: file.name }; renderThPage();
+    ghUploadFile(gh, file, null).then(function (ref) {
+      ui.thUp = null;
+      commit(function (s) { s.apply.docs.forEach(function (d) { if (d.id === docId) { d.refs = d.refs || []; d.refs.push({ id: uid(), title: title || ref.n, f: ref.f, n: ref.n, s: ref.s, t: ref.t, sha: ref.sha }); } }); });
+    }, function (e) { ui.thUp = null; thFileErrShow(key, 'Couldn’t upload “' + file.name + '”. ' + e.message); });
+  }
   function apNewNote(docId) {
     if (mode === 'readonly') return;
     var nid = uid(), now = Date.now();
@@ -4183,6 +4285,7 @@ td.c-break{display:none}
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
     if (a === 'ap-doc-notes') { var N = apNotes(id); if (N.length) thOpen(N[0].id, true); return; }
+    if (a === 'ap-ref-open') { var od = apDoc(id), orf = od && (od.refs || [])[Number(b.dataset.ri)]; if (orf && orf.f) thOpenRepoFile(orf, b, 'ap:' + id); return; }
     if (mode === 'readonly') return;
     if (a === 'ap-doc-pick') { var nm = b.dataset.name; commit(function (s) { s.apply.docs.push({ id: uid(), name: nm, url: '', status: 'draft' }); }); }
     else if (a === 'ap-doc-new') apDocEdit(null);
@@ -4197,6 +4300,15 @@ td.c-break{display:none}
       var p = s.projects.filter(function (x) { return x.id === id; })[0], m = p && p.milestones.filter(function (x) { return x.id === b.dataset.mid; })[0];
       if (m) { if (!m.done) starPop(m.id); setTaskDone(s, p, m, !m.done, T); }
     });
+    else if (a === 'ap-ref-new') apRefNew(id);
+    else if (a === 'ap-ref-x') {
+      var xd = apDoc(id), xr = xd && (xd.refs || [])[Number(b.dataset.ri)]; if (!xr) return;
+      confirmDialog({ title: 'Remove “' + truncate(xr.title || xr.n || xr.u, 50) + '”?', body: xr.f ? 'The file is deleted from your data repository too.' : 'Only the link goes.', yes: 'Remove', danger: true,
+        onYes: function () {
+          commit(function (s) { s.apply.docs.forEach(function (d) { if (d.id !== id || !d.refs) return; d.refs = d.refs.filter(function (y) { return y.id !== xr.id; }); if (!d.refs.length) delete d.refs; }); });
+          if (xr.f) thDropFiles([xr], 'ap:' + id);
+        } });
+    }
     else if (a === 'ap-rec-new') apRecEdit(null);
     else if (a === 'ap-rec-edit') apRecEdit(id);
     else if (a === 'ap-rec-st') commit(function (s) { s.apply.recs.forEach(function (r) { if (r.id !== id) return; r.status = apNextSt(AP_REC_ST, r.status); if (r.status === 'todo') r.asked = null; else if (!r.asked) r.asked = T; }); });
@@ -4217,8 +4329,9 @@ td.c-break{display:none}
         var pk = e.target.closest('[data-act="apd-pick"]'); if (pk) { $('#apd-name').value = pk.dataset.name; $('#apd-url').focus(); return; }
         if (!e.target.closest('[data-act="apd-del"]')) return;
         var n = apNotes(id).length;
-        confirmDialog({ title: 'Delete “' + truncate(d0.name, 50) + '”?', body: n ? 'Its ' + plural(n, 'note') + ' stay, under Other notes. The Google Doc isn’t touched.' : 'The Google Doc isn’t touched.', yes: 'Delete', danger: true,
-          onYes: function () { commit(function (s) { s.apply.docs = s.apply.docs.filter(function (x) { return x.id !== id; }); s.thesis.pages.forEach(function (pg) { if (pg.doc === id) pg.doc = null; }); }); } });
+        var rf = (d0.refs || []).filter(function (r) { return r.f; });
+        confirmDialog({ title: 'Delete “' + truncate(d0.name, 50) + '”?', body: (n ? 'Its ' + plural(n, 'note') + ' stay, under Other notes. ' : '') + (rf.length ? 'Its ' + plural(rf.length, 'reference file') + ' leave your data repository. ' : '') + 'The Google Doc isn’t touched.', yes: 'Delete', danger: true,
+          onYes: function () { commit(function (s) { s.apply.docs = s.apply.docs.filter(function (x) { return x.id !== id; }); s.thesis.pages.forEach(function (pg) { if (pg.doc === id) pg.doc = null; }); }); if (rf.length) thDropFiles(rf, null); } });
       },
       onSubmit: function () {
         var nm = $('#apd-name').value.trim(), raw = $('#apd-url').value.trim(), url = raw ? cleanUrl(raw) : '', err = $('#apd-error');
@@ -4258,6 +4371,51 @@ td.c-break{display:none}
         closeModal();
       }
     });
+  }
+  // ================================================================ the To-do note
+  // One floating note on To-do for general things, so the research notebook stays research. Saved with the board.
+  var FNOTE_KEY = 'polaris:fnote-open', fnTimer = 0;
+  function fnoteOpen(on, focus) {
+    var p = $('#fnote'), b = $('#fnote-btn'); if (!p || !b) return;
+    p.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    try { localStorage.setItem(FNOTE_KEY, on ? '1' : ''); } catch (e) {}
+    if (on) { fnoteSync(); if (focus) { var t = $('#fnote-text'); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} } }
+  }
+  function fnoteSync() {   // keep it in step with the saved note, unless you're typing in it
+    var t = $('#fnote-text'), b = $('#fnote-btn'); if (!t) return;
+    if (document.activeElement !== t && t.value !== (state.note || '')) t.value = state.note || '';
+    t.readOnly = mode === 'readonly';
+    if (b) b.classList.toggle('has-text', !!(state.note || '').trim());
+  }
+  function fnoteFlush() { if (fnTimer) { clearTimeout(fnTimer); fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); } }
+  function initFnote() {
+    var t = $('#fnote-text');
+    $('#fnote-btn').addEventListener('click', function () { fnoteOpen(true, true); });
+    $('#fnote-x').addEventListener('click', function () { fnoteFlush(); fnoteOpen(false); $('#fnote-btn').focus(); });
+    $('#fnote').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fnoteFlush(); fnoteOpen(false); $('#fnote-btn').focus(); } });
+    t.addEventListener('input', function () {
+      if (mode === 'readonly') return;
+      state.note = t.value.slice(0, NOTE_MAX);
+      $('#fnote-btn').classList.toggle('has-text', !!state.note.trim());
+      clearTimeout(fnTimer); fnTimer = setTimeout(function () { fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); }, 500);
+    });
+    t.addEventListener('blur', fnoteFlush);
+    var on = false; try { on = localStorage.getItem(FNOTE_KEY) === '1'; } catch (e) {}
+    fnoteSync(); if (on) fnoteOpen(true, false);
+  }
+  // a research page that's really a general note: its text goes to the end of the To-do note, then the page goes
+  function thMoveToNote(pid) {
+    var pg = getThPage(pid); if (!pg || mode === 'readonly') return;
+    confirmDialog({ title: 'Move “' + truncate(pg.title, 50) + '” to your To-do note?', body: 'Its text goes to the end of the note on To-do, and the page leaves the notebook. Anything you marked Important from it stays on your Important page.', yes: 'Move it',
+      onYes: function () {
+        var body = '## ' + pg.title + '\n\n' + thSerialize(pg).trim();
+        commit(function (s) {
+          s.note = ((s.note || '').replace(/\s+$/, '') + (s.note && s.note.trim() ? '\n\n' : '') + body).slice(0, NOTE_MAX);
+          s.thesis.pages = s.thesis.pages.filter(function (x) { return x.id !== pid; });
+        });
+        if (ui.thPage === pid) ui.thPage = null;
+        fnoteSync(); thToast('Moved to your To-do note', true); render();
+      } });
   }
   // "Next time": one line for where to pick up, the first thing you see when you come back
   var NT_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>';
@@ -4540,6 +4698,7 @@ td.c-break{display:none}
         '<details class="th-menu"><summary class="btn btn-sm btn-quiet" title="More" aria-label="More for this page">⋯</summary><div class="th-menu-pop">' +
           '<button type="button" data-act="th-edit-page" title="Edit the plain text, speaker lines and all">Raw text</button>' +
           (pg.parked || pg.card || apP ? '' : '<button type="button" data-act="th-park-page" title="Set it aside without deleting it">Park</button>') +
+          (pg.card || apP || (pg.files || []).length ? '' : '<button type="button" data-act="th-to-note" title="For general notes that aren’t research">Move to To-do note</button>') +
           '<button type="button" class="is-danger" data-act="th-del-page">Delete</button></div></details></div>');
     h += thPageFilesHTML(pg, ro);
     if (you.length > 1) h += '<nav class="th-toc" aria-label="Your questions"><p class="th-kicker">In this chat</p><ol>' + you.map(function (b, i) {
@@ -5373,11 +5532,12 @@ td.c-break{display:none}
 
   // typing in the canvas or a topic's notes saves quietly, without redrawing under your cursor
   var thTypeTimer = 0;
+  function thQuietFlush() { if (thTypeTimer) { clearTimeout(thTypeTimer); thTypeTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); } }
   function thQuiet(fn) {
     if (mode === 'readonly') return;
     fn(state);
     clearTimeout(thTypeTimer);
-    thTypeTimer = setTimeout(function () { state.rev = (state.rev || 0) + 1; scheduleSave(); renderThList(); }, 500);
+    thTypeTimer = setTimeout(function () { thTypeTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); renderThList(); }, 500);
   }
   function initThesis() {
     var box = $('#view-thesis'); if (!box) return;
@@ -5386,6 +5546,7 @@ td.c-break{display:none}
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, T = todayISO(), id = b.dataset.id;
       if (a.indexOf('ap-') === 0) { apAct(a, b, T); return; }
+      if (a === 'th-to-note') { var mdt = b.closest('details'); if (mdt) mdt.open = false; thMoveToNote(thCurrent()); return; }
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
       if (a === 'th-nt-x') { var nti = $('#th-nt'); if (nti) { nti.value = ''; nti.blur(); } commit(function (s) { s.thesis.next = ''; }); return; }
@@ -5894,6 +6055,22 @@ td.c-break{display:none}
     var ar = activeResearch(), pc = ar ? paceOf(ar) : null;
     return !!pc && pc.key === 'behind';
   }
+  // Projects at a glance: every project To-do covers, soonest deadline first, with how far along it is.
+  // This is the tracking the Timeline tab used to do; the week view is still one tap away.
+  function trackHTML(T) {
+    var P = state.projects.filter(function (p) { return !p.ended && !offTodo(p) && !p.sample; })
+      .sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : (a.deadline || '9999') > (b.deadline || '9999') ? 1 : a.name.localeCompare(b.name); });
+    if (!P.length) return '';
+    return '<section class="hsec" aria-labelledby="td-h-trk"><div class="hsec-h"><h3 id="td-h-trk">Projects</h3><span class="count">' + P.length + '</span>' +
+      '<a class="link-btn trk-week" href="#timeline" title="The week view (the old Timeline)">Week view</a></div><ul class="trk">' + P.map(function (p) {
+        var M = piecesOf(p), nd = M.filter(function (m) { return m.done; }).length, pct = M.length ? Math.round(100 * nd / M.length) : 0, pc = paceOf(p), soon = false, d = '';
+        if (p.deadline) { var n = diffDays(T, p.deadline); soon = n <= 7 || (pc && pc.key === 'behind'); d = fmtShort(p.deadline) + ' · ' + (n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : plural(n, 'day')) + (pc && pc.key === 'behind' ? ' · behind' : ''); }
+        else d = 'No deadline';
+        return '<li style="--pc:var(--c' + p.color + ')"><button type="button" class="trk-n" data-act="td-hub" data-pid="' + esc(p.id) + '" title="Open the project">' + esc(p.name) + '</button>' +
+          '<span class="trk-d' + (soon ? ' is-soon' : '') + '">' + d + '</span>' +
+          '<span class="trk-bar" aria-label="' + nd + ' of ' + M.length + ' tasks done"><i><b style="width:' + pct + '%"></b></i>' + (M.length ? nd + '/' + M.length : 'no tasks') + '</span></li>';
+      }).join('') + '</ul></section>';
+  }
   function renderTodo(T) {
     renderTodoProjects();
     var L = todoLists(T), ro = mode === 'readonly';
@@ -5980,7 +6157,7 @@ td.c-break{display:none}
       '<ul class="task-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul></section>' : '';
     beeUp = hardDay(L, T);
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
-    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + '</div></div>';
+    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T) + '</div></div>';
   }
 
   // A quick task: rename it, attach a link, or move it into one of your projects.
@@ -7895,11 +8072,11 @@ td.c-break{display:none}
 
     // save if the tab is being hidden with unsaved work
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') { flushCache(); if (dirty) trySave(true); return; }
+      if (document.visibilityState === 'hidden') { fnoteFlush(); thQuietFlush(); flushCache(); if (dirty) trySave(true); return; }
       if (dirty) { trySave(true); return; }   // changes made while offline go up as soon as you're back
       if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate && !ui.editingProject) ghPull();
     });
-    window.addEventListener('pagehide', flushCache);
+    window.addEventListener('pagehide', function () { fnoteFlush(); thQuietFlush(); flushCache(); });
     window.addEventListener('online', function () {
       if (dirty) trySave(true);
       else if (mode === 'github' && !publishing && $('#modal').hidden) ghPull();
@@ -7954,6 +8131,7 @@ td.c-break{display:none}
     initDrag();
     initCompass();
     initThesis();
+    initFnote();
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
     if ('serviceWorker' in navigator && !inViewer && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.hostname))

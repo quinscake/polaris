@@ -23,7 +23,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 **What it is**
 
-- Tabs: To-do (today's list), Timeline (projects as lines across a week), Compass (personal rules), Research (stages, a notebook, reading cards with notes and sims) and Apply (application documents, applications and recommenders). There is also a project window and a Library of tables.
+- Tabs: To-do (today's list, projects at a glance, and a floating note for general things), Compass (personal rules), Research (stages, a notebook, reading cards with notes and sims) and Apply (application documents, applications and recommenders). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. There is also a project window and a Library of tables.
 - It runs entirely in the browser. There is no server, no build step, no framework and no npm package. It installs as an app (a PWA) and works offline.
 - Data is saved in the browser on every change and synced to a private GitHub repo (`polaris-data`), using a token the owner pastes in. Uploaded files and sims live in that repo too.
 - There is one user, the owner. Nothing is shared and there are no accounts.
@@ -110,7 +110,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= saving =` | The change and save loop, and the status line | `commit`, `scheduleSave`, `trySave`, `setStatus`, `cacheLocal` |
 | `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghGet`, `ghPut`, `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `ghPush`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
-| `= to-do =` | Today's lists, the bumblebee line and Compass | `todoLists`, `renderTodo`, `hardDay`, `BEE_HTML`, `renderCompass` |
+| `= to-do =` | Today's lists, Projects at a glance, the bumblebee line and Compass (the To-do note lives next to the Research header code) | `todoLists`, `renderTodo`, `hardDay`, `BEE_HTML`, `renderCompass` |
 | `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Next time, Look back), the notebook, Markdown, marks, cards, sims; also the Apply tab, which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `thNextHTML`, `lbToday`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
 | `run a sim's Python` | The Pyodide worker and sealed HTML pages | `pyWorker`, `thRunSim`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones) | `dragDown`, `applySort` |
@@ -158,7 +158,8 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `compass[]` | `{id, stage, title(120), text(1500), from(80)}`; stage is `always`, `choose`, `gap`, `build`, `share` or `feedback` |
 | `compassTests[]` | Idea checks: up to 15 strings, used by Topic candidates |
 | `thesis` | Everything in Research, below (Apply's notes live here too, as pages with `space: 'apply'`) |
-| `apply` | `{docs[], recs[]}`: Apply's documents `{id, name(80), url, status: draft \| review \| final}` and recommenders `{id, name(80), role(80), note(300), status: todo \| asked \| yes \| sent, asked}` (30 of each at most) |
+| `note` | The To-do note, plain text (20000) |
+| `apply` | `{docs[], recs[]}`: Apply's documents `{id, name(80), url, status: draft \| review \| final, refs[]}` (each reference `{id, title(120), u}` for a link or `{id, title, f, n, s, t, sha}` for a file; 20 at most) and recommenders `{id, name(80), role(80), note(300), status: todo \| asked \| yes \| sent, asked}` (30 of each at most) |
 | `reviewWeek` | Monday of the last weekly review |
 | `dayOrder` | `{day, ids[]}`: today's manual order on To-do |
 | `gcal` | `{clientId, calendarId}`: Google Calendar setup, shared by all devices |
@@ -207,6 +208,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `polaris:backup` | The board from before the last merge or replacement (one copy) |
 | `polaris:th-page`, `polaris:th-src` | Last Research page; last chat source |
 | `polaris:ap-page` | Last page open in Apply |
+| `polaris:fnote-open` | Whether the To-do note was left open |
 | `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>` or `m:<markId>`), whether it was put away, and the day each item last came back (kept 60 days) |
 | `polaris:gcal-token`, `polaris:gcal-rev` | Google sign-in for this device (about 1 hour); last revision sent to the calendar |
 
@@ -220,11 +222,15 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **To-do**: the add bar reads dates from the end of what you type ("call the office fri 3pm"). The chip under it shows what it understood, and × keeps the text as typed. A pasted link becomes the task's link. Sections: **Today** (overdue, due, pulled in with the sun button, and quick tasks; drag to reorder), finished items as faded stars for 48 hours, **This week** (the next 7 days) and **Next steps** (the first open task of each project with nothing scheduled). Research and parked projects stay off this tab.
 
+**Projects** (bottom of To-do's side column): every project To-do covers (not research, not parked), soonest deadline first, with days left (orange when within a week or behind pace) and a progress bar of tasks done. Tap one for its project window. **Week view** opens the old Timeline, which is no longer in the tab bar.
+
+**The To-do note**: the **Note** button (bottom right, on To-do only) opens one floating note for anything that isn't research: errands, ideas, general to-dos. It's plain text, saved as you type and synced like everything else, and it stays open across visits if you leave it open. Esc or × closes it. A research page that's really a general note can go there with **⋯ → Move to To-do note** (not offered for card notes, Apply notes or pages with files): its text is added to the end of the note and the page leaves the notebook.
+
 **Paste a list**: paste two or more lines (up to 40) into the To-do add bar and each line becomes its own task, with its date read the same way as typing. Bullets, checkboxes and numbering are dropped. It also works in the project window's task bar (dates read too), a task's steps box, the research task bar and the reading-card bar (titles only there, as when typing). One line pastes as usual.
 
 **The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, a final deadline is within 3 days or the running research project is behind pace, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. The quote is popularly credited to NASA, but there's no record of NASA saying it, so the app labels it “often credited to NASA”.
 
-**Timeline**: one week around today (Earlier, Today, Later). Each project is a line, and each update is a dot (a check mark when it came from ticking a task). Deadlines show as flags, dated tasks as diamonds, and ended projects stop at a red ✕ and leave the board 7 days later. The Parking lot is a divider; drag a project below it to park it. Tap a lane to log a day, and tap a dot to see or edit that day.
+**Week view** (the old Timeline; open it from To-do's Projects section or at `#timeline`): one week around today (Earlier, Today, Later). Each project is a line, and each update is a dot (a check mark when it came from ticking a task). Deadlines show as flags, dated tasks as diamonds, and ended projects stop at a red ✕ and leave the board 7 days later. The Parking lot is a divider; drag a project below it to park it. Tap a lane to log a day, and tap a dot to see or edit that day.
 
 **Project window**: tasks with a status pill, steps inside tasks (drag to reorder), Activity (log what you did, optionally about one task), Files & links, and Archive (finished tasks). Application projects can show an exact rule per task. Application and class projects can show points per task and a scoring bar.
 
@@ -247,6 +253,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 - It reuses the Research notebook: the same box (`#view-thesis`) shows the Apply "space" when the hash is `#apply`. `thSpace()` says which space is showing; `thCurrent()`, `thOpen()`, the list, the header and the page all follow it. Research never lists, searches or looks back at Apply notes, and Apply never shows research notes.
 - **Overview** page (`th:apply`): **Documents** (SOP, CV and so on), each with a status (Drafting → In review → Final, tap to move it along), a link to its Google Doc, and its notes. **Applications** are the projects in the Application area, so their deadlines still reach To-do and the Timeline; each shows its deadline and its tasks as a checklist you can tick. **+ Application** (and **+ New project** while on Apply) opens the usual project window with the area set and an optional starting checklist: Statement of purpose, CV, Letters of recommendation, Transcripts, Test scores, Application fee, Submit. **Recommenders**: name, role, a note, and a status (Not asked → Asked → Agreed → Letters in); asking records the date, and after 2 weeks without letters in it suggests a kind nudge.
+- **References** on each document: the samples and templates you're basing it on, as links or files (**+ Reference**). Files go to the data repo like a card's. Removing one, or deleting the document, removes its files from the repo too.
 - **Notes**: the same editor as Research (highlights, Done, follow-ups, files, kept spacing), filed under a document or under Other notes. The page header picks the document. The Important pen is hidden here, and notes can't be parked or linked to the research project. Deleting a document keeps its notes (they move to Other notes) and never touches the Google Doc.
 - The header shows how many applications are in progress, the next deadline, and how many letters are still out.
 
@@ -410,6 +417,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, `#ms-step`, `#th-r-new` and card bars |
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
+| Projects at a glance, To-do note, Apply references (1 Dec) | `trackHTML()`, `initFnote()`, `fnoteSync()`, `fnoteFlush()`, `thMoveToNote()`, `apRefsHTML()`, `apRefNew()`, `apRefUpload()`; also `thQuietFlush()` so typing in progress is saved when the page closes |
 | Apply tab (1 Dec) | `thSpace()`, `isApPage()`, `normApply()`, `apHomeHTML()`, `apHeadHTML()`, `renderApList()`, `apAct()`, `apDocEdit()`, `apRecEdit()`, `apMark()` for new pages, `opts.area` and `opts.starter` in `openProject()` |
 | Follow-ups and kept blank lines (30 Nov) | `block.at`, the `is-add` section in `thChatHTML()`, `thSplitFollowUps()` with `thSerialize()`, `mdToHtml(text, gaps)` and the `md-gap` lines, the empty-line rule in `htmlToMd()` |
 | Done mark in notes (30 Nov) | `done` in `TH_PENS` and `penLayer()`, `DONE_TICK`, the `is-first` check added in `thPaint()`, `mark.th-a-done` CSS |
