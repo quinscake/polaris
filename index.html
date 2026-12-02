@@ -767,6 +767,19 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-none{margin:6px 4px;font-size:13px;line-height:1.5;color:var(--muted)}
 .th-warn{margin:6px 4px 0;font-size:12px;line-height:1.45;color:var(--warn)}
 .th-back{display:none}
+/* the notebook list: drag notes (hold, on a phone) to arrange them; "group: name" notes sit together under their group */
+.th-sec-list{display:flex;flex-direction:column}
+.th-sec-list .th-item[data-sort-id],.th-ngrp-h{position:relative}
+.th-ngrp{margin:4px 0 2px}
+.th-ngrp-h{display:flex;align-items:center;gap:6px;padding:5px 10px 3px;font:600 12.5px var(--font-body);color:#aeb6cb;cursor:default}
+.th-ngrp-h > span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th-ngrp-list{display:flex;flex-direction:column;margin-left:10px;padding-left:2px;border-left:1px solid var(--rule)}
+.th-sec-list .th-item.is-dragging,.th-ngrp.is-dragging{background:var(--panel-2);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+@media (hover: hover) and (pointer: fine){
+  .th-sec-list .th-item[data-sort-id]:hover::before,.th-ngrp[data-sort-id] > .th-ngrp-h:hover::before{content:"";position:absolute;left:1px;top:50%;width:6px;height:14px;margin-top:-7px;
+    background-image:radial-gradient(circle,#66708c 1.1px,transparent 1.4px);background-size:4px 4px;pointer-events:none}
+  .th-ngrp[data-sort-id] > .th-ngrp-h{cursor:grab}
+}
 
 /* the page: a sheet with a faint margin line, like a notebook */
 .th-page{position:relative;min-width:0;min-height:60vh;background:linear-gradient(90deg,transparent 21px,rgba(var(--accent-rgb),.12) 21px,rgba(var(--accent-rgb),.12) 22px,transparent 22px),#10141f;border:1px solid var(--rule);border-radius:16px;padding:24px 34px 30px 46px}
@@ -3999,7 +4012,8 @@ td.c-break{display:none}
     Object.keys(out.lists).forEach(function (k) { out.lists[k].forEach(function (it) { cardIds[k + '|' + it.id] = true; }); });
     out.pages.forEach(function (pg) { if (pg.card && (!cardIds[pg.card] || pg.card.indexOf('sims.list|') === 0)) pg.card = null; });
     var pinN = {};
-    out.pages.forEach(function (pg) { if (!pg.card) { delete pg.ord; delete pg.pin; return; } if (pg.pin && (pinN[pg.card] = (pinN[pg.card] || 0) + 1) > 2) delete pg.pin; });
+    out.pages.forEach(function (pg) { if (!pg.card) { delete pg.pin; return; }   // ord: a card note's place under its card, or a page's place in its notebook section
+      if (pg.pin && (pinN[pg.card] = (pinN[pg.card] || 0) + 1) > 2) delete pg.pin; });
     legacyNotes.forEach(function (n) {
       if (out.pages.some(function (pg) { return pg.card === n.c; })) return;
       out.pages.push({ id: uid(), title: n.title.slice(0, 160), kind: 'note', source: '', stage: 'lit', created: n.created, updated: n.created, blocks: [{ role: 'note', text: n.md.slice(0, TH_MAX_BLOCK) }], parked: null, card: n.c, proj: null, ann: [] });
@@ -4799,7 +4813,44 @@ td.c-break{display:none}
     }
     return '';
   }
+  // ---- the notebook's order and its "group: name" groups ----
+  // Which notebook section a page sits in: a stage, the Parking lot, or (when searching) Card notes.
+  function thInSec(pg, id) { return id === '__cards' ? !!pg.card : pg.card ? false : id === '__parked' ? !!pg.parked : !pg.parked && pg.stage === id; }
+  // A title written "Group: the name" belongs to that group (a space after the colon, so "10:30" or a link isn't one).
+  var NB_GROUP = /^([^:\n]{1,40}?)\s*:\s+(\S[\s\S]*)$/;
+  function thNbKey(pg) { var m = NB_GROUP.exec(pg.title || ''); return m && m[1].trim() ? { key: m[1].trim().toLowerCase(), name: m[1].trim(), rest: m[2].trim() } : null; }
+  // A section in your order: pages you haven't placed yet (new ones) first, newest on top, then the ones you've arranged
+  // (pg.ord). Two or more pages with the same group, in the same section, sit together under it, where its first page is.
+  function thNbOrder(list) {
+    var fresh = list.filter(function (pg) { return pg.ord == null; }).sort(function (a, b) { return b.updated - a.updated; });
+    var kept = list.filter(function (pg) { return pg.ord != null; }).sort(function (a, b) { return a.ord - b.ord || b.updated - a.updated; });
+    var seq = fresh.concat(kept), n = {}, at = {}, out = [];
+    seq.forEach(function (pg) { var g = thNbKey(pg); if (g) n[g.key] = (n[g.key] || 0) + 1; });
+    seq.forEach(function (pg) {
+      var g = thNbKey(pg);
+      if (!g || n[g.key] < 2) { out.push({ pg: pg }); return; }
+      if (at[g.key] == null) { at[g.key] = out.length; out.push({ key: g.key, name: g.name, pages: [] }); }
+      out[at[g.key]].pages.push(pg);
+    });
+    return out;
+  }
+  function thNbFlat(rows) { var a = []; rows.forEach(function (r) { if (r.pg) a.push(r.pg); else a = a.concat(r.pages); }); return a; }
+  // A drop in the notebook: "nb:<section>" moves notes and whole groups, "nbg:<section>|<group>" moves notes inside a
+  // group. Every page in the section gets its place (ord) again, so the order holds on every device.
+  function thNbSort(list, ids) {
+    var rest = list.slice(list.indexOf(':') + 1), bar = rest.indexOf('|'), sec = list.indexOf('nbg:') === 0 ? rest.slice(0, bar) : rest, gk = list.indexOf('nbg:') === 0 ? rest.slice(bar + 1) : null;
+    var rows = thNbOrder(state.thesis.pages.filter(function (pg) { return !isApPage(pg) && thInSec(pg, sec); }));
+    var keyOf = function (r) { return r.pg ? 'p:' + r.pg.id : 'g:' + r.key; }, pick = function (arr, kf) {
+      var by = {}; arr.forEach(function (x) { by[kf(x)] = x; });
+      return ids.map(function (k) { return by[k]; }).filter(Boolean).concat(arr.filter(function (x) { return ids.indexOf(kf(x)) < 0; }));
+    };
+    if (gk === null) rows = pick(rows, keyOf);
+    else rows.forEach(function (r) { if (r.key === gk) r.pages = pick(r.pages, function (pg) { return 'p:' + pg.id; }); });
+    var flat = thNbFlat(rows);
+    commit(function () { flat.forEach(function (pg, i) { pg.ord = i; }); });
+  }
   function renderThList() {
+    if (drag && drag.on && drag.list && drag.list.closest && drag.list.closest('#th-list')) return;   // a note is being dragged; the drop redraws
     if (thSpace() === 'apply') return renderApList();
     var th = state.thesis, q = (ui.thQuery || '').trim().toLowerCase(), cur = thCurrent();
     function pin(id, ico, name, n) {
@@ -4811,10 +4862,16 @@ td.c-break{display:none}
       pin('th:sims', SIM_ICO, 'Sims', '') +
       pin('th:canvas', CANVAS_ICO, 'Research canvas', filled + '/' + TH_CANVAS.length) + '</div>';
     var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(function (pg) { return !isApPage(pg); }), shown = 0;
+    var sort = !q && mode !== 'readonly';   // drag to reorder; not while searching
+    function item(pg, sn, label) {
+      return '<button type="button" class="th-item' + (cur === pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(pg.id) + '"' + (sort ? sortAttr('p:' + pg.id) : '') +
+        (label ? ' title="' + esc(pg.title) + '"' : '') + '><span class="th-iname">' + esc(label || pg.title) + '</span>' +
+        '<span class="th-isub">' + (sn ? sn : thSourceName(pg) + ' · ' + fmtShort(isoOf(pg.updated))) + '</span></button>';
+    }
     TH_STAGES.concat([{ id: '__parked', name: 'Parking lot' }, { id: '__cards', name: 'Card notes' }]).forEach(function (g) {
       var parkSec = g.id === '__parked', cardSec = g.id === '__cards';
       if (cardSec && !q) return;   // card notes open from their cards; search finds them too
-      var list = pages.filter(function (pg) { return cardSec ? !!pg.card : pg.card ? false : parkSec ? !!pg.parked : !pg.parked && pg.stage === g.id; }).map(function (pg) {
+      var list = pages.filter(function (pg) { return thInSec(pg, g.id); }).map(function (pg) {
         var sn = q ? (pg.title.toLowerCase().indexOf(q) >= 0 ? ' ' : thSnippet(pg, q)) : ' ';
         return sn ? { pg: pg, sn: sn.trim() } : null;
       }).filter(Boolean);
@@ -4825,10 +4882,13 @@ td.c-break{display:none}
       h += '<div class="th-sec' + (parkSec ? ' th-park' : '') + (open ? '' : ' is-folded') + '"><button type="button" class="th-sec-h" data-act="th-sec" data-sec="' + g.id + '" aria-expanded="' + open + '">' +
         '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + (parkSec ? PARK_ICO : '') + '<span>' + esc(g.name) + '</span><span class="th-sec-c">' + list.length + '</span></button>' + (open ? '' : '</div>');
       if (!open) return;
-      h += list.map(function (x) {
-        return '<button type="button" class="th-item' + (cur === x.pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(x.pg.id) + '"><span class="th-iname">' + esc(x.pg.title) + '</span>' +
-          '<span class="th-isub">' + (x.sn ? x.sn : thSourceName(x.pg) + ' · ' + fmtShort(isoOf(x.pg.updated))) + '</span></button>';
-      }).join('') + '</div>';
+      if (!sort) { h += '<div class="th-sec-list">' + list.map(function (x) { return item(x.pg, x.sn); }).join('') + '</div></div>'; return; }
+      // your order, with "group: name" notes gathered under their group; drag a note, or a group by its name
+      h += '<div class="th-sec-list" data-sort-list="nb:' + g.id + '">' + thNbOrder(list.map(function (x) { return x.pg; })).map(function (r) {
+        if (r.pg) return item(r.pg);
+        return '<div class="th-ngrp"' + sortAttr('g:' + r.key) + '><div class="th-ngrp-h" title="Drag to move the whole group"><span>' + esc(r.name) + '</span><span class="th-sec-c">' + r.pages.length + '</span></div>' +
+          '<div class="th-ngrp-list" data-sort-list="' + esc('nbg:' + g.id + '|' + r.key) + '">' + r.pages.map(function (pg) { return item(pg, '', thNbKey(pg).rest); }).join('') + '</div></div>';
+      }).join('') + '</div></div>';
     });
     if (!shown) h += '<p class="th-none">' + (q ? 'Nothing matches “' + esc(ui.thQuery.trim()) + '”.' : 'No pages yet.') + '</p>';
     var size = lastJsonSize;
@@ -5747,7 +5807,7 @@ td.c-break{display:none}
         commit(function (s) {
           var P = null; s.thesis.pages.forEach(function (x) { if (pg && x.id === pg.id) P = x; });
           if (how === 'more' && P) { P.blocks = P.blocks.concat(r.blocks); P.updated = now; if (P.kind === 'note' && !isNote()) P.kind = 'chat'; if (!P.source && d.source) P.source = d.source; }
-          else if (how === 'edit' && P) { P.blocks = r.blocks; P.title = title || thAutoTitle(r.blocks); P.stage = stage || P.stage; P.kind = isNote() ? 'note' : 'chat'; P.source = d.source; P.updated = now; }
+          else if (how === 'edit' && P) { P.blocks = r.blocks; P.title = title || thAutoTitle(r.blocks); if (stage && stage !== P.stage) { P.stage = stage; delete P.ord; } P.kind = isNote() ? 'note' : 'chat'; P.source = d.source; P.updated = now; }
           else {
             newId = uid();
             s.thesis.pages.push(apMark({ id: newId, title: title || thAutoTitle(r.blocks), kind: isNote() ? 'note' : 'chat', source: d.source, stage: stage || s.thesis.stage, created: now, updated: now, blocks: r.blocks, proj: null }, $('#thp-doc') ? $('#thp-doc').value : undefined));
@@ -6219,7 +6279,7 @@ td.c-break{display:none}
     box.addEventListener('change', function (e) {
       var t = e.target;
       if (t.dataset.pageDoc) { var dpid2 = thCurrent(), dv = t.value || null; commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === dpid2) x.doc = dv; }); }); return; }
-      if (t.dataset.pageStage) { var spid = thCurrent(), sv = t.value; commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === spid) x.stage = sv; }); }); return; }
+      if (t.dataset.pageStage) { var spid = thCurrent(), sv = t.value; commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === spid && x.stage !== sv) { x.stage = sv; delete x.ord; } }); }); return; }   // a page moved to another stage starts on top there
       if (t.id === 'th-topic-umb') ui.thUmbSel = t.value;
       else if (t.dataset.simnew) {
         var nfiles = Array.prototype.slice.call(t.files || []); t.value = ''; if (!nfiles.length || !gh || mode === 'readonly') return;
@@ -6462,7 +6522,7 @@ td.c-break{display:none}
   // Laptop: press and drag. Phone: hold for a moment, then drag (a quick swipe still scrolls).
   // Lists say what they hold with data-sort-list; each movable thing has data-sort-id.
   var drag = null, dragEndedAt = 0;
-  var NO_GRAB = 'button:not(.task-main):not(.label-box), a, input, textarea, select, label';
+  var NO_GRAB = 'button:not(.task-main):not(.label-box):not(.th-item), a, input, textarea, select, label';
   function scrollerOf(el) {
     for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
       var oy = getComputedStyle(n).overflowY;
@@ -6553,6 +6613,7 @@ td.c-break{display:none}
     return out;
   }
   function applySort(list, ids) {
+    if (list.indexOf('nb:') === 0 || list.indexOf('nbg:') === 0) { thNbSort(list, ids); return; }   // the research notebook
     if (list === 'projects' || list === 'next') {
       var pk = ids.indexOf('__park'), T0 = todayISO();
       commit(function (s) {
