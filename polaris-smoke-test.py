@@ -1,5 +1,5 @@
-# Polaris smoke test: opens index.html in Chrome with a fake GitHub, visits every tab at laptop and phone size,
-# makes a change, and fails if anything breaks. Needs: pip install playwright && playwright install chromium
+# Polaris smoke test: opens index.html in Chrome with a fake GitHub, visits every tab (Launchpad too) at laptop and
+# phone size, makes a change, opens and leaves N, and fails if anything breaks. Needs: pip install playwright && playwright install chromium
 # Usage: python polaris-smoke-test.py path/to/index.html [path/to/data.json]
 # Use a COPY of data.json on your own computer only. Never commit data.json to the public repo.
 import asyncio, base64, hashlib, json, sys
@@ -30,9 +30,9 @@ async def route(r):
         return await r.fulfill(headers=h, body=json.dumps({'full_name': 'me/polaris-data', 'private': True}))
     return await r.abort()   # fonts, KaTeX, Google: not needed for the test
 
-SEED = """if (!sessionStorage.getItem('s')) { localStorage.clear();
+SEED = """try { if (!sessionStorage.getItem('s')) { localStorage.clear();
   localStorage.setItem('kepler:github', JSON.stringify({ repo: 'me/polaris-data', branch: 'main', path: 'data.json', token: 'test' }));
-  sessionStorage.setItem('s', '1'); }"""
+  sessionStorage.setItem('s', '1'); } } catch (e) {}   /* frames without storage, like the Spotify player */"""
 
 async def main():
     problems = []
@@ -44,7 +44,7 @@ async def main():
             page = await ctx.new_page()
             page.on('pageerror', lambda e, n=name: problems.append(n + ': ' + str(e)))
             await page.goto(SITE + '#todo'); await page.wait_for_timeout(1500)
-            for tab in ('#todo', '#timeline', '#compass', '#research', '#library'):
+            for tab in ('#todo', '#timeline', '#compass', '#research', '#apply', '#library'):
                 await page.evaluate('h => location.hash = h', tab); await page.wait_for_timeout(400)
                 if not await page.locator('main section:not([hidden])').count(): problems.append(name + ': nothing shown on ' + tab)
             if name == 'laptop':   # add a task, check it reaches the fake GitHub
@@ -53,6 +53,10 @@ async def main():
                 if b'Smoke test task' not in files['data.json']: problems.append('the new task did not reach GitHub')
                 status = await page.evaluate("document.getElementById('save-status').textContent")
                 if status: problems.append('status line says: ' + status)
+                # N opens, and Leave closes it after its fade (about 2 seconds)
+                await page.click('#sb-n'); await page.wait_for_timeout(800)
+                await page.click('#calm [data-calm="leave"]'); await page.wait_for_timeout(3000)
+                if not await page.evaluate("document.querySelector('#calm').hidden"): problems.append('N did not close after Leave')
             await ctx.close()
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))

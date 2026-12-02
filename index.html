@@ -129,7 +129,15 @@ body.calm-on{overflow:hidden}
 .calm-music{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 32px));transform:translateX(-50%);transition:opacity .35s}
 .calm-music.is-off{opacity:0;pointer-events:none}
 .calm-music iframe{display:block;width:100%;height:152px;border:0;border-radius:12px;background:#0b1222}
-@media (prefers-reduced-motion:reduce){.calm,.calm-go{animation:none}.calm-ui,.calm-prog i,.calm-music{transition:none}}
+.calm-step{width:min(32ch,82vw);margin:-4px 0 -8px;animation:calm-in 1.6s ease-out both}
+.calm .calm-step input{width:100%;min-height:0;padding:8px 4px;border:0;border-bottom:1px solid rgba(152,180,244,.24);border-radius:0;background:transparent;color:#e6ebf5;font:400 16px/1.4 var(--font-body);text-align:center}
+.calm .calm-step input::placeholder{color:rgba(148,160,184,.55)}
+.calm .calm-step input:focus{outline:none;border-bottom-color:rgba(152,180,244,.65)}
+/* leaving: the content fades into the dark first, then the dark layer lifts (see calmClose) */
+.calm.is-leaving{animation:none;cursor:default}
+.calm.is-leaving .calm-c,.calm.is-leaving .calm-ui,.calm.is-leaving .calm-music{opacity:0;transition:opacity 1.1s ease}
+.calm.is-gone{opacity:0;transition:opacity .9s ease}
+@media (prefers-reduced-motion:reduce){.calm,.calm-go,.calm-step{animation:none}.calm-ui,.calm-prog i,.calm-music{transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
 
@@ -679,6 +687,9 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-lbk-t{flex:1 1 200px;min-width:0;padding:0;border:0;background:none;color:#c9d0e2;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .th-lbk-t:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .th-lbk-x{flex:none;font-size:12.5px}
+.th-lbk-t.is-ask{white-space:normal}
+.th-lbk-q{color:var(--muted)}
+.th-lbk-a{flex:1 1 200px;min-width:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
 .th-stages{list-style:none;margin:18px 0 0;padding:0;display:flex;gap:0}
 .th-stages li.is-view button .th-dot{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.25)}
 .th-stages li.is-view .th-sname{color:var(--ink)}
@@ -1263,7 +1274,6 @@ input[type="time"]{width:100%;padding:8px 11px;border:1px solid var(--rule);bord
 .modal code{font:12px var(--font-mono);color:var(--ink)}
 
 /* ---------- to-do ---------- */
-.tab-n{display:inline-block;margin-left:7px;font:600 10.5px/1 var(--font-mono);color:var(--space);background:var(--accent);border-radius:999px;padding:3px 6px;vertical-align:1px}
 #btn-library[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .lib-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .lib-title{font-family:var(--font-display);font-weight:600;font-size:22px;margin:0}
@@ -1279,6 +1289,11 @@ body[data-view="todo"] #quick-add,body[data-view="table"] #quick-add{display:non
 .tact.on{color:var(--accent)}
 .tact svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tflag{flex:none;display:grid;place-items:center;width:22px;height:22px;color:var(--warn)}
+.td-pick{flex:none;padding:4px 10px;border:1px solid rgba(var(--warn-rgb),.35);border-radius:999px;background:none;color:var(--warn);font:500 12px var(--font-body);white-space:nowrap;cursor:pointer}
+.td-pick:hover{border-color:rgba(var(--warn-rgb),.7)}
+.pd-days{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.pd-date{display:flex;gap:8px;align-items:center}
+.pd-date input{flex:1 1 auto;max-width:220px}
 .tflag .flag{width:14px;height:14px}
 .task.is-carried .task-meta{color:var(--warn)}
 .nstep > .pdot{width:9px;height:9px;margin:0 7px}
@@ -1443,6 +1458,8 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 }
 @media (max-width: 420px){
   :root{--label-w:128px}
+  #btn-journal .jn-word{display:none}
+  #btn-journal .ico{margin-right:0}
   .label{gap:4px;padding-right:8px}
   .label .btn-sm{padding:3px 6px;font-size:11px}
 }
@@ -1476,20 +1493,22 @@ td.c-break{display:none}
   .wrap{gap:14px;padding:calc(14px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left))}
   .btn-word{display:none}
 
-  /* header: name + New + menu on one row, tabs and save status below */
-  .top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 8px;align-items:center}
+  /* header: name, the N/G/C badges, New and the menu on one row; the tabs get the whole second row to themselves
+     (they used to share it with the badges, which covered Launchpad on phones); a save problem shows below */
+  .top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px 8px;align-items:center}
   .top-actions{display:contents}
   .brand{grid-column:1;grid-row:1;gap:8px;min-width:0;flex-wrap:nowrap}
   .logo{width:28px;height:28px}
   .brand input.board-title{font-size:21px;max-width:100%}
   .today-stamp{display:none}
-  #btn-new-project,#btn-journal{grid-column:2;grid-row:1}
-  .btn-more{display:inline-flex;grid-column:3;grid-row:1}
+  .sync-badges{grid-column:2;grid-row:1}
+  #btn-new-project,#btn-journal{grid-column:3;grid-row:1}
+  .btn-more{display:inline-flex;grid-column:4;grid-row:1}
   #btn-sync,#btn-backup,#btn-library{display:none !important}
-  .views{grid-column:1;grid-row:2;justify-self:start}
+  .views{grid-column:1 / -1;grid-row:2;justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .views::-webkit-scrollbar{display:none}
   .view-tab{padding:6px 16px}
-  .save-status{grid-column:2 / -1;grid-row:2;justify-self:end}
-  .sync-badges{grid-column:2 / -1;grid-row:2;justify-self:end}
+  .save-status{grid-column:1 / -1;grid-row:3;justify-self:end}
   .more-menu{top:46px}
 
   /* log bar sits at the bottom like a chat box */
@@ -1623,14 +1642,14 @@ td.c-break{display:none}
       <input id="board-title" class="board-title" type="text" maxlength="40" spellcheck="false" autocomplete="off">
     </div>
     <nav class="views" aria-label="Views">
-      <a class="view-tab" href="#todo" data-view="todo">To-do<span class="tab-n" id="todo-n" hidden></span></a>
+      <a class="view-tab" href="#todo" data-view="todo">To-do</a>
       <a class="view-tab" href="#compass" data-view="compass">Compass</a>
       <a class="view-tab" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary edit-only" id="btn-new-project">+ New<span class="btn-word"> project</span></button>
-      <button type="button" class="btn primary" id="btn-journal"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 1-2-2z"/><path d="M3 11.2a2 2 0 0 1 2-2h7.5M6 5.5h4"/></svg>Journal</button>
+      <button type="button" class="btn primary" id="btn-journal" aria-label="Journal" title="Journal"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 1-2-2z"/><path d="M3 11.2a2 2 0 0 1 2-2h7.5M6 5.5h4"/></svg><span class="jn-word">Journal</span></button>
       <span class="save-status" id="save-status" role="status"></span>
       <span class="sync-badges" id="sync-badges"><button type="button" class="sb sb-n" id="sb-n" title="Settle in before work" aria-label="Settle in before work">N</button><button type="button" class="sb" id="sb-g" title="GitHub: not set up" aria-label="GitHub: not set up">G</button><button type="button" class="sb" id="sb-c" title="Google Calendar: not set up" aria-label="Google Calendar: not set up">C</button></span>
       <button type="button" class="btn" id="btn-library" aria-pressed="false">Library</button>
@@ -1875,7 +1894,8 @@ td.c-break{display:none}
   var STAR = '<svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 9.7 6.3 15 8 9.7 9.7 8 15 6.3 9.7 1 8 6.3 6.3z"/></svg>';
   var CK = '<svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4 5 8.8 9.6 3.4"/></svg>';
   var ORBIT = '<svg class="orbit" viewBox="0 0 36 36" aria-hidden="true"><circle class="p" cx="18" cy="18" r="7"/><ellipse cx="18" cy="18" rx="15.5" ry="5.5" transform="rotate(-20 18 18)"/></svg>';
-  var DRIFT_DAYS = 5;    // a project with no update for this many days is "drifting"
+  var DRIFT_DAYS = 5;    // a project with no update for this many days is "drifting"...
+  var DRIFT_NEAR = 21;   // ...but only while its deadline or a dated task is within this many days
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
@@ -2250,7 +2270,12 @@ td.c-break{display:none}
   function areaOf(p) { for (var i = 0; i < state.areas.length; i++) if (state.areas[i].id === p.area) return state.areas[i]; return null; }
   function lastActivity(p) { return lastUpdate(p) || p.start; }
   function driftDays(p, T) { return p.ended ? 0 : Math.max(0, diffDays(lastActivity(p), T)); }
-  function isDrifting(p, T) { return !p.ended && !offTodo(p) && driftDays(p, T) >= DRIFT_DAYS; }
+  // "Quiet" only matters while something is due soon: a project whose next date is months away isn't drifting.
+  function dueNear(p, T) {
+    if (p.deadline && diffDays(T, p.deadline) <= DRIFT_NEAR) return true;
+    return p.milestones.some(function (m) { return !m.done && m.date && diffDays(T, m.date) <= DRIFT_NEAR; });
+  }
+  function isDrifting(p, T) { return !p.ended && !offTodo(p) && driftDays(p, T) >= DRIFT_DAYS && dueNear(p, T); }
   function taskById(p, mid) { var m = null; p.milestones.forEach(function (x) { if (x.id === mid) m = x; }); return m; }
   function doingAll() {
     var out = [];
@@ -2267,17 +2292,18 @@ td.c-break{display:none}
     var st = stepsOf(p, n).filter(function (x) { return !x.done; });
     return st[0] || n;
   }
-  function deadlineMs(p) { return p.deadlineAt || (p.deadline ? new Date(p.deadline + 'T23:59:59').getTime() : 0); }
-  // On pace = the share of pieces finished keeps up with the share of time used. Doing and waiting count half.
+  // Behind = one of its dated tasks (or steps) is overdue. Nothing else counts: a project that has just started isn't
+  // behind because few of its tasks are done yet. On pace = it has dated tasks and none is overdue. No dated tasks, no pace.
   function paceOf(p) {
     var P = piecesOf(p), n = P.length; if (!n || p.ended) return null;
-    var done = 0, part = 0;
-    P.forEach(function (m) { if (m.done) done++; else if (m.status === 'doing' || m.status === 'waiting') part++; });
-    if (done === n) return { key: 'done', label: 'All done' };
-    var end = deadlineMs(p), start = new Date(p.start + 'T00:00:00').getTime();
-    if (!end || end <= start) return null;
-    var expect = Math.min(1, Math.max(0, (Date.now() - start) / (end - start))), have = (done + part * 0.5) / n;
-    return have + 0.15 >= expect ? { key: 'ok', label: 'On pace' } : { key: 'behind', label: 'Behind' };
+    if (P.every(function (m) { return m.done; })) return { key: 'done', label: 'All done' };
+    var T = todayISO(), shut = {}, dated = false, late = false;
+    P.forEach(function (m) { if (m.done) shut[m.id] = true; });
+    p.milestones.forEach(function (m) {
+      if (m.done || !m.date || (m.parent && shut[m.parent])) return;
+      dated = true; if (m.date < T) late = true;
+    });
+    return late ? { key: 'behind', label: 'Behind' } : dated ? { key: 'ok', label: 'On pace' } : null;
   }
   function deadlineText(p, T, longFmt) {
     if (!p.deadline) return '';
@@ -2957,7 +2983,6 @@ td.c-break{display:none}
     $('#view-thesis').hidden = view !== 'thesis' && view !== 'apply';   // Apply uses the notebook too, in its own space
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
-    renderTodoCount(T);
     fnoteSync();
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply') renderThesis(T); else renderTables(T);
@@ -3026,29 +3051,8 @@ td.c-break{display:none}
   }
 
   function renderReminders(T) {
-    var box = $('#reminders'), cards = [], soonCount = 0;
-    dueItems().forEach(function (it) {
-      if (it.done) return;
-      var n = diffDays(T, it.date);
-      if (n < 0 || n > DUE_SOON) return;
-      soonCount++;
-      var key = 'due|' + it.kind + '|' + (it.m ? it.m.id : it.p.id) + '|' + it.date + '|' + T;
-      if (dismissed[key]) return;
-      var cls = 'reminder' + (n <= 0 ? ' is-today' : ''), h;
-      if (it.kind === 'deadline') {
-        h = '<div class="' + cls + '">' + FLAG + '<span class="msg"><b>' + esc(it.p.name) + '</b> is due <b>' + dueLabel(n) + '</b> (' + fmtLong(it.date) + (it.p.deadlineAt ? ', ' + localTimeOf(it.p.deadlineAt) + ' your time' : '') + '). ' +
-          (n <= 0 ? 'It ends automatically when today is over.' : 'It ends automatically after that day.') + '</span><span class="reminder-acts">' +
-          '<button type="button" class="link-btn edit-only" data-act="deadline" data-pid="' + esc(it.p.id) + '">Move deadline</button>' +
-          '<button type="button" class="link-btn edit-only" data-act="end" data-pid="' + esc(it.p.id) + '">End now</button>' +
-          dismissBtn(key) + '</span></div>';
-      } else if (it.kind === 'milestone') {
-        h = '<div class="' + cls + '">' + DIAMOND + '<span class="msg"><b>' + esc(it.m.title) + '</b> for ' + esc(it.p.name) + ' is due <b>' + dueLabel(n) + '</b> (' + fmtLong(it.date) + ').</span><span class="reminder-acts">' +
-          '<button type="button" class="link-btn edit-only" data-act="ms-done" data-pid="' + esc(it.p.id) + '" data-mid="' + esc(it.m.id) + '">Mark done</button>' +
-          '<button type="button" class="link-btn edit-only" data-act="milestone" data-pid="' + esc(it.p.id) + '" data-mid="' + esc(it.m.id) + '">Edit</button>' +
-          dismissBtn(key) + '</span></div>';
-      }
-      cards.push({ n: n, html: h });
-    });
+    // Tasks and deadlines due soon are not repeated here: they are already in Today and This week, right below.
+    var box = $('#reminders'), cards = [];
     var DA = doingAll();
     if (DA.length > DOING_MAX && !dismissed['doing|' + T]) {
       cards.push({ n: 40, html: '<div class="reminder">' + ORBIT + '<span class="msg"><b>' + DA.length + ' tasks in Doing</b>: ' +
@@ -3113,7 +3117,6 @@ td.c-break{display:none}
     box.innerHTML = shown.map(function (c) { return c.html; }).join('') +
       (cards.length > cap ? '<button type="button" class="link-btn reminders-more" data-act="more-reminders">' + (ui.allReminders ? 'Show fewer' : 'Show ' + (cards.length - cap) + ' more') + '</button>' : '');
     box.hidden = !cards.length;
-    document.title = (soonCount ? '(' + soonCount + ') ' : '') + BASE_TITLE;
   }
 
   function renderBoard(T) {
@@ -3432,11 +3435,6 @@ td.c-break{display:none}
     done.sort(function (a, b) { return b.at - a.at; });
     return { today: today, week: week, next: next, done: done };
   }
-  function renderTodoCount(T) {
-    var el = $('#todo-n'); if (!el) return;
-    var n = todoLists(T).today.filter(function (x) { return x.kind !== 'deadline'; }).length;
-    el.textContent = n; el.hidden = !n;
-  }
   function renderTodoProjects() {
     var sel = $('#td-project'); if (!sel) return;
     var cur = sel.value, act = inOrbit().filter(function (p) { return !isResearch(p); });
@@ -3454,7 +3452,7 @@ td.c-break{display:none}
   // The quote is fixed for each clock hour and walks through all of them before any repeats.
   var CALM_Q = [["The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself.", "Carl Sagan"], ["For small creatures such as we the vastness is bearable only through love.", "Carl Sagan"], ["Look again at that dot. That’s here. That’s home. That’s us.", "Carl Sagan"], ["Imagination will often carry us to worlds that never were. But without it we go nowhere.", "Carl Sagan"], ["Science is a way of thinking much more than it is a body of knowledge.", "Carl Sagan"], ["If you wish to make an apple pie from scratch, you must first invent the universe.", "Carl Sagan"], ["The nitrogen in our DNA, the calcium in our teeth, the iron in our blood, the carbon in our apple pies were made in the interiors of collapsing stars.", "Carl Sagan"], ["Exploration is in our nature. We began as wanderers, and we are wanderers still.", "Carl Sagan"], ["The surface of the Earth is the shore of the cosmic ocean.", "Carl Sagan"], ["Understanding is a kind of ecstasy.", "Carl Sagan"], ["It is far better to grasp the universe as it really is than to persist in delusion, however satisfying and reassuring.", "Carl Sagan"], ["Books break the shackles of time.", "Carl Sagan"], ["The beauty of a living thing is not the atoms that go into it, but the way those atoms are put together.", "Carl Sagan"], ["Our planet is a lonely speck in the great enveloping cosmic dark.", "Carl Sagan"], ["We are the local embodiment of a Cosmos grown to self-awareness. We have begun to contemplate our origins: starstuff pondering the stars.", "Carl Sagan"], ["Somewhere in the cosmos, along with all the galaxies and stars and worlds, there may be a place for us.", "Carl Sagan, attributed"], ["Extraordinary claims require extraordinary evidence.", "Carl Sagan"], ["To preserve and cherish the pale blue dot, the only home we’ve ever known.", "Carl Sagan"], ["We are like butterflies who flutter for a day and think it is forever.", "Carl Sagan"], ["Who are we? We find that we live on an insignificant planet of a humdrum star lost in a galaxy tucked away in some forgotten corner of a universe.", "Carl Sagan"], ["The universe is under no obligation to make sense to you.", "Neil deGrasse Tyson"], ["We are part of this universe; we are in this universe, but perhaps more important than both of those facts, is that the universe is in us.", "Neil deGrasse Tyson"], ["Not only do we live among the stars, the stars live within us.", "Neil deGrasse Tyson"], ["The good thing about science is that it’s true whether or not you believe in it.", "Neil deGrasse Tyson"], ["Know more today about the world than I knew yesterday.", "Neil deGrasse Tyson"], ["That’s one small step for man, one giant leap for mankind.", "Neil Armstrong, Apollo 11"], ["Houston, Tranquility Base here. The Eagle has landed.", "Neil Armstrong, Apollo 11"], ["It suddenly struck me that that tiny pea, pretty and blue, was the Earth. I put up my thumb and shut one eye, and my thumb blotted out the planet Earth.", "Neil Armstrong"], ["Research is creating new knowledge.", "Neil Armstrong"], ["Magnificent desolation.", "Buzz Aldrin, Apollo 11"], ["Mars is there, waiting to be reached.", "Buzz Aldrin"], ["It’s human nature to stretch, to go, to see, to understand. Exploration is not a choice, really; it’s an imperative.", "Michael Collins"], ["The thing that really surprised me was that it projected an air of fragility.", "Michael Collins, on seeing Earth"], ["I really believe that if the political leaders of the world could see their planet from a distance of 100,000 miles, their outlook could be fundamentally changed.", "Michael Collins"], ["Here men from the planet Earth first set foot upon the Moon, July 1969 A.D. We came in peace for all mankind.", "Apollo 11 plaque"], ["We came all this way to explore the Moon, and the most important thing is that we discovered the Earth.", "Bill Anders, Apollo 8"], ["Oh my God! Look at that picture over there! There’s the Earth coming up. Wow, is that pretty.", "Bill Anders, Apollo 8"], ["The vast loneliness up here is awe-inspiring, and it makes you realize just what you have back there on Earth.", "Jim Lovell, Apollo 8"], ["Good night, good luck, a Merry Christmas, and God bless all of you — all of you on the good Earth.", "Frank Borman, Apollo 8"], ["Exploration is really the essence of the human spirit.", "Frank Borman"], ["We leave as we came and, God willing, as we shall return, with peace and hope for all mankind.", "Gene Cernan, Apollo 17"], ["Curiosity is the essence of human existence.", "Gene Cernan"], ["Too many years have passed for me to still be the last man to have left his footprints on the Moon.", "Gene Cernan"], ["Whoopie! Man, that may have been a small one for Neil, but that’s a long one for me.", "Pete Conrad, Apollo 12"], ["Let’s light this candle.", "Alan Shepard"], ["Godspeed, John Glenn.", "Scott Carpenter"], ["Zero G, and I feel fine.", "John Glenn"], ["Suddenly, from behind the rim of the Moon, in long, slow-motion moments of immense majesty, there emerges a sparkling blue and white jewel.", "Edgar Mitchell"], ["We went to the Moon as technicians; we returned as humanitarians.", "Edgar Mitchell"], ["You develop an instant global consciousness, a people orientation, an intense dissatisfaction with the state of the world, and a compulsion to do something about it.", "Edgar Mitchell"], ["The Earth reminded us of a Christmas tree ornament hanging in the blackness of space.", "Jim Irwin, Apollo 15"], ["As we got further and further away, it diminished in size. Finally it shrank to the size of a marble, the most beautiful marble you can imagine.", "Jim Irwin"], ["Bob, this is Gene, and I’m on the surface.", "Gene Cernan, Apollo 17"], ["Tough and competent.", "Gene Kranz, 1967"], ["Tough means we are forever accountable for what we do or what we fail to do.", "Gene Kranz, 1967"], ["Competent means we will never take anything for granted.", "Gene Kranz, 1967"], ["Failure is not an option.", "Gene Kranz, title of his memoir"], ["We choose to go to the Moon in this decade and do the other things, not because they are easy, but because they are hard.", "John F. Kennedy, 1962"], ["We set sail on this new sea because there is new knowledge to be gained.", "John F. Kennedy, 1962"], ["For space is open to us now; and our eagerness to share its meaning is not governed by the efforts of others.", "John F. Kennedy, 1962"], ["This is a present from a small, distant world, a token of our sounds, our science, our images, our music, our thoughts and our feelings.", "Jimmy Carter, Voyager Golden Record"], ["Activities in space should be devoted to peaceful purposes for the benefit of all mankind.", "National Aeronautics and Space Act, 1958"], ["Poyekhali! Let’s go!", "Yuri Gagarin, at liftoff"], ["Orbiting Earth in the spaceship, I saw how beautiful our planet is. People, let us preserve and increase this beauty, not destroy it!", "Yuri Gagarin"], ["I see Earth. It is so beautiful.", "Yuri Gagarin"], ["Hey sky, take off your hat, I’m on my way!", "Valentina Tereshkova"], ["Once you’ve been in space, you appreciate how small and fragile the Earth is.", "Valentina Tereshkova"], ["The Earth was small, light blue, and so touchingly alone, our home that must be defended like a holy relic.", "Alexei Leonov"], ["The first day or so we all pointed to our countries. The third or fourth day we were pointing to our continents. By the fifth day, we were aware of only one Earth.", "Sultan bin Salman Al Saud"], ["When you go around the Earth in an hour and a half, you begin to recognize that your identity is with that whole thing.", "Russell Schweickart"], ["For the first time in my life I saw the horizon as a curved line. It was accentuated by a thin seam of dark blue light — our atmosphere.", "Ulf Merbold"], ["Before I flew I was already aware of how small and vulnerable our planet is; but only when I saw it from space, in all its ineffable beauty and fragility, did I realize that humankind’s most urgent task is to cherish and preserve it.", "Sigmund Jähn"], ["From space I saw Earth — indescribably beautiful with the scars of national boundaries gone.", "Muhammad Ahmad Faris"], ["The world looks marvelous from up here, so peaceful, so wonderful and so fragile.", "Ilan Ramon"], ["Saare jahan se achha. Better than the whole world.", "Rakesh Sharma, asked how India looked from space"], ["When you look at the stars and the galaxy, you feel that you are not just from any particular piece of land, but from the solar system.", "Kalpana Chawla"], ["The path from dreams to success does exist. May you have the vision to find it, the courage to get on to it, and the perseverance to follow it.", "Kalpana Chawla"], ["I touch the future. I teach.", "Christa McAuliffe"], ["Reach for it. Push yourself as far as you can.", "Christa McAuliffe"], ["The stars don’t look bigger, but they do look brighter.", "Sally Ride"], ["All adventures, especially into new territory, are scary.", "Sally Ride"], ["Science is fun. Science is curiosity. We all have natural curiosity.", "Sally Ride"], ["Never be limited by other people’s limited imaginations.", "Mae Jemison"], ["Don’t let anyone rob you of your imagination, your creativity, or your curiosity. It’s your place in the world; it’s your life.", "Mae Jemison"], ["The first thing I saw from space was Chicago, my hometown.", "Mae Jemison"], ["Decide in your heart of hearts what really excites and challenges you, and start moving your life in that direction.", "Chris Hadfield"], ["Fear comes from not knowing what’s going to happen next.", "Chris Hadfield"], ["Sweat the small stuff.", "Chris Hadfield"], ["When I looked at the Earth, I thought: this is what heaven must look like.", "Mike Massimino"], ["If we can go to space, we can do anything.", "Scott Kelly"], ["Earth is the cradle of humanity, but one cannot remain in the cradle forever.", "Konstantin Tsiolkovsky"], ["It is difficult to say what is impossible, for the dream of yesterday is the hope of today and the reality of tomorrow.", "Robert H. Goddard"], ["Every vision is a joke until the first man accomplishes it; once realized, it becomes commonplace.", "Robert H. Goddard"], ["If we worked on the assumption that what is accepted as true really is true, then there would be little hope for advance.", "Orville Wright"], ["It is possible to fly without motors, but not without knowledge and skill.", "Wilbur Wright"], ["Adventure is worthwhile in itself.", "Amelia Earhart"], ["A ship in harbor is safe, but that is not what ships are built for.", "John A. Shedd"], ["Space isn’t remote at all. It’s only an hour’s drive away if your car could go straight upwards.", "Fred Hoyle"], ["The diversity of the phenomena of nature is so great, and the treasures hidden in the heavens so rich, precisely in order that the human mind shall never be lacking in fresh nourishment.", "Johannes Kepler"], ["I used to measure the heavens, now I measure the shadows of Earth.", "Johannes Kepler, his epitaph"], ["Geometry is one and eternal, shining in the mind of God.", "Johannes Kepler"], ["Nature uses as little as possible of anything.", "Johannes Kepler"], ["Philosophy is written in this grand book, the universe, which stands continually open to our gaze.", "Galileo Galilei"], ["The Sun, with all those planets revolving around it and dependent on it, can still ripen a bunch of grapes as if it had nothing else in the universe to do.", "Galileo Galilei, attributed"], ["All truths are easy to understand once they are discovered; the point is to discover them.", "Galileo Galilei"], ["Finally we shall place the Sun himself at the center of the Universe.", "Nicolaus Copernicus"], ["Let me not seem to have lived in vain.", "Tycho Brahe"], ["I have looked further into space than ever human being did before me.", "William Herschel"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["I seem to have been only like a boy playing on the seashore, whilst the great ocean of truth lay all undiscovered before me.", "Isaac Newton"], ["Give me a place to stand and I will move the Earth.", "Archimedes"], ["Equipped with his five senses, man explores the universe around him and calls the adventure Science.", "Edwin Hubble"], ["We especially need imagination in science. It is not all mathematics, nor all logic, but it is somewhat beauty and poetry.", "Maria Mitchell"], ["Do not look at stars as bright spots only. Try to take in the vastness of the universe.", "Maria Mitchell"], ["The reward of the young scientist is the emotional thrill of being the first person in the history of the world to see something or to understand something.", "Cecilia Payne-Gaposchkin"], ["Science progresses best when observations force us to alter our preconceptions.", "Vera Rubin"], ["Like what you do, and then you will do your best.", "Katherine Johnson"], ["The simple is the seal of the true, and beauty is the splendor of truth.", "Subrahmanyan Chandrasekhar"], ["The most beautiful thing we can experience is the mysterious. It is the source of all true art and science.", "Albert Einstein"], ["The important thing is not to stop questioning. Curiosity has its own reason for existing.", "Albert Einstein"], ["Imagination is more important than knowledge.", "Albert Einstein"], ["Look deep into nature, and then you will understand everything better.", "Albert Einstein"], ["Remember to look up at the stars and not down at your feet.", "Stephen Hawking"], ["However difficult life may seem, there is always something you can do and succeed at.", "Stephen Hawking"], ["We are just an advanced breed of monkeys on a minor planet of a very average star. But we can understand the Universe. That makes us something very special.", "Stephen Hawking"], ["Try to make sense of what you see and wonder about what makes the universe exist. Be curious.", "Stephen Hawking"], ["The first principle is that you must not fool yourself — and you are the easiest person to fool.", "Richard Feynman"], ["Nature uses only the longest threads to weave her patterns, so each small piece of her fabric reveals the organization of the entire tapestry.", "Richard Feynman"], ["I can live with doubt and uncertainty and not knowing.", "Richard Feynman"], ["Study hard what interests you the most in the most undisciplined, irreverent and original manner possible.", "Richard Feynman"], ["It doesn’t matter how beautiful your theory is. If it doesn’t agree with experiment, it’s wrong.", "Richard Feynman"], ["Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.", "Marie Curie"], ["I was taught that the way of progress was neither swift nor easy.", "Marie Curie"], ["Chance favors only the prepared mind.", "Louis Pasteur"], ["It is through science that we prove, but through intuition that we discover.", "Henri Poincaré"], ["That brain of mine is something more than merely mortal; as time will show.", "Ada Lovelace"], ["We are the cosmos made conscious, and life is the means by which the universe understands itself.", "Brian Cox"], ["The only way of discovering the limits of the possible is to venture a little way past them into the impossible.", "Arthur C. Clarke"], ["Two possibilities exist: either we are alone in the Universe or we are not. Both are equally terrifying.", "Arthur C. Clarke"], ["Any sufficiently advanced technology is indistinguishable from magic.", "Arthur C. Clarke"], ["The saddest aspect of life right now is that science gathers knowledge faster than society gathers wisdom.", "Isaac Asimov"], ["We are an impossibility in an impossible universe.", "Ray Bradbury"], ["Space is big. You just won’t believe how vastly, hugely, mind-bogglingly big it is.", "Douglas Adams"], ["There is nothing new under the sun, but there are new suns.", "Octavia E. Butler"], ["It is good to have an end to journey toward; but it is the journey that matters, in the end.", "Ursula K. Le Guin"], ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde"], ["For my part I know nothing with any certainty, but the sight of the stars makes me dream.", "Vincent van Gogh"], ["I often think that the night is more alive and more richly colored than the day.", "Vincent van Gogh"], ["Heaven is under our feet as well as over our heads.", "Henry David Thoreau"], ["The universe is wider than our views of it.", "Henry David Thoreau"], ["Hitch your wagon to a star.", "Ralph Waldo Emerson"], ["If the stars should appear one night in a thousand years, how would men believe and adore.", "Ralph Waldo Emerson"], ["I believe a leaf of grass is no less than the journey-work of the stars.", "Walt Whitman"], ["Look’d up in perfect silence at the stars.", "Walt Whitman"], ["Through hardships to the stars.", "Per aspera ad astra, Latin motto"], ["There is no easy way from the earth to the stars.", "Seneca"], ["Astronomy compels the soul to look upwards and leads us from this world to another.", "Plato"], ["Mortal as I am, I know that I am born for a day. But when I follow at my pleasure the serried multitude of the stars in their circular course, my feet no longer touch the earth.", "Ptolemy"], ["Look round at the courses of the stars, as if thou wert going along with them.", "Marcus Aurelius"], ["The heavens declare the glory of God; and the firmament sheweth his handywork.", "Psalm 19"], ["When I consider thy heavens, the work of thy fingers, the moon and the stars, which thou hast ordained.", "Psalm 8"], ["The fault, dear Brutus, is not in our stars, but in ourselves.", "William Shakespeare"], ["Bright star, would I were stedfast as thou art.", "John Keats"], ["To strive, to seek, to find, and not to yield.", "Alfred, Lord Tennyson"], ["My purpose holds to sail beyond the sunset, and the baths of all the western stars.", "Alfred, Lord Tennyson"], ["Look at the stars! look, look up at the skies!", "Gerard Manley Hopkins"], ["I know that I am honored to be witness of so much majesty.", "Sara Teasdale, Stars"], ["Where the telescope ends, the microscope begins. Which of the two has the grander view?", "Victor Hugo"], ["One must still have chaos in oneself to be able to give birth to a dancing star.", "Friedrich Nietzsche"], ["The Love which moves the sun and the other stars.", "Dante Alighieri"], ["Two things fill the mind with ever new and increasing admiration and awe: the starry heavens above and the moral law within.", "Immanuel Kant"], ["The stars are not afraid to appear like fireflies.", "Rabindranath Tagore"], ["The Brain is wider than the Sky.", "Emily Dickinson"], ["Ye stars! which are the poetry of heaven!", "Lord Byron"], ["I have loved the stars too fondly to be fearful of the night.", "Sarah Williams, The Old Astronomer"], ["To see a World in a Grain of Sand and a Heaven in a Wild Flower, hold Infinity in the palm of your hand and Eternity in an hour.", "William Blake"], ["The Earth was absolutely round. I believe I never knew what the word round meant until I saw Earth from space.", "Alexei Leonov"], ["A Chinese tale tells of some men sent to harm a young girl who, upon seeing her beauty, become her protectors rather than her violators. That’s how I felt seeing the Earth for the first time.", "Taylor Wang"], ["Now I know why I’m here. Not for a closer look at the Moon, but to look back at our home, the Earth.", "Alfred Worden"], ["Earth is to be treasured and nurtured, something precious that must endure.", "Michael Collins"], ["I am alone now, truly alone, and absolutely isolated from any known life. I am it.", "Michael Collins, behind the Moon"], ["I’m coming back in, and it’s the saddest moment of my life.", "Ed White, after the first American spacewalk"], ["This is the greatest experience. It’s just tremendous.", "Ed White, Gemini 4"], ["The Earth from here is a grand oasis in the big vastness of space.", "Jim Lovell, Apollo 8"], ["I don’t know what you could say about a day in which you have seen four beautiful sunsets.", "John Glenn"], ["Geologists have a saying: rocks remember.", "Neil Armstrong"], ["Pilots take no special joy in walking. Pilots like flying.", "Neil Armstrong"], ["Roger, Tranquility. We copy you on the ground. You got a bunch of guys about to turn blue. We’re breathing again.", "Charlie Duke, Apollo 11 capcom"], ["As I stand out here in the wonders of the unknown at Hadley, I sort of realize there’s a fundamental truth to our nature: man must explore.", "David Scott, Apollo 15"], ["That may have been one small step for Neil, but it’s a heck of a big leap for me.", "Bruce McCandless, first untethered spacewalk"], ["You look down there and you can’t imagine how many borders and boundaries you cross, again and again and again, and you don’t even see them.", "Russell Schweickart"], ["Spaceflight will never tolerate carelessness, incapacity, and neglect.", "Gene Kranz, 1967"], ["There was no choice but to be pioneers; no time to be beginners.", "Margaret Hamilton"], ["Space is for everybody. It’s not just for a few people in science or math, or for a select group of astronauts. That’s our new frontier out there.", "Christa McAuliffe"], ["Prepare for the worst — and enjoy every moment of it.", "Chris Hadfield"], ["We are all astronauts.", "R. Buckminster Fuller"], ["Dare to be naïve.", "R. Buckminster Fuller"], ["Dare mighty things.", "Theodore Roosevelt, sewn in code into the Perseverance rover’s parachute"], ["Keep your eyes on the stars, and your feet on the ground.", "Theodore Roosevelt, attributed"], ["A rough road leads to the stars.", "Apollo 1 memorial plaque"], ["In the beginning God created the heaven and the earth.", "Genesis 1:1, read from lunar orbit on Apollo 8"], ["When the morning stars sang together.", "Job 38:7"], ["The impossible today will become possible tomorrow.", "Konstantin Tsiolkovsky, attributed"], ["Once you get to Earth orbit, you’re halfway to anywhere in the solar system.", "Robert A. Heinlein, attributed"], ["The sky calls to us. If we do not destroy ourselves, we will one day venture to the stars.", "Carl Sagan"], ["We make our world significant by the courage of our questions and by the depth of our answers.", "Carl Sagan"], ["One glance at a book and you hear the voice of another person, perhaps someone dead for thousands of years.", "Carl Sagan"], ["Every kid starts out as a natural-born scientist.", "Carl Sagan"], ["Absence of evidence is not evidence of absence.", "Carl Sagan"], ["The universe is not required to be in perfect harmony with human ambition.", "Carl Sagan"], ["Science is not only compatible with spirituality; it is a profound source of spirituality.", "Carl Sagan"], ["The Earth is a very small stage in a vast cosmic arena.", "Carl Sagan"], ["Our loyalties are to the species and the planet. We speak for Earth.", "Carl Sagan"], ["The universe seems neither benign nor hostile, merely indifferent to the concerns of such puny creatures as we are.", "Carl Sagan"], ["There is no greater education than one that is self-driven.", "Neil deGrasse Tyson"], ["Knowing how to think empowers you far beyond those who know only what to think.", "Neil deGrasse Tyson"], ["I’m comfortable with the unknown — that’s the point of science.", "Brian Cox"], ["The universe is a big place, perhaps the biggest.", "Kurt Vonnegut"], ["I believe that scientific knowledge has fractal properties, that no matter how much we learn, whatever is left, however small it may seem, is just as infinitely complex as the whole was to start with.", "Isaac Asimov"], ["The universe in some sense must have known we were coming.", "Freeman Dyson"], ["The effort to understand the universe is one of the very few things that lifts human life a little above the level of farce, and gives it some of the grace of tragedy.", "Steven Weinberg"], ["The universe is not only queerer than we suppose, but queerer than we can suppose.", "J. B. S. Haldane"], ["We are bits of stellar matter that got cold by accident, bits of a star gone wrong.", "Arthur Eddington, attributed"], ["Like buried treasures, the outposts of the universe have beckoned to the adventurous from immemorial times.", "George Ellery Hale"], ["The history of astronomy is a history of receding horizons.", "Edwin Hubble"], ["What we know is not much. What we do not know is immense.", "Pierre-Simon Laplace, attributed"], ["Truth is the daughter of time, and I feel no shame in being her midwife.", "Johannes Kepler"], ["The heavenly motions are nothing but a continuous song for several voices.", "Johannes Kepler"], ["There is geometry in the humming of the strings, there is music in the spacing of the spheres.", "Pythagoras, attributed"], ["The world is my country, science is my religion.", "Christiaan Huygens, attributed"], ["Do not undertake a scientific career in quest of fame or money. Undertake it only if nothing else will satisfy you.", "Cecilia Payne-Gaposchkin"], ["Nothing is too wonderful to be true, if it be consistent with the laws of nature.", "Michael Faraday"], ["Thoroughly conscious ignorance is the prelude to every real advance in science.", "James Clerk Maxwell, attributed"], ["Truth is ever to be found in simplicity, and not in the multiplicity and confusion of things.", "Isaac Newton"], ["The eternally incomprehensible thing about the world is its comprehensibility.", "Albert Einstein"], ["Pure mathematics is, in its way, the poetry of logical ideas.", "Albert Einstein"], ["A human being is a part of the whole, called by us Universe.", "Albert Einstein"], ["What I cannot create, I do not understand.", "Richard Feynman"], ["I, too, can see the stars on a desert night, and feel them. But do I see less or more?", "Richard Feynman"], ["Nearly everything is really interesting if you go into it deeply enough.", "Richard Feynman"], ["The more clearly we can focus our attention on the wonders and realities of the universe about us, the less taste we shall have for destruction.", "Rachel Carson"], ["Those who contemplate the beauty of the earth find reserves of strength that will endure as long as life lasts.", "Rachel Carson"], ["When we try to pick out anything by itself, we find it hitched to everything else in the Universe.", "John Muir"], ["The clearest way into the Universe is through a forest wilderness.", "John Muir"], ["Wonder is the feeling of a philosopher, and philosophy begins in wonder.", "Plato"], ["It is owing to their wonder that men both now begin and at first began to philosophize.", "Aristotle"], ["While we are postponing, life speeds by.", "Seneca"], ["As long as you live, keep learning how to live.", "Seneca"], ["The universe is transformation: life is opinion.", "Marcus Aurelius"], ["A journey of a thousand miles begins with a single step.", "Laozi"], ["Only that day dawns to which we are awake. There is more day to dawn. The sun is but a morning star.", "Henry David Thoreau"], ["Our horizon is never quite at our elbows.", "Henry David Thoreau"], ["The sky is the daily bread of the eyes.", "Ralph Waldo Emerson"], ["Darest thou now O soul, walk out with me toward the unknown region.", "Walt Whitman"], ["I know I have the best of time and space, and was never measured and never will be measured.", "Walt Whitman"], ["Forever — is composed of Nows.", "Emily Dickinson"], ["I dwell in Possibility.", "Emily Dickinson"], ["Silently, one by one, in the infinite meadows of heaven, blossomed the lovely stars, the forget-me-nots of the angels.", "Henry Wadsworth Longfellow"], ["We had the sky up there, all speckled with stars, and we used to lay on our backs and look up at them.", "Mark Twain"], ["Many a night I saw the Pleiads, rising thro’ the mellow shade, glitter like a swarm of fire-flies tangled in a silver braid.", "Alfred, Lord Tennyson"], ["Look how the floor of heaven is thick inlaid with patines of bright gold.", "William Shakespeare"], ["I saw Eternity the other night, like a great ring of pure and endless light, all calm, as it was bright.", "Henry Vaughan"], ["Above the world is stretched the sky, no higher than the soul is high.", "Edna St. Vincent Millay"], ["But I have promises to keep, and miles to go before I sleep.", "Robert Frost"], ["If you shed tears when you miss the sun, you also miss the stars.", "Rabindranath Tagore"], ["The astronomer may speak to you of his understanding of space, but he cannot give you his understanding.", "Kahlil Gibran"], ["Awake! for Morning in the Bowl of Night has flung the Stone that puts the Stars to Flight.", "Omar Khayyam, tr. Edward FitzGerald"], ["Miles and miles and miles.", "Alan Shepard, golfing on the Moon, Apollo 14"], ["I would like to be remembered as someone who was not afraid to do what she wanted to do, and someone who took risks along the way.", "Sally Ride"], ["I counted everything.", "Katherine Johnson"], ["And yet it moves.", "Galileo Galilei, attributed"], ["What saves a man is to take a step. Then another step.", "Antoine de Saint-Exupéry"], ["The most effective way to do it, is to do it.", "Amelia Earhart, attributed"], ["If I have ever made any valuable discoveries, it has been due more to patient attention than to any other talent.", "Isaac Newton, attributed"], ["One never notices what has been done; one can only see what remains to be done.", "Marie Curie"], ["Let me tell you the secret that has led me to my goal. My strength lies solely in my tenacity.", "Louis Pasteur, attributed"], ["It’s dogged as does it.", "Charles Darwin, quoting a proverb"], ["You never enjoy the world aright, till the sea itself floweth in your veins, till you are clothed with the heavens, and crowned with the stars.", "Thomas Traherne"], ["The spacious firmament on high, with all the blue ethereal sky.", "Joseph Addison"], ["The stars of midnight shall be dear to her.", "William Wordsworth"], ["The world is charged with the grandeur of God.", "Gerard Manley Hopkins"], ["Wonder is the basis of worship.", "Thomas Carlyle"], ["Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?", "Robert Browning"], ["Earth’s crammed with heaven, and every common bush afire with God.", "Elizabeth Barrett Browning"], ["A day will come, one day in the unending succession of days, when beings shall stand upon this earth as one stands upon a footstool, and shall laugh and reach out their hands amidst the stars.", "H. G. Wells"], ["Contact light.", "Buzz Aldrin, Apollo 11"], ["Isn’t that something! Magnificent sight out here.", "Neil Armstrong, Apollo 11"], ["The surface is fine and powdery.", "Neil Armstrong, Apollo 11"], ["Liftoff. We have a liftoff.", "Jack King, Apollo 11 launch"], ["Not until the empirical resources are exhausted, need we pass on to the dreamy realms of speculation.", "Edwin Hubble"], ["My goal is simple. It is a complete understanding of the universe, why it is as it is and why it exists at all.", "Stephen Hawking"], ["The imagination of nature is far, far greater than the imagination of man.", "Richard Feynman"], ["We are stardust brought to life, then empowered by the universe to figure itself out.", "Neil deGrasse Tyson"], ["Every formula which expresses a law of nature is a hymn of praise to God.", "Maria Mitchell"], ["There is no problem in science that can be solved by a man that cannot be solved by a woman.", "Vera Rubin"], ["But why, some say, the Moon? Why choose this as our goal? And they may well ask, why climb the highest mountain?", "John F. Kennedy, 1962"], ["This is the new ocean, and I believe the United States must sail on it.", "John F. Kennedy, 1962"], ["Because it’s there.", "George Mallory, on Everest"], ["It is not the mountain we conquer but ourselves.", "Edmund Hillary, attributed"], ["By endurance we conquer.", "Ernest Shackleton’s family motto"]];
   var CALM_PLAYLIST = '0EZDx2Z50mhp9SkimvZlOC';   // a public Spotify playlist called "destimulate"
-  var CALM_KEY = 'polaris:calm-min', CALM_MIN = [5, 10], calm = { tick: 0, end: 0, total: 0, idle: 0, lock: null, audio: null, fs: false };
+  var CALM_KEY = 'polaris:calm-min', CALM_MIN = [5, 10], calm = { tick: 0, end: 0, total: 0, idle: 0, lock: null, audio: null, fs: false, leaving: false };
   function calmQuote(at) {
     var n = CALM_Q.length, h = Math.floor((at || Date.now()) / 3600000), step = 151;
     var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
@@ -3468,6 +3466,8 @@ td.c-break{display:none}
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Settle in before work');
     el.innerHTML = '<div class="calm-c"><svg class="calm-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/></svg>' +
       '<figure class="calm-fig"><blockquote class="calm-q" id="calm-q"></blockquote><figcaption class="calm-by" id="calm-by"></figcaption></figure>' +
+      '<form class="calm-step" id="calm-step-f" hidden autocomplete="off"><label class="sr-only" for="calm-step">Your first step (optional)</label>' +
+        '<input id="calm-step" maxlength="300" enterkeyhint="go" spellcheck="false" placeholder="Your first step (optional)"></form>' +
       '<button type="button" class="calm-go" data-calm="go" hidden>Begin</button></div>' +
       '<div class="calm-music is-off" id="calm-music"></div>' +
       '<div class="calm-ui"><div class="calm-prog" aria-hidden="true"><i id="calm-bar"></i></div><div class="calm-row">' +
@@ -3476,21 +3476,25 @@ td.c-break{display:none}
       '<button type="button" data-calm="music" aria-expanded="false">Music</button><button type="button" data-calm="leave">Leave</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', function (e) {
+      if (calm.leaving) return;
       var b = e.target.closest('[data-calm]'); calmWake(); if (!b) return;
       var a = b.dataset.calm;
-      if (a === 'leave' || a === 'go') calmClose();
+      if (a === 'leave') calmClose();
+      else if (a === 'go') calmBegin();
       else if (a === 'len') { var m = Number(b.dataset.min); try { localStorage.setItem(CALM_KEY, String(m)); } catch (er) {} calmStart(m); }
       else if (a === 'music') calmMusic();
     });
     ['mousemove', 'touchstart', 'keydown'].forEach(function (t) { el.addEventListener(t, calmWake, { passive: true }); });
+    el.addEventListener('submit', function (e) { e.preventDefault(); if (!calm.leaving) calmBegin(); });
     el.addEventListener('keydown', function (e) {
+      if (calm.leaving) { e.preventDefault(); return; }
       if (e.key === 'Escape') { e.preventDefault(); calmClose(); }
-      else if (e.key === 'Enter' && !$('#calm .calm-go').hidden) { e.preventDefault(); calmClose(); }
+      else if (e.key === 'Enter' && !$('#calm .calm-go').hidden && !(e.target.closest && e.target.closest('a, button:not(.calm-go)'))) { e.preventDefault(); calmBegin(); }
     });
     return el;
   }
   function calmWake() {
-    var el = $('#calm'); if (!el || el.hidden) return;
+    var el = $('#calm'); if (!el || el.hidden || calm.leaving) return;
     el.classList.add('is-awake'); clearTimeout(calm.idle);
     if (calm.end) calm.idle = setTimeout(function () { el.classList.remove('is-awake'); }, 3000);
   }
@@ -3498,7 +3502,7 @@ td.c-break{display:none}
     clearInterval(calm.tick);
     calm.total = min * 60000; calm.end = Date.now() + calm.total;
     $$('#calm [data-calm="len"]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.min) === min)); });
-    $('#calm .calm-go').hidden = true;
+    $('#calm .calm-go').hidden = true; $('#calm-step-f').hidden = true;
     calmTick(); calm.tick = setInterval(calmTick, 1000); calmWake();
   }
   function calmTick() {
@@ -3507,10 +3511,30 @@ td.c-break{display:none}
     $('#calm-left').textContent = rem > 0 ? Math.ceil(rem / 60000) + ' min left' : '';
     if (!rem) calmDone();
   }
+  // Time's up: Begin, and above it one optional line for the first step of the session. A concrete first step
+  // ("when I sit down, I'll open the draft") makes starting much likelier (Gollwitzer & Sheeran, 2006).
   function calmDone() {
     clearInterval(calm.tick); calm.end = 0; clearTimeout(calm.idle);
-    var go = $('#calm .calm-go'); go.hidden = false; $('#calm').classList.add('is-awake'); go.focus();
+    var go = $('#calm .calm-go'), f = $('#calm-step-f'), inp = $('#calm-step');
+    go.hidden = false; f.hidden = mode === 'readonly'; inp.value = '';
+    $('#calm').classList.add('is-awake');
+    if (!f.hidden && matchMedia('(pointer: fine)').matches) inp.focus(); else go.focus();   // no keyboard popping up on phones
     calmChime();
+  }
+  // Begin: the first step, if you wrote one, goes to the top of today's list as a quick task; then N closes.
+  function calmBegin() {
+    var f = $('#calm-step-f'), v = f && !f.hidden ? $('#calm-step').value.trim() : '';
+    if (v && mode !== 'readonly') {
+      var T = todayISO(), x = splitTaskInput(v);
+      if (x.title) {
+        var id = uid(), order = todoLists(T).today.map(todayKey);
+        commit(function (s) {
+          s.tasks.push({ id: id, title: x.title, url: x.url, day: T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: null });
+          s.dayOrder = { day: T, ids: ['q:' + id].concat(order).slice(0, 300) };
+        });
+      }
+    }
+    calmClose();
   }
   // two soft tones, quiet, then nothing
   function calmChime() {
@@ -3538,6 +3562,7 @@ td.c-break{display:none}
   }
   function calmOpen() {
     var el = calmEl(), q = calmQuote();
+    if (calm.leaving) return;   // still fading out from last time
     $('#calm-q').textContent = q[0]; $('#calm-by').textContent = q[1];
     el.classList.toggle('is-long', q[0].length > 150);
     el.hidden = false; document.body.classList.add('calm-on');
@@ -3550,15 +3575,37 @@ td.c-break{display:none}
       }
     } catch (e) {}
   }
+  // Leaving is gradual, in two stages. First the quote, the controls and the player fade into the dark. At the darkest
+  // point the music stops and full screen ends, so the resize happens unseen behind the dark layer. Then the dark layer
+  // itself fades and your page is back as you left it. (Spotify's player gives a page no volume control, so the music
+  // can't fade on its own; it stops at the darkest point.) With reduced motion turned on, it closes at once.
+  var CALM_FADE = 1100, CALM_LIFT = 900;
   function calmClose() {
-    var el = $('#calm'); if (!el || el.hidden) return;
+    var el = $('#calm'); if (!el || el.hidden || calm.leaving) return;
+    var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    calm.leaving = true;
     clearInterval(calm.tick); clearTimeout(calm.idle); calm.end = 0;
-    el.hidden = true; el.classList.remove('is-awake'); document.body.classList.remove('calm-on');
-    var box = $('#calm-music'); box.innerHTML = ''; box.classList.add('is-off'); var sp = $('#calm-sp'); if (sp) sp.remove();   // closing stops the music
-    $('#calm [data-calm="music"]').setAttribute('aria-expanded', 'false');
-    if (calm.lock) { try { calm.lock.release(); } catch (e) {} calm.lock = null; }
-    if (calm.fs && document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} } calm.fs = false;
-    var n = $('#sb-n'); if (n) n.focus();
+    var ae = document.activeElement; if (ae && el.contains(ae)) { try { ae.blur(); } catch (e) {} }
+    el.classList.add('is-leaving');
+    setTimeout(function () {
+      var box = $('#calm-music'); box.innerHTML = ''; box.classList.add('is-off'); var sp = $('#calm-sp'); if (sp) sp.remove();   // the music stops here
+      $('#calm [data-calm="music"]').setAttribute('aria-expanded', 'false');
+      if (calm.lock) { try { calm.lock.release(); } catch (e) {} calm.lock = null; }
+      var fsOut = null;
+      if (calm.fs && document.fullscreenElement && document.exitFullscreen) { try { fsOut = document.exitFullscreen(); } catch (e) {} }
+      calm.fs = false;
+      var lifted = false, lift = function () {
+        if (lifted) return; lifted = true;
+        document.body.classList.remove('calm-on');
+        el.classList.add('is-gone');
+        setTimeout(function () {
+          el.hidden = true; el.classList.remove('is-awake', 'is-leaving', 'is-gone'); calm.leaving = false;
+          var n = $('#sb-n'); if (n) { try { n.focus({ preventScroll: true }); } catch (e) {} }
+        }, still ? 0 : CALM_LIFT);
+      };
+      if (fsOut && fsOut.then) { fsOut.then(function () { setTimeout(lift, still ? 0 : 150); }, lift); setTimeout(lift, 700); }   // wait for full screen to end, but not long
+      else lift();
+    }, still ? 0 : CALM_FADE);
   }
   function renderCompass(T) {
     var box = $('#view-compass'); if (!box) return;
@@ -3822,6 +3869,8 @@ td.c-break{display:none}
       if (!L || !L.done) return;
       var arr = out.thesis.lists[key] = out.thesis.lists[key] || [], have = {};
       arr.forEach(function (it) { have[it.id] = true; });
+      var adds = x.milestones.filter(function (m) { return !m.done && !m.parent && !have['rt' + m.id]; }).length;
+      if (L.cap && arr.length + adds > L.cap) return;   // the list has no room: it stays an ordinary To-do project instead
       x.milestones.forEach(function (m) {
         if (m.done || m.parent || have['rt' + m.id]) return;
         var it = { id: 'rt' + m.id, title: String(m.title || '').slice(0, 300), status: L.st[0][0], f: {}, created: Number(m.created) || 0 };
@@ -4668,6 +4717,7 @@ td.c-break{display:none}
   function lbItem(ref) {
     var id = String(ref).slice(2), th = state.thesis;
     if (ref.charAt(0) === 'm') { for (var i = 0; i < th.marks.length; i++) if (th.marks[i].id === id) return { m: th.marks[i], at: th.marks[i].created }; return null; }
+    if (ref.charAt(0) === 'c') { var C = th.lists['lit.papers'] || []; for (var j = 0; j < C.length; j++) if (C[j].id === id && C[j].take) return { c: C[j], at: C[j].created }; return null; }
     var pg = getThPage(id);
     return pg && pg.blocks.length ? { pg: pg, at: pg.created } : null;
   }
@@ -4684,6 +4734,7 @@ td.c-break{display:none}
     }
     state.thesis.marks.forEach(function (m) { if (!isApPage(m.page && getThPage(m.page))) consider('m:' + m.id, m.created); });
     state.thesis.pages.forEach(function (pg) { if (pg.blocks.length && !isApPage(pg)) consider('p:' + pg.id, pg.created); });
+    (state.thesis.lists['lit.papers'] || []).forEach(function (c) { if (c.take && c.created) consider('c:' + c.id, c.created); });
     var pool = near.length ? near : far, ref = '';
     if (pool.length) { pool.sort(); var h = 0; for (var i = 0; i < T.length; i++) h = (h * 31 + T.charCodeAt(i)) >>> 0; ref = pool[h % pool.length]; seen[ref] = T; }
     lbMem = { day: T, ref: ref, off: false };
@@ -4692,9 +4743,19 @@ td.c-break{display:none}
   }
   function lbOff(T) { if (!lbMem) return; lbMem.off = true; var o = lbRead(); o.day = T; o.ref = lbMem.ref; o.off = T; lbWrite(o); }
   function lbAgo(d) { return d < 7 ? plural(d, 'day') + ' ago' : d < 14 ? 'a week ago' : d < 28 ? Math.floor(d / 7) + ' weeks ago' : d < 60 ? 'a month ago' : d < 365 ? Math.round(d / 30) + ' months ago' : 'over a year ago'; }
+  // A reading card's takeaway, or a line marked Important on a page, comes back as a question first: think of it,
+  // then tap to see it. Trying to recall it does more for memory than reading it again (Roediger & Karpicke, 2006).
   function lbHTML(T) {
     if (mode === 'readonly') return '';
     var it = lbToday(T); if (!it) return '';
+    var kick = '<span class="th-lbk-k">Look back · ' + lbAgo(diffDays(isoOf(it.at), T)) + '</span>', dis = '<button type="button" class="link-btn th-lbk-x" data-act="th-lb-x">Dismiss</button>';
+    var mpg = it.m && it.m.page ? getThPage(it.m.page) : null;
+    if (it.c || mpg) {
+      if (ui.lbShow !== lbMem.ref) return '<p class="th-lbk">' + kick + '<button type="button" class="th-lbk-t is-ask" data-act="th-lb-show" title="Think of it first, then tap to see">' +
+        esc(truncate(it.c ? it.c.title : mpg.title, 110)) + ' <span class="th-lbk-q">· ' + (it.c ? 'what was the one thing to remember?' : 'what did you mark as important?') + '</span></button>' + dis + '</p>';
+      return '<p class="th-lbk">' + kick + '<span class="th-lbk-a">“' + esc(truncate(it.c ? it.c.take : thPlain(it.m.text), 240)) + '”</span>' +
+        '<button type="button" class="link-btn th-lbk-x" data-lb="1" ' + (it.c ? 'data-act="th-sim-reading" data-id="' + esc(it.c.id) + '"' : 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"') + '>Open</button>' + dis + '</p>';
+    }
     var txt, open;
     if (it.m) { txt = '“' + thPlain(it.m.text) + '”'; open = it.m.page ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important"'; }
     else { txt = it.pg.title; open = 'data-act="th-open" data-id="' + esc(it.pg.id) + '"'; }
@@ -5376,6 +5437,10 @@ td.c-break{display:none}
         if (!items.length && L.groupsFrom && L.empty) h += '<p class="th-none">' + esc(L.empty) + '</p>';
       }
       var gPick = ui.thAddG && ui.thAddG[key]; if (!G.some(function (g) { return g.id === gPick; })) gPick = '';
+      if (!ro && full) {   // at the limit, say so instead of just hiding the add box
+        var over = items.length - L.cap;
+        h += '<p class="th-none th-cap">' + esc(over > 0 ? items.length + ' here, over the limit of ' + L.cap + '. Cut ' + (over + 1) + ' to add another.' : L.capMsg || L.cap + ' is the limit here. Cut one to add another.') + '</p>';
+      }
       if (!ro && !full) h += '<form class="th-quick th-add" data-form="th-card-add" data-k="' + key + '"><label class="sr-only" for="' + kid + '">' + esc(L.add) + '</label><input id="' + kid + '" maxlength="300" autocomplete="off" placeholder="' + esc(L.add) + '">' +
         (G.length ? '<label class="sr-only" for="' + kid + '-g">Group</label><select id="' + kid + '-g" class="th-add-g" data-addg="' + key + '"><option value="">No group</option>' + G.map(function (g) { return '<option value="' + esc(g.id) + '"' + (g.id === gPick ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>' : '') +
         '<button type="submit" class="btn btn-sm">Add</button></form>';
@@ -5732,6 +5797,7 @@ td.c-break{display:none}
       if (a === 'th-to-note') { var mdt = b.closest('details'); if (mdt) mdt.open = false; thMoveToNote(thCurrent()); return; }
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
+      if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
       if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
@@ -6195,8 +6261,10 @@ td.c-break{display:none}
     return '<section class="hsec" aria-labelledby="td-h-trk"><div class="hsec-h"><h3 id="td-h-trk">Projects</h3><span class="count">' + P.length + '</span>' +
       '<a class="link-btn trk-week" href="#timeline" title="The week view (the old Timeline)">Week view</a></div><ul class="trk">' + P.map(function (p) {
         var M = piecesOf(p), nd = M.filter(function (m) { return m.done; }).length, pct = M.length ? Math.round(100 * nd / M.length) : 0, pc = paceOf(p), soon = false, d = '';
-        if (p.deadline) { var n = diffDays(T, p.deadline); soon = n <= 7 || (pc && pc.key === 'behind'); d = fmtShort(p.deadline) + ' · ' + (n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : plural(n, 'day')) + (pc && pc.key === 'behind' ? ' · behind' : ''); }
-        else d = 'No deadline';
+        var late = !!pc && pc.key === 'behind';
+        if (p.deadline) { var n = diffDays(T, p.deadline); soon = n <= 7 || late; d = fmtShort(p.deadline) + ' · ' + (n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : plural(n, 'day')); }
+        else { soon = late; d = 'No deadline'; }
+        if (late) d += ' · behind';
         return '<li style="--pc:var(--c' + p.color + ')"><button type="button" class="trk-n" data-act="td-hub" data-pid="' + esc(p.id) + '" title="Open the project">' + esc(p.name) + '</button>' +
           '<span class="trk-d' + (soon ? ' is-soon' : '') + '">' + d + '</span>' +
           '<span class="trk-bar" aria-label="' + nd + ' of ' + M.length + ' tasks done"><i><b style="width:' + pct + '%"></b></i>' + (M.length ? nd + '/' + M.length : 'no tasks') + '</span></li>';
@@ -6213,6 +6281,10 @@ td.c-break{display:none}
     function box(attrs, isDone, title) {
       return '<button type="button" class="tbox" data-act="td-toggle" ' + attrs + ' aria-pressed="' + !!isDone + '" aria-label="' + (isDone ? 'Mark not done: ' : 'Mark done: ') + esc(title) + '"' + (ro ? ' disabled' : '') + '>' + CK + '</button>';
     }
+    // a task that has waited two days or more asks for a decision: a day for it, or letting it go
+    function pickBtn(attrs, title) {
+      return ro ? '' : '<button type="button" class="td-pick" data-act="td-pick" ' + attrs + ' title="Give it a day, or let it go" aria-label="Pick a day for: ' + esc(title) + '">Pick a day</button>';
+    }
     function pull(attrs, title) {
       return ro ? '' : '<button type="button" class="tact" data-act="td-pull" ' + attrs + ' title="Do today" aria-label="Do today: ' + esc(title) + '">' + SUN + '</button>';
     }
@@ -6223,17 +6295,18 @@ td.c-break{display:none}
           '<span class="task-meta">The project ends itself when today is over</span></button></li>';
       }
       if (x.kind === 'quick') {
-        var t = x.t, since = Math.max(0, diffDays(isoOf(t.created), T)), a = 'data-tid="' + esc(t.id) + '"';
+        var t = x.t, since = Math.max(0, diffDays(t.day, T)), a = 'data-tid="' + esc(t.id) + '"';
         return '<li class="task' + (since >= 2 ? ' is-carried' : '') + '">' + box(a, false, t.title) +
           '<button type="button" class="task-main" data-act="td-quick" ' + a + '><span class="task-title">' + esc(t.title) + '</span>' +
           ((since >= 1 || t.time) ? '<span class="task-meta">' + [t.time ? 'at ' + t.time : '', since >= 1 ? (since === 1 ? 'from yesterday' : 'carried over ' + since + ' days') : ''].filter(Boolean).join(' · ') + '</span>' : '') + '</button>' +
-          linkBtn(t.url, t.title) + '</li>';
+          linkBtn(t.url, t.title) + (since >= 2 ? pickBtn(a, t.title) : '') + '</li>';
       }
       var m = x.m, p = x.p, n = m.date ? diffDays(T, m.date) : null, a2 = 'data-pid="' + esc(p.id) + '" data-mid="' + esc(m.id) + '"';
+      var waited = n !== null && n < 0 ? -n : m.today && m.today < T ? diffDays(m.today, T) : 0;
       var meta = '<i class="pdot"></i>' + whereOf(p, m) + (n === null ? '' : n < 0 ? ' · ' + plural(-n, 'day') + ' overdue' : n === 0 ? ' · due today' : ' · due ' + fmtLong(m.date) + ' (' + dueLabel(n) + ')') + (m.time ? ' · ' + m.time : '');
       return '<li class="task' + (n !== null && n < 0 ? ' is-late' : n === 0 ? ' is-soon' : '') + '" style="--pc:var(--c' + p.color + ')">' + box(a2, false, m.title) +
         '<button type="button" class="task-main" data-act="td-ms" ' + a2 + '><span class="task-title">' + esc(m.title) + '</span><span class="task-meta">' + meta + '</span></button>' +
-        linkBtn(m.url, m.title) + '</li>';
+        linkBtn(m.url, m.title) + (waited >= 2 ? pickBtn(a2, m.title) : '') + '</li>';
     }
     function weekRow(x) {
       var n = diffDays(T, x.date), when = fmtLong(x.date) + (x.m && x.m.time ? ' ' + x.m.time : x.t && x.t.time ? ' ' + x.t.time : '') + ' · ' + dueLabel(n);
@@ -6292,6 +6365,55 @@ td.c-break{display:none}
     beeUp = hardDay(L, T);
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T) + '</div></div>';
+  }
+
+  // Pick a day: for a task that has waited two days or more. Deciding once (a day, or letting it go) is what quiets an
+  // unfinished task in your head; carrying it from day to day doesn't (Masicampo & Baumeister, 2011).
+  // A quick task moves to the day picked. A project task that's overdue gets that day as its new date; one that was only
+  // pulled onto today keeps its own date and comes back on the day picked. "No date for now" sends a project task back to
+  // Next steps; "Let it go" deletes a quick task.
+  function openPickDay(p, m, t) {
+    if (mode === 'readonly' || (!m && !t)) return;
+    var T = todayISO(), title = m ? m.title : t.title, overdue = !!(m && m.date && m.date < T);
+    var waited = t ? diffDays(t.day, T) : overdue ? diffDays(m.date, T) : m.today ? diffDays(m.today, T) : 0;
+    function setDay(d) {
+      commit(function () {
+        if (t) { t.day = d; return; }
+        if (overdue) { var v = moment(d, m.time, ''); m.date = v.date; m.time = v.time; m.at = v.at; m.tz = v.tz; m.today = null; }
+        else m.today = d;
+      });
+      closeModal();
+    }
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">When will you do it?</h2>' +
+          '<p class="modal-sub">' + esc(truncate(title, 90)) + (waited >= 2 ? ' · waiting ' + plural(waited, 'day') : '') + '</p>' +
+          '<div class="pd-days"><button type="button" class="btn" data-act="pd-day" data-d="' + T + '">Today</button>' +
+            '<button type="button" class="btn" data-act="pd-day" data-d="' + addDays(T, 1) + '">Tomorrow</button></div>' +
+          '<form id="pd-form" novalidate><div class="field"><label for="pd-date">Another day</label><div class="pd-date">' +
+            '<input type="date" id="pd-date" min="' + addDays(T, 1) + '" value="' + addDays(T, 2) + '"><button type="submit" class="btn primary">Set</button></div></div>' +
+          '<p class="form-error" id="pd-error" hidden></p>' +
+          '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="pd-drop" style="margin-right:auto">' + (t ? 'Let it go' : 'No date for now') + '</button>' +
+            '<button type="button" class="btn" data-close>Cancel</button></div></form>';
+      },
+      onClick: function (e) {
+        var b = e.target.closest('[data-act]'); if (!b) return;
+        if (b.dataset.act === 'pd-day') setDay(b.dataset.d);
+        else if (b.dataset.act === 'pd-drop') {
+          commit(function (s) {
+            if (t) s.tasks = s.tasks.filter(function (x) { return x.id !== t.id; });
+            else if (overdue) { m.date = null; m.time = null; m.at = 0; m.tz = ''; m.today = null; }
+            else m.today = null;
+          });
+          closeModal();
+        }
+      },
+      onSubmit: function () {
+        var d = $('#pd-date').value, err = $('#pd-error');
+        if (!isISO(d) || d < T) { err.textContent = 'Pick today or a later day.'; err.hidden = false; return; }
+        setDay(d);
+      }
+    });
   }
 
   // A quick task: rename it, attach a link, or move it into one of your projects.
@@ -6980,7 +7102,6 @@ td.c-break{display:none}
         if (m.status === 'waiting' && m.waitSince && diffDays(m.waitSince, T) >= WAIT_NUDGE) stuck.push({ p: p, txt: esc(m.title) + ': waiting for ' + plural(diffDays(m.waitSince, T), 'day') });
         else if (m.date && m.date < T) stuck.push({ p: p, txt: esc(m.title) + ': ' + plural(diffDays(m.date, T), 'day') + ' overdue' });
       });
-      var pc = paceOf(p); if (pc && pc.key === 'behind') stuck.push({ p: p, txt: 'Behind pace for the deadline (' + fmtShort(p.deadline) + ')' });
       if (isDrifting(p, T)) stuck.push({ p: p, txt: 'No updates for ' + driftDays(p, T) + ' days' });
     });
     var ups = state.updates.filter(function (u) { return u.date >= from && u.date <= to; }).length;
@@ -7828,24 +7949,12 @@ td.c-break{display:none}
     $('#reminders').addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act;
-      if (a === 'deadline') openDeadline(b.dataset.pid);
-      else if (a === 'end') openEnd(b.dataset.pid);
-      else if (a === 'reopen') openReopen(b.dataset.pid);
-      else if (a === 'milestone') openMilestone(b.dataset.pid, b.dataset.mid);
-      else if (a === 'ms-done') {
-        var pp = getProject(b.dataset.pid);
-        var mm = pp && taskById(pp, b.dataset.mid);
-        if (mm) commit(function (s) { setTaskDone(s, pp, mm, true, todayISO()); });
-      }
+      if (a === 'reopen') openReopen(b.dataset.pid);
       else if (a === 'wait-done' || a === 'wait-later') {
         var wp = getProject(b.dataset.pid), wm = wp && taskById(wp, b.dataset.mid), td = todayISO();
         if (wm) commit(function (s) { if (a === 'wait-done') setTaskDone(s, wp, wm, true, td); else wm.waitSince = td; });
       }
-      else if (a === 'log-project') {
-        $('#qa-project').value = b.dataset.pid;
-        var qt = $('#qa-text'); qt.focus();
-        try { qt.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (er) {}
-      }
+      else if (a === 'log-project') openHub(b.dataset.pid, 'log');   // the project window, at Activity
       else if (a === 'more-reminders') { ui.allReminders = !ui.allReminders; render(); }
       else if (a === 'notice-x') noticeClear(b.dataset.key);
       else if (a === 'tok-renew') openSync('', true);
@@ -7924,11 +8033,7 @@ td.c-break{display:none}
         if (t) { if (!t.done) starPop(t.id); commit(function () { t.done = !t.done; t.doneOn = t.done ? T : null; t.doneAt = t.done ? Date.now() : 0; if (!t.done) t.day = T; }); }
         else if (m) { if (!m.done) starPop(m.id); commit(function (s) { setTaskDone(s, p, m, !m.done, T); m.today = m.done ? null : T; }); }
       }
-      else if (a === 'td-later' && !ro) {
-        var tm = addDays(T, 1);
-        if (t) commit(function () { t.day = tm; });
-        else if (m) commit(function () { if (m.date && m.date <= T) { m.date = tm; m.today = null; } else m.today = tm; });
-      }
+      else if (a === 'td-pick' && !ro && (t || m)) openPickDay(p, m, t);
       else if (a === 'td-pull' && m && !ro) commit(function () { m.today = T; });
       else if (a === 'td-ms' && m) openMilestone(p.id, m.id);
       else if (a === 'td-quick' && t) openQuickTask(t.id);
