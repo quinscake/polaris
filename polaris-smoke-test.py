@@ -47,6 +47,26 @@ async def main():
             for tab in ('#todo', '#timeline', '#compass', '#research', '#apply', '#library'):
                 await page.evaluate('h => location.hash = h', tab); await page.wait_for_timeout(400)
                 if not await page.locator('main section:not([hidden])').count(): problems.append(name + ': nothing shown on ' + tab)
+            # a project opens as its own page, with its tasks, files, activity and notes
+            await page.evaluate("location.hash = '#timeline'"); await page.wait_for_timeout(400)
+            pj = page.locator('[data-pid]:visible')
+            if await pj.count():
+                await pj.first.click(); await page.wait_for_timeout(500)
+                if await page.evaluate('location.hash') != '#project' or not await page.locator('#th-page .pj-sec').count(): problems.append(name + ': a project did not open as a page')
+                for pin in ('pj:files', 'pj:log', 'pj:tasks'):
+                    if name == 'phone': await page.click('#th-page .th-back'); await page.wait_for_timeout(200)
+                    await page.click('#th-list [data-id="' + pin + '"]'); await page.wait_for_timeout(250)
+            # Research: the Reading cards page, and a note's Copy as LaTeX (tests the converter on your real notes)
+            await page.evaluate("location.hash = '#research'"); await page.wait_for_timeout(400)
+            await page.click('#th-list [data-id="th:stage"]'); await page.wait_for_timeout(400)
+            if not await page.locator('#th-page .th-ptitle').count(): problems.append(name + ': the stage page did not open')
+            if name == 'laptop':
+                for i in range(await page.locator('#th-list [data-act="th-sec"][aria-expanded="false"]').count()):
+                    await page.locator('#th-list [data-act="th-sec"][aria-expanded="false"]').first.click(); await page.wait_for_timeout(150)
+                notes = await page.evaluate("[...document.querySelectorAll('#th-list .th-item:not(.th-pin)')].map(e => e.dataset.id)")
+                for nid in notes:
+                    await page.evaluate("id => document.querySelector('#th-list [data-id=\"' + id + '\"]').click()", nid); await page.wait_for_timeout(150)
+                    await page.evaluate("() => { const b = document.querySelector('#th-page [data-act=\"th-copy-tex\"]'); if (b) b.click(); }"); await page.wait_for_timeout(60)
             if name == 'laptop':   # add a task, check it reaches the fake GitHub
                 await page.evaluate("location.hash = '#todo'"); await page.wait_for_timeout(300)
                 await page.fill('#td-text', 'Smoke test task'); await page.press('#td-text', 'Enter'); await page.wait_for_timeout(3500)
