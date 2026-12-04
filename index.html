@@ -75,13 +75,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{filter:drop-shadow(0 0 8px rgba(170,195,255,.55))}
 .logo path{fill:currentColor}
 .logo .core{fill:#fff}
-.brand input.board-title{
+.brand .board-title{   /* the app's name, plain text: not editable (4 Dec) */
   font-family:var(--font-display);font-weight:600;font-size:27px;line-height:1.15;letter-spacing:.01em;
-  border:0;border-bottom:1px dashed transparent;border-radius:0;background:transparent;padding:0 2px;margin:0;
-  width:auto;field-sizing:content;min-width:3ch;max-width:16ch;color:var(--ink);
+  padding:0 2px;margin:0;color:var(--ink);white-space:nowrap;cursor:default;user-select:none;-webkit-user-select:none;
 }
-.brand input.board-title:hover{border-bottom-color:var(--rule)}
-.brand input.board-title:focus{outline:none;border-bottom-color:var(--accent)}
 .today-stamp{font:500 13px var(--font-mono);color:var(--muted);white-space:nowrap}
 .views{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:999px}
 .view-tab{font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);padding:5px 15px;border-radius:999px;white-space:nowrap}
@@ -1536,7 +1533,7 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 
 @media (max-width: 760px){
   :root{--label-w:158px;--lane-h:50px}
-  .brand input.board-title{font-size:32px}
+  .brand .board-title{font-size:32px}
   .quick-add{grid-template-columns:1fr 1fr}
   .quick-add #qa-text,.quick-add button[type="submit"]{grid-column:1/-1}
   .top-actions{margin-left:0;width:100%}
@@ -1583,7 +1580,7 @@ td.c-break{display:none}
   .top-actions{display:contents}
   .brand{grid-column:1;grid-row:1;gap:8px;min-width:0;flex-wrap:nowrap}
   .logo{width:28px;height:28px}
-  .brand input.board-title{font-size:21px;max-width:100%}
+  .brand .board-title{font-size:21px;max-width:100%}
   .today-stamp{display:none}
   .sync-badges{grid-column:2;grid-row:1}
   #btn-new-project{grid-column:3;grid-row:1}
@@ -1784,8 +1781,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   <header class="top">
     <div class="brand">
       <button type="button" class="logo-btn" id="btn-focus" aria-pressed="false" title="Focus: hide the other tabs" aria-label="Focus"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2.5 20.4 15.6 33.5 18 20.4 20.4 18 33.5 15.6 20.4 2.5 18 15.6 15.6Z"/><path class="core" d="M18 10.5 19 17 25.5 18 19 19 18 25.5 17 19 10.5 18 17 17Z"/></svg></button>
-      <label for="board-title" class="sr-only">Board name</label>
-      <input id="board-title" class="board-title" type="text" maxlength="40" spellcheck="false" autocomplete="off">
+      <h1 class="board-title" id="board-title">Polaris</h1>
     </div>
     <nav class="views" aria-label="Views">
       <a class="view-tab" href="#todo" data-view="todo">To-do</a>
@@ -3093,10 +3089,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
 
   function renderHeader(T) {
-    var t = $('#board-title');
-    if (document.activeElement !== t) t.value = state.title;
-    t.readOnly = mode === 'readonly';
-    t.size = Math.max(3, (t.value || '').length + 1);
     $('#sample-banner').hidden = !hasSamples();
     $('#btn-sync').hidden = inViewer;
     $('#sb-g').hidden = inViewer;
@@ -8354,14 +8346,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     window.addEventListener('hashchange', function () { hideTip(); render(); });
 
     // header
-    var title = $('#board-title');
-    title.addEventListener('input', function () { title.size = Math.max(3, title.value.length + 1); });
-    title.addEventListener('keydown', function (e) { if (e.key === 'Enter') title.blur(); if (e.key === 'Escape') { title.value = state.title; title.blur(); } });
-    title.addEventListener('change', function () {
-      var v = title.value.trim() || 'Polaris';
-      if (v !== state.title) commit(function (s) { s.title = v.slice(0, 40); });
-      else title.value = state.title;
-    });
     $('#btn-new-project').addEventListener('click', openNewProject);
     $('#btn-sync').addEventListener('click', function () { openSync(); });
     $('#sb-g').addEventListener('click', function () { openSync(ghLastError || undefined); });
