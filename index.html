@@ -678,6 +678,7 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-now-tag{font:700 9.5px var(--font-mono);letter-spacing:.08em;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:1px 7px}
 .th-plan-act{margin-left:auto;font-size:12.5px;padding:0;display:inline-flex;align-items:center;gap:5px}
 .th-plan-act .star{width:12px;height:12px;color:var(--c6)}
+.th-plan-sn,.th-plan.is-bare{display:none}   /* phones only (see the phone rules near .rs-today) */
 .th-sec-h{display:flex !important;align-items:center;gap:6px;width:100%;background:none;border:0;cursor:pointer;text-align:left}
 .th-sec-h:hover{color:var(--ink)}
 .th-sec-h svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -1745,12 +1746,26 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   input.rs-in[type="text"]{font-size:16px}
   .rs-today{margin-left:0}
   .pj-sec .task-add input[type="date"]{display:none}   /* the add bar already reads a date from what you type */
-  .th-stages li:not(.is-now):not(.is-view) .th-sname{display:none}
-  .th-stages{overflow:visible;margin-top:10px}
-  .th-stages li{flex:1 1 0}
-  .th-stages li.is-view{flex:2.4 1 0}   /* all seven fit, no sideways scroll; only the stage you're on is named */
-  .th-sky{height:40px;margin:0 0 -6px}
+  /* Research header (4 Dec): seven equal dots with no names, then one line with the stage's name and Next stage →,
+     then Next to read. Left off gets its own line so its hint fits. All seven fit, no sideways scroll. */
+  .th-title{font-size:18px}
+  .rs-head{flex-wrap:wrap;gap:2px 10px}
+  .rs-head .rs-k{flex-basis:100%}
+  .th-sky{height:36px;margin:-4px 0 -8px}
+  .th-stages{overflow:visible;margin-top:4px}
+  .th-stages .th-sname{display:none}
+  .th-stages li,.th-stages li.is-view{flex:1 1 0}
+  .th-stages button{padding:6px 0}   /* a taller tap target */
+  .th-stages li::before{top:18px}
+  .th-plan{margin-top:4px;padding-top:0;border-top:0;gap:0}
+  .th-plan.is-bare{display:flex}
+  .th-plan-h{gap:4px 12px;align-items:baseline}
+  .th-head-top{row-gap:8px}
+  .th-plan-sn,.th-plan-k{display:block;order:1;margin:0;font:600 14px/1.35 var(--font-body);letter-spacing:0;text-transform:none;color:var(--ink)}
+  .th-plan-act{order:2;font-size:13.5px}
+  .th-nowread{order:3;margin-top:8px;padding-top:12px;border-top:1px dashed var(--rule)}
   .th-nowread-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .th-tools .btn{min-height:36px}
 }
 
 /* ---------- focus: the star (4 Dec) ---------- */
@@ -1764,15 +1779,19 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
 .focus-dl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-6px 0 12px;color:#97a1b8;font-size:13px}
 .focus-dl .fdl-i{display:inline-flex;align-items:center;gap:8px}
 .focus-dl b{color:var(--warn);font-weight:500}
-/* G · N · C: GitHub, settle in, Compass, as one quiet control */
-.gnc{display:inline-flex;align-items:stretch;gap:0;height:25px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+/* G · N · C: GitHub, settle in, Compass, as one quiet control. When GitHub is synced the whole control turns green
+   (all three letters, 4 Dec: the owner's choice); a solid panel behind it so sky stars don't show through the letters */
+.gnc{display:inline-flex;align-items:stretch;gap:0;height:25px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel);transition:border-color .25s,background .25s}
 .gnc .sb{width:26px;height:auto;border:0;border-radius:0;box-shadow:none;background:transparent;text-decoration:none}
 .gnc .sb + .sb{border-left:1px solid var(--rule)}
 .gnc .sb:hover{background:rgba(255,255,255,.045);color:var(--muted)}
-.gnc .sb.is-on{color:var(--ok);background:rgba(var(--ok-rgb),.08);box-shadow:none}
-.gnc .sb.is-on:hover{background:rgba(var(--ok-rgb),.13)}
 .gnc .sb-c{color:#8b96b0}
-.gnc .sb-c[aria-current="page"]{color:var(--accent);background:rgba(var(--accent-rgb),.11)}
+.gnc.is-on{border-color:rgba(var(--ok-rgb),.42);background:linear-gradient(rgba(var(--ok-rgb),.08),rgba(var(--ok-rgb),.08)),var(--panel)}
+.gnc.is-on .sb,.gnc.is-on .sb:hover{color:var(--ok)}
+.gnc.is-on .sb:hover{background:rgba(var(--ok-rgb),.08)}
+.gnc.is-on .sb + .sb{border-left-color:rgba(var(--ok-rgb),.22)}
+.gnc .sb-c[aria-current="page"]{background:rgba(var(--accent-rgb),.11);box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),.75)}   /* you're on Compass */
+.gnc:not(.is-on) .sb-c[aria-current="page"]{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -2623,6 +2642,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var ok = !!gh && (kind === 'gh' || kind === 'ghNewer' || ((kind === 'saving' || kind === 'ghLoading') && ghWasOk));
     ghWasOk = ok;
     badge('#sb-g', ok, !gh ? 'GitHub: not set up' : ok ? 'GitHub: synced' : kind === 'ghError' ? 'GitHub: not synced (tap to see why)' : 'GitHub: not synced');
+    var gw = $('#sync-badges'); if (gw) gw.classList.toggle('is-on', ok);   // synced: all three letters light up
   }
   function setStatus(kind, detail) {
     statusKind = kind;
@@ -4963,8 +4983,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var act = ro ? '' : isNow ? (last ? '' : '<button type="button" class="link-btn th-plan-act" data-act="th-next">Next stage →</button>')
       : '<button type="button" class="link-btn th-plan-act" data-act="th-make-now" data-stage="' + vs + '">Make this the current stage</button>';
     var rl = isNow ? thReadLine() : '';
-    var planH = isNow ? (act || rl ? '<div class="th-plan-h">' + rl + act + '</div>' : '') : '<div class="th-plan-h"><p class="th-plan-k">' + esc(g.name) + '</p>' + act + '</div>';
-    var panel = planH ? '<section class="th-plan' + (isNow ? ' is-now' : '') + '" aria-label="' + esc(g.name) + '">' + planH + '</section>' : '';
+    // th-plan-sn: the stage's name, shown only on phones (the dots there carry no names); is-bare: nothing else to show on a laptop
+    var planH = isNow ? '<div class="th-plan-h"><p class="th-plan-sn">' + esc(g.name) + '</p>' + rl + act + '</div>' : '<div class="th-plan-h"><p class="th-plan-k">' + esc(g.name) + '</p>' + act + '</div>';
+    var panel = '<section class="th-plan' + (isNow ? ' is-now' : '') + (isNow && !rl && !act ? ' is-bare' : '') + '" aria-label="' + esc(g.name) + '">' + planH + '</section>';
     head.innerHTML = '<div class="th-head-top"><div class="th-head-main">' +
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + (ro ? 'Research' : 'Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
