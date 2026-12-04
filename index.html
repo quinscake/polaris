@@ -1452,24 +1452,21 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .trk-bar{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font:500 11px var(--font-mono);color:var(--muted)}
 .trk-bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
 .trk-bar b{display:block;height:100%;border-radius:2px;background:var(--pc)}
-/* the To-do note: a bar under the add bar that opens into the note (anything that isn't research) */
-.nbar{border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
-.nbar.is-open,.nbar:focus-within{border-color:rgba(var(--accent-rgb),.5)}
-.nbar-h{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.nbar-h:hover .nbar-p{color:var(--ink)}
-.nbar-h > svg{flex:none;width:15px;height:15px;color:var(--accent)}
-.nbar-k{flex:none;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
-.nbar-p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#c3c8d6}
-.nbar-p.is-empty,.nbar-h:hover .nbar-p.is-empty{color:#66708a}
-.nbar-h .nbar-c{width:10px;height:10px;color:var(--muted);transition:transform .15s}
-.nbar.is-open .nbar-c{transform:rotate(90deg)}
-.nbar.is-open .nbar-p{visibility:hidden}
+/* Note and Later: one quiet line of two links under the add bar, not boxes. A panel appears only while it's open,
+   one at a time, so nothing on To-do looks like a floating task. */
+.tdx{display:flex;align-items:center;gap:20px;margin:-6px 4px -2px}
+.tdx-b{display:inline-flex;align-items:center;gap:6px;padding:3px 0;border:0;background:none;color:#7c87a1;font:500 13px var(--font-body);cursor:pointer;transition:color .15s}
+.tdx-b svg{width:14px;height:14px;flex:none}
+.tdx-b:hover,.tdx-b:focus-visible{color:var(--ink)}
+.tdx-b[aria-expanded="true"]{color:var(--accent)}
+.nbar{border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding-top:10px}
+.nbar:not(.is-open){display:none}
+.nbar:focus-within{border-color:rgba(var(--accent-rgb),.45)}
 .nbar-body{padding:0 14px 12px}
 .nbar textarea{display:block;width:100%;min-height:120px;max-height:60vh;margin:0;padding:2px 0 0;border:0;border-radius:0;background:none;resize:none;overflow-y:auto;color:var(--ink);font:14px/1.6 var(--font-body)}
 .nbar textarea:focus,.nbar textarea:focus-visible{outline:none;box-shadow:none}
 @media (max-width: 640px){ .nbar textarea{font-size:16px} }
 /* Later: things that can wait, with no date and no nagging */
-.lbar{margin-top:-6px}
 .lbar-body{padding:0 10px 10px}
 .lbar-add input{width:100%;margin:0 0 6px}
 .lbar-list .task{padding:4px 6px}
@@ -1807,12 +1804,11 @@ td.c-break{display:none}
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
+      <div class="tdx" role="group" aria-label="Note and Later"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button></div>
       <section class="nbar" id="nbar" aria-label="Note">
-        <button type="button" class="nbar-h" id="nbar-h" aria-expanded="false" aria-controls="nbar-body" title="Your note for anything that isn’t research"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg><span class="nbar-k">Note</span><span class="nbar-p" id="nbar-p"></span><svg class="nbar-c" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l3.5 3L3 8"/></svg></button>
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
       <section class="nbar lbar" id="lbar" aria-label="Later">
-        <button type="button" class="nbar-h" id="lbar-h" aria-expanded="false" aria-controls="lbar-body" title="Things to do some day, with no date"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg><span class="nbar-k">Later</span><span class="nbar-p" id="lbar-p"></span><svg class="nbar-c" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l3.5 3L3 8"/></svg></button>
         <div class="nbar-body lbar-body" id="lbar-body" hidden>
           <form class="lbar-add edit-only" id="later-add" autocomplete="off"><label class="sr-only" for="later-text">Something for later</label><input type="text" id="later-text" maxlength="2100" enterkeyhint="enter" placeholder="Something that can wait"></form>
           <ul class="task-list lbar-list" id="later-list" data-sort-list="later"></ul>
@@ -4795,18 +4791,19 @@ td.c-break{display:none}
   }
   function fnoteOpen(on, focus) {
     var bar = $('#nbar'), h = $('#nbar-h'), bd = $('#nbar-body'); if (!bar) return;
+    if (on && !$('#lbar-body').hidden) laterOpen(false);   // one panel at a time
     bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
     try { localStorage.setItem(FNOTE_KEY, on ? '1' : ''); } catch (e) {}
     fnoteSync();
     if (on) { nbarGrow(); if (focus) { var t = $('#fnote-text'); t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} } }
   }
   function fnoteSync() {   // keep it in step with the saved note, unless you're typing in it
-    var t = $('#fnote-text'), p = $('#nbar-p'); if (!t) return;
+    var t = $('#fnote-text'), h = $('#nbar-h'); if (!t) return;
     if (document.activeElement !== t && t.value !== (state.note || '')) { t.value = state.note || ''; nbarGrow(); }
     t.readOnly = mode === 'readonly';
-    if (p) {
+    if (h) {
       var first = (state.note || '').split('\n').map(function (l) { return l.replace(/^\s*(#+|[-*•]|\d+[.)])\s+/, '').trim(); }).filter(Boolean)[0] || '';
-      p.textContent = first || 'General notes'; p.classList.toggle('is-empty', !first);
+      h.title = first ? truncate(first, 80) : 'Your note for anything that isn’t research';
     }
   }
   function fnoteFlush() { if (fnTimer) { clearTimeout(fnTimer); fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); } }
@@ -4838,17 +4835,18 @@ td.c-break{display:none}
   function laterNew(title, url, at) { return { id: uid(), title: String(title).slice(0, TITLE_MAX), url: url || '', created: at || Date.now(), done: false, doneAt: 0 }; }
   function laterOpen(on, focus) {
     var bar = $('#lbar'), h = $('#lbar-h'), bd = $('#lbar-body'); if (!bar) return;
+    if (on && !$('#nbar-body').hidden) { fnoteFlush(); fnoteOpen(false); }   // one panel at a time
     bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
     try { localStorage.setItem(LATER_KEY, on ? '1' : ''); } catch (e) {}
     laterSync();
     if (on && focus && mode !== 'readonly') $('#later-text').focus();
   }
   function laterSync() {
-    var p = $('#lbar-p'), list = $('#later-list'); if (!p || !list || !state) return;
+    var h = $('#lbar-h'), list = $('#later-list'); if (!h || !list || !state) return;
     var L = state.later || [], ro = mode === 'readonly';
     var open = L.filter(function (x) { return !x.done; });
     var stars = L.filter(function (x) { return x.done && recentDone(x.doneAt); }).sort(function (a, b) { return b.doneAt - a.doneAt; });
-    p.textContent = open.length ? open[0].title : 'Things that can wait'; p.classList.toggle('is-empty', !open.length);
+    h.title = open.length ? truncate(open[0].title, 80) : 'Things to do some day, with no date';
     if ($('#lbar-body').hidden) return;
     function link(x) {
       if (!x.url) return '';
