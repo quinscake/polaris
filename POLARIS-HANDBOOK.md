@@ -32,7 +32,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 1. `data.json` never goes in the public app repo. Personal data lives only in the private data repo and in the browser.
 2. The public files hold no personal content. That means no names of mentors or other people, no research specifics and no project or mission details. Any built-in sample text stays generic. Run the privacy check before every release (section 10).
-3. Google Calendar sync is one-way. Polaris writes events and never reads or imports anything from the calendar.
+3. Polaris talks to GitHub and to nothing else of yours. (Google Calendar sync and the Backup window were removed on 4 Dec: the owner reads and restores `data.json` directly in the data repo.)
 4. The To-do list stays separate from Compass and Research. They share no items and no links. Compass is a guide, never a work log.
 5. Sims and uploaded HTML, SVG or XML files never run as Polaris pages. They open in a new tab inside a sandboxed frame without `allow-same-origin`, so they can't reach Polaris storage or the GitHub token.
 6. Simple beats clever: no clutter, no counts or badges nobody needs, and no repeated text. Controls stay hidden until they're needed (icons on hover, "+ Add" links that open a small form).
@@ -84,15 +84,13 @@ flowchart LR
     C --> Q["scheduleSave()"]
     Q --> L[("localStorage<br/>kepler:v1")]
     Q --> P["ghPush()"]
-    C --> K["gcalKick()"]
     W["sw.js<br/>offline copy"]
   end
   P <-->|"REST API, token"| G[("Private GitHub repo<br/>data.json, files/, sims/")]
-  K -->|"one way"| CAL[("Google Calendar<br/>'Polaris' calendar")]
   V -.->|"on first use"| CDN["CDNs: Google Fonts,<br/>KaTeX, Pyodide"]
 ```
 
-Each change to the board runs `commit()`, which updates `state`, redraws the page and then saves. Saving writes a browser copy and a GitHub commit, and the calendar is updated a moment later.
+Each change to the board runs `commit()`, which updates `state`, redraws the page and then saves. Saving writes a browser copy and a GitHub commit.
 
 **One file, three parts**
 
@@ -114,7 +112,6 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Look back), the notebook, Markdown, marks, cards, sims; also the Launchpad tab (`apply` in the code), which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `lbToday`, `renderThList`, `thNbOrder`, `thNbSort`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
 | `run a sim's Python` | The Pyodide worker and sealed HTML pages | `pyWorker`, `thRunSim`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones) | `dragDown`, `applySort` |
-| `= Google Calendar` | One-way calendar sync | `gcalSync`, `gcalWanted`, `openGcal` |
 | `= modal =` | Dialogs | `openModal`, `closeModal`, `confirmDialog` and every `open…` dialog |
 | `= project window =` | A project as a page, in the notebook's place (like Launchpad) | `hubParts` (header bits, tasks, files, activity, archive), `pjCardBody`, `pjField`, `pjHeadHTML`, `renderPjList`, `pjPageHTML`, `openHub` (opens the page), `closeHub` (goes back) |
 | `= events =` | Wiring (runs once) | `mount` |
@@ -122,7 +119,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **The core loop**
 
-- `commit(fn)`: runs `fn(state)`, adds 1 to `state.rev`, then calls `render()`, `scheduleSave()` and `gcalKick()`.
+- `commit(fn)`: runs `fn(state)`, adds 1 to `state.rev`, then calls `render()` and `scheduleSave()`.
 - `thQuiet(fn)`: used while typing. It changes `state` with no redraw, then saves 500 ms after the last keystroke.
 - `render()`: redraws the header, reminders, the quick-add bar and the current tab from `state` plus `ui`. It also runs `autoEndPass()`, which ends projects whose deadline has passed.
 - `renderThPage()`: skips redrawing while the owner is typing in that page. It also skips when nothing changed, using a cache key from `thPageKey()`, and during drags (`ui.thDrag`).
@@ -165,7 +162,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `reviewWeek` | Monday of the last weekly review |
 | `dayOrder` | `{day, ids[]}`: today's manual order on To-do |
 | `focus` | The tab you're focused on: `todo`, `thesis` (Research) or `apply` (Launchpad), or empty. Set and cleared with the star; lasts until you tap it again, on every device |
-| `gcal` | `{clientId, calendarId}`: Google Calendar setup, shared by all devices |
+| `gcal` | Removed on 4 Dec with Google Calendar; `normalize()` drops it on the next save |
 | `kindsV` | Migration marker (3) |
 
 **Project**: `id`, `name` (80), `color` (0 to 5; research is always 6), `start`, `ended` (a date or null), `endedBy` (`'deadline'` or null), `deadline` (a date), `deadlineAt` (the exact moment in ms, when a time was given), `deadlineTz`, `parked` (a date or null), `area`, `goal`, `pointsTotal`, `milestones[]`, `links[]`, `notes` (always empty; old notes became updates), `created`, `sample`, `rstage` (the research stage id, on old research projects only) and `resume` (300: the **Left off** line, where you stopped, shown when you come back). Research projects are no longer made: on load, `thFoldResearch()` turns a running one's open tasks (not steps, not done ones) into items of its stage's first list (Reading cards for Literature review; ids `rt<taskId>`, so devices agree and nothing doubles), and closes it as an ordinary project, kept in the Library. In Topic selection or Results, which have no such list, it becomes an ordinary To-do project instead. Old ended research projects keep their area.
@@ -209,7 +206,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `kepler:v1:view` | Last tab |
 | `kepler:v1:dismissed` | Reminders dismissed in the last week |
 | `kepler:v1:corrupt` | A saved copy that couldn't be read, kept untouched |
-| `polaris:backup` | The board from before the last merge or replacement (one copy) |
+| `polaris:backup` | One automatic copy of the board from before a merge or a replacement by GitHub's board (the only copy of edits that never reached GitHub). The sync notice that mentions it has **Download it**. There is no Backup window any more |
 | `polaris:th-page`, `polaris:th-src` | Last Research page; last chat source |
 | `polaris:ap-page` | Last page open in Launchpad |
 | `polaris:pj` | The project page last open (so a reload on `#project` comes back to it) |
@@ -219,15 +216,15 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `polaris:jdraft` | Removed with the Journal; `initCompass()` deletes any leftover draft |
 | `polaris:calm-min` | The N page's last length (5 or 10 minutes) |
 | `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>`, `m:<markId>` or `c:<cardId>` for a reading-card takeaway), whether it was put away, and the day each item last came back (kept 60 days) |
-| `polaris:gcal-token`, `polaris:gcal-rev` | Google sign-in for this device (about 1 hour); last revision sent to the calendar |
+| `polaris:gcal-token`, `polaris:gcal-rev` | Removed with Google Calendar; deleted at start-up if any are left |
 
 ---
 
 ## 5. Features, tab by tab
 
-**Header**: the star (the focus switch, below), the board name (editable), the tabs (To-do, Research, Launchpad), the status line, **+ New project** (on To-do and the week view; Research has no projects, Launchpad has its own **+ Application**, Compass is a guide), one quiet **G · N · C** control and the ⋯ menu (Library, Weekly review, Parking lot, Backup, Google Calendar). **G** is GitHub sync (green when synced; tap it for the sync window), **N** opens N to settle in before work, and **C** opens **Compass** (lit while you're on it). The three letters read as GNC, guidance, navigation and control, and sit in one bordered control with thin dividers instead of three separate buttons (4 Dec, the owner's choice). Google Calendar's status moved into the ⋯ menu ("Google Calendar · synced" or "· sign in"), since C is Compass now. The tabs carry no counts (To-do's count lives in its Today heading only), and the browser tab title is always just "Polaris". On phones G·N·C sits on the first row next to + New and ⋯, and the tabs have the second row to themselves.
+**Header**: the star (the focus switch, below), the board name (editable), the tabs (To-do, Research, Launchpad), the status line, **+ New project** (on To-do and the week view; Research has no projects, Launchpad has its own **+ Application**, Compass is a guide), one quiet **G · N · C** control and the ⋯ menu (Library, Weekly review, Parking lot). **G** is GitHub sync (green when synced; tap it for the sync window), **N** opens N to settle in before work, and **C** opens **Compass** (lit while you're on it). The three letters read as GNC, guidance, navigation and control, and sit in one bordered control with thin dividers instead of three separate buttons (4 Dec, the owner's choice). The tabs carry no counts (To-do's count lives in its Today heading only), and the browser tab title is always just "Polaris". On phones G·N·C sits on the first row next to + New and ⋯, and the tabs have the second row to themselves.
 
-**Reminders** (To-do): on a normal day To-do shows **no reminder cards**. Too many tasks in Doing, too many projects in orbit, tasks waiting 7 days or more, projects gone quiet with something due soon, and last week's recap all live in the **weekly review** now, where they're read once a week instead of every time To-do opens (4 Dec; single-focus users named these cards as their one stressor in the panel). What still shows, because it needs you now: a project that just reached its deadline, the Google Calendar sign-in, notices about your data (a merge, a damaged copy, a full browser) and the GitHub token warning (from 7 days before the token's end date, with **Renew**). A few also show on Timeline and the Library. Compass and Research never show reminders. From Monday to Wednesday, until you've done this week's review, a quiet **Weekly review** word sits next to Note and Later (`#td-review`).
+**Reminders** (To-do): on a normal day To-do shows **no reminder cards**. Too many tasks in Doing, too many projects in orbit, tasks waiting 7 days or more, projects gone quiet with something due soon, and last week's recap all live in the **weekly review** now, where they're read once a week instead of every time To-do opens (4 Dec; single-focus users named these cards as their one stressor in the panel). What still shows, because it needs you now: a project that just reached its deadline, notices about your data (a merge, a damaged copy, a full browser) and the GitHub token warning (from 7 days before the token's end date, with **Renew**). A few also show on Timeline and the Library. Compass and Research never show reminders. From Monday to Wednesday, until you've done this week's review, a quiet **Weekly review** word sits next to Note and Later (`#td-review`).
 
 **To-do**: the add bar reads dates from the end of what you type ("call the office fri 3pm"). The chip under it shows what it understood, and × keeps the text as typed. A pasted link becomes the task's link. The project list next to it has **Research** too, for a quick task that belongs there. Sections: **Today** (overdue, due, pulled in with the sun button, and quick tasks; drag to reorder; grouped by place, below), finished items as faded stars for 3 hours (`STAR_HOURS`; the last hour counts down in minutes), folded under one **Done** line with their count (tap to open or fold; folded every time Polaris opens, since `todoShowDone` lives only in memory; active tasks are never folded), **This week** (the next 7 days; hidden when empty) and **Next steps** (the first open task of each project with nothing scheduled). Research and parked projects stay off this tab.
 
@@ -306,10 +303,6 @@ Code: `hubParts()`, `pjCardBody()`, `pjField()`, `pjNoteRows()`, `pjPicker()`, `
 
 **Weekly review**: what got done last week, what's stuck, picking this week's 3 tasks for Doing, and one look at **Later** (the first 10 open items, no count): tick any for this week and **Done** moves them onto today's list as quick tasks. Since 4 Dec it also holds what used to be To-do's reminder cards: tasks waiting a week or more ("waiting since …", with **Done** and **Later** links), overdue ones ("was due …"), projects gone quiet with something due soon, and, when more than three projects are in orbit, a line with **Park one**. The close button says **Not now**, so it isn't confused with the Later list. Code: `later`, `lpicks` and `rv-later` in `openReview()`.
 
-**Backup** (⋯ → Backup): copy or download the board as JSON, download copies kept in this browser, or restore by replacing the board with a file or pasted JSON.
-
-**Google Calendar** (one-way): Polaris writes final deadlines and dated tasks into its own "Polaris" calendar, using the narrow scope `calendar.app.created`. Events are keyed by the item's id and tagged `polaris=1`. Polaris only deletes events that carry that tag. Setup needs a Google Cloud OAuth client ID (Web application) with the site's origin as an authorized JavaScript origin. Signing in is per device and lasts about an hour.
-
 ---
 
 ## 6. Saving and sync
@@ -376,7 +369,6 @@ flowchart TD
 | Google Fonts (Unbounded, Geist, Geist Mono) | Every load (cached) | No |
 | KaTeX 0.16.11 from jsDelivr | First page with math | Yes, with SRI hashes |
 | Pyodide 314.0.8 from jsDelivr | First Python sim run, in a worker | Version-pinned |
-| Google Identity Services | Only when the calendar is set up | No |
 
 ---
 
@@ -412,7 +404,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 **Rules that keep it fast**
 
 - Never call `JSON.stringify(state)` in a render path. Use `lastJsonSize`, which `cacheLocal()` keeps up to date.
-- Load heavy things on first use: KaTeX on the first page with math, Pyodide on the first Python run, and Google sign-in only when the calendar is set up.
+- Load heavy things on first use: KaTeX on the first page with math, Pyodide on the first Python run.
 - Avoid fixed backgrounds, big blurs and shadows on things that scroll. Cap long tables.
 - Keep render work close to linear in data size. The Timeline scans updates once per project, which is fine for hundreds of projects.
 
@@ -474,6 +466,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | Paste a list | `pastedLines()`, `listLines()`, paste listeners on `#td-text`, `#ta-title`, a task card's step box, `#th-r-new` and card bars |
 | Token warning | `exp` in `kepler:github`, `ghSeenExp()`, the reminder keyed `token` plus the date, `openSync(problem, renew)` |
 | Bumblebee line | `BEE_HTML`, `hardDay()`, `#bee` |
+| Backup window and Google Calendar removed (4 Dec, last) | removed `openBackup()`, `keptList()`, `#btn-backup`, `#mm-backup`, the whole `= Google Calendar` block (`gcal*`, `gis()`, `loadTok()`, `openGcal()`), `calBadgeVis()`, `#mm-gcal`, the calendar sign-in reminder, `gcalKick()` in `commit()`, `gcal` in `normalize()` and the unused `dueItems()`; kept `keepCopy()`, `keptBtn()` and `downloadKept()` for the sync notices |
 | The star is the focus switch; G·N·C; Compass off the tab row; Journal removed (4 Dec, last) | `#btn-focus` wraps the logo; `state.focus` is now a tab (`todo`/`thesis`/`apply`); `focusTarget()`, `areaOf()`, `workItem()`, `#focus-dl`; place focus and `#focus-line` removed; `#sync-badges.gnc` with `#sb-g`, `#sb-n`, `#sb-cp` (a link to `#compass`); `#sb-c` removed and the calendar status put on `#mm-gcal`; Journal removed: `#btn-journal`, `cpJournalHTML()`, `renderCpJournal()`, `cpJDraft()`, `CP_J_SHOW`, `thJSplit()`, `thHHMM()`, `BOOK_ICO`, the `cp-j-*` actions and `.th-j*`/`.cp-j*` styles; `normThesis()` drops `journal` |
 | Updates show on the next open (4 Dec) | `sw.js`: the page is fetched with `cache: 'no-cache'` instead of navigation preload (which read GitHub Pages' 10-minute browser cache); `CACHE` bumped to `polaris-v3` |
 | Focus on a place (4 Dec, later; replaced the same day by the star, which focuses whole tabs): one tap on the open place hid every other place, tab and side list until End; synced; no time limit; another place's final deadline today breaks through; the place header shows even when today has one place | `state.focus` in `normalize()`, `focusId()`, `focusViewOk()`, `focusSync()` (called first in `render()`), `focusStart()`, `focusEnd()`, `#focus-line` in the tab row, the focus filter at the top of `renderTodo()`, `waitedItems()` filtered too |
@@ -500,8 +493,8 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 **Known limits** (not bugs, or not worth fixing)
 
 - If a merge happens while a dialog is open, saving that dialog may change an outdated copy of the item. This is rare; close and reopen the dialog.
-- Only one copy is kept in `polaris:backup`. The next merge or replacement overwrites it. GitHub's history keeps every saved version anyway.
-- Without GitHub, the board lives in one browser only. Clearing that browser's data deletes it, so connect GitHub or download backups.
+- Only one copy is kept in `polaris:backup`, offered as **Download it** in the sync notice. The next merge or replacement overwrites it. GitHub's history keeps every saved version anyway.
+- Without GitHub, the board lives in one browser only. Clearing that browser's data deletes it, so connect GitHub.
 - KaTeX and Pyodide need internet the first time they're used.
 - Finished quick tasks are deleted after 30 days. Ended projects leave the board after 7 days but stay in the Library under Show archived. The project window doesn't offer Research as a kind (an old research project keeps it).
 - Built-in caps, by design: 12 links or files per card, 12 groups, 4 umbrellas, 300 items per list and 3000 pages.
@@ -515,13 +508,12 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 |---|---|---|
 | **Not synced · Fix** (red) | GitHub refused the token, which may be expired, mistyped or missing a permission, or the repo was renamed | Tap **Fix** and paste a new token (steps below). Your changes are safe in this browser and are sent as soon as it works. |
 | **Offline · saved on this device** | No internet, or GitHub is down | Nothing to do: it sends when the connection is back. Don't clear this browser's data until it has synced. |
-| "Changes from another device were merged…" | Two devices changed the board before syncing | Look over the board. If something is missing, **Download it** (or ⋯ → Backup → Copies kept), then restore it with Backup → Restore. |
+| "Changes from another device were merged…" | Two devices changed the board before syncing | Look over the board. If something is missing, **Download it** from the notice, or open an earlier `data.json` in the data repo's history (steps below). |
 | "GitHub had a newer board, so Polaris loaded it…" | The first sync in this browser found a newer board | Same as above. The old copy is kept. |
 | "Polaris couldn't read the copy saved in this browser…" | Browser storage was damaged | If GitHub is connected, nothing is lost. Download the damaged copy if you want to keep it. |
 | "This browser is out of room…" | The board is larger than browser storage (about 5 MB) | Delete pasted chats you no longer need (files aren't stored in the browser). GitHub sync still works. |
 | An old version is still showing after an update | The offline helper served its saved copy because the network failed or was slow | Reload once more. If it's stuck: DevTools → Application → Service workers → Unregister, then reload. |
 | Blank page after an update | A JavaScript error in the new version | Revert the commit in the public repo, then reload. Check the console for the error. |
-| ⋯ menu says "Google Calendar · sign in" | Google sign-in on this device expired | Tap it and choose Sign in with Google. |
 | The star is gold and only one tab is left | Focus is on, maybe started on another device | Tap the star to end it. |
 | Where did the Compass tab go? | It's **C** in the G·N·C control (top right): Compass is a guide, not a work area | Tap **C**. |
 | A sim or file won't open | Pop-ups are blocked, GitHub isn't connected, or the file is missing | Allow pop-ups for the site, check the G badge, then re-add the file. |
@@ -550,8 +542,8 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 
 1. On github.com, open the data repo, then `data.json`, then **History**.
 2. Open the commit from before the problem, view the file, choose **Raw**, and save it as a `.json` file.
-3. In Polaris: ⋯ → **Backup** → Restore → choose the file → **Replace board with backup**.
-4. This syncs as a new version. Nothing in the history is lost.
+3. Put it back as `data.json` in the data repo (or ask Claude to), with `rev` set 1 above the current board's, and commit.
+4. Polaris merges it on its next sync. Nothing in the history is lost.
 
 **Renew the GitHub token**
 
