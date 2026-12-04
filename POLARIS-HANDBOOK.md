@@ -1,6 +1,6 @@
 # Polaris Handbook
 
-Checked on 28 Nov 2026, updated on 3 Dec 2026. This file is for the owner and for any AI helping later. It contains no personal data, so it can live in the public app repo (for example as `HANDBOOK.md`, `AGENTS.md` or `CLAUDE.md`).
+Checked on 28 Nov 2026, updated on 4 Dec 2026. This file is for the owner and for any AI helping later. It contains no personal data, so it can live in the public app repo (for example as `HANDBOOK.md`, `AGENTS.md` or `CLAUDE.md`).
 
 **Contents**
 
@@ -23,7 +23,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 
 **What it is**
 
-- Tabs: To-do (today's list, projects at a glance, and a Note bar for general things), Compass (personal rules; the header button there is the Journal), Research (stages, a notebook, reading cards with notes and sims; the work lives in each stage's tool, not in a project) and Launchpad (application documents, applications and recommenders; it was called Apply, and inside the code it's still `apply`). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. Each project opens as its own page, laid out like Research (`#project`), and there is a Library of tables.
+- Tabs: To-do (today's list, projects at a glance, a Note bar for general things, and a Later list for to-dos that can wait), Compass (personal rules; the header button there is the Journal), Research (stages, a notebook, reading cards with notes and sims; the work lives in each stage's tool, not in a project) and Launchpad (application documents, applications and recommenders; it was called Apply, and inside the code it's still `apply`). The week view (the old Timeline tab) is still at `#timeline`, linked from To-do. Each project opens as its own page, laid out like Research (`#project`), and there is a Library of tables.
 - It runs entirely in the browser. There is no server, no build step, no framework and no npm package. It installs as an app (a PWA) and works offline.
 - Data is saved in the browser on every change and synced to a private GitHub repo (`polaris-data`), using a token the owner pastes in. Uploaded files and sims live in that repo too.
 - There is one user, the owner. Nothing is shared and there are no accounts.
@@ -57,7 +57,7 @@ Polaris is a one-person planner for research, applications and classes. It is a 
 | `sw.js` | The offline helper (service worker), which caches the app | Public app repo, next to `index.html` |
 | `manifest.webmanifest` | App name, colors and icons for installing | Public app repo |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | App icons (`icon-192.png` is also the touch icon for iPhone home screens) | Public app repo |
-| `polaris-smoke-test.py` | Automated check of every tab (Launchpad too), a project page, Research's reading cards and Copy as LaTeX on every note, and N, with a fake GitHub (no personal data) | Public app repo (optional) |
+| `polaris-smoke-test.py` | Automated check of every tab (Launchpad too), a project page, Research's reading cards and Copy as LaTeX on every note, N, and the Later list, with a fake GitHub (no personal data) | Public app repo (optional) |
 | `POLARIS-HANDBOOK.md` | This handbook | Public app repo (optional) |
 | `data.json` | The board: every project, task, note and setting | **Private** data repo only |
 | `files/YYYY-MM/xxxxxx-name.ext` | Files attached to reading cards, notes and chats (up to 25 MB each) | **Private** data repo |
@@ -110,7 +110,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= saving =` | The change and save loop, and the status line | `commit`, `scheduleSave`, `trySave`, `setStatus`, `cacheLocal` |
 | `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghGet`, `ghPut`, `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `ghPush`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
-| `= to-do =` | Today's lists, Projects at a glance, Pick a day, the bumblebee line, N, and Compass with its Journal (the To-do note lives next to the Research header code) | `todoLists`, `renderTodo`, `openPickDay`, `hardDay`, `BEE_HTML`, `calmOpen`, `calmClose`, `renderCompass`, `cpJournalHTML`, `renderCpJournal` |
+| `= to-do =` | Today's lists, Projects at a glance, Pick a day, the bumblebee line, N, and Compass with its Journal (the To-do note and the Later list live next to the Research header code: search for `the To-do note` and `= Later`) | `todoLists`, `renderTodo`, `openPickDay`, `hardDay`, `laterSync`, `initLater`, `openLaterItem`, `BEE_HTML`, `calmOpen`, `calmClose`, `renderCompass`, `cpJournalHTML`, `renderCpJournal` |
 | `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Look back), the notebook, Markdown, marks, cards, sims; also the Launchpad tab (`apply` in the code), which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `lbToday`, `renderThList`, `thNbOrder`, `thNbSort`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML` |
 | `run a sim's Python` | The Pyodide worker and sealed HTML pages | `pyWorker`, `thRunSim`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones) | `dragDown`, `applySort` |
@@ -160,6 +160,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `compassTests[]` | Idea checks: up to 15 strings, used by Topic candidates |
 | `thesis` | Everything in Research, below (Launchpad's notes live here too, as pages with `space: 'apply'`) |
 | `note` | The To-do note, plain text (20000) |
+| `later[]` | The Later list: `{id, title(300), url, created, done, doneAt}`, in your order (300 at most; finished ones are dropped 30 days after `doneAt`). No dates, by design |
 | `apply` | `{docs[], todo[], recs[]}`: Launchpad's to-do `{id, title(200), created, done, doneAt}` (60 at most; finished ones are dropped after 30 days), its documents `{id, name(80), url, status: draft \| review \| final, refs[]}` (each reference `{id, title(120), u}` for a link or `{id, title, f, n, s, t, sha}` for a file; 20 at most) and recommenders `{id, name(80), role(80), note(300), status: todo \| asked \| yes \| sent, asked}` (30 of each at most) |
 | `reviewWeek` | Monday of the last weekly review |
 | `dayOrder` | `{day, ids[]}`: today's manual order on To-do |
@@ -211,6 +212,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `polaris:ap-page` | Last page open in Launchpad |
 | `polaris:pj` | The project page last open (so a reload on `#project` comes back to it) |
 | `polaris:fnote-open` | Whether the To-do note was left open |
+| `polaris:later-open` | Whether the Later list was left open |
 | `polaris:jdraft` | A Journal entry you started but haven't added yet (cleared when you add it) |
 | `polaris:calm-min` | The N page's last length (5 or 10 minutes) |
 | `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>`, `m:<markId>` or `c:<cardId>` for a reading-card takeaway), whether it was put away, and the day each item last came back (kept 60 days) |
@@ -226,13 +228,15 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 **To-do**: the add bar reads dates from the end of what you type ("call the office fri 3pm"). The chip under it shows what it understood, and × keeps the text as typed. A pasted link becomes the task's link. Sections: **Today** (overdue, due, pulled in with the sun button, and quick tasks; drag to reorder), finished items as faded stars for 3 hours (`STAR_HOURS`; the last hour counts down in minutes), folded under one **Done** line with their count (tap to open or fold; folded every time Polaris opens, since `todoShowDone` lives only in memory; active tasks are never folded), **This week** (the next 7 days) and **Next steps** (the first open task of each project with nothing scheduled). Research and parked projects stay off this tab.
 
-**Pick a day**: a task that has waited in Today for 2 days or more (a quick task counted from the day it was planned for, not the day it was typed; a project task from its overdue date, or from the day it was pulled in with the sun) shows a small amber **Pick a day**. It opens one question, "When will you do it?": **Today**, **Tomorrow**, another day, or **Let it go** (deletes a quick task) / **No date for now** (a project task goes back to Next steps). An overdue project task gets the day picked as its new date; one that was only pulled in keeps its own date and comes back on the day picked. Why: making one specific plan for an unfinished task quiets it (Masicampo & Baumeister 2011); carrying it from day to day doesn't. `openPickDay()`, `pickBtn()` in `renderTodo()`, the `td-pick` action and the `.td-pick` / `.pd-*` styles.
+**Pick a day**: a task that has waited in Today for 2 days or more (a quick task counted from the day it was planned for, not the day it was typed; a project task from its overdue date, or from the day it was pulled in with the sun) shows a small amber **Pick a day**. It opens one question, "When will you do it?": **Today**, **Tomorrow**, **Later** (quick tasks only: it moves to the end of the Later list, with no day), another day, or **Let it go** (deletes a quick task) / **No date for now** (a project task goes back to Next steps). An overdue project task gets the day picked as its new date; one that was only pulled in keeps its own date and comes back on the day picked. Why: making one specific plan for an unfinished task quiets it (Masicampo & Baumeister 2011); carrying it from day to day doesn't. `openPickDay()`, `pickBtn()` in `renderTodo()`, the `td-pick` action and the `.td-pick` / `.pd-*` styles; `pd-later` calls `taskToLater()`.
 
 **Projects** (bottom of To-do's side column): every project To-do covers (not research, not parked), soonest deadline first, with days left (amber when within a week or behind) and a progress bar of tasks done. **Behind** means one of its dated tasks or steps is overdue, nothing else: a project that has just started isn't behind because few of its tasks are done yet (early on, seeing what's done motivates more than seeing what's left; Koo & Fishbach 2012). **On pace** means it has dated tasks and none is overdue; a project with no dated tasks shows neither (`paceOf()`). The same rule drives the week view and the project page. Tap one for its project page. **Week view** opens the old Timeline, which is no longer in the tab bar.
 
 **The To-do note**: a **Note** bar right under To-do's add bar, for anything that isn't research: errands, ideas, general to-dos. Folded, it shows the note's first line; tap it to open the note in place (it grows as you write, up to about two thirds of the screen). It's plain text, saved as you type and synced like everything else. It starts folded unless you left it open last time; tap the bar again or press Esc to fold it. A research page that's really a general note can go there with **⋯ → Move to To-do note** (not offered for card notes, Launchpad notes or pages with files): its text is added to the end of the note and the page leaves the notebook.
 
-**Paste a list**: paste two or more lines (up to 40) into the To-do add bar and each line becomes its own task, with its date read the same way as typing. Bullets, checkboxes and numbering are dropped. It also works in the project window's task bar (dates read too), a task's steps box, the research task bar and the reading-card bar (titles only there, as when typing). One line pastes as usual.
+**Later**: a second bar right under the Note, for things you need to do some day but not now (renew a document, back up the laptop, read that paper someday). It's the to-do version of a parking lot: no dates, no counts, no reminders, and nothing on Today or This week ever comes from it. Folded, it shows its first item (or "Things that can wait"); tap it to open the list in place. Type and press Enter to add (a pasted link becomes the item's link, and a pasted list makes one item per line). Each item has a box to tick (it stays as a faded star for 3 hours, like To-do; tap the star to bring it back), its link, and the **sun**, which moves it onto today's list as a quick task. Tap an item to rename it, change its link, **Do today** or **Delete**. Drag to reorder (hold to drag on phones); the top item is the one the folded bar shows. Esc folds it. It starts folded unless you left it open last time. Two ways in besides typing: **Pick a day** offers **Later** for a quick task (next to Today and Tomorrow), and a quick task's window has **Later** next to Delete. Why: a task that can wait still nags while it has nowhere to go; writing it down with a place for it lets your head let go of it (Masicampo & Baumeister 2011), and keeping it off Today keeps today's list short. Code: `laterSync()`, `laterOpen()`, `laterAdd()`, `laterToToday()`, `taskToLater()`, `openLaterItem()`, `initLater()`, the `later` branch in `applySort()`, `pd-later` in `openPickDay()`, `qt-later` in `openQuickTask()`, the `.lbar*` styles; `LATER_MAX`.
+
+**Paste a list**: paste two or more lines (up to 40) into the To-do add bar and each line becomes its own task, with its date read the same way as typing. Bullets, checkboxes and numbering are dropped. It also works in the Later box (no dates there), the project window's task bar (dates read too), a task's steps box, the research task bar and the reading-card bar (titles only there, as when typing). One line pastes as usual.
 
 **N: settle in before work**: press **N** (left of G) for one still, dark page with a single space quote in the middle. It's for the minutes before a work session: no feeds, no switching, nothing to read but one line.
 
@@ -392,7 +396,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 
 - One change: under 16 ms at today's size, and under 50 ms at 2 MB.
 - Redrawing a tab: under 16 ms.
-- `index.html`: under about 700 KB raw (200 KB gzipped). It's 711 KB and 196 KB now (3 Dec): the paper library, reading flow, writing help and constellation added about 40 KB, and removing the old Claude-viewer code (`HEAD`, `buildDocument()`, the artifact save path) and serving the touch icon from `icon-192.png` gave about 30 KB back. The 300 quotes are about 32 KB, and the favicon inside the file about 4 KB.
+- `index.html`: under about 700 KB raw (200 KB gzipped). It's 738 KB and 203 KB now (4 Dec; the Later list added about 12 KB). It was 711 KB and 196 KB on 3 Dec: the paper library, reading flow, writing help and constellation added about 40 KB, and removing the old Claude-viewer code (`HEAD`, `buildDocument()`, the artifact save path) and serving the touch icon from `icon-192.png` gave about 30 KB back. The 300 quotes are about 32 KB, and the favicon inside the file about 4 KB.
 - Board size: the notebook warns at 3.5 MB. Browser storage holds about 5 MB per site. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
 
 **Rules that keep it fast**
@@ -451,6 +455,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 
 | Feature | Where in the code |
 |---|---|
+| Later: a parking lot for to-dos that can wait, under the Note (4 Dec) | `later[]` in `normalize()` (`LATER_MAX`), `laterSync()` (called from `render()`), `laterOpen()`, `laterAdd()`, `laterToToday()`, `taskToLater()`, `openLaterItem()`, `initLater()` (from `mount()`); `later` in `applySort()`; `pd-later` in `openPickDay()`; `qt-later` in `openQuickTask()`; `#lbar` in the shell and the `.lbar*` styles; `polaris:later-open`; `hasContent()` counts Later items; the smoke test parks an item and brings it to today |
 | Next time line (removed 1 Dec at the owner's request; `thesis.next` is still kept in the data) | none |
 | Look back | `lbToday()`, `lbHTML()`, `polaris:lookback` |
 | Reading-card takeaway | `L.take` on `lit.papers`, `it.take`, `data-tk` input handler |
@@ -512,6 +517,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 | A note doesn't join its group | The group needs a space after the colon (`Thesis: intro`), the same name, and the same section (stage or Parking lot) | Rename it so the part before the colon matches, or move it to the group's stage. |
 | A project's notes show up in Research's notebook, or a project still opens as a pop-up | That device runs an older Polaris, which doesn't know project notes (it files them as research notes when it saves) | Reload Polaris on every device after an update. If any notes landed in Research, ask to have them moved back (each needs `space: 'proj'` and its `pj` again). |
 | The notebook order jumped back on one device | That device still runs an older Polaris, which doesn't keep the order | Reload Polaris on it once, then drag again. |
+| The Later list emptied on one device | A device still on an older Polaris saved the board (it doesn't know `later`, so it drops it) | Reload Polaris on every device after an update. The items are in GitHub's history: open `data.json` from the commit before, copy its `later` part, or restore that version with Backup. |
 | A card's reference or its Reading status vanished | A device still on an older Polaris saved the board (it doesn't know `ref` or `reading`, so it drops them) | Reload Polaris on every device after an update, then look the paper up again. |
 | **Look up** says it couldn't reach the citation service | You're offline, or Crossref/DataCite is down or blocked on this network | Try again later, or **or fill it in yourself**. Nothing else in Polaris depends on these services. |
 | **Look up** says no record was found | The DOI is mistyped, or it's registered somewhere other than Crossref and DataCite (rare) | Check it on doi.org, or fill the details in yourself. |
@@ -551,7 +557,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 2. Make the smallest change that does the job. Keep everything in `index.html`, in plain ES5-style JS (`var` and `function`), with no libraries and no build step.
 3. Follow the conventions in section 3. In particular, add any new saved field to `normalize()` or `normThesis()` with a default, and keep old data loading. Devices still running the previous version will keep syncing for a while.
 4. Check the syntax. Extract the `app-script` block and parse it, with `node -e "new Function(require('fs').readFileSync('app.js','utf8'))"`, or lint it with ESLint (`no-undef`, browser globals).
-5. Run `python polaris-smoke-test.py index.html` (it needs Playwright: `pip install playwright`, then `playwright install chromium`). Pass a copy of `data.json` as a second argument to test with real data, locally only. It visits every tab (Launchpad too) at laptop and phone size, adds a task, checks it reaches a fake GitHub, opens and leaves N, and fails on any script error.
+5. Run `python polaris-smoke-test.py index.html` (it needs Playwright: `pip install playwright`, then `playwright install chromium`). Pass a copy of `data.json` as a second argument to test with real data, locally only. It visits every tab (Launchpad too) at laptop and phone size, adds a task, checks it reaches a fake GitHub, opens and leaves N, parks a task in Later and moves it to today, and fails on any script error.
 6. Click through what you changed in a real browser, at 1366 px and 390 px wide, with the console open.
 7. **Privacy check**: search the public files for the owner's private words: names of people, research topics and project names. The owner keeps that list. It isn't in this handbook on purpose.
 8. If `sw.js` changed, bump `CACHE`.

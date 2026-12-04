@@ -1,5 +1,5 @@
 # Polaris smoke test: opens index.html in Chrome with a fake GitHub, visits every tab (Launchpad too) at laptop and
-# phone size, makes a change, opens and leaves N, and fails if anything breaks. Needs: pip install playwright && playwright install chromium
+# phone size, makes a change, opens and leaves N, parks a task in Later and brings it to today, and fails if anything breaks. Needs: pip install playwright && playwright install chromium
 # Usage: python polaris-smoke-test.py path/to/index.html [path/to/data.json]
 # Use a COPY of data.json on your own computer only. Never commit data.json to the public repo.
 import asyncio, base64, hashlib, json, sys
@@ -77,6 +77,13 @@ async def main():
                 await page.click('#sb-n'); await page.wait_for_timeout(800)
                 await page.click('#calm [data-calm="leave"]'); await page.wait_for_timeout(3000)
                 if not await page.evaluate("document.querySelector('#calm').hidden"): problems.append('N did not close after Leave')
+                # Later: park something, check it reaches the fake GitHub, then bring it to today with the sun
+                await page.evaluate("location.hash = '#todo'"); await page.wait_for_timeout(300)
+                if await page.locator('#lbar-body').is_hidden(): await page.click('#lbar-h'); await page.wait_for_timeout(200)
+                await page.fill('#later-text', 'Smoke test later'); await page.press('#later-text', 'Enter'); await page.wait_for_timeout(3500)
+                if b'Smoke test later' not in files['data.json']: problems.append('the Later item did not reach GitHub')
+                await page.locator('#later-list li', has_text='Smoke test later').locator('[data-act="lt-today"]').click(); await page.wait_for_timeout(500)
+                if not await page.locator('#todo-body .task-title', has_text='Smoke test later').count(): problems.append('Do today did not move the Later item onto today')
             await ctx.close()
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))
