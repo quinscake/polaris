@@ -21,8 +21,9 @@
        NASA blue (#0B3D91) deepened for the sky and lightened for the one accent;
      - quiet saturation: saturated, bright colour raises arousal, and on dark surfaces it "vibrates", so the accent
        and all colours are light, softened tones and large areas stay dark;
-     - meaning only where needed: green = done / on pace, amber = soon / needs you, NASA red (softened) = overdue,
-       remove, ended. Red never decorates, so when it shows, it matters. White stars, like NASA's insignia. */
+     - meaning only where needed: green = done / on pace, amber = soon, overdue, needs you, NASA red (softened) =
+       remove, ended, failing. Overdue is amber, not red: Pick a day already handles it, and red pushes toward avoidance
+       (Mehta & Zhu 2009). Red never decorates, so when it shows, it matters. White stars, like NASA's insignia. */
   --accent:#98b4f4; --accent-hi:#b6caf8; --accent-rgb:152,180,244; --on-accent:#0b1222;
   --warn:#e8b872; --warn-rgb:232,184,114;
   --stop:#f27a66; --stop-hi:#f7998a; --stop-rgb:242,122,102;
@@ -482,7 +483,7 @@ td.c-open{width:44px}
 .task-title{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .task-meta{font:400 11.5px var(--font-mono);color:var(--muted)}
 .task.is-soon .task-meta{color:var(--warn)}
-.task.is-late .task-meta{color:var(--stop)}
+.task.is-late .task-meta{color:var(--warn)}
 .task.is-done .task-title{text-decoration:line-through;text-decoration-color:rgba(138,146,168,.6);color:var(--muted)}
 .next-tag{font:600 10px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:7px}
 .task-link{flex:none;display:inline-grid;border-radius:8px}
@@ -609,6 +610,15 @@ body[data-view="compass"]:not(.cp-j-open) #btn-journal{display:inline-flex}
 .cp-verdict.is-go{color:var(--ok)}.cp-verdict.is-go .cp-meter i{background:var(--ok)}
 .cp-verdict.is-close{color:var(--warn)}.cp-verdict.is-close .cp-meter i{background:var(--warn)}
 .cp-verdict .link-btn{margin-left:auto;font-size:12.5px}
+.cp-north{margin:0 0 24px}
+.cp-north-b{display:flex;align-items:center;gap:12px;max-width:100%;padding:2px 0;border:0;background:none;color:#dfe5f2;font:500 clamp(16px,1.7vw,19px)/1.4 var(--font-display);letter-spacing:-.005em;text-align:left;cursor:pointer}
+.cp-north-b:hover .cp-north-t{color:#fff}
+.cp-north-b:disabled{cursor:default}
+.cp-north-ico{flex:none;width:22px;height:22px;color:#f5f7fc;filter:drop-shadow(0 0 6px rgba(170,195,255,.5))}
+.cp-north-ico path{fill:currentColor}
+.cp-north-ico .core{fill:#fff}
+.cp-north-add{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.cp-north-add .cp-north-ico{width:15px;height:15px;opacity:.7}
 .cp-always{margin:0 0 26px}
 .cp-always-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .cp-always-h h3{display:flex;align-items:center;gap:8px;margin:0;font:600 11.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
@@ -3692,7 +3702,10 @@ td.c-break{display:none}
     $('#cp-top').hidden = jo; $('#cp-rules').hidden = jo;
     var R = state.compass || [], ro = mode === 'readonly', add = function (g) { return ro ? '' : '<button type="button" class="link-btn edit-only cp-add" data-act="cp-add" data-stage="' + g + '">+ Add</button>'; };
     var always = R.filter(function (r) { return r.stage === 'always'; });
-    var h = '<section class="cp-always" aria-labelledby="cps-always"><div class="cp-always-h"><h3 id="cps-always">' + STAR + 'Always</h3>' + add('always') + '</div>' +
+    var ns = northStar(), h = (ns || !ro ? '<section class="cp-north" aria-label="North Star">' + (ns
+      ? '<button type="button" class="cp-north-b" data-act="cp-north"' + (ro ? ' disabled' : '') + ' title="Your North Star. Tap to change it">' + NORTH_ICO + '<span class="cp-north-t">' + esc(ns) + '</span></button>'
+      : '<button type="button" class="link-btn cp-north-add" data-act="cp-north">' + NORTH_ICO + 'Your North Star</button>') + '</section>' : '') +
+      '<section class="cp-always" aria-labelledby="cps-always"><div class="cp-always-h"><h3 id="cps-always">' + STAR + 'Always</h3>' + add('always') + '</div>' +
       (always.length ? '<div class="cp-big">' + always.map(function (r) {
         return '<button type="button" class="cp-bigcard" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-big-title">' + esc(r.title) + '</span>' +
           (r.text ? '<span class="cp-big-text">' + compassText(r.text) + '</span>' : '') + compassFrom(r) + '</button>';
@@ -3761,6 +3774,39 @@ td.c-break{display:none}
     $$('#cp-journal textarea[data-grow]').forEach(thGrow);
     thTypeset(el);
   }
+  // North Star: one quiet line at the top of Compass, for where all of this is going. No progress bar, no date: keeping
+  // the big "why" in sight helps the long-term goal win over short-term pulls (Fujita et al. 2006). It lives in the
+  // mission's first goal, a field every version of Polaris already keeps, so older devices never drop it.
+  var NORTH_ICO = '<svg class="cp-north-ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2.5 20.4 15.6 33.5 18 20.4 20.4 18 33.5 15.6 20.4 2.5 18 15.6 15.6Z"/><path class="core" d="M18 10.5 19 17 25.5 18 19 19 18 25.5 17 19 10.5 18 17 17Z"/></svg>';
+  function northStar() { var g = state.mission && state.mission.goals && state.mission.goals[0]; return g ? g.title : ''; }
+  function openNorthStar() {
+    if (mode === 'readonly') return;
+    var cur = northStar();
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">Your North Star</h2>' +
+          '<p class="modal-sub">One line for where all of this is going. It sits at the top of Compass.</p>' +
+          '<form id="ns-form" novalidate><div class="field"><label for="ns-text" class="sr-only">North Star</label>' +
+          '<input id="ns-text" type="text" maxlength="120" value="' + esc(cur) + '" placeholder="Where you’re headed, in your words"></div>' +
+          '<div class="modal-actions">' + (cur ? '<button type="button" class="btn btn-quiet" data-act="ns-clear" style="margin-right:auto">Clear</button>' : '') +
+          '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
+      },
+      onClick: function (e) {
+        if (!e.target.closest('[data-act="ns-clear"]')) return;
+        commit(function (s) { s.mission.goals = s.mission.goals.slice(1); });
+        closeModal();
+      },
+      onSubmit: function () {
+        var v = $('#ns-text').value.replace(/\s+/g, ' ').trim().slice(0, 120);
+        commit(function (s) {
+          if (!v) { s.mission.goals = s.mission.goals.slice(1); return; }
+          if (s.mission.goals.length) s.mission.goals[0].title = v;
+          else s.mission.goals.push({ id: uid(), title: v, date: null, done: false, placeholder: false });
+        });
+        closeModal();
+      }
+    });
+  }
   function openCompassRule(id, stage) {
     if (mode === 'readonly') return;
     var r = id ? (state.compass || []).filter(function (x) { return x.id === id; })[0] : null;
@@ -3817,6 +3863,7 @@ td.c-break{display:none}
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, id = b.dataset.id;
       if (a === 'cp-open') openCompassRule(id);
+      else if (a === 'cp-north') openNorthStar();
       else if (a === 'cp-add') openCompassRule(null, b.dataset.stage);
       else if (a === 'cp-j-close') { ui.cpJOpen = false; ui.cpJEdit = null; renderCompass(todayISO()); window.scrollTo(0, 0); }
       else if (a === 'cp-j-all') { ui.cpJAll = !ui.cpJAll; renderCpJournal(); }
@@ -7787,6 +7834,7 @@ td.c-break{display:none}
     var ups = state.updates.filter(function (u) { return u.date >= from && u.date <= to; }).length;
     var picks = {};
     doingAll().forEach(function (x) { picks[x.m.id] = true; });
+    var later = (state.later || []).filter(function (x) { return !x.done; }), lpicks = {}, LATER_SHOW = 10;
     function dot(p) { return '<i class="rv-dot" style="background:var(--c' + p.color + ')"></i>'; }
     function count() { return Object.keys(picks).filter(function (k) { return picks[k]; }).length; }
     var ctx = {
@@ -7807,8 +7855,13 @@ td.c-break{display:none}
                   (m.date ? ' <span class="muted">· ' + fmtShort(m.date) + '</span>' : '') + (m.status === 'waiting' ? ' <span class="muted">· waiting</span>' : '') + '</span></label>';
               }).join('') + '</div>';
             }).join('') + '</section>' +
+          // one look at Later, with no count: tick anything for this week and it moves onto today's list
+          (later.length ? '<section class="rv-sec"><h3>Later</h3><p class="rv-line muted">Anything here for this week? Tick it and it goes on today’s list, where you can give it a day.</p>' +
+            later.slice(0, LATER_SHOW).map(function (x) {
+              return '<label class="check rv-pick"><input type="checkbox" data-act="rv-later" data-lid="' + esc(x.id) + '"' + (lpicks[x.id] ? ' checked' : '') + '> <span>' + esc(x.title) + '</span></label>';
+            }).join('') + (later.length > LATER_SHOW ? '<p class="rv-line muted">The rest wait in Later, under the Note.</p>' : '') + '</section>' : '') +
           '<div class="modal-actions">' +
-            '<button type="button" class="btn" data-close>Later</button><button type="button" class="btn primary" data-act="rv-save">Done</button></div>';
+            '<button type="button" class="btn" data-close>Not now</button><button type="button" class="btn primary" data-act="rv-save">Done</button></div>';
       },
       onClick: function (e) {
         var b = e.target.closest('[data-act]'); if (!b) return;
@@ -7816,8 +7869,16 @@ td.c-break{display:none}
           picks[b.dataset.mid] = b.checked;
           var el = $('#modal-body .rv-n'), k = count();
           if (el) { el.textContent = k + ' picked'; el.classList.toggle('is-over', k > DOING_MAX); }
+        } else if (b.dataset.act === 'rv-later') {
+          lpicks[b.dataset.lid] = b.checked;
         } else if (b.dataset.act === 'rv-save') {
+          var moved = later.filter(function (x) { return lpicks[x.id]; }), now = Date.now();
           commit(function (s) {
+            if (moved.length) {
+              var ids = {}; moved.forEach(function (x) { ids[x.id] = true; });
+              s.later = s.later.filter(function (x) { return !ids[x.id]; });
+              moved.forEach(function (x, i) { s.tasks.push({ id: uid(), title: x.title, url: x.url, day: T, created: now + i, done: false, doneOn: null, doneAt: 0, time: null }); });
+            }
             s.projects.forEach(function (p) {
               if (p.ended || offTodo(p)) return;
               piecesOf(p).forEach(function (m) {
