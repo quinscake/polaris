@@ -2,7 +2,7 @@
 // The app: network first, so a new version shows up right away; the saved copy when there's no connection,
 // or when the connection is so slow that waiting would leave you staring at a blank screen.
 // Fonts: the saved copy, refreshed in the background. Everything else (GitHub, Google, CDNs) is never cached here.
-const CACHE = 'polaris-v2';
+const CACHE = 'polaris-v3';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const PAGE_WAIT = 4000;   // ms to wait for the network before showing the saved copy of the app
 const FILE_WAIT = 8000;
@@ -14,8 +14,9 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
-    // start fetching the page while this worker wakes up, instead of after
-    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (err) {} }
+    // no navigation preload: it goes through the browser's cache, which GitHub Pages lets keep the page for 10
+    // minutes, so a new version could stay hidden that long. The page is fetched with no-cache below instead.
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch (err) {} }
     await self.clients.claim();
   })());
 });
@@ -39,7 +40,8 @@ self.addEventListener('fetch', (e) => {
     const key = isPage ? new URL('./index.html', self.registration.scope).href : url.origin + url.pathname;
     let settle;
     e.waitUntil(new Promise((r) => { settle = r; }));   // keeps the worker alive until the saved copy is written
-    const first = isPage && e.preloadResponse ? e.preloadResponse.then((r) => r || fetch(req)) : fetch(req);
+    // the page always asks GitHub whether it changed (a tiny "not modified" when it didn't), so an update shows on the next open
+    const first = isPage ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req);
     const net = first.then((res) => {
       if (res && res.ok && res.status === 200 && res.type === 'basic') {
         const copy = res.clone();
