@@ -1549,7 +1549,7 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 }
 /* ---------- shared bits for small screens and touch ---------- */
 .btn-more{display:inline-flex;font-size:18px;line-height:1;padding:7px 12px;position:relative}
-#btn-sync,#btn-backup,#btn-library{display:none !important}
+#btn-sync,#btn-library{display:none !important}
 .mm-sub{display:block;font:400 11.5px var(--font-mono);color:var(--muted);margin-top:2px}
 .mm-sub:empty{display:none}
 .mm-sub.is-ok{color:var(--ok)}
@@ -1588,7 +1588,7 @@ td.c-break{display:none}
   .sync-badges{grid-column:2;grid-row:1}
   #btn-new-project{grid-column:3;grid-row:1}
   .btn-more{display:inline-flex;grid-column:4;grid-row:1}
-  #btn-sync,#btn-backup,#btn-library{display:none !important}
+  #btn-sync,#btn-library{display:none !important}
   .views{grid-column:1 / -1;grid-row:2;justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}
   .views::-webkit-scrollbar{display:none}
   .view-tab{padding:6px 16px}
@@ -1798,14 +1798,11 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       <span class="sync-badges gnc" id="sync-badges" role="group" aria-label="GitHub, settle in and Compass"><button type="button" class="sb" id="sb-g" title="GitHub: not set up" aria-label="GitHub: not set up">G</button><button type="button" class="sb sb-n" id="sb-n" title="N: settle in before work" aria-label="Settle in before work">N</button><a class="sb sb-c" id="sb-cp" href="#compass" title="Compass: your guide" aria-label="Compass">C</a></span>
       <button type="button" class="btn" id="btn-library" aria-pressed="false">Library</button>
       <button type="button" class="btn" id="btn-sync" hidden>GitHub sync</button>
-      <button type="button" class="btn" id="btn-backup">Backup</button>
       <button type="button" class="btn btn-more" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" aria-label="More">&#x22EF;</button>
       <div class="more-menu" id="more-menu" hidden>
         <button type="button" id="mm-library">Library</button>
         <button type="button" id="mm-review">Weekly review</button>
         <button type="button" id="mm-parking">Parking lot</button>
-        <button type="button" id="mm-backup">Backup</button>
-        <button type="button" id="mm-gcal" hidden>Google Calendar</button>
       </div>
     </div>
   </header>
@@ -2309,11 +2306,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       out.later.push({ id: lid, title: t.title.trim().slice(0, TITLE_MAX), url: (typeof t.url === 'string' && cleanUrl(t.url)) || '',
         created: Number(t.created) || 0, done: ldone, doneAt: lat });
     });
-    // Google Calendar: which OAuth client and which calendar. Shared by all your devices; the sign-in itself stays on each device.
-    var gc = s.gcal && typeof s.gcal === 'object' ? s.gcal : {};
-    var dor = s.dayOrder;
-    out.dayOrder = dor && dor.day === todayISO() && Array.isArray(dor.ids) ? { day: dor.day, ids: dor.ids.filter(function (k) { return typeof k === 'string'; }).slice(0, 300) } : null;
-    out.gcal = { clientId: typeof gc.clientId === 'string' ? gc.clientId.trim().slice(0, 200) : '', calendarId: typeof gc.calendarId === 'string' ? gc.calendarId.slice(0, 300) : '' };
     pjMoveOldNotes(out);
     var pjs = {}; out.projects.forEach(function (p) { pjs[p.id] = p; });
     out.thesis.pages = out.thesis.pages.filter(function (pg) { return pg.space !== 'proj' || pjs[pg.pj]; });   // a deleted project's notes go with it
@@ -2595,18 +2587,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     e.preventDefault();
     return lines;
   }
-  // Google Calendar "new event" link for an all-day event
-  // Everything with a date: final deadlines and milestones
-  function dueItems() {
-    var items = [];
-    state.projects.forEach(function (p) {
-      if (p.ended || p.area === 'research') return;
-      if (p.deadline) items.push({ kind: 'deadline', date: p.deadline, p: p, title: p.name, done: false });
-      if (p.parked) return;
-      p.milestones.forEach(function (m) { if (m.date && !m.parent) items.push({ kind: 'milestone', date: m.date, p: p, m: m, title: m.title, done: m.done }); });
-    });
-    return items.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-  }
 
   /* ================= saving ================= */
   function commit(fn) {
@@ -2615,7 +2595,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     state.rev = (state.rev || 0) + 1;
     render();
     scheduleSave();
-    gcalKick();
     return true;
   }
 
@@ -2657,7 +2636,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       saving: ['', ''],
       saved: ['', ''],
       local: ['', ''],
-      errorLocal: ['Couldn’t save. Use Backup to keep a copy', 'is-err'],
+      errorLocal: ['Couldn’t save in this browser', 'is-err'],
       error: ['Couldn’t save', 'is-err'],
       readonly: ['View only', 'is-saving'],
       conflict: ['Changed in another tab, reloading', 'is-warn'],
@@ -2724,13 +2703,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   var BACKUP_KEY = 'polaris:backup', CORRUPT_KEY = LS_KEY + ':corrupt';
   function keepCopy(board, why) { try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), why: why, board: board })); return true; } catch (e) { return false; } }
   function keptBtn(key) { return '<button type="button" class="link-btn" data-act="kept-dl" data-key="' + (key || BACKUP_KEY) + '">Download it</button>'; }
-  function keptList() {
-    var out = [], WHY = { merge: 'from before a merge', replaced: 'replaced by GitHub’s board', github: 'GitHub’s board, replaced by this browser’s' };
-    [[BACKUP_KEY, 'Automatic copy'], [CORRUPT_KEY, 'Damaged copy']].forEach(function (k) {
-      try { var o = JSON.parse(localStorage.getItem(k[0]) || 'null'); if (o && o.at) out.push({ key: k[0], label: k[1] + ', ' + fmtLong(isoOf(o.at)) + ' ' + fmtTime(o.at) + (WHY[o.why] ? ' (' + WHY[o.why] + ')' : '') }); } catch (e) {}
-    });
-    return out;
-  }
   function downloadKept(key) {
     var raw = null, o = null; try { raw = localStorage.getItem(key); o = JSON.parse(raw); } catch (e) {}
     if (!raw) return;
@@ -2998,7 +2970,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       draw: function () {
         $('#modal-body').innerHTML = '<h2 id="modal-title">Which board?</h2>' +
           '<p>Your GitHub file already has a board (' + sum(res.data) + '), and this browser has a different one (' + sum(state) + ').</p>' +
-          '<p class="muted" style="font-size:13px">The one you don’t pick is kept as a copy under Backup.</p>' +
+          '<p class="muted" style="font-size:13px">The one you don’t pick is kept in this browser, and Polaris offers it as a download.</p>' +
           '<div class="modal-actions"><button type="button" class="btn" data-act="pick-local">Keep this browser’s</button><button type="button" class="btn primary" data-act="pick-gh" autofocus>Use GitHub’s</button></div>';
       },
       onClick: function (e) {
@@ -3117,7 +3089,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     fnoteSync(); laterSync();
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
-    if (!inViewer && gcalState === 'off' && gcalCfg()) gcalBoot();
     whenWatch('#td-text', '#td-when'); if (view === 'project') whenWatch('#ta-title', '#ta-when');
   }
 
@@ -3129,11 +3100,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#sample-banner').hidden = !hasSamples();
     $('#btn-sync').hidden = inViewer;
     $('#sb-g').hidden = inViewer;
-    calBadgeVis();
-  }
-  function calBadgeVis() {
-    var off = gcalState === 'off' && !gcalCfg(), m = $('#mm-gcal');   // C in the header is Compass now; the calendar lives in the menu
-    if (m) { m.hidden = inViewer; m.textContent = 'Google Calendar' + (off ? '' : gcalState === 'ok' ? ' · synced' : gcalState === 'signin' ? ' · sign in' : gcalState === 'syncing' ? '' : ' · not synced'); }
   }
 
   function renderQuickAdd(T) {
@@ -3163,10 +3129,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     // Tasks and deadlines due soon are not repeated here: they are already in Today and This week, right below.
     var box = $('#reminders'), cards = [];
     // Doing, orbit, waiting and drift live in the weekly review now (one place, once a week), not as cards on To-do.
-    if (!inViewer && gcalCfg() && gcalState === 'signin' && gcalPending() && !dismissed['gcal|' + T]) {
-      cards.push({ n: -99, html: '<div class="reminder">' + STAR + '<span class="msg">Your <b>Polaris calendar</b> is waiting: Google wants you to sign in again before it can add your latest changes.</span><span class="reminder-acts">' +
-        '<button type="button" class="link-btn" data-act="gc-signin">Sign in</button>' + dismissBtn('gcal|' + T) + '</span></div>' });
-    }
     var tx = !inViewer && gh && gh.exp ? diffDays(T, gh.exp) : null;
     if (tx !== null && tx <= 7 && !dismissed['token|' + T]) {
       cards.push({ n: -97, html: '<div class="reminder' + (tx <= 1 ? ' is-today' : '') + '">' + ORBIT + '<span class="msg">' +
@@ -3185,8 +3147,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         '<span class="msg"><b>' + esc(p.name) + '</b> reached its deadline on ' + fmtLong(p.ended) + ' and was ended.</span>' +
         '<span class="reminder-acts"><button type="button" class="link-btn edit-only" data-act="reopen" data-pid="' + esc(p.id) + '">Reopen with a new deadline</button>' + dismissBtn(key) + '</span></div>' });
     });
-    // reminders live on To-do; other views only show what needs you right now (a project that just ended, a calendar sign-in)
-    // what's left is only what needs you right now: a project that just ended, a calendar sign-in, data notices, the token
+    // reminders live on To-do; other views only show what needs you right now (a project that just ended, data notices)
+    // what's left is only what needs you right now: a project that just ended, data notices, the token
     var cap = isPhone() ? 2 : 3;
     var shown = ui.allReminders ? cards : cards.slice(0, cap);
     box.innerHTML = shown.map(function (c) { return c.html; }).join('') +
@@ -7160,7 +7122,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           '<form id="qt-form" novalidate>' +
           '<div class="field"><label for="qt-title">Task</label><input id="qt-title" type="text" maxlength="300" value="' + esc(t.title) + '"></div>' +
           '<div class="field"><label for="qt-url">Link <span class="muted">(optional)</span></label><input id="qt-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a link" value="' + esc(t.url || '') + '"></div>' +
-          '<div class="field"><label for="qt-time">Time <span class="muted">(optional, puts it on your Google Calendar)</span></label><input id="qt-time" type="time" value="' + esc(t.time || '') + '"></div>' +
+          '<div class="field"><label for="qt-time">Time <span class="muted">(optional)</span></label><input id="qt-time" type="time" value="' + esc(t.time || '') + '"></div>' +
           '<div class="field"><label for="qt-project">Belongs to a project?</label><select id="qt-project"><option value="">No, keep it as a quick task</option><option value="__research"' + (t.place === 'research' ? ' selected' : '') + '>Research (no project)</option>' +
             act.map(function (p) { return '<option value="' + esc(p.id) + '">Move to ' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
           '<p class="hub-hint">Moving it makes it one of that project’s to-dos and keeps it on today’s list. Ticking it then shows on the project’s line.</p>' +
@@ -7320,247 +7282,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     document.addEventListener('click', function (e) { if (Date.now() - dragEndedAt < 120) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
 
-  /* ================= Google Calendar (one way: Polaris → a "Polaris" calendar) ================= */
-  // Uses Google's narrowest calendar permission: it can only create its own calendar and manage events on it.
-  // It can't read or change your other calendars, and nothing in Google Calendar ever flows back into Polaris.
-  var GCAL_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
-  var GTOK_KEY = 'polaris:gcal-token', GREV_KEY = 'polaris:gcal-rev';
-  function gcalPending() { var r = null; try { r = localStorage.getItem(GREV_KEY); } catch (e) {} return String(state.rev) !== r; }
-  function gcalAutoOK() { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } }
-  var GCAL_COLORS = ['9', '2', '3', '6', '10', '4'];   // Google's colors closest to the six project colors
-  var gcalWasOk = false, gcalTok = null, gcalClient = null, gcalState = 'off', gcalMsg = '', gcalTimer = null, gcalBusy = false, gcalAgain = false, gcalLast = 0, gcalLastPrompt = 0, gisPromise = null;
-
-  function gcalCfg() { return state && state.gcal && state.gcal.clientId ? state.gcal : null; }
-  function hasGis() { return !!(window.google && google.accounts && google.accounts.oauth2); }
-  function gis() {
-    if (hasGis()) return Promise.resolve(true);
-    if (!gisPromise) gisPromise = new Promise(function (res) {
-      var sc = document.createElement('script');
-      sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
-      sc.onload = function () { res(hasGis()); };
-      sc.onerror = function () { gisPromise = null; res(false); };
-      document.head.appendChild(sc);
-    });
-    return gisPromise;
-  }
-  function loadTok() {
-    try { var t = JSON.parse(localStorage.getItem(GTOK_KEY) || 'null'); if (t && t.t && t.exp > Date.now() + 60000) return t; } catch (e) {}
-    return null;
-  }
-  function gcalTokenClient(cfg) {
-    if (gcalClient && gcalClient.__id === cfg.clientId) return gcalClient;
-    gcalClient = google.accounts.oauth2.initTokenClient({
-      client_id: cfg.clientId, scope: GCAL_SCOPE,
-      callback: function (r) {
-        if (r && r.access_token) {
-          gcalTok = { t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
-          try { localStorage.setItem(GTOK_KEY, JSON.stringify(gcalTok)); } catch (e) {}
-          gcalSync();
-        } else gcalSet('signin', (r && (r.error_description || r.error)) || 'Google didn’t give permission.');
-      },
-      error_callback: function (err) {
-        gcalSet('signin', err && err.type === 'popup_closed' ? 'The Google window closed before you finished. Tap Sign in again.' : 'The browser blocked Google’s sign-in window. Tap Sign in again.');
-      }
-    });
-    gcalClient.__id = cfg.clientId;
-    return gcalClient;
-  }
-  // Must run inside a tap, so the browser lets Google's window open.
-  function gcalSignIn(prompt) {
-    var cfg = gcalCfg(); if (!cfg || inViewer) return;
-    if (!hasGis()) { gcalSet('signin', 'Google sign-in is still loading. Tap again in a moment.'); gis(); return; }
-    gcalLastPrompt = Date.now();
-    try { gcalTokenClient(cfg).requestAccessToken({ prompt: prompt || '' }); } catch (e) { gcalSet('error', 'Google sign-in couldn’t start.'); }
-  }
-  function gcalStatusText() {
-    return gcalState === 'ok' ? 'Up to date' + (gcalLast ? ' · updated ' + agoText(gcalLast) : '') :
-      gcalState === 'syncing' ? 'Updating your Polaris calendar…' :
-      gcalState === 'signin' ? (gcalMsg || 'Sign in with Google on this device to keep your calendar updated.') :
-      gcalState === 'error' ? gcalMsg : '';
-  }
-  function gcalSet(st, msg) {
-    gcalState = st; gcalMsg = msg || '';
-    var calOk = st === 'ok' || (st === 'syncing' && gcalWasOk);
-    gcalWasOk = calOk;
-    try { calBadgeVis(); } catch (e) {}
-    if (modalCtx && modalCtx.isGcal && gcalCfg()) modalCtx.draw();
-    try { if (state) renderReminders(todayISO()); } catch (e) {}
-  }
-  function gcalBoot() {
-    if (inViewer) return;
-    if (!gcalCfg()) { gcalSet('off'); return; }
-    gis();
-    gcalTok = loadTok();
-    if (gcalTok) gcalKick(); else gcalSet('signin', '');
-  }
-  // Called after every change. With a valid sign-in it updates the calendar a moment later.
-  function gcalKick() {
-    var cfg = gcalCfg(); if (!cfg || inViewer) return;
-    if (!gcalTok || gcalTok.exp < Date.now() + 30000) gcalTok = loadTok();
-    if (!gcalTok) {
-      // We're inside a tap: quietly ask Google for a fresh pass (at most every 10 minutes).
-      if (hasGis() && gcalAutoOK() && Date.now() - gcalLastPrompt > 600000) gcalSignIn('');
-      else if (gcalState !== 'signin') gcalSet('signin', '');
-      return;
-    }
-    clearTimeout(gcalTimer); gcalTimer = setTimeout(gcalSync, 2500);
-  }
-  function gapi(method, path, body) {
-    var h = { Authorization: 'Bearer ' + gcalTok.t };
-    if (body) h['Content-Type'] = 'application/json';
-    return fetch('https://www.googleapis.com/calendar/v3' + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined })
-      .catch(function () { var e = new Error('Couldn’t reach Google Calendar. Check your connection.'); e.status = 0; throw e; })
-      .then(function (r) {
-        if (r.status === 204) return null;
-        return r.json().catch(function () { return {}; }).then(function (j) {
-          if (r.ok) return j;
-          var e = new Error((j && j.error && j.error.message) || ('Google Calendar answered with error ' + r.status)); e.status = r.status; throw e;
-        });
-      });
-  }
-  // Event IDs come from the to-do's own ID, so the same to-do always maps to the same event.
-  function gcalId(key) { var b = new TextEncoder().encode(key), h = 'pl'; for (var i = 0; i < b.length; i++) h += (b[i] < 16 ? '0' : '') + b[i].toString(16); return h; }
-  function plusHour(date, time) {
-    var d = new Date(new Date(date + 'T' + time + ':00').getTime() + 3600000);
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00';
-  }
-  // What the Polaris calendar should contain right now.
-  function gcalWanted() {
-    var T = todayISO(), tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC', out = {};
-    function ev(key, title, date, time, desc, color) {
-      var e = { id: gcalId(key), summary: title, description: desc + '\n\nWritten by Polaris. Change it in Polaris; edits made here get replaced.',
-        colorId: color, extendedProperties: { private: { polaris: '1' } } };
-      if (time) { e.start = { dateTime: date + 'T' + time + ':00', timeZone: tz }; e.end = { dateTime: plusHour(date, time), timeZone: tz }; }
-      else { e.start = { date: date }; e.end = { date: addDays(date, 1) }; }
-      out[e.id] = e;
-    }
-    state.projects.forEach(function (p) {
-      if (statusOf(p, T) === 'archived') return;
-      var color = GCAL_COLORS[p.color] || '9';
-      if (p.deadline) ev('d:' + p.id, '⚑ ' + p.name + ': final deadline', p.deadline, p.deadlineAt ? localTimeOf(p.deadlineAt) : null,
-        'Final deadline for ' + p.name + '.' + (srcNote(p.deadlineAt, p.deadlineTz) ? ' (' + srcNote(p.deadlineAt, p.deadlineTz) + ')' : ''), color);
-      p.milestones.forEach(function (m) { if (m.date) ev('m:' + m.id, (m.done ? '✓ ' : '') + m.title, m.date, m.time, p.name + (m.url ? '\n' + m.url : ''), color); });
-    });
-    state.tasks.forEach(function (t) { if (t.time) ev('t:' + t.id, (t.done ? '✓ ' : '') + t.title, t.day, t.time, 'Quick task' + (t.url ? '\n' + t.url : ''), '8'); });
-    return out;
-  }
-  function gcalSame(a, b) {
-    function k(x) {
-      var st = x.start || {}, en = x.end || {};
-      return JSON.stringify([x.summary || '', x.description || '', x.colorId || '', st.date || (st.dateTime || '').slice(0, 16), en.date || (en.dateTime || '').slice(0, 16)]);
-    }
-    return k(a) === k(b);
-  }
-  function gcalEnsureCalendar() {
-    var cfg = gcalCfg();
-    if (cfg.calendarId) return Promise.resolve(cfg.calendarId);
-    var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
-    return gapi('POST', '/calendars', { summary: 'Polaris', description: 'Deadlines and dated to-dos from Polaris. Only Polaris writes here.', timeZone: tz })
-      .then(function (c) { commit(function (s) { s.gcal.calendarId = c.id; }); return c.id; });
-  }
-  function gcalList(calId) {
-    var have = {};
-    function page(tok) {
-      var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
-      return gapi('GET', '/calendars/' + encodeURIComponent(calId) + '/events?maxResults=2500&timeZone=' + encodeURIComponent(tz) + '&privateExtendedProperty=' + encodeURIComponent('polaris=1') + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''))
-        .then(function (j) { (j.items || []).forEach(function (e) { if (e.status !== 'cancelled') have[e.id] = e; }); return j.nextPageToken ? page(j.nextPageToken) : have; });
-    }
-    return page(null);
-  }
-  function gcalSync() {
-    var cfg = gcalCfg(); if (!cfg || inViewer) return;
-    if (!gcalTok || gcalTok.exp < Date.now() + 30000) { gcalTok = loadTok(); if (!gcalTok) { gcalSet('signin', ''); return; } }
-    if (gcalBusy) { gcalAgain = true; return; }
-    gcalBusy = true; gcalSet('syncing');
-    var calId, base;
-    gcalEnsureCalendar().then(function (id) {
-      calId = id; base = '/calendars/' + encodeURIComponent(id) + '/events';
-      return gcalList(id).catch(function (e) {
-        if (e.status !== 404) throw e;
-        // The Polaris calendar was deleted in Google: make a new one.
-        commit(function (s) { s.gcal.calendarId = ''; });
-        return gcalEnsureCalendar().then(function (id2) { calId = id2; base = '/calendars/' + encodeURIComponent(id2) + '/events'; return {}; });
-      });
-    }).then(function (have) {
-      var want = gcalWanted(), jobs = [];
-      Object.keys(want).forEach(function (id) {
-        if (!have[id]) jobs.push(function () {
-          return gapi('POST', base, want[id]).catch(function (e) {
-            if (e.status === 409) return gapi('PUT', base + '/' + id, Object.assign({ status: 'confirmed' }, want[id]));   // came back after being removed
-            throw e;
-          });
-        });
-        else if (!gcalSame(have[id], want[id])) jobs.push(function () { return gapi('PUT', base + '/' + id, want[id]); });
-      });
-      Object.keys(have).forEach(function (id) {
-        if (!want[id]) jobs.push(function () { return gapi('DELETE', base + '/' + id).catch(function (e) { if (e.status === 404 || e.status === 410) return null; throw e; }); });
-      });
-      return jobs.reduce(function (pr, job) { return pr.then(job); }, Promise.resolve());
-    }).then(function () {
-      gcalBusy = false; gcalLast = Date.now();
-      try { localStorage.setItem(GREV_KEY, String(state.rev)); } catch (e) {}
-      gcalSet('ok');
-      if (gcalAgain) { gcalAgain = false; gcalSync(); }
-    }, function (e) {
-      gcalBusy = false; gcalAgain = false;
-      if (e.status === 401) { gcalTok = null; try { localStorage.removeItem(GTOK_KEY); } catch (er) {} gcalSet('signin', 'Google asked you to sign in again.'); }
-      else gcalSet('error', e.message || 'Something went wrong updating Google Calendar.');
-    });
-  }
-
-  function openGcal() {
-    if (inViewer) return;
-    gis();
-    var ctx = {
-      isGcal: true,
-      draw: function () {
-        var cfg = gcalCfg(), fileMode = location.protocol === 'file:';
-        var origin = location.origin && location.origin !== 'null' && !fileMode ? location.origin : 'https://YOUR-USERNAME.github.io';
-        var needSign = !gcalTok || gcalState === 'signin' || (gcalState === 'error' && !gcalTok);
-        $('#modal-body').innerHTML = '<h2 id="modal-title">Google Calendar</h2>' +
-          '<p>Polaris writes your final deadlines and dated to-dos into its own <b>Polaris</b> calendar in your Google account. A to-do with a time becomes an event at that time; one with only a date becomes an all-day event. It only goes one way: nothing you do in Google Calendar changes Polaris, and Polaris can’t see or touch your other calendars.</p>' +
-          (fileMode ? '<p class="form-error">This works on your GitHub Pages site, not on the file opened from your computer.</p>' : '') +
-          (cfg
-            ? '<p class="muted" style="font-size:13px" id="gc-status">' + esc(gcalStatusText()) + '</p>' +
-              '<div class="modal-actions" style="justify-content:flex-start">' +
-                (needSign ? '<button type="button" class="btn primary" data-act="gc-signin">Sign in with Google</button>' : '<button type="button" class="btn" data-act="gc-sync">Update now</button>') +
-                '<button type="button" class="btn" data-close style="margin-left:auto">Close</button></div>' +
-              '<details class="gc-more"><summary>Settings</summary>' +
-                '<p class="muted" style="font-size:13px">Client ID: <code>' + esc(cfg.clientId.slice(0, 24)) + '…</code></p>' +
-                '<button type="button" class="btn btn-quiet" data-act="gc-off">Turn off</button>' +
-                '<p class="hub-hint">Turning it off stops the updates on all your devices. The Polaris calendar stays in Google Calendar; delete it there if you don’t want it.</p></details>'
-            : '<form id="gc-form" novalidate>' +
-                '<div class="field"><label for="gc-client">OAuth client ID</label><input id="gc-client" type="text" spellcheck="false" autocomplete="off" placeholder="1234-abcd.apps.googleusercontent.com"></div>' +
-                '<p class="hub-hint">One-time setup in Google Cloud (free): turn on the Google Calendar API and make an OAuth client ID of type <b>Web application</b>, with <b>' + esc(origin) + '</b> as an authorized JavaScript origin.</p>' +
-                '<p class="form-error" id="gc-error" hidden></p>' +
-                '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Connect</button></div></form>');
-      },
-      onClick: function (e) {
-        var b = e.target.closest('[data-act]'); if (!b) return;
-        if (b.dataset.act === 'gc-signin') gcalSignIn('');
-        else if (b.dataset.act === 'gc-sync') gcalSync();
-        else if (b.dataset.act === 'gc-off') {
-          commit(function (s) { s.gcal = { clientId: '', calendarId: '' }; });
-          gcalTok = null; gcalClient = null;
-          try { localStorage.removeItem(GTOK_KEY); } catch (er) {}
-          gcalSet('off'); ctx.draw();
-        }
-      },
-      onSubmit: function () {
-        var id = $('#gc-client').value.trim(), err = $('#gc-error');
-        var fail = function (m) { err.textContent = m; err.hidden = false; };
-        if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(id)) return fail('That doesn’t look like a client ID. It ends in .apps.googleusercontent.com.');
-        if (!hasGis()) { gis(); return fail('Google sign-in is still loading. Wait a second and tap Connect again.'); }
-        gcalLastPrompt = Date.now();
-        commit(function (s) { s.gcal = { clientId: id, calendarId: s.gcal && s.gcal.clientId === id ? s.gcal.calendarId : '' }; });
-        gcalClient = null;
-        gcalState = 'signin';
-        ctx.draw();
-        try { gcalTokenClient(gcalCfg()).requestAccessToken({ prompt: 'consent' }); } catch (er) { gcalSet('error', 'Google sign-in couldn’t start.'); }
-      }
-    };
-    openModal(ctx);
-  }
 
   /* ================= tooltip ================= */
   function showTip(node) {
@@ -8607,58 +8328,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     });
   }
 
-  function openBackup() {
-    var T = todayISO();
-    var where = mode === 'readonly' ? 'by the page owner' : (mode === 'github' && gh) ? 'in GitHub (' + esc(gh.repo) + ', ' + esc(gh.path) + ') and in this browser' : 'in this browser only';
-    openModal({
-      draw: function () {
-        var json = JSON.stringify(state, null, 2);
-        $('#modal-body').innerHTML = '<h2 id="modal-title">Backup</h2>' +
-          '<p>Your board is saved ' + where + '. Copy this to keep a backup, or to move your board into another copy of this dashboard.</p>' +
-          '<label for="bk-out" class="sr-only">Backup data</label><textarea id="bk-out" rows="7" readonly style="font:12px/1.4 var(--font-mono)">' + esc(json) + '</textarea>' +
-          '<div class="modal-actions" style="justify-content:flex-start"><button type="button" class="btn" data-act="copy">Copy backup</button>' +
-          (!inViewer ? '<button type="button" class="btn" data-act="download">Download .json</button>' : '') +
-          '<span class="muted" id="bk-msg" style="align-self:center;font-size:13px"></span></div>' +
-          (function () { var K = keptList(); return K.length ? '<h3>Copies kept in this browser</h3>' + K.map(function (k) { return '<p class="muted" style="font-size:13px;margin:4px 0">' + esc(k.label) + ' · <button type="button" class="link-btn" data-act="kept-dl" data-key="' + esc(k.key) + '" style="padding:0">Download</button></p>'; }).join('') : ''; })() +
-          (mode !== 'readonly' ? '<h3>Restore</h3><p class="muted" style="font-size:13px">This replaces everything on the board.</p>' +
-            '<div class="field"><label for="bk-file">From a .json file</label><input type="file" id="bk-file" accept=".json,application/json"></div>' +
-            '<div class="field"><label for="bk-in">Or paste a backup</label><textarea id="bk-in" rows="3" style="font:12px/1.4 var(--font-mono)"></textarea></div>' +
-            '<p class="form-error" id="bk-error" hidden></p>' +
-            '<div class="modal-actions"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn danger" data-act="restore">Replace board with backup</button></div>'
-            : '<div class="modal-actions"><button type="button" class="btn" data-close>Close</button></div>');
-      },
-      onClick: function (e) {
-        var b = e.target.closest('[data-act]'); if (!b) return;
-        var msg = $('#bk-msg');
-        if (b.dataset.act === 'kept-dl') { downloadKept(b.dataset.key); return; }
-        if (b.dataset.act === 'copy') {
-          var txt = $('#bk-out').value;
-          try {
-            navigator.clipboard.writeText(txt).then(function () { msg.textContent = 'Copied.'; }, function () { $('#bk-out').select(); msg.textContent = 'Selected. Press Ctrl/⌘ + C to copy.'; });
-          } catch (er) { $('#bk-out').select(); msg.textContent = 'Selected. Press Ctrl/⌘ + C to copy.'; }
-        } else if (b.dataset.act === 'download') {
-          try {
-            var blob = new Blob([$('#bk-out').value], { type: 'application/json' });
-            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'polaris-' + T + '.json';
-            document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-          } catch (er) { msg.textContent = 'Download isn’t available here. Use Copy instead.'; }
-        } else if (b.dataset.act === 'restore') {
-          var err = $('#bk-error'), raw = $('#bk-in').value.trim();
-          var doRestore = function (text) {
-            var parsed = null; try { parsed = normalize(JSON.parse(text)); } catch (er) { parsed = null; }
-            if (!parsed) { err.textContent = 'That doesn’t look like a backup from this dashboard.'; err.hidden = false; return; }
-            var rev = state.rev;
-            commit(function () { state = parsed; state.rev = rev; });
-            closeModal();
-          };
-          var file = $('#bk-file').files && $('#bk-file').files[0];
-          if (raw) doRestore(raw);
-          else if (file) { var fr = new FileReader(); fr.onload = function () { doRestore(String(fr.result || '')); }; fr.readAsText(file); }
-          else { err.textContent = 'Choose a file or paste a backup first.'; err.hidden = false; }
-        }
-      }
-    });
-  }
 
   /* ================= events ================= */
   function laneDay(lane, clientX) {
@@ -8694,7 +8363,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else title.value = state.title;
     });
     $('#btn-new-project').addEventListener('click', openNewProject);
-    $('#btn-backup').addEventListener('click', openBackup);
     $('#btn-sync').addEventListener('click', function () { openSync(); });
     $('#sb-g').addEventListener('click', function () { openSync(ghLastError || undefined); });
     $('#sb-n').addEventListener('click', calmOpen);
@@ -8708,10 +8376,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     });
     document.addEventListener('click', function (e) { if (!moreMenu.hidden && !e.target.closest('#more-menu')) closeMenu(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !moreMenu.hidden) closeMenu(); });
-    $('#mm-backup').addEventListener('click', function () { closeMenu(); openBackup(); });
     $('#mm-library').addEventListener('click', function () { closeMenu(); location.hash = '#library'; });
     $('#mm-review').addEventListener('click', function () { closeMenu(); openReview(); });
-    $('#mm-gcal').addEventListener('click', function () { closeMenu(); openGcal(); });
     $('#mm-parking').addEventListener('click', function () { closeMenu(); openParking(); });
 
     // re-draw when the window crosses between phone and laptop layouts
@@ -8744,7 +8410,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (a === 'notice-x') noticeClear(b.dataset.key);
       else if (a === 'tok-renew') openSync('', true);
       else if (a === 'kept-dl') downloadKept(b.dataset.key);
-      else if (a === 'gc-signin') gcalSignIn('');
       else if (a === 'review') openReview();
       else if (a === 'park-pick') openParking();
       else if (a === 'dismiss') {
@@ -9181,7 +8846,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }
     render();
     initStorage();
-    gcalBoot();
+    try { ['polaris:gcal-token', 'polaris:gcal-rev'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // Google Calendar was removed (4 Dec)
     initDrag();
     initCompass();
     initThesis();
