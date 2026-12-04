@@ -588,15 +588,12 @@ td.c-open{width:44px}
 
 /* ---------- compass ---------- */
 body[data-view="compass"] #quick-add,body[data-view="compass"] #reminders{display:none !important}
-/* on Compass the header button is the Journal (and nothing while the Journal is open) */
-#btn-journal{display:none;align-items:center}
-#btn-journal .ico{width:14px;height:14px;margin-right:6px}
+/* Compass is a guide, not a work area: no + New project there */
 body[data-view="compass"] #btn-new-project{display:none !important}
 /* Research has no projects, so no + New project there */
 body[data-view="thesis"] #btn-new-project{display:none !important}
 /* Launchpad has its own + Application */
 body[data-view="apply"] #btn-new-project{display:none !important}
-body[data-view="compass"]:not(.cp-j-open) #btn-journal{display:inline-flex}
 .view-compass{display:flex;flex-direction:column;gap:22px;padding-bottom:30px}
 .cp-from{font:500 12px var(--font-mono);color:#7d87a3}
 .cp-from::before{content:"— "}
@@ -623,17 +620,6 @@ body[data-view="compass"]:not(.cp-j-open) #btn-journal{display:inline-flex}
 .cp-always-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .cp-always-h h3{display:flex;align-items:center;gap:8px;margin:0;font:600 11.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .cp-always-h h3 .star{width:13px;height:13px}
-.cp-journal{margin:0 0 26px}
-.cp-bar{display:flex;align-items:center;min-height:24px;margin:0 0 -12px}
-.cp-bar:empty{display:none}
-.cp-j-back{font-size:13px;padding:0}
-.cp-j-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.cp-j-h h3{display:flex;align-items:center;gap:8px;margin:0;font:600 11.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.cp-j-h h3 .ico{width:13px;height:13px}
-.cp-journal .th-jnew{margin-bottom:18px}
-.cp-journal .th-jnew textarea{min-height:64px}
-.cp-j-more{margin-top:2px;font-size:12.5px}
-.cp-journal .th-jnew .th-hot{margin-left:auto}
 .cp-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cp-bigcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:20px 22px;border:1px solid #2c3756;border-radius:16px;background:radial-gradient(130% 160% at 0% 0%,rgba(var(--accent-rgb),.12),transparent 55%),var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 .cp-bigcard:hover{border-color:#3e4c78;transform:translateY(-1px)}
@@ -933,22 +919,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .btn.th-hot:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
 .btn.th-hot[aria-pressed="true"]{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28)}
 .btn.th-hot .ico{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
-.th-jnew{display:flex;flex-direction:column;gap:8px;margin:0 0 24px;padding:12px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:12px;background:rgba(var(--accent-rgb),.035)}
-.th-jnew textarea,.th-jentry textarea{min-height:96px;font-size:14.5px;line-height:1.55;resize:vertical}
-.th-jnew-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.th-jnew-foot input[type=date]{width:auto}
-.th-jday{margin:24px 0 8px;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
-.th-jlist>.th-jday:first-child{margin-top:0}
-.th-jentry{position:relative;margin:0 0 10px;padding:14px 16px;border:1px solid var(--rule);border-left:3px solid rgba(var(--accent-rgb),.65);border-radius:12px;background:var(--panel);scroll-margin-top:16px;transition:box-shadow .3s}
-.th-jentry.is-flash{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
-.th-jentry.is-editing form{display:flex;flex-direction:column;gap:8px}
-.th-jhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 6px}
-.th-jtitle{margin:0;flex:1;min-width:180px;font:600 17px/1.3 var(--font-display);color:var(--ink)}
-.th-jtime{font:500 11.5px var(--font-mono);color:var(--muted)}
-.th-jacts{display:flex;gap:12px;margin-left:auto}
-.th-jacts .link-btn{font-size:12.5px;padding:0}
-.th-jentry .md{font-size:15px}
-.th-jentry.is-long .md{max-height:13em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
 .th-umbs{margin:0 0 18px;padding:14px 14px 12px;border:1px solid var(--rule);border-radius:12px;background:rgba(255,255,255,.015)}
 .th-umb-count{font:500 11px var(--font-mono);letter-spacing:0;text-transform:none;color:var(--muted);background:rgba(255,255,255,.05);border-radius:999px;padding:1px 8px}
 .th-umb-count.is-full{color:var(--warn);background:rgba(var(--warn-rgb),.1)}
@@ -1574,8 +1544,6 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 }
 @media (max-width: 420px){
   :root{--label-w:128px}
-  #btn-journal .jn-word{display:none}
-  #btn-journal .ico{margin-right:0}
   .label{gap:4px;padding-right:8px}
   .label .btn-sm{padding:3px 6px;font-size:11px}
 }
@@ -1618,7 +1586,7 @@ td.c-break{display:none}
   .brand input.board-title{font-size:21px;max-width:100%}
   .today-stamp{display:none}
   .sync-badges{grid-column:2;grid-row:1}
-  #btn-new-project,#btn-journal{grid-column:3;grid-row:1}
+  #btn-new-project{grid-column:3;grid-row:1}
   .btn-more{display:inline-flex;grid-column:4;grid-row:1}
   #btn-sync,#btn-backup,#btn-library{display:none !important}
   .views{grid-column:1 / -1;grid-row:2;justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -1771,13 +1739,11 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
 .th-grp-h:hover .th-grp-a,.th-grp-a:focus-visible{opacity:.7}
 .task.piece .tact:not(.on){opacity:0;transition:opacity .15s}
 .task.piece:hover .tact,.task.piece .tact:focus-visible{opacity:1}
-.th-jacts{opacity:0;transition:opacity .15s}
-.th-jentry:hover .th-jacts,.th-jacts:focus-within{opacity:1}
 .link-btn.danger{color:var(--muted)}
 .link-btn.danger:hover,.link-btn.danger:focus-visible{color:var(--stop)}
 .view-table td.actions .link-btn{opacity:0;transition:opacity .15s}
 .view-table tr:hover td.actions .link-btn,.view-table td.actions .link-btn:focus-visible{opacity:1}
-@media (hover: none){ .th-grp-h .th-grp-a,.task.piece .tact:not(.on),.th-jacts,.view-table td.actions .link-btn{opacity:1} }
+@media (hover: none){ .th-grp-h .th-grp-a,.task.piece .tact:not(.on),.view-table td.actions .link-btn{opacity:1} }
 @media (max-width: 640px){
   input.rs-in[type="text"]{font-size:16px}
   .rs-today{margin-left:0}
@@ -1790,20 +1756,26 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   .th-nowread-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 }
 
-/* ---------- focus (4 Dec) ---------- */
-.focus-line{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-left:8px;padding:5px 12px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:999px;color:#c9d0e2;font:400 13.5px var(--font-body);white-space:nowrap}
-.focus-line .fl-k{font:500 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#8fa3cf}
-.focus-line .tdp-dot{align-self:center}
-.focus-line .fl-n{min-width:0;max-width:16em;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:500}
-.focus-line .fl-end{padding:0;margin-left:4px;font-size:13px}
-body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus] #btn-library{display:none !important}
-.tdp-name.is-still{cursor:default}
-.tdp-name.is-still:hover{background:none}
-.tdp-focus{margin-left:2px}
-.td-fo-dl{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#97a1b8;font-size:13px}
-.td-fo-dl b{color:var(--warn);font-weight:500}
-.todo-grid.is-focus{grid-template-columns:minmax(0,1fr);max-width:780px}   /* one place: one column, the place's week and next steps under Today */
-@media (max-width: 640px){ .focus-line{margin-left:4px;padding:4px 10px} .focus-line .fl-n{max-width:9em} }
+/* ---------- focus: the star (4 Dec) ---------- */
+.logo-btn{display:inline-grid;place-items:center;flex:none;padding:0;margin:-4px;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.logo-btn .logo{transition:color .6s ease,filter .6s ease}
+.logo-btn .logo .core{transition:fill .6s ease}
+.logo-btn:hover .logo{filter:drop-shadow(0 0 11px rgba(170,195,255,.75))}
+.logo-btn:focus-visible{outline:2px solid rgba(var(--accent-rgb),.6);outline-offset:2px}
+.logo-btn[aria-pressed="true"] .logo{color:#f0c46c;filter:drop-shadow(0 0 9px rgba(240,196,108,.75)) drop-shadow(0 0 22px rgba(240,196,108,.3))}   /* star gold, steady: it shines, never blinks */
+.logo-btn[aria-pressed="true"] .logo .core{fill:#fff4d6}
+.focus-dl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-6px 0 12px;color:#97a1b8;font-size:13px}
+.focus-dl .fdl-i{display:inline-flex;align-items:center;gap:8px}
+.focus-dl b{color:var(--warn);font-weight:500}
+/* G · N · C: GitHub, settle in, Compass, as one quiet control */
+.gnc{display:inline-flex;align-items:stretch;gap:0;height:25px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.gnc .sb{width:26px;height:auto;border:0;border-radius:0;box-shadow:none;background:transparent;text-decoration:none}
+.gnc .sb + .sb{border-left:1px solid var(--rule)}
+.gnc .sb:hover{background:rgba(255,255,255,.045);color:var(--muted)}
+.gnc .sb.is-on{color:var(--ok);background:rgba(var(--ok-rgb),.08);box-shadow:none}
+.gnc .sb.is-on:hover{background:rgba(var(--ok-rgb),.13)}
+.gnc .sb-c{color:#8b96b0}
+.gnc .sb-c[aria-current="page"]{color:var(--accent);background:rgba(var(--accent-rgb),.11)}
 </style>
 </head>
 <body>
@@ -1811,22 +1783,19 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2.5 20.4 15.6 33.5 18 20.4 20.4 18 33.5 15.6 20.4 2.5 18 15.6 15.6Z"/><path class="core" d="M18 10.5 19 17 25.5 18 19 19 18 25.5 17 19 10.5 18 17 17Z"/></svg>
+      <button type="button" class="logo-btn" id="btn-focus" aria-pressed="false" title="Focus: hide the other tabs" aria-label="Focus"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2.5 20.4 15.6 33.5 18 20.4 20.4 18 33.5 15.6 20.4 2.5 18 15.6 15.6Z"/><path class="core" d="M18 10.5 19 17 25.5 18 19 19 18 25.5 17 19 10.5 18 17 17Z"/></svg></button>
       <label for="board-title" class="sr-only">Board name</label>
       <input id="board-title" class="board-title" type="text" maxlength="40" spellcheck="false" autocomplete="off">
     </div>
     <nav class="views" aria-label="Views">
       <a class="view-tab" href="#todo" data-view="todo">To-do</a>
-      <a class="view-tab" href="#compass" data-view="compass">Compass</a>
       <a class="view-tab" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
-      <span class="focus-line" id="focus-line" hidden></span>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary edit-only" id="btn-new-project">+ New<span class="btn-word"> project</span></button>
-      <button type="button" class="btn primary" id="btn-journal" aria-label="Journal" title="Journal"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 1-2-2z"/><path d="M3 11.2a2 2 0 0 1 2-2h7.5M6 5.5h4"/></svg><span class="jn-word">Journal</span></button>
       <span class="save-status" id="save-status" role="status"></span>
-      <span class="sync-badges" id="sync-badges"><button type="button" class="sb sb-n" id="sb-n" title="Settle in before work" aria-label="Settle in before work">N</button><button type="button" class="sb" id="sb-g" title="GitHub: not set up" aria-label="GitHub: not set up">G</button><button type="button" class="sb" id="sb-c" title="Google Calendar: not set up" aria-label="Google Calendar: not set up">C</button></span>
+      <span class="sync-badges gnc" id="sync-badges" role="group" aria-label="GitHub, settle in and Compass"><button type="button" class="sb" id="sb-g" title="GitHub: not set up" aria-label="GitHub: not set up">G</button><button type="button" class="sb sb-n" id="sb-n" title="N: settle in before work" aria-label="Settle in before work">N</button><a class="sb sb-c" id="sb-cp" href="#compass" title="Compass: your guide" aria-label="Compass">C</a></span>
       <button type="button" class="btn" id="btn-library" aria-pressed="false">Library</button>
       <button type="button" class="btn" id="btn-sync" hidden>GitHub sync</button>
       <button type="button" class="btn" id="btn-backup">Backup</button>
@@ -1840,6 +1809,7 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
       </div>
     </div>
   </header>
+  <p class="focus-dl" id="focus-dl" hidden></p>
 
   <div class="sample-banner edit-only" id="sample-banner" hidden>
     <strong>Example projects</strong>
@@ -2181,7 +2151,7 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
       rev: typeof s.rev === 'number' && isFinite(s.rev) ? s.rev : 0,
       title: typeof s.title === 'string' && s.title.trim() && s.title !== 'Work' && s.title !== 'KEPLER' ? s.title.slice(0, 40) : 'Polaris',
       areas: [], mission: null, projects: [], updates: [], tasks: [], kindsV: 3, reviewWeek: isISO(s.reviewWeek) ? s.reviewWeek : null,
-      focus: typeof s.focus === 'string' ? s.focus.slice(0, 60) : ''   // the place you're focused on (a project id, 'research' or 'other'), until you end it
+      focus: s.focus === 'todo' || s.focus === 'thesis' || s.focus === 'apply' ? s.focus : ''   // the tab you're focused on, until you tap the star again
     };
     var stageIds = {}; COMPASS_STAGES.forEach(function (g) { stageIds[g.id] = true; });
     out.compass = (Array.isArray(s.compass) ? s.compass : COMPASS_DEFAULT).filter(function (r) { return r && typeof r.title === 'string' && r.title.trim(); }).slice(0, 300).map(function (r, i) {
@@ -2893,7 +2863,7 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
-  function hasContent(st) { return !!st && (st.projects.some(function (p) { return !p.sample; }) || st.tasks.length > 0 || (st.later || []).length > 0 || st.thesis.pages.length > 0 || st.thesis.journal.length > 0); }
+  function hasContent(st) { return !!st && (st.projects.some(function (p) { return !p.sample; }) || st.tasks.length > 0 || (st.later || []).length > 0 || st.thesis.pages.length > 0); }
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function idArr(x) { return Array.isArray(x) && x.every(function (v) { return isObj(v) && typeof v.id === 'string' && v.id; }); }
   // Three-way merge: b = the shared version, o = this device's, t = GitHub's. Lists of things with ids merge item by item.
@@ -3129,8 +3099,10 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     renderReminders(T);
     renderQuickAdd(T);
     var view = currentView(), fo = focusId();
-    focusSync(fo);
-    if (!focusViewOk(view, fo)) { if (location.hash === '#todo') view = 'todo'; else { location.hash = '#todo'; return; } }   // focus: that page is hidden for now
+    if (!focusViewOk(view, fo)) { if (location.hash === FOCUS_HASH[fo]) view = fo; else { location.hash = FOCUS_HASH[fo]; return; } }   // focus: that page is hidden for now
+    if (FOCUS_HASH[view]) lastWork = view;
+    focusSync(fo, T);
+    var cpl = $('#sb-cp'); if (cpl) { if (view === 'compass') cpl.setAttribute('aria-current', 'page'); else cpl.removeAttribute('aria-current'); }
     document.body.setAttribute('data-view', view);
     if (view !== lastView) { lastView = view; try { if (view !== 'table') localStorage.setItem(VIEW_KEY, view); } catch (e) {} }
     $$('.view-tab').forEach(function (a) { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -3156,12 +3128,12 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     t.size = Math.max(3, (t.value || '').length + 1);
     $('#sample-banner').hidden = !hasSamples();
     $('#btn-sync').hidden = inViewer;
-    $('#sync-badges').hidden = inViewer;
+    $('#sb-g').hidden = inViewer;
     calBadgeVis();
   }
   function calBadgeVis() {
-    var off = gcalState === 'off' && !gcalCfg(), b = $('#sb-c'), m = $('#mm-gcal');
-    if (b) b.hidden = off; if (m) m.hidden = !off || inViewer;
+    var off = gcalState === 'off' && !gcalCfg(), m = $('#mm-gcal');   // C in the header is Compass now; the calendar lives in the menu
+    if (m) { m.hidden = inViewer; m.textContent = 'Google Calendar' + (off ? '' : gcalState === 'ok' ? ' · synced' : gcalState === 'signin' ? ' · sign in' : gcalState === 'syncing' ? '' : ' · not synced'); }
   }
 
   function renderQuickAdd(T) {
@@ -3512,31 +3484,41 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   function placeOf(x) { return x.kind === 'quick' ? (x.t.place === 'research' ? 'research' : 'other') : isResearch(x.p) ? 'research' : x.p.id; }
   function placeOk(id) { if (id === 'research' || id === 'other') return true; var p = getProject(id); return !!p && !p.ended && !p.parked && !offTodo(p) && !isResearch(p); }
   // ===== focus ====================================================================================================
-  // Your own switch for a clear work block: Focus on the open place hides every other place, the other tabs and
-  // the side lists until you tap End. No timer and no count. It's saved with the board, so every device follows.
-  // Only another place's final deadline today still shows, as one line. Note and Later stay, so a stray thought
-  // doesn't need a switch. Blocking distractions raised felt focus most for people who felt less in control of
-  // their work (Mark, Czerwinski & Iqbal 2018), and about half of interruptions are self-made (Jin & Dabbish 2009).
-  function focusId() { var f = state.focus; return f && placeOk(f) ? f : ''; }
+  // The star is the switch: tap it and only the tab you're on stays (To-do, Research or Launchpad); it shines gold
+  // until you tap it again. No timer and no count. Saved with the board, so every device follows. To-do focus is
+  // work only (no Research or application tasks). Compass (C) stays reachable: it's a guide, not work. Another
+  // area's final deadline today still shows as one line. Blocking distractions raised felt focus most for people who
+  // felt less in control of their work (Mark, Czerwinski & Iqbal 2018); it's opt-in because those who felt in
+  // control reported more workload with it on (same study).
+  var FOCUS_HASH = { todo: '#todo', thesis: '#research', apply: '#apply' }, FOCUS_NAME = { todo: 'To-do', thesis: 'Research', apply: 'Launchpad' }, lastWork = '';
+  function focusId() { var f = state.focus; return FOCUS_HASH[f] ? f : ''; }
+  function areaOf(p) { return p.area === 'application' ? 'apply' : isResearch(p) ? 'thesis' : 'todo'; }
+  function workItem(x) { return x.kind === 'quick' ? x.t.place !== 'research' : areaOf(x.p) === 'todo'; }
   function focusViewOk(view, f) {
-    if (!f || view === 'todo') return true;
-    if (view === 'thesis') return f === 'research';
-    if (view === 'project') return f !== 'research' && f !== 'other' && pjId() === f;
+    if (!f || view === f || view === 'compass') return true;
+    if (view === 'project') { var p = getProject(pjId()); return !!p && areaOf(p) === f; }
     return false;
   }
-  function focusSync(f) {
-    $$('.view-tab').forEach(function (a) { a.hidden = !!f && !(a.dataset.view === 'todo' || (f === 'research' && a.dataset.view === 'thesis')); });
+  function focusTarget() {
+    var v = currentView();
+    if (FOCUS_HASH[v]) return v;
+    if (v === 'project') { var p = getProject(pjId()); if (p) return areaOf(p); }
+    return lastWork || 'todo';
+  }
+  function focusSync(f, T) {
+    $$('.view-tab').forEach(function (a) { a.hidden = !!f && a.dataset.view !== f; });
     ['#mm-library', '#mm-review', '#mm-parking'].forEach(function (id) { var e = $(id); if (e) e.hidden = !!f; });
     if (f) document.body.setAttribute('data-focus', f); else document.body.removeAttribute('data-focus');
-    var el = $('#focus-line'); if (!el) return;
-    el.hidden = !f;
-    el.innerHTML = !f ? '' : '<span class="fl-k">Focus</span>' + placeDot(f) + '<span class="fl-n">' + esc(placeName(f)) + '</span>' +
-      (mode === 'readonly' ? '' : '<button type="button" class="link-btn fl-end" data-act="focus-end" title="Show everything again">End</button>');
+    var b = $('#btn-focus');
+    if (b) { b.setAttribute('aria-pressed', String(!!f)); var t = f ? 'End focus' : 'Focus on ' + FOCUS_NAME[focusTarget()] + ': hide the other tabs'; b.title = t; b.setAttribute('aria-label', t); }
+    var dl = $('#focus-dl'); if (!dl) return;
+    var D = !f ? [] : state.projects.filter(function (p) { return !p.ended && !p.sample && p.deadline === T && areaOf(p) !== f; });
+    dl.hidden = !D.length;
+    dl.innerHTML = D.map(function (p) { return '<span class="fdl-i"><i class="tdp-dot" style="background:var(--c' + p.color + ')"></i>' + esc(p.name) + ': final deadline <b>today</b></span>'; }).join('');
   }
-  function focusStart(id) { if (!placeOk(id)) return; placeSet(id); commit(function (s) { s.focus = id; }); }
-  function focusEnd() { commit(function (s) { s.focus = ''; }); }
+  function focusStart(v) { if (!FOCUS_HASH[v] || mode === 'readonly') return; commit(function (s) { s.focus = v; }); }
+  function focusEnd() { if (mode === 'readonly') return; commit(function (s) { s.focus = ''; }); }
   function placeGet() {
-    var f = focusId(); if (f) return f;
     var o = null; try { o = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); } catch (e) {}
     return o && o.day === todayISO() && typeof o.id === 'string' && placeOk(o.id) ? o.id : '';
   }
@@ -3598,8 +3580,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   // today's rule: the same all day, different tomorrow; "Another" steps through the rest
   function compassFrom(r) { return r.from ? '<span class="cp-from">' + esc(r.from) + '</span>' : ''; }
   function compassText(t) { return esc(t).replace(/\n/g, '<br>'); }
-  var BOOK_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.8h7.5a2 2 0 0 1 2 2v8.4H5a2 2 0 0 1-2-2z"/><path d="M3 11.2a2 2 0 0 1 2-2h7.5M6 5.5h4"/></svg>';
-  var CP_J_SHOW = 20, CP_J_DRAFT = 'polaris:jdraft', cpJKey = '', cpJWait = false;
   // ===== N: settle in before work ==================================================================================
   // A still page with one quote, a 10-minute timer (5 if you're short on time) and an optional playlist.
   // The quote is fixed for each clock hour and walks through all of them before any repeats.
@@ -3763,11 +3743,7 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   }
   function renderCompass(T) {
     var box = $('#view-compass'); if (!box) return;
-    if (!$('#cp-journal')) { box.innerHTML = '<div id="cp-bar" class="cp-bar"></div><div id="cp-top"></div><section id="cp-journal" class="cp-journal" aria-labelledby="cps-journal" hidden></section><div id="cp-rules"></div>'; cpJKey = ''; }
-    var jo = !!ui.cpJOpen;
-    document.body.classList.toggle('cp-j-open', jo);
-    $('#cp-bar').innerHTML = jo ? '<button type="button" class="link-btn cp-j-back" data-act="cp-j-close">← Compass</button>' : '';
-    $('#cp-top').hidden = jo; $('#cp-rules').hidden = jo;
+    if (!$('#cp-top')) box.innerHTML = '<div id="cp-top"></div><div id="cp-rules"></div>';
     var R = state.compass || [], ro = mode === 'readonly', add = function (g) { return ro ? '' : '<button type="button" class="link-btn edit-only cp-add" data-act="cp-add" data-stage="' + g + '">+ Add</button>'; };
     var always = R.filter(function (r) { return r.stage === 'always'; });
     var ns = northStar(), h = (ns || !ro ? '<section class="cp-north" aria-label="North Star">' + (ns
@@ -3793,54 +3769,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
         }).join('') + '</div>' : '') + '</section>';
     });
     $('#cp-rules').innerHTML = h + '</div>';
-    renderCpJournal();
-  }
-  // The journal: what you did, in dated entries ("# Title" on the first line names one). Newest first; the latest few show.
-  function cpJDraft(v) {
-    try { if (v === undefined) return localStorage.getItem(CP_J_DRAFT) || ''; if (v) localStorage.setItem(CP_J_DRAFT, v.slice(0, 20000)); else localStorage.removeItem(CP_J_DRAFT); } catch (er) {}
-    return '';
-  }
-  function cpJournalHTML() {
-    var J = state.thesis.journal, ro = mode === 'readonly', T = todayISO();
-    var h = '<div class="cp-j-h"><h3 id="cps-journal">' + BOOK_ICO + 'Journal</h3></div>';
-    if (!ro) h += '<form class="th-jnew" data-form="cp-j-add"><label for="cp-j-text" class="sr-only">New journal entry</label>' +
-      '<textarea id="cp-j-text" data-grow data-md-paste rows="3" placeholder="What you did today">' + esc(cpJDraft()) + '</textarea>' +
-      '<div class="th-jnew-foot"><label for="cp-j-date" class="th-lbl">Date</label><input type="date" id="cp-j-date" value="' + T + '" max="' + T + '"><button type="submit" class="btn btn-sm th-hot">Add entry</button></div></form>';
-    if (!J.length) return h;
-    var all = J.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.created - a.created; });
-    var list = ui.cpJAll ? all : all.slice(0, CP_J_SHOW), last = null;
-    return h + '<div class="th-jlist">' + list.map(function (e) {
-      var day = e.date !== last ? '<p class="th-jday">' + (e.date === T ? 'Today · ' : '') + (e.date.slice(0, 4) === T.slice(0, 4) ? fmtLong(e.date) : fmtYear(e.date)) + '</p>' : ''; last = e.date;
-      var id = esc(e.id);
-      if (ui.cpJEdit === e.id && !ro) {
-        return day + '<article class="th-jentry is-editing" id="cp-j-' + id + '"><form data-form="cp-j-save" data-id="' + id + '"><label for="cp-je-' + id + '" class="sr-only">Entry</label>' +
-          '<textarea id="cp-je-' + id + '" data-grow data-md-paste rows="5">' + esc(e.text) + '</textarea><div class="th-jnew-foot"><label for="cp-jd-' + id + '" class="th-lbl">Date</label><input type="date" id="cp-jd-' + id + '" value="' + e.date + '">' +
-          '<button type="button" class="btn btn-sm" data-act="cp-j-cancel" style="margin-left:auto">Cancel</button><button type="submit" class="btn btn-sm th-hot">Save</button></div></form></article>';
-      }
-      var p = thJSplit(e.text), long = p.body.length > 900;
-      return day + '<article class="th-jentry' + (long ? ' is-long' : '') + '" id="cp-j-' + id + '"><header class="th-jhead">' +
-        (p.title ? '<h4 class="th-jtitle">' + mdInline(p.title) + '</h4>' : '') + (isoOf(e.created) === e.date ? '<span class="th-jtime">' + thHHMM(e.created) + '</span>' : '') +
-        (ro ? '' : '<span class="th-jacts"><button type="button" class="link-btn" data-act="cp-j-edit" data-id="' + id + '">Edit</button><button type="button" class="link-btn th-unmark" data-act="cp-j-del" data-id="' + id + '">Delete</button></span>') + '</header>' +
-        (p.body.trim() ? '<div class="md">' + mdToHtml(p.body) + '</div>' : '') + (long ? '<button type="button" class="link-btn th-showall" data-act="cp-j-long">Show all</button>' : '') + '</article>';
-    }).join('') + '</div>' +
-      (all.length > CP_J_SHOW ? '<button type="button" class="link-btn cp-j-more" data-act="cp-j-all">' + (ui.cpJAll ? 'Show fewer' : 'Show older (' + (all.length - CP_J_SHOW) + ')') + '</button>' : '');
-  }
-  // never redraw under your hands: while you're in a journal box it waits, then catches up when you leave
-  function renderCpJournal(force) {
-    var el = $('#cp-journal'); if (!el) return;
-    if (!ui.cpJOpen) { el.hidden = true; if (el.firstChild) el.innerHTML = ''; cpJKey = ''; cpJWait = false; return; }
-    el.hidden = false;
-    var key = state.rev + '|' + mode + '|' + (ui.cpJEdit || '') + '|' + (ui.cpJAll ? 1 : 0) + '|' + todayISO();
-    if (!force && key === cpJKey) return;
-    var a = document.activeElement;
-    if (!force && a && el.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName)) { cpJWait = true; return; }
-    var keep = {};
-    $$('#cp-journal textarea[id], #cp-journal input[id]').forEach(function (x) { keep[x.id] = x.value; });
-    cpJKey = key; cpJWait = false;
-    el.innerHTML = cpJournalHTML();
-    Object.keys(keep).forEach(function (k) { var x = document.getElementById(k); if (x) x.value = keep[k]; });
-    $$('#cp-journal textarea[data-grow]').forEach(thGrow);
-    thTypeset(el);
   }
   // North Star: one quiet line at the top of Compass, for where all of this is going. No progress bar, no date: keeping
   // the big "why" in sight helps the long-term goal win over short-term pulls (Fujita et al. 2006). It lives in the
@@ -3926,48 +3854,14 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   function initCompass() {
     var box = $('#view-compass'); if (!box) return;
     try { localStorage.removeItem('polaris:idea'); } catch (er) {}
-    $('#btn-journal').addEventListener('click', function () { ui.cpJOpen = true; ui.cpJEdit = null; renderCompass(todayISO()); window.scrollTo(0, 0); });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, id = b.dataset.id;
       if (a === 'cp-open') openCompassRule(id);
       else if (a === 'cp-north') openNorthStar();
       else if (a === 'cp-add') openCompassRule(null, b.dataset.stage);
-      else if (a === 'cp-j-close') { ui.cpJOpen = false; ui.cpJEdit = null; renderCompass(todayISO()); window.scrollTo(0, 0); }
-      else if (a === 'cp-j-all') { ui.cpJAll = !ui.cpJAll; renderCpJournal(); }
-      else if (a === 'cp-j-long') { var le = b.closest('.th-jentry'); if (le) le.classList.remove('is-long'); b.remove(); }
-      else if (a === 'cp-j-edit') { ui.cpJEdit = id; renderCpJournal(true); var et = $('#cp-je-' + id); if (et) { thGrow(et); et.focus(); } }
-      else if (a === 'cp-j-cancel') { ui.cpJEdit = null; renderCpJournal(true); }
-      else if (a === 'cp-j-del') {
-        var e0 = state.thesis.journal.filter(function (x) { return x.id === id; })[0]; if (!e0) return;
-        var t0 = thJSplit(e0.text).title;
-        confirmDialog({ title: 'Delete this entry?', body: esc(t0 ? truncate(t0, 80) : fmtLong(e0.date)), yes: 'Delete', danger: true,
-          onYes: function () { if (ui.cpJEdit === id) ui.cpJEdit = null; commit(function (s) { s.thesis.journal = s.thesis.journal.filter(function (x) { return x.id !== id; }); }); } });
-      }
     });
-    box.addEventListener('submit', function (e) {
-      var f = e.target; if (f.dataset.form !== 'cp-j-add' && f.dataset.form !== 'cp-j-save') return;
-      e.preventDefault();
-      if (mode === 'readonly') return;
-      var jid = f.dataset.id, jt = f.querySelector('textarea'), jd = f.querySelector('input[type=date]'), jv = jt.value.replace(/\s+$/, '');
-      if (!jv.trim()) { jt.focus(); return; }
-      var jdate = isISO(jd.value) ? jd.value : todayISO(), now = Date.now();
-      jt.blur();
-      if (jid) { ui.cpJEdit = null; commit(function (s) { s.thesis.journal.forEach(function (x) { if (x.id === jid) { x.text = jv.slice(0, 20000); x.date = jdate; x.updated = now; } }); }); }
-      else { jt.value = ''; jd.value = todayISO(); cpJDraft(''); commit(function (s) { s.thesis.journal.push({ id: uid(), date: jdate, text: jv.slice(0, 20000), created: now, updated: now }); }); }
-    });
-    box.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && (e.target.id === 'cp-j-text' || /^cp-je-/.test(e.target.id))) { e.preventDefault(); var f = e.target.closest('form'); if (f.requestSubmit) f.requestSubmit(); }
-    });
-    box.addEventListener('input', function (e) {
-      var t = e.target;
-      if (t.hasAttribute('data-grow')) thGrow(t);
-      if (t.id === 'cp-j-text') cpJDraft(t.value);
-    });
-    box.addEventListener('paste', function (e) { if (e.target.matches && e.target.matches('textarea[data-md-paste]')) thOnPaste(e); });
-    box.addEventListener('focusout', function () {
-      setTimeout(function () { var a = document.activeElement, el = $('#cp-journal'); if (cpJWait && el && !(a && el.contains(a))) renderCpJournal(); }, 0);
-    });
+    try { localStorage.removeItem('polaris:jdraft'); } catch (er) {}   // the Journal is gone (4 Dec): its unsent draft too
   }
 
   /* ================= Thesis: one notebook for the big project ================= */
@@ -4149,10 +4043,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
       out.marks.push(mk);
     });
     var umbIds = {};
-    out.journal = (Array.isArray(th.journal) ? th.journal : []).filter(function (e) { return e && typeof e.text === 'string' && e.text.trim(); }).slice(0, 3000).map(function (e) {
-      var cr = Number(e.created) || Date.now();
-      return { id: typeof e.id === 'string' && e.id ? e.id.slice(0, 40) : uid(), date: isISO(e.date) ? e.date : isoOf(cr), text: e.text.slice(0, 20000), created: cr, updated: Number(e.updated) || cr };
-    });
     out.umbrellas = (Array.isArray(th.umbrellas) ? th.umbrellas : []).filter(function (u) { return u && typeof u.name === 'string' && u.name.trim(); }).slice(0, 12).map(function (u) {
       var id = typeof u.id === 'string' && u.id ? u.id.slice(0, 40) : uid(); umbIds[id] = true;
       return { id: id, name: u.name.trim().slice(0, 80), created: Number(u.created) || Date.now() };
@@ -5263,12 +5153,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     $$('#th-page textarea[data-grow]').forEach(thGrow);
   }
   function thGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(600, ta.scrollHeight + 2) + 'px'; }
-  // The journal: what you did, in dated entries. "# Title" on the first line names an entry.
-  function thJSplit(text) {
-    var t = String(text || '').replace(/^\s*\n/, ''), first = t.split('\n')[0], m = first.match(/^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/);
-    return m ? { title: m[1], body: t.slice(first.length).replace(/^\n+/, '') } : { title: '', body: t };
-  }
-  function thHHMM(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function thHeader(kicker, title, sub, acts) {
     return '<header class="th-ph"><div class="th-ph-main">' + (kicker ? '<p class="th-kicker">' + kicker + '</p>' : '') + '<h2 class="th-ptitle">' + title + '</h2>' + (sub ? '<p class="th-sub">' + sub + '</p>' : '') + '</div>' + (acts || '') + '</header>';
   }
@@ -5661,7 +5545,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
         .replace(CITE_TEX, function (m, ks) { var at = m.lastIndexOf('{'); return m.slice(0, at + 1) + ks.split(',').map(function (k) { var t2 = k.trim(); return t2 ? k.replace(t2, sw(t2)) : k; }).join(',') + '}'; });
     };
     s.thesis.pages.forEach(function (pg) { pg.blocks.forEach(function (bl) { bl.text = fix(bl.text); }); });
-    (s.thesis.journal || []).forEach(function (e) { e.text = fix(e.text); });
   }
   function thMentions(cid, key) {
     var low = key.toLowerCase(), own = 'lit.papers|' + cid;
@@ -7080,12 +6963,12 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   }
   // Projects at a glance: every project To-do covers, soonest deadline first, with how far along it is.
   // This is the tracking the Timeline tab used to do; the week view is still one tap away.
-  function trackHTML(T) {
-    var P = state.projects.filter(function (p) { return !p.ended && !offTodo(p) && !p.sample; })
+  function trackHTML(T, workOnly) {
+    var P = state.projects.filter(function (p) { return !p.ended && !offTodo(p) && !p.sample && !(workOnly && areaOf(p) !== 'todo'); })
       .sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : (a.deadline || '9999') > (b.deadline || '9999') ? 1 : a.name.localeCompare(b.name); });
     if (!P.length) return '';
     return '<section class="hsec" aria-labelledby="td-h-trk"><div class="hsec-h"><h3 id="td-h-trk">Projects</h3><span class="count">' + P.length + '</span>' +
-      '<a class="link-btn trk-week" href="#timeline" title="The week view (the old Timeline)">Week view</a></div><ul class="trk">' + P.map(function (p) {
+      (workOnly ? '' : '<a class="link-btn trk-week" href="#timeline" title="The week view (the old Timeline)">Week view</a>') + '</div><ul class="trk">' + P.map(function (p) {
         var M = piecesOf(p), nd = M.filter(function (m) { return m.done; }).length, pct = M.length ? Math.round(100 * nd / M.length) : 0, pc = paceOf(p), soon = false, d = '';
         var late = !!pc && pc.key === 'behind';
         if (p.deadline) { var n = diffDays(T, p.deadline); soon = n <= 7 || late; d = fmtShort(p.deadline) + ' · ' + (n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : plural(n, 'day')); }
@@ -7098,11 +6981,8 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
   }
   function renderTodo(T) {
     renderTodoProjects();
-    var L = todoLists(T), ro = mode === 'readonly', fo = focusId(), foDl = [];
-    if (fo) {   // focus: this place only; another place's final deadline today still shows, as one line
-      foDl = L.today.filter(function (x) { return x.kind === 'deadline' && placeOf(x) !== fo; });
-      ['today', 'week', 'next', 'done'].forEach(function (k) { L[k] = L[k].filter(function (x) { return placeOf(x) === fo; }); });
-    }
+    var L = todoLists(T), ro = mode === 'readonly', fo = focusId();
+    if (fo === 'todo') ['today', 'week', 'next', 'done'].forEach(function (k) { L[k] = L[k].filter(workItem); });   // To-do focus: work only
     function linkBtn(url, title) {
       if (!url) return '';
       var info = linkInfo(url);
@@ -7190,9 +7070,8 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
         var notes = g.id === 'research' ? '<a class="link-btn tdp-notes" href="#research">Notebook</a>' : g.id !== 'other' ? '<button type="button" class="link-btn tdp-notes" data-act="td-hub" data-pid="' + esc(g.id) + '">Notes</button>' : '';
         var nameIn = placeDot(g.id) + '<span class="tdp-n">' + esc(placeName(g.id)) + '</span>' + (!open && ft ? '<span class="tdp-next">' + esc(truncate(ft, 70)) + '</span>' : '');
         return '<div class="tdp' + (open ? '' : ' is-folded') + (isHere ? ' is-here' : '') + '"><div class="tdp-h">' +
-          (fo ? '<span class="tdp-name is-still">' + nameIn + '</span>' + notes
-            : '<button type="button" class="tdp-name" data-act="td-place" data-place="' + esc(isHere ? '' : g.id) + '" aria-pressed="' + isHere + '" title="' + (isHere ? 'Show every place again' : 'Work on this now') + '">' + nameIn + '</button>' +
-              (isHere ? (ro ? '' : '<button type="button" class="link-btn tdp-focus" data-act="td-focus" data-place="' + esc(g.id) + '" title="Hide everything else until you tap End">Focus</button>') + notes + '<button type="button" class="link-btn tdp-all" data-act="td-place" data-place="">Show all</button>' : '')) + '</div>' +
+          '<button type="button" class="tdp-name" data-act="td-place" data-place="' + esc(isHere ? '' : g.id) + '" aria-pressed="' + isHere + '" title="' + (isHere ? 'Show every place again' : 'Work on this now') + '">' + nameIn + '</button>' +
+          (isHere ? notes + '<button type="button" class="link-btn tdp-all" data-act="td-place" data-place="">Show all</button>' : '') + '</div>' +
           (isHere ? resumeHTML(g.id, 'rs-today') : '') +
           (open ? (g.items.length ? rowsHTML(g.items) : '<p class="todo-empty">Nothing here today.</p>') : '') + '</div>';
       }).join('');
@@ -7200,7 +7079,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     var openN = L.today.filter(function (x) { return x.kind !== 'deadline'; }).length, waitN = L.today.filter(function (x) { return waitedDays(x, T) >= 2; }).length;
     var waitLine = waitN && !ro ? '<button type="button" class="td-waited" data-act="td-sort">' + waitedWords(waitN) + '<span> · Sort ' + (waitN === 1 ? 'it' : 'them') + '</span></button>' : '';
     var todaySec = '<section class="hsec" aria-labelledby="td-h-today"><div class="hsec-h"><h3 id="td-h-today">Today</h3><span class="hsec-date">' + fmtLong(T) + '</span><span class="count">' + (openN || '') + '</span></div>' +
-      foDl.map(function (x) { return '<p class="td-fo-dl">' + placeDot(x.p.id) + '<span>' + esc(x.p.name) + ': final deadline <b>today</b></span></p>'; }).join('') +
       waitLine + (todayPlacesHTML() || (L.today.length ? rowsHTML(L.today)
         : '<p class="todo-empty">' + (L.done.length ? 'All done for today.' : 'Nothing for today.') + '</p>')) +
       // finished tasks fold away under one line; folded every time Polaris opens, active tasks stay as they are
@@ -7213,11 +7091,11 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     var nextSec = L.next.length ? '<section class="hsec" aria-labelledby="td-h-next"><div class="hsec-h"><h3 id="td-h-next">Next steps</h3></div>' +
       '<ul class="task-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul></section>' : '';
     var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // Monday to Wednesday, until this week's review is done
-    if (rvB) rvB.hidden = ro || rvOff > 2 || state.reviewWeek === addDays(T, -rvOff);
-    beeUp = !fo && hardDay(L, T);
+    if (rvB) rvB.hidden = ro || !!fo || rvOff > 2 || state.reviewWeek === addDays(T, -rvOff);   // the review spans every area, so not during focus
+    beeUp = hardDay(L, T);
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
-    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid' + (fo ? ' is-focus' : '') + '"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + (fo ? '' : trackHTML(T)) + '</div></div>';
+    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
   }
 
   // Waited tasks: two or more days on Today (a quick task counted from the day it was planned for, a project task from
@@ -7230,7 +7108,7 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     if (x.kind !== 'ms') return 0;
     var m = x.m; return m.date && m.date < T ? diffDays(m.date, T) : m.today && m.today < T ? diffDays(m.today, T) : 0;
   }
-  function waitedItems(T) { var f = focusId(); return todoLists(T).today.filter(function (x) { return waitedDays(x, T) >= 2 && (!f || placeOf(x) === f); }); }
+  function waitedItems(T) { var w = focusId() === 'todo'; return todoLists(T).today.filter(function (x) { return waitedDays(x, T) >= 2 && (!w || workItem(x)); }); }
   function waitedWords(n) { return (n === 1 ? 'One task' : n === 2 ? 'Two tasks' : 'A few tasks') + ' waited a while'; }
   function waitAct(x, how, T) {
     var d = how === 'today' ? T : how === 'tomorrow' ? addDays(T, 1) : how === 'week' ? addDays(T, 7) : null;
@@ -7504,7 +7382,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     gcalState = st; gcalMsg = msg || '';
     var calOk = st === 'ok' || (st === 'syncing' && gcalWasOk);
     gcalWasOk = calOk;
-    badge('#sb-c', calOk, st === 'off' ? 'Google Calendar: not set up' : calOk ? 'Google Calendar: synced' : st === 'signin' ? 'Google Calendar: not synced (tap to sign in)' : 'Google Calendar: not synced');
     try { calBadgeVis(); } catch (e) {}
     if (modalCtx && modalCtx.isGcal && gcalCfg()) modalCtx.draw();
     try { if (state) renderReminders(todayISO()); } catch (e) {}
@@ -8821,7 +8698,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     $('#btn-sync').addEventListener('click', function () { openSync(); });
     $('#sb-g').addEventListener('click', function () { openSync(ghLastError || undefined); });
     $('#sb-n').addEventListener('click', calmOpen);
-    $('#sb-c').addEventListener('click', function () { openGcal(); });
     $('#btn-library').addEventListener('click', function () { location.hash = currentView() === 'table' ? '#timeline' : '#library'; });
     var moreBtn = $('#btn-more'), moreMenu = $('#more-menu');
     function closeMenu() { moreMenu.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
@@ -8948,7 +8824,6 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
       else if (a === 'td-hub' && p) openHub(p.id, b.dataset.focus || null);
       else if (a === 'td-done-toggle') { todoShowDone = !todoShowDone; render(); }
       else if (a === 'td-sort' && !ro) openSortWaited();
-      else if (a === 'td-focus' && !ro) focusStart(b.dataset.place || '');
       else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }
       else if (a === 'td-review' && !ro) openReview();
     });
@@ -9311,7 +9186,7 @@ body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus]
     initCompass();
     initThesis();
     initFnote(); initLater(); initResume();
-    document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-act="focus-end"]') : null; if (b) focusEnd(); });
+    $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
     if ('serviceWorker' in navigator && !inViewer && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.hostname))
