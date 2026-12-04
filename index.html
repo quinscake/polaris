@@ -1789,6 +1789,21 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   .th-sky{height:40px;margin:0 0 -6px}
   .th-nowread-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 }
+
+/* ---------- focus (4 Dec) ---------- */
+.focus-line{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-left:8px;padding:5px 12px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:999px;color:#c9d0e2;font:400 13.5px var(--font-body);white-space:nowrap}
+.focus-line .fl-k{font:500 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#8fa3cf}
+.focus-line .tdp-dot{align-self:center}
+.focus-line .fl-n{min-width:0;max-width:16em;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:500}
+.focus-line .fl-end{padding:0;margin-left:4px;font-size:13px}
+body[data-focus] #btn-new-project,body[data-focus] #btn-journal,body[data-focus] #btn-library{display:none !important}
+.tdp-name.is-still{cursor:default}
+.tdp-name.is-still:hover{background:none}
+.tdp-focus{margin-left:2px}
+.td-fo-dl{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#97a1b8;font-size:13px}
+.td-fo-dl b{color:var(--warn);font-weight:500}
+.todo-grid.is-focus{grid-template-columns:minmax(0,1fr);max-width:780px}   /* one place: one column, the place's week and next steps under Today */
+@media (max-width: 640px){ .focus-line{margin-left:4px;padding:4px 10px} .focus-line .fl-n{max-width:9em} }
 </style>
 </head>
 <body>
@@ -1805,6 +1820,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       <a class="view-tab" href="#compass" data-view="compass">Compass</a>
       <a class="view-tab" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
+      <span class="focus-line" id="focus-line" hidden></span>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary edit-only" id="btn-new-project">+ New<span class="btn-word"> project</span></button>
@@ -2164,7 +2180,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       v: 2,
       rev: typeof s.rev === 'number' && isFinite(s.rev) ? s.rev : 0,
       title: typeof s.title === 'string' && s.title.trim() && s.title !== 'Work' && s.title !== 'KEPLER' ? s.title.slice(0, 40) : 'Polaris',
-      areas: [], mission: null, projects: [], updates: [], tasks: [], kindsV: 3, reviewWeek: isISO(s.reviewWeek) ? s.reviewWeek : null
+      areas: [], mission: null, projects: [], updates: [], tasks: [], kindsV: 3, reviewWeek: isISO(s.reviewWeek) ? s.reviewWeek : null,
+      focus: typeof s.focus === 'string' ? s.focus.slice(0, 60) : ''   // the place you're focused on (a project id, 'research' or 'other'), until you end it
     };
     var stageIds = {}; COMPASS_STAGES.forEach(function (g) { stageIds[g.id] = true; });
     out.compass = (Array.isArray(s.compass) ? s.compass : COMPASS_DEFAULT).filter(function (r) { return r && typeof r.title === 'string' && r.title.trim(); }).slice(0, 300).map(function (r, i) {
@@ -3111,7 +3128,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     renderHeader(T);
     renderReminders(T);
     renderQuickAdd(T);
-    var view = currentView();
+    var view = currentView(), fo = focusId();
+    focusSync(fo);
+    if (!focusViewOk(view, fo)) { if (location.hash === '#todo') view = 'todo'; else { location.hash = '#todo'; return; } }   // focus: that page is hidden for now
     document.body.setAttribute('data-view', view);
     if (view !== lastView) { lastView = view; try { if (view !== 'table') localStorage.setItem(VIEW_KEY, view); } catch (e) {} }
     $$('.view-tab').forEach(function (a) { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -3492,7 +3511,32 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   var PLACE_KEY = 'polaris:place';
   function placeOf(x) { return x.kind === 'quick' ? (x.t.place === 'research' ? 'research' : 'other') : isResearch(x.p) ? 'research' : x.p.id; }
   function placeOk(id) { if (id === 'research' || id === 'other') return true; var p = getProject(id); return !!p && !p.ended && !p.parked && !offTodo(p) && !isResearch(p); }
+  // ===== focus ====================================================================================================
+  // Your own switch for a clear work block: Focus on the open place hides every other place, the other tabs and
+  // the side lists until you tap End. No timer and no count. It's saved with the board, so every device follows.
+  // Only another place's final deadline today still shows, as one line. Note and Later stay, so a stray thought
+  // doesn't need a switch. Blocking distractions raised felt focus most for people who felt less in control of
+  // their work (Mark, Czerwinski & Iqbal 2018), and about half of interruptions are self-made (Jin & Dabbish 2009).
+  function focusId() { var f = state.focus; return f && placeOk(f) ? f : ''; }
+  function focusViewOk(view, f) {
+    if (!f || view === 'todo') return true;
+    if (view === 'thesis') return f === 'research';
+    if (view === 'project') return f !== 'research' && f !== 'other' && pjId() === f;
+    return false;
+  }
+  function focusSync(f) {
+    $$('.view-tab').forEach(function (a) { a.hidden = !!f && !(a.dataset.view === 'todo' || (f === 'research' && a.dataset.view === 'thesis')); });
+    ['#mm-library', '#mm-review', '#mm-parking'].forEach(function (id) { var e = $(id); if (e) e.hidden = !!f; });
+    if (f) document.body.setAttribute('data-focus', f); else document.body.removeAttribute('data-focus');
+    var el = $('#focus-line'); if (!el) return;
+    el.hidden = !f;
+    el.innerHTML = !f ? '' : '<span class="fl-k">Focus</span>' + placeDot(f) + '<span class="fl-n">' + esc(placeName(f)) + '</span>' +
+      (mode === 'readonly' ? '' : '<button type="button" class="link-btn fl-end" data-act="focus-end" title="Show everything again">End</button>');
+  }
+  function focusStart(id) { if (!placeOk(id)) return; placeSet(id); commit(function (s) { s.focus = id; }); }
+  function focusEnd() { commit(function (s) { s.focus = ''; }); }
   function placeGet() {
+    var f = focusId(); if (f) return f;
     var o = null; try { o = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); } catch (e) {}
     return o && o.day === todayISO() && typeof o.id === 'string' && placeOk(o.id) ? o.id : '';
   }
@@ -7054,7 +7098,11 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   function renderTodo(T) {
     renderTodoProjects();
-    var L = todoLists(T), ro = mode === 'readonly';
+    var L = todoLists(T), ro = mode === 'readonly', fo = focusId(), foDl = [];
+    if (fo) {   // focus: this place only; another place's final deadline today still shows, as one line
+      foDl = L.today.filter(function (x) { return x.kind === 'deadline' && placeOf(x) !== fo; });
+      ['today', 'week', 'next', 'done'].forEach(function (k) { L[k] = L[k].filter(function (x) { return placeOf(x) === fo; }); });
+    }
     function linkBtn(url, title) {
       if (!url) return '';
       var info = linkInfo(url);
@@ -7134,15 +7182,17 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     function todayPlacesHTML() {
       var here = placeGet(), groups = [], by = {};
       L.today.forEach(function (x) { var k = placeOf(x); if (!by[k]) { by[k] = { id: k, items: [] }; groups.push(by[k]); } by[k].items.push(x); });
-      if (!here && groups.length < 2) return '';
+      if (!here && !groups.length) return '';
       if (here) { if (!by[here]) by[here] = { id: here, items: [] }; groups = [by[here]].concat(groups.filter(function (g) { return g.id !== here; })); }
       return groups.map(function (g) {
         var isHere = g.id === here, open = !here || isHere, first = g.items[0];
         var ft = first ? (first.kind === 'quick' ? first.t.title : first.kind === 'ms' ? first.m.title : 'Final deadline') : '';
         var notes = g.id === 'research' ? '<a class="link-btn tdp-notes" href="#research">Notebook</a>' : g.id !== 'other' ? '<button type="button" class="link-btn tdp-notes" data-act="td-hub" data-pid="' + esc(g.id) + '">Notes</button>' : '';
-        return '<div class="tdp' + (open ? '' : ' is-folded') + (isHere ? ' is-here' : '') + '"><div class="tdp-h"><button type="button" class="tdp-name" data-act="td-place" data-place="' + esc(isHere ? '' : g.id) + '" aria-pressed="' + isHere + '" title="' + (isHere ? 'Show every place again' : 'Work on this now') + '">' +
-          placeDot(g.id) + '<span class="tdp-n">' + esc(placeName(g.id)) + '</span>' + (!open && ft ? '<span class="tdp-next">' + esc(truncate(ft, 70)) + '</span>' : '') + '</button>' +
-          (isHere ? notes + '<button type="button" class="link-btn tdp-all" data-act="td-place" data-place="">Show all</button>' : '') + '</div>' +
+        var nameIn = placeDot(g.id) + '<span class="tdp-n">' + esc(placeName(g.id)) + '</span>' + (!open && ft ? '<span class="tdp-next">' + esc(truncate(ft, 70)) + '</span>' : '');
+        return '<div class="tdp' + (open ? '' : ' is-folded') + (isHere ? ' is-here' : '') + '"><div class="tdp-h">' +
+          (fo ? '<span class="tdp-name is-still">' + nameIn + '</span>' + notes
+            : '<button type="button" class="tdp-name" data-act="td-place" data-place="' + esc(isHere ? '' : g.id) + '" aria-pressed="' + isHere + '" title="' + (isHere ? 'Show every place again' : 'Work on this now') + '">' + nameIn + '</button>' +
+              (isHere ? (ro ? '' : '<button type="button" class="link-btn tdp-focus" data-act="td-focus" data-place="' + esc(g.id) + '" title="Hide everything else until you tap End">Focus</button>') + notes + '<button type="button" class="link-btn tdp-all" data-act="td-place" data-place="">Show all</button>' : '')) + '</div>' +
           (isHere ? resumeHTML(g.id, 'rs-today') : '') +
           (open ? (g.items.length ? rowsHTML(g.items) : '<p class="todo-empty">Nothing here today.</p>') : '') + '</div>';
       }).join('');
@@ -7150,6 +7200,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var openN = L.today.filter(function (x) { return x.kind !== 'deadline'; }).length, waitN = L.today.filter(function (x) { return waitedDays(x, T) >= 2; }).length;
     var waitLine = waitN && !ro ? '<button type="button" class="td-waited" data-act="td-sort">' + waitedWords(waitN) + '<span> · Sort ' + (waitN === 1 ? 'it' : 'them') + '</span></button>' : '';
     var todaySec = '<section class="hsec" aria-labelledby="td-h-today"><div class="hsec-h"><h3 id="td-h-today">Today</h3><span class="hsec-date">' + fmtLong(T) + '</span><span class="count">' + (openN || '') + '</span></div>' +
+      foDl.map(function (x) { return '<p class="td-fo-dl">' + placeDot(x.p.id) + '<span>' + esc(x.p.name) + ': final deadline <b>today</b></span></p>'; }).join('') +
       waitLine + (todayPlacesHTML() || (L.today.length ? rowsHTML(L.today)
         : '<p class="todo-empty">' + (L.done.length ? 'All done for today.' : 'Nothing for today.') + '</p>')) +
       // finished tasks fold away under one line; folded every time Polaris opens, active tasks stay as they are
@@ -7163,10 +7214,10 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       '<ul class="task-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul></section>' : '';
     var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // Monday to Wednesday, until this week's review is done
     if (rvB) rvB.hidden = ro || rvOff > 2 || state.reviewWeek === addDays(T, -rvOff);
-    beeUp = hardDay(L, T);
+    beeUp = !fo && hardDay(L, T);
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
-    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T) + '</div></div>';
+    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid' + (fo ? ' is-focus' : '') + '"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + (fo ? '' : trackHTML(T)) + '</div></div>';
   }
 
   // Waited tasks: two or more days on Today (a quick task counted from the day it was planned for, a project task from
@@ -7179,7 +7230,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     if (x.kind !== 'ms') return 0;
     var m = x.m; return m.date && m.date < T ? diffDays(m.date, T) : m.today && m.today < T ? diffDays(m.today, T) : 0;
   }
-  function waitedItems(T) { return todoLists(T).today.filter(function (x) { return waitedDays(x, T) >= 2; }); }
+  function waitedItems(T) { var f = focusId(); return todoLists(T).today.filter(function (x) { return waitedDays(x, T) >= 2 && (!f || placeOf(x) === f); }); }
   function waitedWords(n) { return (n === 1 ? 'One task' : n === 2 ? 'Two tasks' : 'A few tasks') + ' waited a while'; }
   function waitAct(x, how, T) {
     var d = how === 'today' ? T : how === 'tomorrow' ? addDays(T, 1) : how === 'week' ? addDays(T, 7) : null;
@@ -8897,6 +8948,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (a === 'td-hub' && p) openHub(p.id, b.dataset.focus || null);
       else if (a === 'td-done-toggle') { todoShowDone = !todoShowDone; render(); }
       else if (a === 'td-sort' && !ro) openSortWaited();
+      else if (a === 'td-focus' && !ro) focusStart(b.dataset.place || '');
       else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }
       else if (a === 'td-review' && !ro) openReview();
     });
@@ -9259,6 +9311,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     initCompass();
     initThesis();
     initFnote(); initLater(); initResume();
+    document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-act="focus-end"]') : null; if (b) focusEnd(); });
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
     if ('serviceWorker' in navigator && !inViewer && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.hostname))
