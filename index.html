@@ -22,7 +22,7 @@
      - quiet saturation: saturated, bright colour raises arousal, and on dark surfaces it "vibrates", so the accent
        and all colours are light, softened tones and large areas stay dark;
      - meaning only where needed: green = done / on pace, amber = soon, overdue, needs you, NASA red (softened) =
-       remove, ended, failing. Overdue is amber, not red: Pick a day already handles it, and red pushes toward avoidance
+       remove, ended, failing. Overdue is not red: one quiet "waited" line handles it, and red pushes toward avoidance
        (Mehta & Zhu 2009). Red never decorates, so when it shows, it matters. White stars, like NASA's insignia. */
   --accent:#98b4f4; --accent-hi:#b6caf8; --accent-rgb:152,180,244; --on-accent:#0b1222;
   --warn:#e8b872; --warn-rgb:232,184,114;
@@ -1339,6 +1339,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .rv-proj{margin:8px 0 4px}
 .rv-ph{font-size:13px;font-weight:500;margin-bottom:3px}
 .rv-pick{font-size:14px;padding:2px 0 2px 16px}
+.rv-acts{display:inline-flex;gap:12px;margin-left:10px;font-size:13px}
 
 /* ---------- drag to reorder ---------- */
 [data-sort-list] > [data-sort-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1394,13 +1395,16 @@ body[data-view="todo"] #quick-add,body[data-view="table"] #quick-add{display:non
 .tact.on{color:var(--accent)}
 .tact svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tflag{flex:none;display:grid;place-items:center;width:22px;height:22px;color:var(--warn)}
-.td-pick{flex:none;padding:4px 10px;border:1px solid rgba(var(--warn-rgb),.35);border-radius:999px;background:none;color:var(--warn);font:500 12px var(--font-body);white-space:nowrap;cursor:pointer}
-.td-pick:hover{border-color:rgba(var(--warn-rgb),.7)}
-.pd-days{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
-.pd-date{display:flex;gap:8px;align-items:center}
-.pd-date input{flex:1 1 auto;max-width:220px}
+.td-waited{display:flex;align-items:baseline;gap:0;width:100%;margin:0 0 6px;padding:2px 8px;border:0;background:none;color:#9aa4bb;font:400 13px var(--font-body);text-align:left;cursor:pointer}
+.td-waited span{color:var(--accent)}
+.td-waited:hover span{text-decoration:underline}
+.sw-list{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
+.sw-list li{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-bottom:1px solid var(--rule)}
+.sw-t{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.sw-w{display:block;margin-top:2px;font:400 11.5px var(--font-mono);color:var(--muted)}
+.sw-acts{display:flex;flex-wrap:wrap;gap:6px}
+.tdx-rv{margin-left:auto}
 .tflag .flag{width:14px;height:14px}
-.task.is-carried .task-meta{color:var(--warn)}
 .nstep > .pdot{width:9px;height:9px;margin:0 7px}
 .todo-empty{color:var(--muted);font-size:13.5px;margin:4px 2px}
 .todo-full{font-size:12.5px;color:var(--warn);margin:8px 2px 0}
@@ -1735,6 +1739,56 @@ td.c-break{display:none}
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ---------- places on Today, and the "left off" line (4 Dec) ---------- */
+.tdp{margin:0 0 4px}
+.tdp + .tdp{margin-top:6px}
+.tdp-h{display:flex;align-items:center;gap:12px;min-height:28px}
+.tdp-name{display:inline-flex;flex:0 1 auto;overflow:hidden;align-items:baseline;gap:8px;min-width:0;max-width:100%;padding:3px 6px;margin-left:-6px;border:0;border-radius:7px;background:none;color:var(--ink);font:600 13px var(--font-body);text-align:left;cursor:pointer}
+.tdp-name:hover{background:rgba(255,255,255,.04)}
+.tdp-dot{flex:none;width:8px;height:8px;border-radius:50%;align-self:center}
+.tdp.is-folded .tdp-name{color:#97a1b8;font-weight:500}
+.tdp-n{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tdp.is-folded .tdp-n{max-width:15em}
+.tdp-next{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:#68738c}
+.tdp .tm-where{display:none}
+.tdp-h .link-btn{font-size:12.5px;padding:0}
+.tdp-all{margin-left:auto}
+.rs-line{display:flex;align-items:baseline;gap:10px;min-width:0}
+.rs-k{flex:none;font:500 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#5f6a83}
+input.rs-in[type="text"]{flex:1;min-width:0;width:auto;margin:0;padding:3px 0;border:0;border-bottom:1px dashed transparent;border-radius:0;background:none;box-shadow:none;color:#c9d0e2;font:italic 400 13.5px/1.4 var(--font-body)}
+input.rs-in[type="text"]::placeholder{color:#545e76}
+input.rs-in[type="text"]:hover{border-bottom-color:var(--rule)}
+input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accent-rgb),.5)}
+.rs-today{margin:0 0 6px 16px}
+.rs-head{margin:6px 0 0}
+.th-here{display:block;width:100%;margin:0 0 10px;padding:6px 8px;border:1px dashed var(--rule);border-radius:9px;background:none;color:#97a1b8;font:400 12.5px var(--font-body);text-align:left;cursor:pointer}
+.th-here b{color:var(--ink);font-weight:500}
+.th-here:hover{border-color:rgba(var(--accent-rgb),.45);color:var(--ink)}
+.th-grp-ok svg{width:11px;height:11px;stroke:var(--ok);fill:none;stroke-width:2}
+/* quieter: controls that only matter when you reach for them */
+.th-grp-h .th-grp-a{opacity:0}
+.th-grp-h:hover .th-grp-a,.th-grp-a:focus-visible{opacity:.7}
+.task.piece .tact:not(.on){opacity:0;transition:opacity .15s}
+.task.piece:hover .tact,.task.piece .tact:focus-visible{opacity:1}
+.th-jacts{opacity:0;transition:opacity .15s}
+.th-jentry:hover .th-jacts,.th-jacts:focus-within{opacity:1}
+.link-btn.danger{color:var(--muted)}
+.link-btn.danger:hover,.link-btn.danger:focus-visible{color:var(--stop)}
+.view-table td.actions .link-btn{opacity:0;transition:opacity .15s}
+.view-table tr:hover td.actions .link-btn,.view-table td.actions .link-btn:focus-visible{opacity:1}
+@media (hover: none){ .th-grp-h .th-grp-a,.task.piece .tact:not(.on),.th-jacts,.view-table td.actions .link-btn{opacity:1} }
+@media (max-width: 640px){
+  input.rs-in[type="text"]{font-size:16px}
+  .rs-today{margin-left:0}
+  .pj-sec .task-add input[type="date"]{display:none}   /* the add bar already reads a date from what you type */
+  .th-stages li:not(.is-now):not(.is-view) .th-sname{display:none}
+  .th-stages{overflow:visible;margin-top:10px}
+  .th-stages li{flex:1 1 0}
+  .th-stages li.is-view{flex:2.4 1 0}   /* all seven fit, no sideways scroll; only the stage you're on is named */
+  .th-sky{height:40px;margin:0 0 -6px}
+  .th-nowread-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -1804,7 +1858,7 @@ td.c-break{display:none}
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
-      <div class="tdx" role="group" aria-label="Note and Later"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button></div>
+      <div class="tdx" role="group" aria-label="Note and Later"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
       <section class="nbar" id="nbar" aria-label="Note">
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
@@ -2202,7 +2256,8 @@ td.c-break{display:none}
         parked: !isISO(p.ended) && isISO(p.parked) ? p.parked : null,
         area: areaIds[p.area] && !dropArea[p.area] ? String(p.area) : null, goal: goalIds[p.goal] ? String(p.goal) : null, milestones: ms,
         links: normLinks(p.links), notes: typeof p.notes === 'string' ? p.notes.slice(0, 10000) : '',
-        created: Number(p.created) || 0, sample: !!p.sample, rstage: typeof p.rstage === 'string' ? p.rstage : null
+        created: Number(p.created) || 0, sample: !!p.sample, rstage: typeof p.rstage === 'string' ? p.rstage : null,
+        resume: typeof p.resume === 'string' ? p.resume.slice(0, 300) : ''   // where you left off, shown when you come back
       });
     });
     // Research: one running at a time (the newest keeps the tag), always orchid, filed under a research stage
@@ -2248,9 +2303,11 @@ td.c-break{display:none}
       tids[tid] = true;
       var done = !!t.done, doneOn = done && isISO(t.doneOn) ? t.doneOn : null;
       if (done && doneOn && doneOn < cutoff) return;
-      out.tasks.push({ id: tid, title: t.title.trim().slice(0, TITLE_MAX), url: (typeof t.url === 'string' && cleanUrl(t.url)) || '',
+      var qt = { id: tid, title: t.title.trim().slice(0, TITLE_MAX), url: (typeof t.url === 'string' && cleanUrl(t.url)) || '',
         day: isISO(t.day) ? t.day : todayISO(), created: Number(t.created) || 0, done: done, doneOn: doneOn,
-        time: isTime(t.time) ? t.time : null, doneAt: done ? (Number(t.doneAt) || noonOf(doneOn)) : 0 });
+        time: isTime(t.time) ? t.time : null, doneAt: done ? (Number(t.doneAt) || noonOf(doneOn)) : 0 };
+      if (t.place === 'research') qt.place = 'research';   // a quick task for Research (no project); saved only when set
+      out.tasks.push(qt);
     });
     // Later: things that can wait, with no day. Finished ones are kept for a month, like quick tasks.
     out.later = [];
@@ -3109,56 +3166,12 @@ td.c-break{display:none}
   var dismissed = {};
   function dismissBtn(key, label) { return '<button type="button" class="link-btn" data-act="dismiss" data-key="' + esc(key) + '">' + (label || 'Dismiss') + '</button>'; }
 
-  function recapHTML(T) {
-    var off = (dow(T) + 6) % 7;            // 0 = Monday
-    if (off > 2) return '';                // shown Monday to Wednesday
-    var mon = addDays(T, -off), from = addDays(mon, -7), to = addDays(mon, -1), key = 'recap|' + mon;
-    if (dismissed[key] || state.reviewWeek === mon) return '';
-    var ups = state.updates.filter(function (u) { return u.date >= from && u.date <= to; });
-    var wasActive = state.projects.filter(function (p) { return p.start < mon && (!p.ended || p.ended >= from); });
-    if (!ups.length && !wasActive.length) return '';
-    var per = {}, top = null;
-    ups.forEach(function (u) { per[u.projectId] = (per[u.projectId] || 0) + 1; });
-    Object.keys(per).forEach(function (id) { if (!top || per[id] > per[top]) top = id; });
-    var quiet = wasActive.filter(function (p) { return !per[p.id] && !p.ended; });
-    var due = dueItems().filter(function (it) { return !it.done && it.date >= mon && it.date <= addDays(mon, 6); });
-    var parts = ['<b>Last week</b> (' + fmtShort(from) + '–' + fmtShort(to) + '): ' + plural(ups.length, 'update') + ' on ' + plural(Object.keys(per).length, 'project') + '.'];
-    if (top && getProject(top)) parts.push('Most active: <b>' + esc(getProject(top).name) + '</b> (' + per[top] + ').');
-    if (quiet.length) parts.push('Went quiet: ' + quiet.slice(0, 3).map(function (p) { return esc(p.name); }).join(', ') + '.');
-    parts.push(due.length ? 'Due this week: ' + due.slice(0, 4).map(function (it) {
-      return esc(it.kind === 'deadline' ? it.p.name + ' deadline' : it.title) + ' (' + WD[dow(it.date)] + ')';
-    }).join(', ') + '.' : 'Nothing due this week.');
-    return '<div class="reminder is-recap">' + ORBIT + '<span class="msg">' + parts.join(' ') + '</span><span class="reminder-acts">' +
-      '<button type="button" class="link-btn edit-only" data-act="review">Review the week (2 min)</button>' + dismissBtn(key, 'Got it') + '</span></div>';
-  }
+
 
   function renderReminders(T) {
     // Tasks and deadlines due soon are not repeated here: they are already in Today and This week, right below.
     var box = $('#reminders'), cards = [];
-    var DA = doingAll();
-    if (DA.length > DOING_MAX && !dismissed['doing|' + T]) {
-      cards.push({ n: 40, html: '<div class="reminder">' + ORBIT + '<span class="msg"><b>' + DA.length + ' tasks in Doing</b>: ' +
-        DA.slice(0, 5).map(function (x) { return esc(truncate(x.m.title, 28)) + ' (' + esc(truncate(x.p.name, 18)) + ')'; }).join(', ') +
-        '. Finishing one before starting the next gets more done. Aim for ' + DOING_MAX + '.</span><span class="reminder-acts">' +
-        '<button type="button" class="link-btn edit-only" data-act="review">Pick my 3</button>' + dismissBtn('doing|' + T) + '</span></div>' });
-    }
-    ORBIT_GROUPS.forEach(function (G) {
-      var orbit = inOrbitOf(G[0]), dk = 'focus|' + G[0] + '|' + T;
-      if (orbit.length <= FOCUS_MAX || dismissed[dk]) return;
-      cards.push({ n: 45, html: '<div class="reminder">' + ORBIT + '<span class="msg"><b>' + orbit.length + ' ' + G[1] + ' in orbit.</b> Park one to keep ' + FOCUS_MAX + '.</span><span class="reminder-acts">' +
-        '<button type="button" class="link-btn edit-only" data-act="park-pick">Park one</button>' + dismissBtn(dk) + '</span></div>' });
-    });
-    state.projects.forEach(function (p) {
-      if (p.ended || offTodo(p)) return;
-      p.milestones.forEach(function (m) {
-        if (m.done || m.status !== 'waiting' || !m.waitSince) return;
-        var w = diffDays(m.waitSince, T), key = 'wait|' + m.id + '|' + T;
-        if (w < WAIT_NUDGE || dismissed[key]) return;
-        cards.push({ n: 50, html: '<div class="reminder">' + ORBIT + '<span class="msg">Still waiting on <b>' + esc(m.title) + '</b> for ' + esc(p.name) + ' (' + plural(w, 'day') + '). Time to follow up?</span><span class="reminder-acts">' +
-          '<button type="button" class="link-btn edit-only" data-act="wait-done" data-pid="' + esc(p.id) + '" data-mid="' + esc(m.id) + '">It came in</button>' +
-          '<button type="button" class="link-btn edit-only" data-act="wait-later" data-pid="' + esc(p.id) + '" data-mid="' + esc(m.id) + '">Ask me again in a week</button>' + dismissBtn(key) + '</span></div>' });
-      });
-    });
+    // Doing, orbit, waiting and drift live in the weekly review now (one place, once a week), not as cards on To-do.
     if (!inViewer && gcalCfg() && gcalState === 'signin' && gcalPending() && !dismissed['gcal|' + T]) {
       cards.push({ n: -99, html: '<div class="reminder">' + STAR + '<span class="msg">Your <b>Polaris calendar</b> is waiting: Google wants you to sign in again before it can add your latest changes.</span><span class="reminder-acts">' +
         '<button type="button" class="link-btn" data-act="gc-signin">Sign in</button>' + dismissBtn('gcal|' + T) + '</span></div>' });
@@ -3181,19 +3194,8 @@ td.c-break{display:none}
         '<span class="msg"><b>' + esc(p.name) + '</b> reached its deadline on ' + fmtLong(p.ended) + ' and was ended.</span>' +
         '<span class="reminder-acts"><button type="button" class="link-btn edit-only" data-act="reopen" data-pid="' + esc(p.id) + '">Reopen with a new deadline</button>' + dismissBtn(key) + '</span></div>' });
     });
-    var drift = state.projects.filter(function (p) { return isDrifting(p, T); }).sort(function (a, b) { return driftDays(b, T) - driftDays(a, T); });
-    var dk = 'drift|' + T;
-    if (drift.length && !dismissed[dk]) {
-      cards.push({ n: 200, html: '<div class="reminder is-drift">' + ORBIT + '<span class="msg">Drifting out of orbit: ' +
-        drift.slice(0, 3).map(function (p) { return '<b>' + esc(p.name) + '</b> (' + driftDays(p, T) + ' days quiet)'; }).join(', ') +
-        (drift.length > 3 ? ' and ' + (drift.length - 3) + ' more' : '') + '. One line today pulls ' + (drift.length > 1 ? 'them' : 'it') + ' back.</span><span class="reminder-acts">' +
-        drift.slice(0, 2).map(function (p) { return '<button type="button" class="link-btn edit-only" data-act="log-project" data-pid="' + esc(p.id) + '">Log ' + esc(truncate(p.name, 22)) + '</button>'; }).join('') +
-        dismissBtn(dk) + '</span></div>' });
-    }
-    var rc = recapHTML(T);
-    if (rc) cards.push({ n: 300, html: rc });
     // reminders live on To-do; other views only show what needs you right now (a project that just ended, a calendar sign-in)
-    if (currentView() !== 'todo') cards = cards.filter(function (c) { return c.n === 100 || c.n === -99 || c.n === -98 || c.n === -97; });
+    // what's left is only what needs you right now: a project that just ended, a calendar sign-in, data notices, the token
     var cap = isPhone() ? 2 : 3;
     var shown = ui.allReminders ? cards : cards.slice(0, cap);
     box.innerHTML = shown.map(function (c) { return c.html; }).join('') +
@@ -3481,6 +3483,30 @@ td.c-break{display:none}
   function isoOf(ms) { var d = new Date(ms || Date.now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
   function whereOf(p, m) { var par = m && m.parent ? taskById(p, m.parent) : null; return esc(p.name) + (par ? ' › ' + esc(truncate(par.title, 30)) : ''); }
+  // ===== places ===================================================================================================
+  // A place is a project, Research (quick tasks marked for it) or Other (every other quick task). Tapping a place on
+  // Today is the switch: it opens that place, folds the rest to one line each, and shows where you left off there.
+  // There's no mode to turn off; it lasts until you tap another place, "Show all", or the day ends. Seeing other work
+  // keeps its goals active and pulls at you (Altmann & Trafton 2002; Ophir, Nass & Wagner 2009); a note of where you
+  // stopped makes coming back faster (Trafton et al. 2003; Leroy & Glomb 2018).
+  var PLACE_KEY = 'polaris:place';
+  function placeOf(x) { return x.kind === 'quick' ? (x.t.place === 'research' ? 'research' : 'other') : isResearch(x.p) ? 'research' : x.p.id; }
+  function placeOk(id) { if (id === 'research' || id === 'other') return true; var p = getProject(id); return !!p && !p.ended && !p.parked && !offTodo(p) && !isResearch(p); }
+  function placeGet() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); } catch (e) {}
+    return o && o.day === todayISO() && typeof o.id === 'string' && placeOk(o.id) ? o.id : '';
+  }
+  function placeSet(id) { try { localStorage.setItem(PLACE_KEY, JSON.stringify({ day: todayISO(), id: id || '' })); } catch (e) {} }
+  function placeName(id) { return id === 'research' ? 'Research' : id === 'other' ? 'Other' : (getProject(id) || {}).name || ''; }
+  function placeDot(id) { var p = id !== 'research' && id !== 'other' ? getProject(id) : null; return '<i class="tdp-dot" style="background:' + (p ? 'var(--c' + p.color + ')' : id === 'research' ? 'var(--c' + RESEARCH_INK + ')' : '#59627a') + '"></i>'; }
+  function placeSel() { var h = placeGet(); return h === 'research' ? '__research' : h && h !== 'other' ? h : ''; }
+  function resumeOf(id) { if (id === 'research') return state.thesis.resume || ''; var p = getProject(id); return p ? p.resume || '' : ''; }
+  // the one-line "left off" box: on Today's open place, a project's page and the Research header
+  function resumeHTML(id, cls) {
+    if (mode === 'readonly' || id === 'other') return '';
+    var fid = 'rs-' + cls + '-' + id;
+    return '<div class="rs-line ' + cls + '"><label class="rs-k" for="' + esc(fid) + '">Left off</label><input type="text" id="' + esc(fid) + '" class="rs-in" data-resume="' + esc(id) + '" maxlength="300" autocomplete="off" spellcheck="true" placeholder="Where you stopped, for next time" value="' + esc(resumeOf(id)) + '"></div>';
+  }
   function todayKey(x) { return x.kind === 'quick' ? 'q:' + x.t.id : x.kind === 'ms' ? 'm:' + x.m.id : 'd:' + x.p.id; }
   function sortAttr(id) { return mode === 'readonly' ? '' : ' data-sort-id="' + esc(id) + '"'; }
   function todoLists(T) {
@@ -3520,8 +3546,9 @@ td.c-break{display:none}
   function renderTodoProjects() {
     var sel = $('#td-project'); if (!sel) return;
     var cur = sel.value, act = inOrbit().filter(function (p) { return !isResearch(p); });
-    sel.innerHTML = '<option value="">No project</option>' + act.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
-    if (act.some(function (p) { return p.id === cur; })) sel.value = cur;
+    if (!cur) cur = placeSel();   // a new task lands where you're working, unless you pick another
+    sel.innerHTML = '<option value="">No project</option><option value="__research">Research</option>' + act.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+    if (cur === '__research' || act.some(function (p) { return p.id === cur; })) sel.value = cur;
   }
 
   // today's rule: the same all day, different tomorrow; "Another" steps through the rest
@@ -3611,7 +3638,8 @@ td.c-break{display:none}
       if (x.title) {
         var id = uid(), order = todoLists(T).today.map(todayKey);
         commit(function (s) {
-          s.tasks.push({ id: id, title: x.title, url: x.url, day: T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: null });
+          var qt = { id: id, title: x.title, url: x.url, day: T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: null }; if (placeGet() === 'research') qt.place = 'research';
+          s.tasks.push(qt);
           s.dayOrder = { day: T, ids: ['q:' + id].concat(order).slice(0, 300) };
         });
       }
@@ -3946,9 +3974,9 @@ td.c-break{display:none}
         st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Key points', 'What it has to say']], add: 'Another section', cap: 10 },
       TH_FEEDBACK] },
     lit: { name: 'Reading cards', ico: CARDS_ICO, lists: [
-      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['reading', 'Reading', 'mid'], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', showCap: true, links: true, groups: true, notes: true, sims: true, take: true, ref: true,
+      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['reading', 'Reading', 'mid'], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', archive: true, links: true, groups: true, notes: true, sims: true, take: true, ref: true,
         legacy: [['problem', 'Problem'], ['method', 'Method'], ['result', 'Result'], ['limit', 'What they didn’t do'], ['use', 'How it helps you']],
-        add: 'A paper, book or chapter', cap: 20, capMsg: '20 cards: the limit. Cut one before adding another, or narrow your theme.', empty: 'No papers yet. Start with a survey or two and the classics.' }] },
+        add: 'A paper, book or chapter', empty: 'No papers yet. Start with a survey or two and the classics.' }] },
     method: { name: 'Method chain', ico: CHAIN_ICO, sub: 'Each link leads to the next. Make one solid before leaning on it.', lists: [
       { key: 'chain', title: 'The chain', numbered: true, seed: ['The effect', 'Why it causes trouble', 'Your fix', 'The proof', 'The simulation'],
         st: [['open', 'Open', ''], ['working', 'Working on it', 'mid'], ['solid', 'Solid', 'go']], done: 'solid', doneWord: 'solid', fields: [['notes', 'Notes', 'Equations, open questions']], add: 'Another link', cap: 8 }] },
@@ -4042,7 +4070,7 @@ td.c-break{display:none}
     TH_CANVAS.forEach(function (f) { canvas[f.id] = str(cv[f.id], 4000); });
     var old = th.v !== 2, was = function (id) { return old && id === 'topic' ? 'lit' : id; };
     var stage = stIds[was(th.stage)] ? was(th.stage) : TH_STAGES[0].id, out = { v: 2,
-      title: str(th.title, 200).trim(), question: str(th.question, 600).trim(), advisor: str(th.advisor, 120).trim(), next: str(th.next, 300).trim(),
+      title: str(th.title, 200).trim(), question: str(th.question, 600).trim(), advisor: str(th.advisor, 120).trim(), next: str(th.next, 300).trim(), resume: str(th.resume, 300),
       due: isISO(th.due) ? th.due : null, stage: stage, canvas: canvas, pages: [], marks: [], topics: []
     };
     var pids = {};
@@ -4463,7 +4491,7 @@ td.c-break{display:none}
     var box = $('#view-thesis'); if (!box) return;
     if (!$('#th-list')) {
       box.innerHTML = '<div class="th-head" id="th-head"></div><div class="th-wrap" id="th-wrap">' +
-        '<aside class="th-index" aria-label="Notebook"><div class="th-tools edit-only"><button type="button" class="btn btn-sm primary" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
+        '<aside class="th-index" aria-label="Notebook"><div class="th-tools edit-only"><button type="button" class="btn btn-sm" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
         '<label for="th-q" class="sr-only">Search the notebook</label><input id="th-q" class="th-search" type="search" placeholder="Search the notebook" autocomplete="off">' +
         '<nav id="th-list" aria-label="Pages"></nav></aside><article class="th-page" id="th-page"></article></div>';
     }
@@ -4945,6 +4973,26 @@ td.c-break{display:none}
     var on = false; try { on = localStorage.getItem(LATER_KEY) === '1'; } catch (e) {}
     laterOpen(on, false);
   }
+  // A research page that belongs to a project (work notes written in Research, say): it moves, files and highlights
+  // and all, to that project's notes. One step, no re-typing; misfiling shouldn't cost a cleanup session.
+  function thMoveToProject(pgid) {
+    var pg = getThPage(pgid); if (!pg || mode === 'readonly' || pg.card) return;
+    var P = state.projects.filter(function (x) { return !x.ended && !isResearch(x); }), here = placeGet();
+    if (!P.length) { thToast('No open project to move it to', true); return; }
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">Move to a project</h2><p class="modal-sub">' + esc(truncate(pg.title, 80)) + ' leaves Research and becomes one of the project’s notes.</p>' +
+          '<form id="mp-form" novalidate><div class="field"><label for="mp-pick">Project</label><select id="mp-pick">' + P.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === here ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Move</button></div></form>';
+      },
+      onSubmit: function () {
+        var to = getProject($('#mp-pick').value); if (!to) return;
+        commit(function () { pg.space = 'proj'; pg.pj = to.id; pg.pm = null; pg.parked = null; pg.proj = null; delete pg.ord; });
+        if (ui.thPage === pgid) ui.thPage = null;
+        closeModal(); thToast('Moved to ' + to.name, true); render();
+      }
+    });
+  }
   // a research page that's really a general note: its text goes to the end of the To-do note, then the page goes
   function thMoveToNote(pid) {
     var pg = getThPage(pid); if (!pg || mode === 'readonly') return;
@@ -5032,7 +5080,7 @@ td.c-break{display:none}
     head.innerHTML = '<div class="th-head-top"><div class="th-head-main">' +
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + (ro ? 'Research' : 'Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
-      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' + thSkyHTML() +
+      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + resumeHTML('research', 'rs-head') + '</div>' + thSkyHTML() +
       (ro ? '' : '<div class="th-head-acts"><button type="button" class="btn btn-sm" data-act="th-edit">Edit</button></div>') + '</div>' +
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
@@ -5095,11 +5143,12 @@ td.c-break{display:none}
     function pin(id, ico, name, n) {
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
     }
-    var filled = TH_CANVAS.filter(function (f) { return th.canvas[f.id].trim(); }).length;
-    var h = '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.length || '') +
+    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null;
+    var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
+      '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) +
       pin('th:sims', SIM_ICO, 'Sims', '') +
-      pin('th:canvas', CANVAS_ICO, 'Research canvas', filled + '/' + TH_CANVAS.length) + '</div>';
+      pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div>';
     var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage), shown = 0;
     var sort = !q && mode !== 'readonly';   // drag to reorder; not while searching
     function item(pg, sn, label) {
@@ -5247,6 +5296,7 @@ td.c-break{display:none}
           '<button type="button" data-act="th-edit-page" title="Edit the plain text, speaker lines and all">Raw text</button>' +
           '<button type="button" data-act="th-copy-md">Copy as Markdown</button><button type="button" data-act="th-copy-tex" title="Sections, lists, math and [@key] as \\cite{key}, ready for Overleaf">Copy as LaTeX</button><button type="button" data-act="th-dl-md">Download .md</button>' +
           (pg.parked || pg.card || apP || pjP ? '' : '<button type="button" data-act="th-park-page" title="Set it aside without deleting it">Park</button>') +
+          (pg.card || apP || pjP ? '' : '<button type="button" data-act="th-to-proj" title="For notes that belong to a project, like work">Move to a project…</button>') +
           (pg.card || apP || pjP || (pg.files || []).length ? '' : '<button type="button" data-act="th-to-note" title="For general notes that aren’t research">Move to To-do note</button>') +
           '<button type="button" class="is-danger" data-act="th-del-page">Delete</button></div></details></div>');
     h += thPageFilesHTML(pg, ro);
@@ -5286,7 +5336,7 @@ td.c-break{display:none}
     var th = state.thesis;
     if (stg === 'topic') return th.topics.filter(function (t) { return t.status !== 'dropped'; }).length || '';
     var L = TH_TOOLS[stg].lists[0], items = th.lists[stg + '.' + L.key] || [];
-    if (!items.length) return '';
+    if (!items.length || L.archive) return '';
     return L.done ? items.filter(function (it) { return it.status === L.done; }).length + '/' + items.length : items.length;
   }
   function thUmbColor(i) { return 'var(--c' + TH_UMB_COLORS[i % TH_UMB_COLORS.length] + ')'; }
@@ -5340,7 +5390,7 @@ td.c-break{display:none}
   // The working page for stages 2 to 7: lists of cards, each with a status and a few short fields
   function thSt(L, id) { for (var i = 0; i < L.st.length; i++) if (L.st[i][0] === id) return L.st[i]; return L.st[0]; }
   function thProgress(L, items) {
-    if (!items.length) return '';
+    if (!items.length || L.archive) return '';   // the reading list is an archive that grows: the constellation shows progress, not a count
     var cap = L.showCap ? ' · ' + items.length + ' of ' + L.cap : '';
     if (L.done) {
       var d = items.filter(function (it) { return it.status === L.done; }).length;
@@ -5586,6 +5636,7 @@ td.c-break{display:none}
     G.forEach(function (g) { ids[g.id] = true; L.forEach(function (it) { if (it.g === g.id) out.push(it); }); });
     return out.concat(L.filter(function (it) { return !it.g || !ids[it.g]; }));
   }
+  function thNextRead() { var L = thReadOrder(); return L.filter(function (it) { return it.status === 'reading'; })[0] || L.filter(function (x) { return x.status === 'toread'; })[0] || null; }
   function thReadLine() {
     var L = thReadOrder(), now = L.filter(function (it) { return it.status === 'reading'; })[0], it = now || L.filter(function (x) { return x.status === 'toread'; })[0];
     if (!it) return '';
@@ -6095,13 +6146,14 @@ td.c-break{display:none}
   }
   function thGroupHTML(L, key, g, its, ro) {
     var fkey = (L.groupsFrom ? key + ':' : '') + (g ? g.id : '_none'), tog = (ui.thGOpen || {})[fkey];
-    var fold = tog === undefined ? !its.some(function (it) { return it.id === ui.thCard; }) : !tog, ren = g && ui.thGRen === g.id && !ro && !L.groupsFrom, done = its.filter(function (it) { return it.status === L.done; }).length;
+    var nxt = L.archive ? thNextRead() : null;
+    var fold = tog === undefined ? !its.some(function (it) { return it.id === ui.thCard || (nxt && it.id === nxt.id); }) : !tog, ren = g && ui.thGRen === g.id && !ro && !L.groupsFrom, done = its.filter(function (it) { return it.status === L.done; }).length;
     if (L.groupsFrom) ro = true;   // shared groups are named, ordered and deleted on Reading cards
     var h = '<section class="th-grp' + (fold ? ' is-folded' : '') + (g ? '' : ' is-none') + '" data-gid="' + (g ? esc(g.id) : '') + '"><div class="th-grp-h">' +
       (g && !ro && !ren ? '<button type="button" class="th-grip" data-grip="grp" aria-label="Move the ' + esc(g.name) + ' group (drag, or use the arrow keys)" title="Drag to move">' + GRIP_ICO + '</button>' : '');
     if (ren) h += '<form class="th-grp-ren" data-form="th-grp-ren" data-k="' + key + '" data-gid="' + esc(g.id) + '"><label class="sr-only" for="th-gr-' + esc(g.id) + '">Group name</label><input id="th-gr-' + esc(g.id) + '" maxlength="60" value="' + esc(g.name) + '"><button type="submit" class="btn btn-sm">Save</button></form>';
     else h += '<button type="button" class="th-grp-t" data-act="th-grp-fold" data-gid="' + (L.groupsFrom ? key + ':' : '') + (g ? esc(g.id) : '_none') + '" aria-expanded="' + !fold + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>' + (g ? esc(g.name) : 'No group') + '</span>' +
-      (its.length ? '<span class="th-sec-c">' + (L.done ? done + '/' + its.length : its.length) + '</span>' : '') + '</button>' +
+      (L.archive ? (its.length && done === its.length ? '<span class="th-sec-c th-grp-ok" title="All read">' + CK + '</span>' : '') : its.length ? '<span class="th-sec-c">' + (L.done ? done + '/' + its.length : its.length) + '</span>' : '') + '</button>' +
       (g && !ro ? '<button type="button" class="th-grp-a" data-act="th-grp-ren" data-gid="' + esc(g.id) + '" title="Rename" aria-label="Rename ' + esc(g.name) + '">' + PENCIL_ICO + '</button><button type="button" class="th-grp-a" data-act="th-grp-del" data-k="' + key + '" data-gid="' + esc(g.id) + '" title="Delete group" aria-label="Delete ' + esc(g.name) + '">×</button>' : '');
     h += '</div>';
     if (!fold) h += '<div class="th-topics" data-gid="' + (g ? esc(g.id) : '') + '">' + (its.length ? its.map(function (it, i) { return thCardHTML(L, key, it, i); }).join('') : '<p class="th-grp-empty">Nothing here yet.</p>') + '</div>';
@@ -6481,7 +6533,15 @@ td.c-break{display:none}
     if (mode === 'readonly') return;
     fn(state);
     clearTimeout(thTypeTimer);
-    thTypeTimer = setTimeout(function () { thTypeTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); renderThList(); }, 500);
+    thTypeTimer = setTimeout(function () { thTypeTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); if ($('#th-list')) renderThList(); }, 500);   // the notebook list may not be on the page (typing in To-do)
+  }
+  function initResume() {
+    document.addEventListener('input', function (e) {
+      var el = e.target; if (!el || !el.classList || !el.classList.contains('rs-in')) return;
+      var id = el.dataset.resume, v = el.value.slice(0, 300);
+      thQuiet(function (s) { if (id === 'research') s.thesis.resume = v; else s.projects.forEach(function (x) { if (x.id === id) x.resume = v; }); });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('rs-in')) { e.preventDefault(); e.target.blur(); } });
   }
   function initThesis() {
     var box = $('#view-thesis'); if (!box) return;
@@ -6491,6 +6551,8 @@ td.c-break{display:none}
       var a = b.dataset.act, T = todayISO(), id = b.dataset.id;
       if (a.indexOf('ap-') === 0) { apAct(a, b, T); return; }
       if (a === 'th-to-note') { var mdt = b.closest('details'); if (mdt) mdt.open = false; thMoveToNote(thCurrent()); return; }
+      if (a === 'th-to-proj') { var mdp = b.closest('details'); if (mdp) mdp.open = false; thMoveToProject(thCurrent()); return; }
+      if (a === 'th-here') { openHub(b.dataset.pid); return; }
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
       if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
@@ -7001,10 +7063,6 @@ td.c-break{display:none}
     function box(attrs, isDone, title) {
       return '<button type="button" class="tbox" data-act="td-toggle" ' + attrs + ' aria-pressed="' + !!isDone + '" aria-label="' + (isDone ? 'Mark not done: ' : 'Mark done: ') + esc(title) + '"' + (ro ? ' disabled' : '') + '>' + CK + '</button>';
     }
-    // a task that has waited two days or more asks for a decision: a day for it, or letting it go
-    function pickBtn(attrs, title) {
-      return ro ? '' : '<button type="button" class="td-pick" data-act="td-pick" ' + attrs + ' title="Give it a day, or let it go" aria-label="Pick a day for: ' + esc(title) + '">Pick a day</button>';
-    }
     function pull(attrs, title) {
       return ro ? '' : '<button type="button" class="tact" data-act="td-pull" ' + attrs + ' title="Do today" aria-label="Do today: ' + esc(title) + '">' + SUN + '</button>';
     }
@@ -7015,18 +7073,19 @@ td.c-break{display:none}
           '<span class="task-meta">The project ends itself when today is over</span></button></li>';
       }
       if (x.kind === 'quick') {
-        var t = x.t, since = Math.max(0, diffDays(t.day, T)), a = 'data-tid="' + esc(t.id) + '"';
-        return '<li class="task' + (since >= 2 ? ' is-carried' : '') + '">' + box(a, false, t.title) +
+        var t = x.t, a = 'data-tid="' + esc(t.id) + '"';
+        return '<li class="task">' + box(a, false, t.title) +
           '<button type="button" class="task-main" data-act="td-quick" ' + a + '><span class="task-title">' + esc(t.title) + '</span>' +
-          ((since >= 1 || t.time) ? '<span class="task-meta">' + [t.time ? 'at ' + t.time : '', since >= 1 ? (since === 1 ? 'from yesterday' : 'carried over ' + since + ' days') : ''].filter(Boolean).join(' · ') + '</span>' : '') + '</button>' +
-          linkBtn(t.url, t.title) + (since >= 2 ? pickBtn(a, t.title) : '') + '</li>';
+          (t.time ? '<span class="task-meta">at ' + t.time + '</span>' : '') + '</button>' + linkBtn(t.url, t.title) + '</li>';
       }
       var m = x.m, p = x.p, n = m.date ? diffDays(T, m.date) : null, a2 = 'data-pid="' + esc(p.id) + '" data-mid="' + esc(m.id) + '"';
-      var waited = n !== null && n < 0 ? -n : m.today && m.today < T ? diffDays(m.today, T) : 0;
-      var meta = '<i class="pdot"></i>' + whereOf(p, m) + (n === null ? '' : n < 0 ? ' · ' + plural(-n, 'day') + ' overdue' : n === 0 ? ' · due today' : ' · due ' + fmtLong(m.date) + ' (' + dueLabel(n) + ')') + (m.time ? ' · ' + m.time : '');
-      return '<li class="task' + (n !== null && n < 0 ? ' is-late' : n === 0 ? ' is-soon' : '') + '" style="--pc:var(--c' + p.color + ')">' + box(a2, false, m.title) +
+      var par = m.parent ? taskById(p, m.parent) : null;
+      var when = [n === null ? '' : n < 0 ? 'was due ' + fmtShort(m.date) : n === 0 ? 'due today' : 'due ' + fmtLong(m.date) + ' (' + dueLabel(n) + ')', m.time || ''].filter(Boolean).join(' · ');
+      // inside a place's group the project's name is already the heading, so only the parent step and the date show
+      var meta = '<span class="tm-where"><i class="pdot"></i>' + esc(p.name) + (par || when ? ' · ' : '') + '</span>' + (par ? esc(truncate(par.title, 30)) + (when ? ' · ' : '') : '') + when;
+      return '<li class="task' + (n === 0 ? ' is-soon' : n !== null && n < 0 ? ' is-late' : '') + '" style="--pc:var(--c' + p.color + ')">' + box(a2, false, m.title) +
         '<button type="button" class="task-main" data-act="td-ms" ' + a2 + '><span class="task-title">' + esc(m.title) + '</span><span class="task-meta">' + meta + '</span></button>' +
-        linkBtn(m.url, m.title) + (waited >= 2 ? pickBtn(a2, m.title) : '') + '</li>';
+        linkBtn(m.url, m.title) + '</li>';
     }
     function weekRow(x) {
       var n = diffDays(T, x.date), when = fmtLong(x.date) + (x.m && x.m.time ? ' ' + x.m.time : x.t && x.t.time ? ' ' + x.t.time : '') + ' · ' + dueLabel(n);
@@ -7069,75 +7128,95 @@ td.c-break{display:none}
       return '<li class="task is-star' + (justStarred === x.m.id ? ' just-starred' : '') + '" style="--pc:var(--c' + x.p.color + ')">' + star(a2, x.m.title) +
         '<button type="button" class="task-main" data-act="td-ms" ' + a2 + '><span class="task-title">' + esc(x.m.title) + '</span><span class="task-meta"><i class="pdot"></i>' + esc(x.p.name) + ' · ' + fadeNote(x.at) + '</span></button></li>';
     }
-    var openN = L.today.filter(function (x) { return x.kind !== 'deadline'; }).length;
+    function rowsHTML(items) { return '<ul class="task-list" data-sort-list="today">' + items.map(function (x) { return todayRow(x).replace('<li ', '<li' + sortAttr(todayKey(x)) + ' '); }).join('') + '</ul>'; }
+    // Today by place: only when there's more than one place today, or you've picked one. The open place comes first,
+    // with where you left off; the others fold to their name and first task.
+    function todayPlacesHTML() {
+      var here = placeGet(), groups = [], by = {};
+      L.today.forEach(function (x) { var k = placeOf(x); if (!by[k]) { by[k] = { id: k, items: [] }; groups.push(by[k]); } by[k].items.push(x); });
+      if (!here && groups.length < 2) return '';
+      if (here) { if (!by[here]) by[here] = { id: here, items: [] }; groups = [by[here]].concat(groups.filter(function (g) { return g.id !== here; })); }
+      return groups.map(function (g) {
+        var isHere = g.id === here, open = !here || isHere, first = g.items[0];
+        var ft = first ? (first.kind === 'quick' ? first.t.title : first.kind === 'ms' ? first.m.title : 'Final deadline') : '';
+        var notes = g.id === 'research' ? '<a class="link-btn tdp-notes" href="#research">Notebook</a>' : g.id !== 'other' ? '<button type="button" class="link-btn tdp-notes" data-act="td-hub" data-pid="' + esc(g.id) + '">Notes</button>' : '';
+        return '<div class="tdp' + (open ? '' : ' is-folded') + (isHere ? ' is-here' : '') + '"><div class="tdp-h"><button type="button" class="tdp-name" data-act="td-place" data-place="' + esc(isHere ? '' : g.id) + '" aria-pressed="' + isHere + '" title="' + (isHere ? 'Show every place again' : 'Work on this now') + '">' +
+          placeDot(g.id) + '<span class="tdp-n">' + esc(placeName(g.id)) + '</span>' + (!open && ft ? '<span class="tdp-next">' + esc(truncate(ft, 70)) + '</span>' : '') + '</button>' +
+          (isHere ? notes + '<button type="button" class="link-btn tdp-all" data-act="td-place" data-place="">Show all</button>' : '') + '</div>' +
+          (isHere ? resumeHTML(g.id, 'rs-today') : '') +
+          (open ? (g.items.length ? rowsHTML(g.items) : '<p class="todo-empty">Nothing here today.</p>') : '') + '</div>';
+      }).join('');
+    }
+    var openN = L.today.filter(function (x) { return x.kind !== 'deadline'; }).length, waitN = L.today.filter(function (x) { return waitedDays(x, T) >= 2; }).length;
+    var waitLine = waitN && !ro ? '<button type="button" class="td-waited" data-act="td-sort">' + waitedWords(waitN) + '<span> · Sort ' + (waitN === 1 ? 'it' : 'them') + '</span></button>' : '';
     var todaySec = '<section class="hsec" aria-labelledby="td-h-today"><div class="hsec-h"><h3 id="td-h-today">Today</h3><span class="hsec-date">' + fmtLong(T) + '</span><span class="count">' + (openN || '') + '</span></div>' +
-      (L.today.length ? '<ul class="task-list" data-sort-list="today">' + L.today.map(function (x) { return todayRow(x).replace('<li ', '<li' + sortAttr(todayKey(x)) + ' '); }).join('') + '</ul>'
-        : '<p class="todo-empty">' + (L.done.length ? 'All done for today.' : 'Nothing for today.') + '</p>') +
+      waitLine + (todayPlacesHTML() || (L.today.length ? rowsHTML(L.today)
+        : '<p class="todo-empty">' + (L.done.length ? 'All done for today.' : 'Nothing for today.') + '</p>')) +
       // finished tasks fold away under one line; folded every time Polaris opens, active tasks stay as they are
       (L.done.length ? '<div class="td-done' + (todoShowDone ? ' is-open' : '') + '"><button type="button" class="td-done-h" data-act="td-done-toggle" aria-expanded="' + todoShowDone + '" aria-controls="td-done-list">' +
         '<svg class="td-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>Done<span class="td-done-n">' + L.done.length + '</span></button>' +
         (todoShowDone ? '<ul class="task-list task-stars" id="td-done-list" aria-label="Done in the last 3 hours">' + L.done.map(doneRow).join('') + '</ul>' : '') + '</div>' : '') +
       '</section>';
-    var weekSec = '<section class="hsec" aria-labelledby="td-h-week"><div class="hsec-h"><h3 id="td-h-week">This week</h3><span class="count">' + (L.week.length || '') + '</span></div>' +
+    var weekSec = !L.week.length ? '' : '<section class="hsec" aria-labelledby="td-h-week"><div class="hsec-h"><h3 id="td-h-week">This week</h3><span class="count">' + (L.week.length || '') + '</span></div>' +
       (L.week.length ? '<ul class="task-list">' + L.week.map(weekRow).join('') + '</ul>' : '<p class="todo-empty">Nothing due in the next 7 days.</p>') + '</section>';
     var nextSec = L.next.length ? '<section class="hsec" aria-labelledby="td-h-next"><div class="hsec-h"><h3 id="td-h-next">Next steps</h3></div>' +
       '<ul class="task-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul></section>' : '';
+    var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // Monday to Wednesday, until this week's review is done
+    if (rvB) rvB.hidden = ro || rvOff > 2 || state.reviewWeek === addDays(T, -rvOff);
     beeUp = hardDay(L, T);
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
+    var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
     $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T) + '</div></div>';
   }
 
-  // Pick a day: for a task that has waited two days or more. Deciding once (a day, or letting it go) is what quiets an
-  // unfinished task in your head; carrying it from day to day doesn't (Masicampo & Baumeister, 2011).
-  // A quick task moves to the day picked. A project task that's overdue gets that day as its new date; one that was only
-  // pulled onto today keeps its own date and comes back on the day picked. "No date for now" sends a project task back to
-  // Next steps; "Let it go" deletes a quick task; "Later" parks a quick task in the Later list, with no day.
-  function openPickDay(p, m, t) {
-    if (mode === 'readonly' || (!m && !t)) return;
-    var T = todayISO(), title = m ? m.title : t.title, overdue = !!(m && m.date && m.date < T);
-    var waited = t ? diffDays(t.day, T) : overdue ? diffDays(m.date, T) : m.today ? diffDays(m.today, T) : 0;
-    function setDay(d) {
-      commit(function () {
-        if (t) { t.day = d; return; }
-        if (overdue) { var v = moment(d, m.time, ''); m.date = v.date; m.time = v.time; m.at = v.at; m.tz = v.tz; m.today = null; }
-        else m.today = d;
-      });
-      closeModal();
+  // Waited tasks: two or more days on Today (a quick task counted from the day it was planned for, a project task from
+  // its due date or the day it was pulled in). They don't each wear a day count; one quiet line on Today says some
+  // waited, and Sort opens one place to give each a day, park it in Later or let it go. Seeing a pile of overdue items
+  // is what people avoid looking at (Karlsson, Loewenstein & Seppi 2009); one plan per task quiets it (Masicampo &
+  // Baumeister 2011).
+  function waitedDays(x, T) {
+    if (x.kind === 'quick') return Math.max(0, diffDays(x.t.day, T));
+    if (x.kind !== 'ms') return 0;
+    var m = x.m; return m.date && m.date < T ? diffDays(m.date, T) : m.today && m.today < T ? diffDays(m.today, T) : 0;
+  }
+  function waitedItems(T) { return todoLists(T).today.filter(function (x) { return waitedDays(x, T) >= 2; }); }
+  function waitedWords(n) { return (n === 1 ? 'One task' : n === 2 ? 'Two tasks' : 'A few tasks') + ' waited a while'; }
+  function waitAct(x, how, T) {
+    var d = how === 'today' ? T : how === 'tomorrow' ? addDays(T, 1) : how === 'week' ? addDays(T, 7) : null;
+    if (x.kind === 'quick') {
+      var t = x.t;
+      if (how === 'later') { taskToLater(t); return; }
+      commit(function (s) { if (how === 'go') s.tasks = s.tasks.filter(function (y) { return y.id !== t.id; }); else t.day = d; });
+      return;
     }
-    openModal({
-      draw: function () {
-        $('#modal-body').innerHTML = '<h2 id="modal-title">When will you do it?</h2>' +
-          '<p class="modal-sub">' + esc(truncate(title, 90)) + (waited >= 2 ? ' · waiting ' + plural(waited, 'day') : '') + '</p>' +
-          '<div class="pd-days"><button type="button" class="btn" data-act="pd-day" data-d="' + T + '">Today</button>' +
-            '<button type="button" class="btn" data-act="pd-day" data-d="' + addDays(T, 1) + '">Tomorrow</button>' +
-            (t ? '<button type="button" class="btn" data-act="pd-later" title="No day: it waits in Later, under the Note">Later</button>' : '') + '</div>' +
-          '<form id="pd-form" novalidate><div class="field"><label for="pd-date">Another day</label><div class="pd-date">' +
-            '<input type="date" id="pd-date" min="' + addDays(T, 1) + '" value="' + addDays(T, 2) + '"><button type="submit" class="btn primary">Set</button></div></div>' +
-          '<p class="form-error" id="pd-error" hidden></p>' +
-          '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="pd-drop" style="margin-right:auto">' + (t ? 'Let it go' : 'No date for now') + '</button>' +
-            '<button type="button" class="btn" data-close>Cancel</button></div></form>';
-      },
-      onClick: function (e) {
-        var b = e.target.closest('[data-act]'); if (!b) return;
-        if (b.dataset.act === 'pd-day') setDay(b.dataset.d);
-        else if (b.dataset.act === 'pd-later') { closeModal(); taskToLater(t); }
-        else if (b.dataset.act === 'pd-drop') {
-          commit(function (s) {
-            if (t) s.tasks = s.tasks.filter(function (x) { return x.id !== t.id; });
-            else if (overdue) { m.date = null; m.time = null; m.at = 0; m.tz = ''; m.today = null; }
-            else m.today = null;
-          });
-          closeModal();
-        }
-      },
-      onSubmit: function () {
-        var d = $('#pd-date').value, err = $('#pd-error');
-        if (!isISO(d) || d < T) { err.textContent = 'Pick today or a later day.'; err.hidden = false; return; }
-        setDay(d);
-      }
+    var m = x.m, overdue = !!(m.date && m.date < T);
+    commit(function () {
+      if (how === 'nodate') { if (overdue) { m.date = null; m.time = null; m.at = 0; m.tz = ''; } m.today = null; }
+      else if (overdue) { var v = moment(d, m.time, ''); m.date = v.date; m.time = v.time; m.at = v.at; m.tz = v.tz; m.today = null; }
+      else m.today = d;
     });
   }
-
+  function openSortWaited() {
+    if (mode === 'readonly') return;
+    var T = todayISO();
+    function draw() {
+      var W = waitedItems(T);
+      if (!W.length) { closeModal(); return; }
+      $('#modal-body').innerHTML = '<h2 id="modal-title">' + waitedWords(W.length) + '</h2>' +
+        '<p class="modal-sub">Give each one a day, park it in Later, or let it go. One decision each, then they’re quiet.</p>' +
+        '<ul class="sw-list">' + W.map(function (x, i) {
+          var title = x.kind === 'quick' ? x.t.title : x.m.title, where = x.kind === 'ms' ? '<span class="sw-w"><i class="pdot" style="background:var(--c' + x.p.color + ')"></i>' + esc(x.p.name) + '</span>' : '';
+          function b(how, label) { return '<button type="button" class="btn btn-sm" data-sw="' + how + '" data-i="' + i + '">' + label + '</button>'; }
+          return '<li><span class="sw-t">' + esc(truncate(title, 120)) + where + '</span><span class="sw-acts">' + b('today', 'Today') + b('tomorrow', 'Tomorrow') + b('week', 'Next week') +
+            (x.kind === 'quick' ? b('later', 'Later') + b('go', 'Let go') : b('nodate', 'No date')) + '</span></li>';
+        }).join('') + '</ul><div class="modal-actions"><button type="button" class="btn" data-close>Done</button></div>';
+    }
+    openModal({ draw: draw, onClick: function (e) {
+      var b = e.target.closest('[data-sw]'); if (!b) return;
+      var x = waitedItems(T)[Number(b.dataset.i)]; if (!x) return;
+      waitAct(x, b.dataset.sw, T); draw();
+    } });
+  }
   // A quick task: rename it, attach a link, or move it into one of your projects.
   function openQuickTask(tid) {
     if (mode === 'readonly') return;
@@ -7153,7 +7232,7 @@ td.c-break{display:none}
           '<div class="field"><label for="qt-title">Task</label><input id="qt-title" type="text" maxlength="300" value="' + esc(t.title) + '"></div>' +
           '<div class="field"><label for="qt-url">Link <span class="muted">(optional)</span></label><input id="qt-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a link" value="' + esc(t.url || '') + '"></div>' +
           '<div class="field"><label for="qt-time">Time <span class="muted">(optional, puts it on your Google Calendar)</span></label><input id="qt-time" type="time" value="' + esc(t.time || '') + '"></div>' +
-          '<div class="field"><label for="qt-project">Belongs to a project?</label><select id="qt-project"><option value="">No, keep it as a quick task</option>' +
+          '<div class="field"><label for="qt-project">Belongs to a project?</label><select id="qt-project"><option value="">No, keep it as a quick task</option><option value="__research"' + (t.place === 'research' ? ' selected' : '') + '>Research (no project)</option>' +
             act.map(function (p) { return '<option value="' + esc(p.id) + '">Move to ' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
           '<p class="hub-hint">Moving it makes it one of that project’s to-dos and keeps it on today’s list. Ticking it then shows on the project’s line.</p>' +
           '<p class="form-error" id="qt-error" hidden></p>' +
@@ -7170,8 +7249,9 @@ td.c-break{display:none}
         if (!title) { err.textContent = 'Give the task a name.'; err.hidden = false; return; }
         var url = rawU ? cleanUrl(rawU) : '';
         if (rawU && !url) { err.textContent = 'That link doesn’t look right. Copy the whole address from the browser bar or the Share button.'; err.hidden = false; return; }
-        var p = pid ? getProject(pid) : null;
+        var p = pid && pid !== '__research' ? getProject(pid) : null;
         commit(function (s) {
+          if (!p) { if (pid === '__research') t.place = 'research'; else delete t.place; }
           if (p) {
             s.tasks = s.tasks.filter(function (x) { return x.id !== tid; });
             p.milestones.push({ id: uid(), title: title.slice(0, TITLE_MAX), date: isTime(tm) ? t.day : null, time: isTime(tm) ? tm : null, done: !!t.done, doneOn: t.done ? t.doneOn : null, doneAt: t.done ? t.doneAt : 0, url: url, created: Date.now(), today: t.done ? null : T });
@@ -7293,8 +7373,9 @@ td.c-break{display:none}
         var p = null; s.projects.forEach(function (x) { if (x.id === pid) p = x; }); if (!p) return;
         var r = reorderSubset(p.milestones, ids, function (m) { return m.id; }); if (r) p.milestones = r;
       });
-    } else if (list === 'today') {
-      commit(function (s) { s.dayOrder = { day: todayISO(), ids: ids }; });
+    } else if (list === 'today') {   // a place's own list: put its ids back into today's whole order
+      var full = todoLists(todayISO()).today.map(todayKey), merged = reorderSubset(full, ids, function (k) { return k; });
+      commit(function (s) { s.dayOrder = { day: todayISO(), ids: merged || ids }; });
     } else if (list === 'later') {
       commit(function (s) { var r = reorderSubset(s.later, ids, function (x) { return x.id; }); if (r) s.later = r; });
     }
@@ -7824,11 +7905,15 @@ td.c-break{display:none}
     act.forEach(function (p) {
       piecesOf(p).forEach(function (m) {
         if (m.done) return;
-        if (m.status === 'waiting' && m.waitSince && diffDays(m.waitSince, T) >= WAIT_NUDGE) stuck.push({ p: p, txt: esc(m.title) + ': waiting for ' + plural(diffDays(m.waitSince, T), 'day') });
-        else if (m.date && m.date < T) stuck.push({ p: p, txt: esc(m.title) + ': ' + plural(diffDays(m.date, T), 'day') + ' overdue' });
+        var ma = 'data-pid="' + esc(p.id) + '" data-mid="' + esc(m.id) + '"';
+        if (m.status === 'waiting' && m.waitSince && diffDays(m.waitSince, T) >= WAIT_NUDGE) stuck.push({ p: p, txt: esc(m.title) + ': waiting since ' + fmtShort(m.waitSince),
+          acts: '<button type="button" class="link-btn" data-act="rv-wait-done" ' + ma + '>It came in</button><button type="button" class="link-btn" data-act="rv-wait-later" ' + ma + '>Ask again in a week</button>' });
+        else if (m.date && m.date < T) stuck.push({ p: p, txt: esc(m.title) + ': was due ' + fmtShort(m.date) });
       });
-      if (isDrifting(p, T)) stuck.push({ p: p, txt: 'No updates for ' + driftDays(p, T) + ' days' });
+      if (isDrifting(p, T)) stuck.push({ p: p, txt: 'Quiet since ' + fmtShort(lastActivity(p)) + ', with something due soon' });
     });
+    // what used to be reminder cards on To-do: too many in orbit, or in Doing, shows here once a week
+    var crowd = ORBIT_GROUPS.map(function (G) { var o = inOrbitOf(G[0]); return o.length > FOCUS_MAX ? o.length + ' ' + G[1] + ' in orbit, more than ' + FOCUS_MAX : ''; }).filter(Boolean);
     var ups = state.updates.filter(function (u) { return u.date >= from && u.date <= to; }).length;
     var picks = {};
     doingAll().forEach(function (x) { picks[x.m.id] = true; });
@@ -7841,8 +7926,9 @@ td.c-break{display:none}
         $('#modal-body').innerHTML = '<h2 id="modal-title">Weekly review</h2><p class="modal-sub">Week of ' + fmtLong(mon) + '</p>' +
           '<section class="rv-sec"><h3>What moved</h3><p class="rv-line">' + plural(ups, 'update') + ' last week' + (finished.length ? ', and you finished:' : '.') + '</p>' +
             (finished.length ? '<ul class="rv-list">' + finished.slice(0, 8).map(function (x) { return '<li>' + dot(x.p) + esc(x.m.title) + ' <span class="muted">· ' + esc(x.p.name) + '</span></li>'; }).join('') + '</ul>' : '') + '</section>' +
-          '<section class="rv-sec"><h3>What’s stuck</h3>' + (stuck.length ? '<ul class="rv-list">' + stuck.map(function (x) { return '<li>' + dot(x.p) + x.txt + ' <span class="muted">· ' + esc(x.p.name) + '</span></li>'; }).join('') + '</ul>'
-            : '<p class="rv-line">Nothing stuck. Nice.</p>') + '</section>' +
+          '<section class="rv-sec"><h3>What’s stuck</h3>' + (stuck.length ? '<ul class="rv-list">' + stuck.map(function (x) { return '<li>' + dot(x.p) + x.txt + ' <span class="muted">· ' + esc(x.p.name) + '</span>' + (x.acts ? '<span class="rv-acts">' + x.acts + '</span>' : '') + '</li>'; }).join('') + '</ul>'
+            : '<p class="rv-line">Nothing stuck. Nice.</p>') +
+            (crowd.length ? '<p class="rv-line">' + crowd.join('; ') + '. <button type="button" class="link-btn" data-act="rv-park">Park one</button></p>' : '') + '</section>' +
           '<section class="rv-sec"><h3>This week’s ' + DOING_MAX + ' <span class="rv-n' + (n > DOING_MAX ? ' is-over' : '') + '">' + n + ' picked</span></h3>' +
             '<p class="rv-line muted">Pick what you’ll really work on. They become Doing; anything else in Doing goes back to To do.</p>' +
             act.map(function (p) {
@@ -7867,6 +7953,11 @@ td.c-break{display:none}
           picks[b.dataset.mid] = b.checked;
           var el = $('#modal-body .rv-n'), k = count();
           if (el) { el.textContent = k + ' picked'; el.classList.toggle('is-over', k > DOING_MAX); }
+        } else if (b.dataset.act === 'rv-wait-done' || b.dataset.act === 'rv-wait-later') {
+          var wp = getProject(b.dataset.pid), wm = wp && taskById(wp, b.dataset.mid);
+          if (wm) commit(function (s) { if (b.dataset.act === 'rv-wait-done') setTaskDone(s, wp, wm, true, T); else wm.waitSince = T; });
+          var li = b.closest('li'); if (li) li.remove();
+        } else if (b.dataset.act === 'rv-park') { closeModal(); openParking();
         } else if (b.dataset.act === 'rv-later') {
           lpicks[b.dataset.lid] = b.checked;
         } else if (b.dataset.act === 'rv-save') {
@@ -8247,21 +8338,18 @@ td.c-break{display:none}
           (b.txt ? '<span class="task-meta">' + esc(b.txt) + '</span>' : '') + '</button>' + linkA(m) + sunBtn(m) + '</li>';
     }
     var P = piecesOf(p), nx = nextPiece(p), Popen = P.filter(function (m) { return !m.done; });
-    function stSelect(m) {
-      return '<select class="st-pill st-' + m.status + '" data-act="piece-status" data-mid="' + esc(m.id) + '" aria-label="Status of ' + esc(m.title) + '"' + (ro ? ' disabled' : '') + '>' +
-        ST_ORDER.map(function (k) { return '<option value="' + k + '"' + (m.status === k ? ' selected' : '') + '>' + ST_LABEL[k] + '</option>'; }).join('') + '</select>';
-    }
     function pieceRow(m) {
       var b = dueBits(m), S = stepsOf(p, m), sd = S.filter(function (x) { return x.done; }).length, meta = [];
       S = S.filter(function (x) { return !x.done; }).concat(S.filter(function (x) { return x.done; }));   // finished steps sink to the bottom
       if (!m.done && b.txt) meta.push(b.txt);
-      if (m.status === 'waiting' && m.waitSince) meta.push('waiting since ' + fmtShort(m.waitSince));
+      if (m.status === 'doing' && !m.done) meta.push('doing');
+      if (m.status === 'waiting' && m.waitSince) meta.push('waiting since ' + fmtShort(m.waitSince)); else if (m.status === 'waiting') meta.push('waiting');
       if (S.length) meta.push(sd + ' of ' + S.length + ' steps');
       if (m.done && b.txt) meta.push(b.txt);
       if (m.points) meta.push(m.points + ' pts');
       var open = ui.pjCard === m.id;
       return '<li class="task piece pj-card st-' + m.status + (open ? ' is-open' : '') + (m.done ? '' : b.cls) + (m === nx ? ' is-next' : '') + (justStarred === m.id ? ' just-starred' : '') + '"' + sortAttr(m.id) + '>' +
-        '<div class="piece-top">' + stSelect(m) +
+        '<div class="piece-top">' +
         '<button type="button" class="task-main" data-act="pj-card" data-mid="' + esc(m.id) + '" aria-expanded="' + open + '"><span class="task-title"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + esc(m.title) + '</span>' +
           (m.rule ? '<span class="piece-rule">' + esc(m.rule) + '</span>' : '') +
           (meta.length || m === nx ? '<span class="task-meta">' + (m === nx ? '<span class="next-tag">Next</span>' : '') + esc(meta.join(' · ')) + '</span>' : '') + '</button>' +
@@ -8325,7 +8413,7 @@ td.c-break{display:none}
         var S = stepsOf(p, m), meta = [m.doneOn ? 'done ' + (m.doneOn === T ? 'today' : fmtYear(m.doneOn)) : 'done'];
         if (S.length) meta.push(plural(S.length, 'step'));
         if (m.points) meta.push(m.points + ' pts');
-        return '<li class="task piece arch-row"><div class="piece-top">' + stSelect(m) +
+        return '<li class="task piece arch-row"><div class="piece-top">' +
           '<button type="button" class="task-main" data-act="pj-card" data-mid="' + esc(m.id) + '" aria-expanded="' + (ui.pjCard === m.id) + '"><span class="task-title">' + esc(m.title) + '</span><span class="task-meta">' + esc(meta.join(' · ')) + '</span></button>' + linkA(m) + '</div>' + (ui.pjCard === m.id ? pjCardBody(p, m, ro) : '') + '</li>';
       }).join('') + '</ul>' + '</section>' : '';
 
@@ -8398,7 +8486,7 @@ td.c-break{display:none}
   function pjHeadHTML(p, T) {
     var x = hubParts(p, T);
     return '<div class="pj-head" style="--pc:var(--c' + p.color + ')"><button type="button" class="link-btn pj-back" data-act="hub-close">← ' + (PJ_FROM[ui.pjFrom] || 'Timeline') + '</button>' +
-      '<div class="th-head-top"><div class="th-head-main"><h2 class="th-title pj-title"><i class="dot" aria-hidden="true"></i>' + esc(p.name) + '</h2><p class="th-meta">' + x.sub + '</p></div>' +
+      '<div class="th-head-top"><div class="th-head-main"><h2 class="th-title pj-title"><i class="dot" aria-hidden="true"></i>' + esc(p.name) + '</h2><p class="th-meta">' + x.sub + '</p>' + (p.ended ? '' : resumeHTML(p.id, 'rs-head')) + '</div>' +
       '<div class="th-head-acts hub-acts">' + x.acts + '</div></div>' + (x.overview ? '<div class="hub-overview">' + x.overview + '</div>' : '') + '</div>';
   }
   function renderPjList() {
@@ -8762,7 +8850,7 @@ td.c-break{display:none}
     $('#todo-add').addEventListener('submit', function (e) {
       e.preventDefault();
       if (mode === 'readonly') return;
-      var T = todayISO(), inp = $('#td-text'), x = splitTaskInput(inp.value), pid = $('#td-project').value, p = pid ? getProject(pid) : null;
+      var T = todayISO(), inp = $('#td-text'), x = splitTaskInput(inp.value), pid = $('#td-project').value, p = pid && pid !== '__research' ? getProject(pid) : null, rs = pid === '__research';
       if (!x.title) { inp.focus(); return; }
       var w = readWhen(inp, x.title); if (w) x.title = w.title;
       inp.value = ''; delete inp.dataset.nowhen;
@@ -8772,7 +8860,7 @@ td.c-break{display:none}
           if (w) { var v = moment(w.date, w.time, ''); np.date = v.date; np.time = v.time; np.at = v.at; np.tz = v.tz; } else np.today = T;
           p.milestones.push(np);
         }
-        else s.tasks.push({ id: uid(), title: x.title, url: x.url, day: w ? w.date : T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null });
+        else { var qt = { id: uid(), title: x.title, url: x.url, day: w ? w.date : T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null }; if (rs) qt.place = 'research'; s.tasks.push(qt); }
       });
       whenWatch('#td-text', '#td-when');
       inp.focus();
@@ -8780,7 +8868,7 @@ td.c-break{display:none}
     $('#td-text').addEventListener('paste', function (e) {
       if (mode === 'readonly') return;
       var lines = pastedLines(e); if (!lines) return;
-      var T = todayISO(), pid = $('#td-project').value, p = pid ? getProject(pid) : null, now = Date.now();
+      var T = todayISO(), pid = $('#td-project').value, p = pid && pid !== '__research' ? getProject(pid) : null, rs = pid === '__research', now = Date.now();
       commit(function (s) {
         lines.forEach(function (ln, i) {
           var x = splitTaskInput(ln); if (!x.title) return;
@@ -8790,7 +8878,7 @@ td.c-break{display:none}
             if (w) { var v = moment(w.date, w.time, ''); np.date = v.date; np.time = v.time; np.at = v.at; np.tz = v.tz; } else np.today = T;
             p.milestones.push(np);
           }
-          else s.tasks.push({ id: uid(), title: x.title, url: x.url, day: w ? w.date : T, created: now + i, done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null });
+          else { var qt = { id: uid(), title: x.title, url: x.url, day: w ? w.date : T, created: now + i, done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null }; if (rs) qt.place = 'research'; s.tasks.push(qt); }
         });
       });
     });
@@ -8803,12 +8891,14 @@ td.c-break{display:none}
         if (t) { if (!t.done) starPop(t.id); commit(function () { t.done = !t.done; t.doneOn = t.done ? T : null; t.doneAt = t.done ? Date.now() : 0; if (!t.done) t.day = T; }); }
         else if (m) { if (!m.done) starPop(m.id); commit(function (s) { setTaskDone(s, p, m, !m.done, T); m.today = m.done ? null : T; }); }
       }
-      else if (a === 'td-pick' && !ro && (t || m)) openPickDay(p, m, t);
       else if (a === 'td-pull' && m && !ro) commit(function () { m.today = T; });
       else if (a === 'td-ms' && m) openMilestone(p.id, m.id);
       else if (a === 'td-quick' && t) openQuickTask(t.id);
       else if (a === 'td-hub' && p) openHub(p.id, b.dataset.focus || null);
       else if (a === 'td-done-toggle') { todoShowDone = !todoShowDone; render(); }
+      else if (a === 'td-sort' && !ro) openSortWaited();
+      else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }
+      else if (a === 'td-review' && !ro) openReview();
     });
 
     // timeline toolbar
@@ -9168,7 +9258,7 @@ td.c-break{display:none}
     initDrag();
     initCompass();
     initThesis();
-    initFnote(); initLater();
+    initFnote(); initLater(); initResume();
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
     if ('serviceWorker' in navigator && !inViewer && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.hostname))
