@@ -1458,6 +1458,16 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 .nbar textarea{display:block;width:100%;min-height:120px;max-height:60vh;margin:0;padding:2px 0 0;border:0;border-radius:0;background:none;resize:none;overflow-y:auto;color:var(--ink);font:14px/1.6 var(--font-body)}
 .nbar textarea:focus,.nbar textarea:focus-visible{outline:none;box-shadow:none}
 @media (max-width: 640px){ .nbar textarea{font-size:16px} }
+/* Later: things that can wait, with no date and no nagging */
+.lbar{margin-top:-6px}
+.lbar-body{padding:0 10px 10px}
+.lbar-add input{width:100%;margin:0 0 6px}
+.lbar-list .task{padding:4px 6px}
+.lbar-list .tact{opacity:0;transition:opacity .15s}
+.lbar-list .task:hover .tact,.lbar-list .tact:focus-visible{opacity:1}
+@media (hover: none){ .lbar-list .tact{opacity:1} }
+.lbar-empty{margin:2px 4px 4px}
+@media (max-width: 640px){ .lbar-add input{font-size:16px} }
 /* Apply: references for a document */
 .ap-refs{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed var(--rule)}
 .ap-refs:empty{display:none}
@@ -1791,6 +1801,14 @@ td.c-break{display:none}
         <button type="button" class="nbar-h" id="nbar-h" aria-expanded="false" aria-controls="nbar-body" title="Your note for anything that isn’t research"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg><span class="nbar-k">Note</span><span class="nbar-p" id="nbar-p"></span><svg class="nbar-c" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l3.5 3L3 8"/></svg></button>
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
+      <section class="nbar lbar" id="lbar" aria-label="Later">
+        <button type="button" class="nbar-h" id="lbar-h" aria-expanded="false" aria-controls="lbar-body" title="Things to do some day, with no date"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg><span class="nbar-k">Later</span><span class="nbar-p" id="lbar-p"></span><svg class="nbar-c" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l3.5 3L3 8"/></svg></button>
+        <div class="nbar-body lbar-body" id="lbar-body" hidden>
+          <form class="lbar-add edit-only" id="later-add" autocomplete="off"><label class="sr-only" for="later-text">Something for later</label><input type="text" id="later-text" maxlength="2100" enterkeyhint="enter" placeholder="Something that can wait"></form>
+          <ul class="task-list lbar-list" id="later-list" data-sort-list="later"></ul>
+          <p class="todo-empty lbar-empty" id="later-empty" hidden>Park what can wait here, so your head can let go of it.</p>
+        </div>
+      </section>
       <div id="todo-body"></div>
     </section>
 
@@ -1876,6 +1894,7 @@ td.c-break{display:none}
   var DUE_SOON = 3;                       // remind this many days before a deadline
   var TITLE_MAX = 300;                    // longest task or to-do title kept
   var NOTE_MAX = 20000;   // the To-do note
+  var LATER_MAX = 300;    // the Later list
   var BASE_TITLE = document.title || 'Polaris';
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -2226,6 +2245,19 @@ td.c-break{display:none}
       out.tasks.push({ id: tid, title: t.title.trim().slice(0, TITLE_MAX), url: (typeof t.url === 'string' && cleanUrl(t.url)) || '',
         day: isISO(t.day) ? t.day : todayISO(), created: Number(t.created) || 0, done: done, doneOn: doneOn,
         time: isTime(t.time) ? t.time : null, doneAt: done ? (Number(t.doneAt) || noonOf(doneOn)) : 0 });
+    });
+    // Later: things that can wait, with no day. Finished ones are kept for a month, like quick tasks.
+    out.later = [];
+    var lids = {};
+    (Array.isArray(s.later) ? s.later : []).forEach(function (t) {
+      if (!t || typeof t.title !== 'string' || !t.title.trim() || out.later.length >= LATER_MAX) return;
+      var lid = String(t.id || uid());
+      if (lids[lid]) return;
+      lids[lid] = true;
+      var ldone = !!t.done, lat = ldone ? (Number(t.doneAt) || Date.now()) : 0;
+      if (ldone && isoOf(lat) < cutoff) return;
+      out.later.push({ id: lid, title: t.title.trim().slice(0, TITLE_MAX), url: (typeof t.url === 'string' && cleanUrl(t.url)) || '',
+        created: Number(t.created) || 0, done: ldone, doneAt: lat });
     });
     // Google Calendar: which OAuth client and which calendar. Shared by all your devices; the sign-in itself stays on each device.
     var gc = s.gcal && typeof s.gcal === 'object' ? s.gcal : {};
@@ -2781,7 +2813,7 @@ td.c-break{display:none}
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
-  function hasContent(st) { return !!st && (st.projects.some(function (p) { return !p.sample; }) || st.tasks.length > 0 || st.thesis.pages.length > 0 || st.thesis.journal.length > 0); }
+  function hasContent(st) { return !!st && (st.projects.some(function (p) { return !p.sample; }) || st.tasks.length > 0 || (st.later || []).length > 0 || st.thesis.pages.length > 0 || st.thesis.journal.length > 0); }
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function idArr(x) { return Array.isArray(x) && x.every(function (v) { return isObj(v) && typeof v.id === 'string' && v.id; }); }
   // Three-way merge: b = the shared version, o = this device's, t = GitHub's. Lists of things with ids merge item by item.
@@ -3028,7 +3060,7 @@ td.c-break{display:none}
     $('#view-thesis').hidden = view !== 'thesis' && view !== 'apply' && view !== 'project';   // Launchpad and projects use the notebook too, each in its own space
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
-    fnoteSync();
+    fnoteSync(); laterSync();
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
     if (!inViewer && gcalState === 'off' && gcalCfg()) gcalBoot();
@@ -4748,6 +4780,125 @@ td.c-break{display:none}
     window.addEventListener('resize', nbarGrow);
     var on = false; try { on = localStorage.getItem(FNOTE_KEY) === '1'; } catch (e) {}
     fnoteOpen(on, false);
+  }
+  // ================================================================ Later
+  // A bar under the Note for things you need to do some day, but not now. No dates, no counts, no reminders: it never
+  // asks for anything. Writing a task down with a place to go is what lets your head stop holding it (Masicampo &
+  // Baumeister, 2011). The sun moves an item onto today's list. Ticked ones stay as faded stars for 3 hours, like To-do.
+  // Folded at start unless you left it open last time (per browser).
+  var LATER_KEY = 'polaris:later-open', laterHtml = '';
+  function laterItem(id) { var L = state.later || []; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function laterNew(title, url, at) { return { id: uid(), title: String(title).slice(0, TITLE_MAX), url: url || '', created: at || Date.now(), done: false, doneAt: 0 }; }
+  function laterOpen(on, focus) {
+    var bar = $('#lbar'), h = $('#lbar-h'), bd = $('#lbar-body'); if (!bar) return;
+    bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
+    try { localStorage.setItem(LATER_KEY, on ? '1' : ''); } catch (e) {}
+    laterSync();
+    if (on && focus && mode !== 'readonly') $('#later-text').focus();
+  }
+  function laterSync() {
+    var p = $('#lbar-p'), list = $('#later-list'); if (!p || !list || !state) return;
+    var L = state.later || [], ro = mode === 'readonly';
+    var open = L.filter(function (x) { return !x.done; });
+    var stars = L.filter(function (x) { return x.done && recentDone(x.doneAt); }).sort(function (a, b) { return b.doneAt - a.doneAt; });
+    p.textContent = open.length ? open[0].title : 'Things that can wait'; p.classList.toggle('is-empty', !open.length);
+    if ($('#lbar-body').hidden) return;
+    function link(x) {
+      if (!x.url) return '';
+      var info = linkInfo(x.url);
+      return '<a class="task-link" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(info.label) + '" aria-label="Open the link for ' + esc(x.title) + '">' + linkTile(info.svc) + '</a>';
+    }
+    var html = open.map(function (x) {
+      var a = 'data-lid="' + esc(x.id) + '"';
+      return '<li class="task"' + sortAttr(x.id) + '><button type="button" class="tbox" data-act="lt-toggle" ' + a + ' aria-pressed="false" aria-label="Mark done: ' + esc(x.title) + '"' + (ro ? ' disabled' : '') + '>' + CK + '</button>' +
+        '<button type="button" class="task-main" data-act="lt-open" ' + a + '><span class="task-title">' + esc(x.title) + '</span></button>' + link(x) +
+        (ro ? '' : '<button type="button" class="tact" data-act="lt-today" ' + a + ' title="Do today" aria-label="Do today: ' + esc(x.title) + '">' + SUN + '</button>') + '</li>';
+    }).join('') + stars.map(function (x) {
+      var a = 'data-lid="' + esc(x.id) + '"';
+      return '<li class="task is-star' + (justStarred === x.id ? ' just-starred' : '') + '"><button type="button" class="tbox tstar" data-act="lt-toggle" ' + a + ' aria-pressed="true" title="Bring it back" aria-label="Bring back: ' + esc(x.title) + '"' + (ro ? ' disabled' : '') + '>' + STAR + '</button>' +
+        '<button type="button" class="task-main" data-act="lt-open" ' + a + '><span class="task-title">' + esc(x.title) + '</span><span class="task-meta">' + fadeNote(x.doneAt) + '</span></button></li>';
+    }).join('');
+    if (html !== laterHtml) { list.innerHTML = html; laterHtml = html; }
+    $('#later-empty').hidden = !!html;
+  }
+  function laterAdd(lines) {
+    if (mode === 'readonly') return;
+    var now = Date.now(), items = [];
+    lines.forEach(function (ln, i) { var x = splitTaskInput(ln); if (x.title) items.push(laterNew(x.title, x.url, now + i)); });
+    if (!items.length) return;
+    var room = LATER_MAX - state.later.length;
+    if (room <= 0) { thToast('Later is full. Finish or delete one first.', true); return; }
+    commit(function (s) { s.later = s.later.concat(items.slice(0, room)); });
+  }
+  function laterToToday(id) {
+    var x = laterItem(id), T = todayISO(); if (!x || mode === 'readonly') return;
+    commit(function (s) {
+      s.later = s.later.filter(function (y) { return y.id !== id; });
+      s.tasks.push({ id: uid(), title: x.title, url: x.url, day: T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: null });
+    });
+    thToast('On today’s list', true);
+  }
+  // a quick task that can wait: it leaves today and goes to the end of Later
+  function taskToLater(t) {
+    if (!t || mode === 'readonly') return;
+    if (state.later.length >= LATER_MAX) { thToast('Later is full. Finish or delete one first.', true); return; }
+    commit(function (s) {
+      s.tasks = s.tasks.filter(function (x) { return x.id !== t.id; });
+      s.later.push(laterNew(t.title, t.url));
+    });
+    thToast('Parked in Later', true);
+  }
+  function openLaterItem(id) {
+    var x = laterItem(id); if (!x || mode === 'readonly') return;
+    openModal({
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">' + esc(x.title) + '</h2>' +
+          '<p class="modal-sub">Later · no day, no rush' + (x.done ? ' · done' : '') + '</p>' +
+          '<form id="lt-form" novalidate>' +
+          '<div class="field"><label for="lt-title">Task</label><input id="lt-title" type="text" maxlength="300" value="' + esc(x.title) + '"></div>' +
+          '<div class="field"><label for="lt-url">Link <span class="muted">(optional)</span></label><input id="lt-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a link" value="' + esc(x.url || '') + '"></div>' +
+          '<p class="form-error" id="lt-error" hidden></p>' +
+          '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="lt-del" style="margin-right:auto">Delete</button>' +
+          (x.done ? '' : '<button type="button" class="btn" data-act="lt-today">Do today</button>') +
+          '<button type="submit" class="btn primary">Save</button></div></form>';
+      },
+      onClick: function (e) {
+        var b = e.target.closest('[data-act]'); if (!b) return;
+        if (b.dataset.act === 'lt-del') { commit(function (s) { s.later = s.later.filter(function (y) { return y.id !== id; }); }); closeModal(); }
+        else if (b.dataset.act === 'lt-today') { closeModal(); laterToToday(id); }
+      },
+      onSubmit: function () {
+        var title = $('#lt-title').value.trim(), rawU = $('#lt-url').value.trim(), err = $('#lt-error');
+        if (!title) { err.textContent = 'Give it a name.'; err.hidden = false; return; }
+        var url = rawU ? cleanUrl(rawU) : '';
+        if (rawU && !url) { err.textContent = 'That link doesn’t look right. Copy the whole address from the browser bar or the Share button.'; err.hidden = false; return; }
+        commit(function () { x.title = title.slice(0, TITLE_MAX); x.url = url; });
+        closeModal();
+      }
+    });
+  }
+  function initLater() {
+    var inp = $('#later-text');
+    $('#lbar-h').addEventListener('click', function () { laterOpen($('#lbar-body').hidden, true); });
+    $('#lbar').addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || $('#lbar-body').hidden || $('#modal').hidden === false) return;
+      e.preventDefault(); e.stopPropagation(); laterOpen(false); $('#lbar-h').focus();
+    });
+    $('#later-add').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = inp.value; if (!v.trim()) return;
+      inp.value = ''; laterAdd([v]); inp.focus();
+    });
+    inp.addEventListener('paste', function (e) { if (mode === 'readonly') return; var lines = pastedLines(e); if (lines) laterAdd(lines); });
+    $('#later-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var id = b.dataset.lid, x = laterItem(id), a = b.dataset.act; if (!x) return;
+      if (a === 'lt-toggle' && mode !== 'readonly') { if (!x.done) starPop(x.id); commit(function () { x.done = !x.done; x.doneAt = x.done ? Date.now() : 0; }); }
+      else if (a === 'lt-today') laterToToday(id);
+      else if (a === 'lt-open') openLaterItem(id);
+    });
+    var on = false; try { on = localStorage.getItem(LATER_KEY) === '1'; } catch (e) {}
+    laterOpen(on, false);
   }
   // a research page that's really a general note: its text goes to the end of the To-do note, then the page goes
   function thMoveToNote(pid) {
@@ -6895,7 +7046,7 @@ td.c-break{display:none}
   // unfinished task in your head; carrying it from day to day doesn't (Masicampo & Baumeister, 2011).
   // A quick task moves to the day picked. A project task that's overdue gets that day as its new date; one that was only
   // pulled onto today keeps its own date and comes back on the day picked. "No date for now" sends a project task back to
-  // Next steps; "Let it go" deletes a quick task.
+  // Next steps; "Let it go" deletes a quick task; "Later" parks a quick task in the Later list, with no day.
   function openPickDay(p, m, t) {
     if (mode === 'readonly' || (!m && !t)) return;
     var T = todayISO(), title = m ? m.title : t.title, overdue = !!(m && m.date && m.date < T);
@@ -6913,7 +7064,8 @@ td.c-break{display:none}
         $('#modal-body').innerHTML = '<h2 id="modal-title">When will you do it?</h2>' +
           '<p class="modal-sub">' + esc(truncate(title, 90)) + (waited >= 2 ? ' · waiting ' + plural(waited, 'day') : '') + '</p>' +
           '<div class="pd-days"><button type="button" class="btn" data-act="pd-day" data-d="' + T + '">Today</button>' +
-            '<button type="button" class="btn" data-act="pd-day" data-d="' + addDays(T, 1) + '">Tomorrow</button></div>' +
+            '<button type="button" class="btn" data-act="pd-day" data-d="' + addDays(T, 1) + '">Tomorrow</button>' +
+            (t ? '<button type="button" class="btn" data-act="pd-later" title="No day: it waits in Later, under the Note">Later</button>' : '') + '</div>' +
           '<form id="pd-form" novalidate><div class="field"><label for="pd-date">Another day</label><div class="pd-date">' +
             '<input type="date" id="pd-date" min="' + addDays(T, 1) + '" value="' + addDays(T, 2) + '"><button type="submit" class="btn primary">Set</button></div></div>' +
           '<p class="form-error" id="pd-error" hidden></p>' +
@@ -6923,6 +7075,7 @@ td.c-break{display:none}
       onClick: function (e) {
         var b = e.target.closest('[data-act]'); if (!b) return;
         if (b.dataset.act === 'pd-day') setDay(b.dataset.d);
+        else if (b.dataset.act === 'pd-later') { closeModal(); taskToLater(t); }
         else if (b.dataset.act === 'pd-drop') {
           commit(function (s) {
             if (t) s.tasks = s.tasks.filter(function (x) { return x.id !== t.id; });
@@ -6960,10 +7113,12 @@ td.c-break{display:none}
           '<p class="hub-hint">Moving it makes it one of that project’s to-dos and keeps it on today’s list. Ticking it then shows on the project’s line.</p>' +
           '<p class="form-error" id="qt-error" hidden></p>' +
           '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="qt-del" style="margin-right:auto">Delete</button>' +
+          (t.done ? '' : '<button type="button" class="btn btn-quiet" data-act="qt-later" title="No day: it waits in Later, under the Note">Later</button>') +
           '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
       },
       onClick: function (e) {
         if (e.target.closest('[data-act="qt-del"]')) { commit(function (s) { s.tasks = s.tasks.filter(function (x) { return x.id !== tid; }); }); closeModal(); }
+        else if (e.target.closest('[data-act="qt-later"]')) { closeModal(); taskToLater(t); }
       },
       onSubmit: function () {
         var title = $('#qt-title').value.trim(), rawU = $('#qt-url').value.trim(), pid = $('#qt-project').value, tm = $('#qt-time').value, err = $('#qt-error');
@@ -7095,6 +7250,8 @@ td.c-break{display:none}
       });
     } else if (list === 'today') {
       commit(function (s) { s.dayOrder = { day: todayISO(), ids: ids }; });
+    } else if (list === 'later') {
+      commit(function (s) { var r = reorderSubset(s.later, ids, function (x) { return x.id; }); if (r) s.later = r; });
     }
   }
   function initDrag() {
@@ -8952,7 +9109,7 @@ td.c-break{display:none}
     initDrag();
     initCompass();
     initThesis();
-    initFnote();
+    initFnote(); initLater();
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
     if ('serviceWorker' in navigator && !inViewer && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.hostname))
