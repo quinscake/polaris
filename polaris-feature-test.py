@@ -1,0 +1,209 @@
+# Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
+# project kinds in the Library, and deleting a project with its note files. Fake GitHub and fake Python; no personal data.
+# Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
+import asyncio, datetime, importlib.util, json, os, re, sys
+sys.dont_write_bytecode = True
+APP = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
+_spec = importlib.util.spec_from_file_location('polaris_sync_test', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'polaris-sync-test.py'))
+_sync = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_sync); _sync.APP = APP
+from playwright.async_api import async_playwright
+ns = vars(_sync)
+SITE, SEED = ns['SITE'], ns['SEED']
+TODAY = datetime.date.today().isoformat()
+CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs'
+FAKE_PY = r'''export async function loadPyodide() {
+  let out = () => {};
+  return {
+    setStdout(o) { out = o.batched; }, setStderr() {},
+    FS: { mkdirTree() {}, readdir() { return []; }, unlink() {}, writeFile() {} },
+    async loadPackagesFromImports() {},
+    globals: { get() { return function () { return { set() {}, destroy() {} }; }; } },
+    async runPythonAsync(code) {
+      if (code.indexOf('os.chdir') >= 0) return;
+      let c = 'reachable'; try { await caches.keys(); } catch (e) { c = 'blocked'; }
+      let l = 'reachable'; try { indexedDB.open('x'); } catch (e) { l = 'blocked'; }
+      out('origin=' + self.origin + ' caches=' + c + ' idb=' + l);
+      self.__figs = ['"><img src=x onerror="top.__pwned=1">', 'iVBORw0KGgo='];
+    },
+    runPython() { return { toJs() { return self.__figs || []; }, destroy() {} }; }
+  };
+}'''
+H = {'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'}
+results = []
+def check(name, ok, info=''): results.append((name, bool(ok), info))
+
+def board():
+    note = {'id': 'pg1', 'title': 'Essay draft', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 1,
+            'blocks': [{'role': 'note', 'text': 'The first paragraph explains why sleep matters for memory.\n\nThe second paragraph is about cost and how small teams share work.\n\n' + 'Filler sentence for length. ' * 40}],
+            'parked': None, 'card': None, 'ann': []}
+    pnote = {'id': 'pg2', 'title': 'Project note', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 2, 'updated': 2, 'blocks': [{'role': 'note', 'text': 'x'}],
+             'parked': None, 'card': None, 'ann': [], 'space': 'proj', 'pj': 'prj2', 'pm': None, 'files': [{'f': 'files/2026-12/abc123-n.pdf', 'n': 'n.pdf', 's': 3, 't': 'application/pdf', 'sha': ''}]}
+    return {'v': 2, 'rev': 3, 'kindsV': 3, 'title': 'Polaris',
+            'areas': [{'id': 'research', 'name': 'Research'}, {'id': 'application', 'name': 'Application'}, {'id': 'class', 'name': 'Class'}],
+            'projects': [{'id': 'prj1', 'name': 'Sample course', 'start': '2026-12-01', 'area': 'class', 'color': 1, 'milestones': []},
+                         {'id': 'prj2', 'name': 'Old project', 'start': '2026-11-01', 'area': 'class', 'color': 2, 'milestones': []}],
+            'updates': [],
+            'tasks': [{'id': 'q1', 'title': 'First quick task', 'day': TODAY, 'created': 1, 'done': False},
+                      {'id': 'q2', 'title': 'Second quick task', 'day': TODAY, 'created': 2, 'done': False}],
+            'later': [{'id': 'l1', 'title': 'Someday thing', 'created': 1, 'done': False}],
+            'thesis': {'v': 2, 'pages': [note, pnote], 'lists': {'sims.list': [{'id': 's1', 'title': 'Toy sim', 'status': 'idea', 'f': {}, 'created': 1,
+                       'links': [{'f': 'sims/2026-12/zz9-main.py', 'n': 'main.py', 's': 20, 't': 'text/x-python', 'sha': 'abc'}]}]}}}
+
+async def setup(browser, w=1366, h=900):
+    g, route0 = ns['fake_github'](board())
+    g['deleted'] = []
+    async def route(r):
+        u, m = r.request.url, r.request.method
+        if u.startswith(CDN): return await r.fulfill(body=FAKE_PY, headers={'Content-Type': 'text/javascript', 'Access-Control-Allow-Origin': '*'})
+        if '/contents/sims/' in u and m == 'GET': return await r.fulfill(body='import matplotlib\nprint(1)\n', headers={'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
+        if '/contents/files/' in u and m in ('GET', 'DELETE', 'OPTIONS'):
+            if m == 'DELETE': g['deleted'].append(u)
+            if m == 'OPTIONS': return await r.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS'})
+            return await r.fulfill(headers=H, body=json.dumps({'sha': 'deadbeef', 'content': {'sha': 'x'}}))
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': w, 'height': h})
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    return g, ctx, p
+
+def saved(g): return json.loads(g['file'])
+
+async def select_text(p, needle):
+    await p.evaluate("""n => { const root = document.querySelector('#th-page .th-blocks'); const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let t; while ((t = w.nextNode())) { const k = t.nodeValue.indexOf(n); if (k >= 0) { const r = document.createRange(); r.setStart(t, k); r.setEnd(t, k + n.length);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; } } throw new Error('text not found'); }""", needle)
+    await p.wait_for_timeout(250)
+
+async def comments(browser, w):
+    g, ctx, p = await setup(browser, w, 900 if w > 500 else 800)
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("""() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); }"""); await p.wait_for_timeout(300)
+    await p.evaluate("""() => { document.querySelector('[data-act="th-open"][data-id="pg1"]').click(); }"""); await p.wait_for_timeout(600)
+    await select_text(p, 'why sleep matters')
+    await p.click('#th-pen [data-pen="comment"]'); await p.wait_for_timeout(300)
+    check('w%d comment draft opens with the text marked' % w, await p.locator('#th-cmt-new').count() and await p.locator('mark.th-a-comment[data-aid="draft"]').count())
+    await p.fill('#th-cmt-new', 'Say which kind of memory.'); await p.press('#th-cmt-new', 'Control+Enter'); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d comment saved to GitHub with its text and anchor' % w, len(a) == 1 and a[0]['c'][0]['text'] == 'Say which kind of memory.' and a[0]['q'] == 'why sleep matters', a[:1])
+    cid = a[0]['id'] if a else ''
+    if w > 1200:
+        pos = await p.evaluate("""cid => { const m = document.querySelector('mark.th-a-comment[data-aid="' + cid + '"]'), c = document.querySelector('.th-cmt[data-cid="' + cid + '"]');
+          return [m.getBoundingClientRect().top, c.getBoundingClientRect().top, c.getBoundingClientRect().left, document.querySelector('#th-page .th-blocks').getBoundingClientRect().right]; }""", cid)
+        check('w%d card sits beside its text, right of the page text' % w, abs(pos[0] - pos[1]) < 24 and pos[2] >= pos[3], pos)
+    await p.click('.th-cmt[data-cid="%s"] .th-cmt-t' % cid); await p.wait_for_timeout(200)
+    await p.fill('.th-cmt[data-cid="%s"] .th-cmt-reply textarea' % cid, 'Long-term, not working memory.'); await p.click('.th-cmt[data-cid="%s"] .th-cmt-reply button[type=submit]' % cid); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d reply saved' % w, a and len(a[0]['c']) == 2)
+    await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
+    await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-edit"][data-mi="0"]' % cid); await p.wait_for_timeout(200)
+    await p.fill('#th-cmt-ed', 'Say which kind of memory you mean.'); await p.press('#th-cmt-ed', 'Control+Enter'); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d edit saved and marked edited' % w, a and a[0]['c'][0]['text'].endswith('you mean.') and a[0]['c'][0]['ed'] > 0)
+    await p.click('.th-cmt[data-cid="%s"] .th-cmt-ok' % cid); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d resolve hides the card and its mark' % w, a and a[0]['res'] > 0 and not await p.locator('.th-cmt[data-cid="%s"]' % cid).count() and not await p.locator('mark.th-a-comment').count())
+    await p.click('[data-act="th-cmt-showres"]'); await p.wait_for_timeout(200)
+    await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-reopen"]' % cid); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d reopen brings it back' % w, a and a[0]['res'] == 0 and await p.locator('mark.th-a-comment[data-aid="%s"]' % cid).count())
+    await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
+    await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-del"][data-mi="1"]' % cid); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d deleting a reply keeps the thread' % w, a and len(a[0]['c']) == 1)
+    # Ctrl+Alt+M on a second selection
+    await select_text(p, 'small teams share work')
+    await p.keyboard.press('Control+Alt+KeyM'); await p.wait_for_timeout(300)
+    check('w%d Ctrl+Alt+M starts a comment' % w, await p.locator('#th-cmt-new').count())
+    await p.press('#th-cmt-new', 'Escape'); await p.wait_for_timeout(200)
+    check('w%d Esc cancels the draft' % w, not await p.locator('#th-cmt-new').count())
+    # delete the whole thread
+    await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
+    await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-del"][data-mi="0"]' % cid); await p.wait_for_timeout(300)
+    await p.click('#modal .btn.danger'); await p.wait_for_timeout(3500)
+    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    check('w%d deleting the comment removes the thread' % w, not a)
+    check('w%d no page errors' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
+async def keys(browser):
+    g, ctx, p = await setup(browser)
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    await p.keyboard.press('Control+Shift+KeyC'); await p.wait_for_timeout(300)
+    check('Ctrl+Shift+C opens Compass', await p.evaluate('location.hash') == '#compass')
+    await p.keyboard.press('Control+Shift+KeyN'); await p.wait_for_timeout(400)
+    check('Ctrl+Shift+N opens N', await p.evaluate("!document.getElementById('calm').hidden"))
+    await p.evaluate("document.activeElement && document.activeElement.blur(); document.body.focus()")
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(2500)
+    check('Esc leaves N even when focus is outside it', await p.evaluate("document.getElementById('calm').hidden"))
+    check('keys: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+
+async def drag_to(p, src_sel, dst_sel):
+    a = await p.locator(src_sel).bounding_box(); b = await p.locator(dst_sel).bounding_box()
+    x0, y0 = a['x'] + a['width'] * 0.5, a['y'] + a['height'] / 2; x1, y1 = b['x'] + b['width'] / 2, b['y'] + min(b['height'] / 2, 20)
+    await p.mouse.move(x0, y0); await p.mouse.down()
+    for i in range(1, 16): await p.mouse.move(x0 + (x1 - x0) * i / 15, y0 + (y1 - y0) * i / 15); await p.wait_for_timeout(16)
+    await p.wait_for_timeout(120); await p.mouse.up(); await p.wait_for_timeout(3500)
+
+async def drags(browser, w):
+    g, ctx, p = await setup(browser, w, 900 if w > 500 else 800)
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    await p.click('#lbar-h'); await p.wait_for_timeout(300)   # open Later
+    await drag_to(p, '#todo-body li[data-sort-id="q:q1"] .task-title', '#lbar-body')
+    b = saved(g)
+    check('w%d drag Today -> open Later' % w, [t['title'] for t in b['later']] == ['Someday thing', 'First quick task'] and all(t['id'] != 'q1' for t in b['tasks']), [t['title'] for t in b['later']])
+    await drag_to(p, '#later-list li[data-sort-id="l1"] .task-title', '#todo-body .todo-main')
+    b = saved(g)
+    check('w%d drag Later -> Today' % w, any(t['title'] == 'Someday thing' and t['day'] == TODAY for t in b['tasks']) and all(t['id'] != 'l1' for t in b['later']))
+    await p.click('#lbar-h'); await p.wait_for_timeout(300)   # close Later; its button still takes a drop
+    await drag_to(p, '#todo-body li[data-sort-id="q:q2"] .task-title', '#lbar-h')
+    b = saved(g)
+    check('w%d drag Today -> Later button (closed)' % w, any(t['title'] == 'Second quick task' for t in b['later']))
+    check('w%d drags: no page errors' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
+async def python_sealed(browser):
+    g, ctx, p = await setup(browser)
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("""() => { const b = document.querySelector('[data-act="th-open"][data-id="th:sims"]') || document.querySelector('[data-act="th-open"][data-id="th:stage"]'); if (b) b.click(); }""")
+    await p.wait_for_timeout(600)
+    btn = p.locator('[data-act="th-run"][data-id="s1"]').first
+    if not await btn.count():
+        await p.evaluate("""() => { const c = document.querySelector('[data-id="s1"]'); if (c) c.click(); }"""); await p.wait_for_timeout(400)
+    await p.locator('[data-act="th-run"][data-id="s1"]').first.click(); await p.wait_for_timeout(4000)
+    out = await p.evaluate("(document.querySelector('.th-run') || document.body).innerText")
+    imgs = await p.evaluate("Array.from(document.querySelectorAll('[id^=th-run-] img')).map(i => i.getAttribute('src').slice(0, 40))")
+    pwned = await p.evaluate('!!window.__pwned')
+    m = re.search(r'origin=(\S+) caches=(\S+) idb=(\S+)', out)
+    check('python runs in a sealed origin', m and m.group(1) == 'null' and m.group(2) == 'blocked', m.groups() if m else out[:200])
+    check('a fake plot with HTML is dropped, the real one shows', imgs == ['data:image/png;base64,iVBORw0KGgo='] and not pwned, imgs)
+    check('python: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+
+async def kinds_and_delete(browser):
+    g, ctx, p = await setup(browser)
+    await p.goto(SITE + '#library'); await p.wait_for_timeout(1800)
+    cells = await p.eval_on_selector_all('td.c-meta[data-label="Area"]', 'els => els.map(e => e.textContent)')
+    check('Library shows each project kind', cells and all(c == 'Class' for c in cells), cells)
+    await p.click('[data-act="delete-project"][data-pid="prj2"]'); await p.wait_for_timeout(300)
+    await p.click('#modal .btn.danger'); await p.wait_for_timeout(4000)
+    b = saved(g)
+    check('deleting from the Library removes the project, its note and the note file',
+          all(x['id'] != 'prj2' for x in b['projects']) and all(pg['id'] != 'pg2' for pg in b['thesis']['pages']) and any('abc123-n.pdf' in u for u in g['deleted']), g['deleted'])
+    check('library: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+
+async def main():
+    async with async_playwright() as pw:
+        br = await pw.chromium.launch()
+        for w in (1366, 390): await comments(br, w)
+        await keys(br)
+        for w in (1366, 390): await drags(br, w)
+        await python_sealed(br)
+        await kinds_and_delete(br)
+        await br.close()
+    bad = [r for r in results if not r[1]]
+    print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
+    sys.exit(1 if bad else 0)
+if __name__ == '__main__':
+    asyncio.run(main())
