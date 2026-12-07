@@ -147,18 +147,33 @@ body.calm-on{overflow:hidden}
 .calm.is-gone{opacity:0;transition:opacity .9s ease}
 @media (prefers-reduced-motion:reduce){.calm,.calm-go,.calm-step{animation:none}.calm-ui,.calm-prog i,.calm-music{transition:none}
   .calm.is-lit .calm-sky,.calm.is-lit .calm-c,.calm.is-lit .calm-prog,.calm.is-lit .calm-row{transition:none}}
-/* the intro (first open in each 4-hour block, or a tap on the name): black, then the stars, the star, the quote, the North Star line; then it fades */
+/* the intro (first open in each 4-hour block, or a tap on the name): black, then the stars and a nebula, the star, the North
+   Star line word by word, large, and the quote small under it; a shooting star early, two satellites crossing at an edge; then it fades */
 .intro{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:24px;background:#03050b;color:#e6ebf5;outline:none;cursor:default;transition:opacity 1.2s ease}
 .intro.is-out{opacity:0;pointer-events:none}
 .intro .intro-sky{opacity:1;animation:calm-in 2.4s ease-in-out .2s both}
 .intro-c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:30px;width:min(34ch,88vw);text-align:center}
+.intro.has-ns .intro-c{width:min(640px,88vw);gap:28px}
+.intro-sb{position:relative;display:grid;place-items:center;animation:intro-turn 24s linear .5s both}
+.intro-sb::before{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(170,195,255,.26),rgba(140,125,240,.09) 35%,rgba(140,125,240,0) 70%);animation:intro-halo 3.6s ease-out .5s both}
+@keyframes intro-halo{0%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.06)}100%{opacity:.6;transform:none}}
+@keyframes intro-turn{to{transform:rotate(18deg)}}
 .intro-star{width:30px;height:30px;fill:#f5f7fc;filter:drop-shadow(0 0 10px rgba(170,195,255,.55));animation:intro-star 2.6s ease-out .5s both}
+.intro.has-ns .intro-star{width:34px;height:34px}
 @keyframes intro-star{from{opacity:0;transform:scale(.55)}to{opacity:.9;transform:none}}
+.intro-ns{position:relative;margin:0;font:500 clamp(23px,1.5vw + 15px,36px)/1.36 var(--font-display);letter-spacing:-.01em;color:#f2f5fc;text-wrap:balance}
+.intro-ns::before{content:"";position:absolute;inset:-30% -12%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(120,150,240,.13),rgba(120,150,240,0));animation:calm-in 2.4s ease-out 1.3s both}   /* one soft light behind the line (a text-shadow drew a box round each word) */
+.intro-ns .w{display:inline-block;animation:intro-word 1.5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes intro-word{from{opacity:0;transform:translateY(.4em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .intro-q{animation:calm-in 1.8s ease-out 1.5s both}
 .intro.is-long .intro-q{font-size:clamp(19px,.9vw + 14px,27px)}
 .intro-by{animation:calm-in 1.6s ease-out 2.1s both}
-.intro-ns{margin:6px 0 0;padding-top:18px;border-top:1px solid rgba(152,180,244,.18);font:500 14px/1.5 var(--font-body);letter-spacing:.03em;color:rgba(152,180,244,.85);animation:calm-in 1.6s ease-out 2.9s both}
-@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-ns{animation:none;transition:none}}
+.intro.has-ns .intro-fig{position:relative;max-width:30em;padding-top:28px}
+.intro.has-ns .intro-fig::before{content:"";position:absolute;top:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(152,180,244,.5),transparent);animation:calm-in 1.6s ease-out 3.2s both}
+.intro.has-ns .intro-q{font-size:clamp(17px,.5vw + 14px,21px);color:rgba(230,235,245,.74);animation-delay:3.4s}
+.intro.has-ns .intro-by{margin-top:14px;animation-delay:4s}
+@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
 
@@ -3615,7 +3630,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   // not calming (Schiff, Caviness & Gibson 1962). No twinkle (stars in space don't) and nothing blinks. Each visit is a
   // new patch of sky. 25 frames a second is plenty at these speeds. With reduced motion turned on, the stars stand still.
   var SKY_V = [0.8, 1.8, 3.6], SKY_DIR = [-0.92, -0.39];   // px per second for far, middle and near stars; the direction
-  var sky = { stars: null, raf: 0, last: 0, t0: 0, glow: null, cv: null };   // cv: the canvas it draws on (N's, or the intro's)
+  var sky = { stars: null, raf: 0, last: 0, t0: 0, glow: null, cv: null, fx: null };   // cv: the canvas it draws on (N's, or the intro's); fx: the intro's extras
   function skyBuild() {
     var area = Math.max((screen.width || 0) * (screen.height || 0), innerWidth * innerHeight) || 1e6;
     var n = Math.min(700, Math.round(area / 2200)), band = Math.random(), out = [], i, s, z, r;
@@ -3647,6 +3662,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr), sec = t / 1000, i, s, k, x, y, dx, dy, q, rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
+    if (sky.fx) skyNebula(ctx, sec, W, H);
     for (i = 0; i < sky.stars.length; i++) {
       s = sky.stars[i]; k = SKY_V[s.d] * sec;
       x = ((s.x * ww + SKY_DIR[0] * k) % ww + ww) % ww - m;
@@ -3655,14 +3671,80 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (s.g && sky.glow) { ctx.globalAlpha = s.a * 0.8 * q; ctx.drawImage(sky.glow, x - 7, y - 7, 14, 14); }
       ctx.globalAlpha = q; ctx.fillStyle = s.f; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.2832); ctx.fill();
     }
+    if (sky.fx && sky.raf) skyMovers(ctx, sec, W, H);
+  }
+  // The intro's extra sky (7 Dec): a soft nebula in one corner that glows up with the stars and drifts with the farthest
+  // ones; one shooting star early, high up, moving away from the middle, before the quote arrives (motion that starts in
+  // view pulls the eye: Abrams & Christ 2003); and two satellites crossing together near the top or bottom edge, away from
+  // the words. Steady points, no trails, nothing blinks. With reduced motion only the still nebula is drawn.
+  var SKY_NEB_M = 24;   // the nebula's margin in px, so its drift never shows an edge
+  function skyFx() {
+    var m = SKY_NEB_M, w = Math.ceil(innerWidth + 2 * m), h = Math.ceil(innerHeight + 2 * m), S = Math.max(w, h);
+    var c = document.createElement('canvas'), g, i, u, v, rg;
+    c.width = w; c.height = h; g = c.getContext('2d'); if (!g) return null;
+    var cx = (Math.random() < 0.5 ? 0.18 : 0.82) * w, cy = (Math.random() < 0.5 ? 0.2 : 0.8) * h;   // one corner, so the words stay on dark sky
+    var an = Math.random() * Math.PI, ca = Math.cos(an), sa = Math.sin(an);
+    var PAL = ['70,95,210', '112,80,205', '45,135,185', '140,95,215', '200,105,175'];   // blue, violet, teal, lavender; now and then rose
+    var blob = function (x, y, r, col, al) {
+      rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, 'rgba(' + col + ',' + al.toFixed(3) + ')'); rg.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    };
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < 48; i++) {   // a long, soft cloud of overlapping glows
+      u = (Math.random() + Math.random() - 1) * 0.5 * S; v = (Math.random() + Math.random() - 1) * 0.14 * S;
+      blob(cx + u * ca - v * sa, cy + u * sa + v * ca, S * (0.05 + Math.random() * 0.18), PAL[i % 8 === 7 ? 4 : Math.floor(Math.random() * 4)], 0.035 + Math.random() * 0.05);
+    }
+    blob(cx, cy, S * 0.1, '230,215,255', 0.12);   // its faint bright heart
+    g.globalCompositeOperation = 'destination-out';
+    for (i = 0; i < 14; i++) {   // thin dark lanes of dust: many faint ones, so none reads as a hole
+      u = (Math.random() - 0.5) * 0.6 * S; v = (Math.random() - 0.5) * 0.1 * S;
+      blob(cx + u * ca - v * sa, cy + u * sa + v * ca, S * (0.04 + Math.random() * 0.07), '0,0,0', 0.1 + Math.random() * 0.14);
+    }
+    var top = Math.random() < 0.5, right = Math.random() < 0.5, mx = right ? 0.6 + Math.random() * 0.15 : 0.25 + Math.random() * 0.15;
+    return {
+      neb: c,
+      sat: { t0: 2.4, dur: 14, dir: Math.random() < 0.5 ? 1 : -1, y0: top ? 0.12 : 0.89, y1: top ? 0.07 : 0.84 },   // fractions of the height
+      met: { t0: 1.7, dur: 1.1, x: mx, y: 0.04 + Math.random() * 0.06, a: right ? 0.4 : Math.PI - 0.4 }
+    };
+  }
+  function skyNebula(ctx, sec, W, H) {
+    var m = SKY_NEB_M, a = sky.raf ? Math.min(1, sec / 3.2) : 1;
+    ctx.globalAlpha = a * a * (3 - 2 * a);
+    ctx.drawImage(sky.fx.neb, -m + SKY_DIR[0] * 0.5 * sec, -m + SKY_DIR[1] * 0.5 * sec, W + 2 * m, H + 2 * m);
+  }
+  function skyMovers(ctx, sec, W, H) {
+    var f = sky.fx, s = f.sat, mt = f.met, p = (sec - s.t0) / s.dur, k, x, y, ux, uy, ul, a, e, L, hx, hy, tl, tx, ty, lg, px, py;
+    if (p > 0 && p < 1) {   // two satellites crossing together
+      ux = (W + 60) * s.dir; uy = (s.y1 - s.y0) * H; ul = Math.sqrt(ux * ux + uy * uy);
+      x = (s.dir > 0 ? -30 : W + 30) + ux * p; y = s.y0 * H + uy * p; ux /= ul; uy /= ul;
+      a = Math.min(1, p / 0.06, (1 - p) / 0.06) * 0.95;
+      for (k = 0; k < 2; k++) {
+        px = x - k * (16 * ux + 9 * uy); py = y - k * (16 * uy - 9 * ux);   // the second one trails a little, off to one side
+        if (sky.glow) { ctx.globalAlpha = a * 0.7; ctx.drawImage(sky.glow, px - 8, py - 8, 16, 16); }
+        ctx.globalAlpha = a; ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.arc(px, py, 1.35, 0, 6.2832); ctx.fill();
+      }
+    }
+    p = (sec - mt.t0) / mt.dur;
+    if (p > 0 && p < 1) {   // the shooting star
+      e = 1 - Math.pow(1 - p, 2.2); a = Math.min(1, p / 0.12) * (1 - p * p * p); L = 0.2 * Math.min(W, H) + 80;
+      hx = mt.x * W + Math.cos(mt.a) * L * e; hy = mt.y * H + Math.sin(mt.a) * L * e; tl = Math.min(L * e, 90);
+      if (tl > 1) {
+        tx = hx - Math.cos(mt.a) * tl; ty = hy - Math.sin(mt.a) * tl;
+        lg = ctx.createLinearGradient(hx, hy, tx, ty);
+        lg.addColorStop(0, 'rgba(240,245,255,' + (0.9 * a).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(170,200,255,0)');
+        ctx.globalAlpha = 1; ctx.strokeStyle = lg; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+      }
+      if (sky.glow) { ctx.globalAlpha = a; ctx.drawImage(sky.glow, hx - 7, hy - 7, 14, 14); }
+    }
   }
   function skyFrame(now) {
     sky.raf = requestAnimationFrame(skyFrame);
-    if (now - sky.last < 40) return;
+    if (!sky.fx && now - sky.last < 40) return;   // the intro runs at full frame rate, so the shooting star is smooth
     sky.last = now; skyDraw(now - sky.t0);
   }
-  function skyStart(cv) {
-    skyStop(); sky.cv = cv || $('#calm-sky'); skyBuild(); if (!sky.glow) sky.glow = skyGlow();
+  function skyStart(cv, fx) {
+    skyStop(); sky.cv = cv || $('#calm-sky'); skyBuild(); if (!sky.glow) sky.glow = skyGlow(); sky.fx = fx ? skyFx() : null;
     sky.t0 = performance.now(); sky.last = 0;
     if (calmStill()) skyDraw(0); else sky.raf = requestAnimationFrame(skyFrame);
   }
@@ -3785,8 +3867,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   // ===== the intro ==================================================================================================
   // The first time Polaris opens in each 4-hour block of the day (midnight, 4, 8, noon, 4 pm, 8 pm): about 15 seconds of the
-  // same deep space as N, the star, one quote about going after a dream (the ones marked 1 in CALM_Q) and the North Star
-  // line under it, long enough to read it and think. Tap or any key skips it; otherwise it fades by itself. A tap on the
+  // same deep space as N with a nebula, a shooting star and two satellites (skyFx), the star, the North Star line large and
+  // word by word, and under it one quote about going after a dream (the ones marked 1 in CALM_Q), long enough to read and think. Tap or any key skips it; otherwise it fades by itself. A tap on the
   // name in the header plays it again. Never by itself under automated tests (navigator.webdriver), so they aren't blocked.
   var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, out: false };
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
@@ -3805,22 +3887,23 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var ns = northStar(), el = document.createElement('div');
     el.id = 'intro'; el.className = 'intro'; el.tabIndex = -1;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Polaris');
+    var ws = ns ? ns.split(' ') : [], st = Math.min(0.12, 1.8 / Math.max(1, ws.length - 1));   // the words rise one after another
     el.innerHTML = '<canvas class="calm-sky intro-sky" aria-hidden="true"></canvas><div class="intro-c">' +
-      '<svg class="intro-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/></svg>' +
-      '<figure class="calm-fig"><blockquote class="calm-q intro-q">' + esc(q[0]) + '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure>' +
-      (ns ? '<p class="intro-ns">' + esc(ns) + '</p>' : '') + '</div>';
-    el.classList.toggle('is-long', q[0].length > 150);
+      '<span class="intro-sb" aria-hidden="true"><svg class="intro-star" viewBox="0 0 24 24"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/></svg></span>' +
+      (ns ? '<p class="intro-ns">' + ws.map(function (w, i) { return '<span class="w" style="animation-delay:' + (1.3 + i * st).toFixed(2) + 's">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '') +
+      '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q">' + esc(q[0]) + '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure></div>';
+    el.classList.toggle('is-long', q[0].length > 150); el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;
-    skyStart(el.querySelector('canvas'));
+    skyStart(el.querySelector('canvas'), true);
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work
     try { el.focus({ preventScroll: true }); } catch (e) {}
-    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 16500) + (q[0].length > 110 ? 2000 : 0));   // all of it on screen together for about 12 s
+    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (q[0].length > 110 ? 2000 : 0));   // all of it on screen together for about 11.5 s
   }
   function introClose() {
     var el = $('#intro'); if (!el || intro.out) return;
     intro.out = true; clearTimeout(intro.t);
-    var done = function () { if (sky.cv && el.contains(sky.cv)) { skyStop(); sky.cv = null; } el.remove(); };
+    var done = function () { if (sky.cv && el.contains(sky.cv)) { skyStop(); sky.cv = null; sky.fx = null; } el.remove(); };
     if (calmStill()) return done();
     el.classList.add('is-out'); setTimeout(done, 1200);
   }
