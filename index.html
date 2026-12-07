@@ -75,10 +75,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{filter:drop-shadow(0 0 8px rgba(170,195,255,.55))}
 .logo path{fill:currentColor}
 .logo .core{fill:#fff}
-.brand .board-title{   /* the app's name, plain text: not editable (4 Dec) */
+.brand .board-title{   /* the app's name: not editable (4 Dec); a tap plays the intro again (7 Dec) */
   font-family:var(--font-display);font-weight:600;font-size:27px;line-height:1.15;letter-spacing:.01em;
   padding:0 2px;margin:0;color:var(--ink);white-space:nowrap;cursor:default;user-select:none;-webkit-user-select:none;
 }
+.title-btn{padding:0;margin:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .today-stamp{font:500 13px var(--font-mono);color:var(--muted);white-space:nowrap}
 .views{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:999px}
 .view-tab{font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);padding:5px 15px;border-radius:999px;white-space:nowrap}
@@ -146,7 +147,7 @@ body.calm-on{overflow:hidden}
 .calm.is-gone{opacity:0;transition:opacity .9s ease}
 @media (prefers-reduced-motion:reduce){.calm,.calm-go,.calm-step{animation:none}.calm-ui,.calm-prog i,.calm-music{transition:none}
   .calm.is-lit .calm-sky,.calm.is-lit .calm-c,.calm.is-lit .calm-prog,.calm.is-lit .calm-row{transition:none}}
-/* the intro (first open after midnight and after noon): black, then the stars, the star, the quote, the North Star line; then it fades */
+/* the intro (first open in each 4-hour block, or a tap on the name): black, then the stars, the star, the quote, the North Star line; then it fades */
 .intro{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:24px;background:#03050b;color:#e6ebf5;outline:none;cursor:default;transition:opacity 1.2s ease}
 .intro.is-out{opacity:0;pointer-events:none}
 .intro .intro-sky{opacity:1;animation:calm-in 2.4s ease-in-out .2s both}
@@ -1863,7 +1864,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   <header class="top">
     <div class="brand">
       <button type="button" class="logo-btn" id="btn-focus" aria-pressed="false" title="Focus: hide the other tabs" aria-label="Focus"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2.5 20.4 15.6 33.5 18 20.4 20.4 18 33.5 15.6 20.4 2.5 18 15.6 15.6Z"/><path class="core" d="M18 10.5 19 17 25.5 18 19 19 18 25.5 17 19 10.5 18 17 17Z"/></svg></button>
-      <h1 class="board-title" id="board-title">Polaris</h1>
+      <h1 class="board-title" id="board-title"><button type="button" class="title-btn" id="btn-intro" title="Play the intro again">Polaris</button></h1>
     </div>
     <nav class="views" aria-label="Views">
       <a class="view-tab" href="#todo" data-view="todo">To-do</a>
@@ -3783,13 +3784,14 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }, still ? 0 : CALM_FADE);
   }
   // ===== the intro ==================================================================================================
-  // The first time Polaris opens after midnight and again after noon: a few seconds of the same deep space as N, the star,
-  // one quote about going after a dream (the ones marked 1 in CALM_Q) and the North Star line under it. Tap or any key
-  // skips it; otherwise it fades by itself. Never under automated tests (navigator.webdriver), so they aren't blocked.
-  var INTRO_KEY = 'polaris:intro', intro = { t: 0, out: false };
-  function introSlot() { return todayISO() + (new Date().getHours() < 12 ? 'a' : 'p'); }
+  // The first time Polaris opens in each 4-hour block of the day (midnight, 4, 8, noon, 4 pm, 8 pm): about 15 seconds of the
+  // same deep space as N, the star, one quote about going after a dream (the ones marked 1 in CALM_Q) and the North Star
+  // line under it, long enough to read it and think. Tap or any key skips it; otherwise it fades by itself. A tap on the
+  // name in the header plays it again. Never by itself under automated tests (navigator.webdriver), so they aren't blocked.
+  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, out: false };
+  function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
   function introQuote(slot) {
-    var pool = CALM_Q.filter(function (q) { return q[2]; }), k = Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * 2 + (slot.slice(-1) === 'p' ? 1 : 0);
+    var pool = CALM_Q.filter(function (q) { return q[2]; }), n = 24 / INTRO_H, k = Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * n + (Number(slot.slice(11)) || 0);
     return pool[((k * 7) % pool.length + pool.length) % pool.length];
   }
   function introMaybe() {
@@ -3813,7 +3815,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work
     try { el.focus({ preventScroll: true }); } catch (e) {}
-    intro.t = setTimeout(introClose, (calmStill() ? 6000 : 7500) + (q[0].length > 110 ? 1500 : 0));
+    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 16500) + (q[0].length > 110 ? 2000 : 0));   // all of it on screen together for about 12 s
   }
   function introClose() {
     var el = $('#intro'); if (!el || intro.out) return;
@@ -9113,7 +9115,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     initCompass();
     initThesis();
     initFnote(); initLater(); initResume();
-    introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open after midnight and after noon
+    introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block
+    $('#btn-intro').addEventListener('click', function () { var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return; introOpen(introQuote(introSlot())); });   // the name plays the intro again
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
