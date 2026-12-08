@@ -1,6 +1,7 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
-# Start fresh, also with Later almost full; no counts). Fake GitHub, Python and Crossref; no personal data.
+# Start fresh, also with Later almost full; no counts), and the high-priority star on calendar entries. Fake GitHub, Python and Crossref;
+# no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, datetime, importlib.util, json, os, re, sys
 sys.dont_write_bytecode = True
@@ -308,6 +309,39 @@ async def hard_days(browser, w):   # a hard day starts with one thing, no counts
           len(b['later']) == 300 and len(moved) == 2 and len(left) == 2 and msg == 'Later is full, so 2 stay here.', (len(b['later']), moved, left, msg))
     await ctx.close()
 
+async def priority_star(browser, w):   # a starred calendar entry: a star by its name, first on its day and in To-do's line; ticked and saved in its window
+    T = datetime.date.today(); iso = lambda d: (T + datetime.timedelta(days=d)).isoformat()
+    day = iso(20)
+    b = day_board(hard=False)
+    b['opps'] = [{'id': 'oa', 'title': 'Alpha workshop call', 'date': day, 'kind': 'due', 'place': 'research', 'created': 1},
+                 {'id': 'oz', 'title': 'Zeta fellowship', 'date': day, 'kind': 'due', 'place': 'apply', 'created': 2, 'pri': True},
+                 {'id': 'o1', 'title': 'Grant form', 'date': iso(1), 'kind': 'due', 'place': 'apply', 'created': 3},
+                 {'id': 'o2', 'title': 'Scholarship', 'date': iso(2), 'kind': 'due', 'place': 'apply', 'created': 4, 'pri': True}]
+    g, route = ns['fake_github'](b)
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    line = await p.locator('#opp-line').inner_text()
+    check('w%d star: To-do line lists the starred one first' % w, 0 <= line.find('Scholarship') < line.find('Grant form'), line)
+    await p.click('#cbar-h'); await p.wait_for_timeout(300)
+    if day[:7] != T.isoformat()[:7]: await p.click('[data-act="cal-next"]'); await p.wait_for_timeout(200)
+    await p.click('[data-act="cal-day"][data-d="%s"]' % day); await p.wait_for_timeout(300)
+    rows = lambda: p.locator('#cbar-body .cal-list .cal-t').all_inner_texts()
+    r = await rows()
+    check('w%d star: first on its day, with the star' % w, len(r) == 2 and r[0].startswith('★') and 'Zeta' in r[0] and 'Alpha' in r[1], r)
+    await p.locator('#cbar-body .cal-list .cal-t', has_text='Alpha').click(); await p.wait_for_timeout(300)
+    await p.locator('#op-pri').check(); await p.click('#op-form button[type=submit]'); await p.wait_for_timeout(3000)
+    oa = [o for o in saved(g).get('opps', []) if o['id'] == 'oa']
+    check('w%d star: ticking High priority saves it' % w, oa and oa[0].get('pri') is True, oa)
+    r = await rows()
+    check('w%d star: two starred on one day go by name' % w, len(r) == 2 and all(x.startswith('★') for x in r) and 'Alpha' in r[0], r)
+    await p.locator('#cbar-body .cal-list .cal-t', has_text='Alpha').click(); await p.wait_for_timeout(300)
+    await p.locator('#op-pri').uncheck(); await p.click('#op-form button[type=submit]'); await p.wait_for_timeout(3000)
+    oa = [o for o in saved(g).get('opps', []) if o['id'] == 'oa']
+    check('w%d star: unticking removes it' % w, oa and 'pri' not in oa[0], oa)
+    check('w%d star: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -318,6 +352,7 @@ async def main():
         await kinds_and_delete(br)
         for w in (1366, 390): await library(br, w)
         for w in (1366, 390): await hard_days(br, w)
+        for w in (1366, 390): await priority_star(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))

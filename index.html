@@ -32,6 +32,7 @@
   --stop:#f27a66; --stop-hi:#f7998a; --stop-rgb:242,122,102;
   --ok:#90cdb7; --ok-rgb:144,205,183;
   --ember:#ff6c0c;
+  --gold:#f0c46c;   /* star gold, as on the focus star and the bee: a high-priority opportunity's star */
   --tint-today:rgba(171,182,243,.07);
   --tint-hover:rgba(171,182,243,.04);
   --tint-wknd:rgba(255,255,255,.018);
@@ -1562,6 +1563,7 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .cal-tag.is-exp{font-style:italic}
 .cal-tag.is-found{color:var(--ok)}
 .cal-tag.is-soon{color:var(--warn)}
+.opp-star{color:var(--gold);margin-right:4px}   /* high priority: a small steady star, no glow */
 .cal-none{margin:6px 2px 0;font-size:13px;color:var(--muted)}
 .opp-line{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 4px 0;font-size:13px;color:var(--muted)}
 .opp-i{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left}
@@ -2475,6 +2477,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var ou = typeof o.url === 'string' && cleanUrl(o.url); if (ou) ox.url = ou;
       if (typeof o.note === 'string' && o.note.trim()) ox.note = o.note.trim().slice(0, 1000);
       if (o.exp) ox.exp = true;   // projected: the real date isn't announced yet
+      if (o.pri) ox.pri = true;   // high priority (8 Dec): a small gold star, listed first
       if (o.watch && typeof o.watch === 'object') {   // a page the morning watcher checks for these words
         var wu = typeof o.watch.url === 'string' && cleanUrl(o.watch.url), wl = typeof o.watch.look === 'string' ? o.watch.look.trim().slice(0, 200) : '';
         if (wu && wl) ox.watch = { url: wu, look: wl };
@@ -5253,7 +5256,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var out = [], x = oppxGet(), found = x.found || {};
     (state.opps || []).forEach(function (o) {
       var f = found[o.id], fd = f && isISO(f.found) ? f.found : '';
-      out.push({ key: 'o:' + o.id, id: o.id, date: o.date, title: o.title, kind: o.kind, src: o.place, exp: !!o.exp && !fd, url: o.url || '', note: o.note || '', watch: !!o.watch, found: fd });
+      out.push({ key: 'o:' + o.id, id: o.id, date: o.date, title: o.title, kind: o.kind, src: o.place, exp: !!o.exp && !fd, url: o.url || '', note: o.note || '', watch: !!o.watch, found: fd, pri: !!o.pri });
     });
     apApps().forEach(function (p) {
       if (p.ended) return;
@@ -5274,8 +5277,11 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       });
       if (isISO(r.deadline)) out.push({ key: 's:' + i + ':d', date: r.deadline, title: name, kind: 'due', src: 'school', exp: !!r.deadline_expected, url: link, next: nx });
     });
-    return out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.title.localeCompare(b.title); });
+    return out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (b.pri ? 1 : 0) - (a.pri ? 1 : 0) || a.title.localeCompare(b.title); });   // high priority first on its day
   }
+  // high priority first in the short lists (Coming up, To-do's line); each part stays in date order
+  function oppPriFirst(L) { return L.filter(function (o) { return o.pri; }).concat(L.filter(function (o) { return !o.pri; })); }
+  function oppStar(o) { return o.pri ? '<span class="opp-star" aria-hidden="true" title="High priority">★</span><span class="sr-only">High priority: </span>' : ''; }
   function oppByKey(k) { var A = oppAll(); for (var i = 0; i < A.length; i++) if (A[i].key === k) return A[i]; return null; }
   function oppKind(o) { return o.kind === 'opens' ? 'opens' : o.kind === 'due' ? 'due' : ''; }
   function oppTags(o, T) {
@@ -5289,7 +5295,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function oppRow(o, T) {
     return '<li class="cal-li' + (o.date < T ? ' is-past' : '') + '"><span class="cal-dd">' + esc(fmtShort(o.date)) + '</span>' +
       '<i class="cal-dot' + (o.exp ? ' is-exp' : '') + '" style="--dc:' + oppColor(o.src) + ';background:' + oppColor(o.src) + '" title="' + OPP_SRC[o.src] + '"></i>' +
-      '<button type="button" class="cal-t" data-act="cal-item" data-k="' + esc(o.key) + '">' + esc(o.title) + (oppKind(o) ? ' <span class="cal-k">' + oppKind(o) + '</span>' : '') + oppTags(o, T) + '</button></li>';
+      '<button type="button" class="cal-t" data-act="cal-item" data-k="' + esc(o.key) + '">' + oppStar(o) + esc(o.title) + (oppKind(o) ? ' <span class="cal-k">' + oppKind(o) + '</span>' : '') + oppTags(o, T) + '</button></li>';
   }
   function calOpen(on) {
     var bar = $('#cbar'), h = $('#cbar-h'), bd = $('#cbar-body'); if (!bar) return;
@@ -5333,27 +5339,27 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   // To-do's one quiet line: something opens today, is 3 days or less from due, or the watcher found it in the last 3 days
   function oppLineSync(all, T) {
     var el = $('#opp-line'); if (!el) return;
-    var L = focusId() ? [] : all.filter(function (o) {
+    var L = focusId() ? [] : oppPriFirst(all.filter(function (o) {
       if (o.found) return diffDays(o.found, T) >= 0 && diffDays(o.found, T) <= 3;
       if (o.kind === 'due') return o.date >= T && diffDays(T, o.date) <= 3;
       return o.date === T;
-    }).slice(0, 4);
+    })).slice(0, 4);
     el.hidden = !L.length;
     var h = L.map(function (o) {
       var w = o.found ? '<b class="is-found">is out</b>' : o.kind === 'due' ? '<b class="is-soon">due ' + (o.date === T ? 'today' : diffDays(T, o.date) === 1 ? 'tomorrow' : 'in ' + diffDays(T, o.date) + ' days') + '</b>' :
         '<b>' + (o.kind === 'opens' ? 'opens today' : 'today') + '</b>';
-      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + esc(o.found || o.date) + '"><i class="cal-dot" style="background:' + oppColor(o.src) + '"></i>' + esc(truncate(o.title, 60)) + ' ' + w + '</button>';
+      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + esc(o.found || o.date) + '"><i class="cal-dot" style="background:' + oppColor(o.src) + '"></i>' + oppStar(o) + esc(truncate(o.title, 60)) + ' ' + w + '</button>';
     }).join('');
     if (el.innerHTML !== h) el.innerHTML = h;
   }
   // Research and Launchpad: their own next ones, one quiet line or a short list; a tap opens the calendar on that day
   function oppNext(srcs, T, n, days) {
-    return oppAll().filter(function (o) { return srcs.indexOf(o.src) >= 0 && o.date >= T && diffDays(T, o.date) <= days; }).slice(0, n);
+    return oppPriFirst(oppAll().filter(function (o) { return srcs.indexOf(o.src) >= 0 && o.date >= T && diffDays(T, o.date) <= days; })).slice(0, n);
   }
   function oppHeadHTML(T) {
     var L = oppNext(['research'], T, 2, 180); if (!L.length) return '';
     return '<p class="th-opps">Coming up: ' + L.map(function (o) {
-      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + o.date + '">' + esc(truncate(o.title, 70)) + (oppKind(o) ? ' ' + oppKind(o) : '') + ' <b>' + esc(fmtShort(o.date)) + (o.exp ? ' (projected)' : '') + '</b></button>';
+      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + o.date + '">' + oppStar(o) + esc(truncate(o.title, 70)) + (oppKind(o) ? ' ' + oppKind(o) : '') + ' <b>' + esc(fmtShort(o.date)) + (o.exp ? ' (projected)' : '') + '</b></button>';
     }).join(' · ') + '</p>';
   }
   function apComingHTML(T) {
@@ -5393,7 +5399,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           '<div class="field-row"><div class="field"><label for="op-date">Date</label><input id="op-date" type="date" value="' + esc(o ? o.date : d || todayISO()) + '"></div>' +
           '<div class="field"><label for="op-kind">It</label><select id="op-kind">' + opt('opens', 'opens', o && o.kind === 'opens') + opt('due', 'is due', !o || o.kind === 'due') + opt('event', 'happens', o && o.kind === 'event') + '</select></div></div>' +
           '<div class="field-row"><div class="field"><label for="op-place">For</label><select id="op-place">' + opt('research', 'Research', place === 'research') + opt('apply', 'Launchpad', place === 'apply') + '</select></div>' +
-          '<div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="op-exp"' + (o && o.exp ? ' checked' : '') + '>Projected date</label></div></div>' +
+          '<div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="op-exp"' + (o && o.exp ? ' checked' : '') + '>Projected date</label>' +
+          '<label class="check"><input type="checkbox" id="op-pri"' + (o && o.pri ? ' checked' : '') + '>High priority <span class="opp-star" aria-hidden="true">★</span></label></div></div>' +
           '<div class="field"><label for="op-url">Link <span class="muted">(optional)</span></label><input id="op-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="The official page" value="' + esc(o && o.url || '') + '"></div>' +
           '<div class="field"><label for="op-note">Note <span class="muted">(optional)</span></label><textarea id="op-note" rows="3" maxlength="1000">' + esc(o && o.note || '') + '</textarea></div>' +
           '<details class="field"' + (w.url ? ' open' : '') + '><summary class="muted" style="cursor:pointer;font-size:13px">Watch a page for it</summary>' +
@@ -5422,6 +5429,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         if (url) x.url = url;
         var nt = $('#op-note').value.trim(); if (nt) x.note = nt.slice(0, 1000);
         if ($('#op-exp').checked) x.exp = true;
+        if ($('#op-pri').checked) x.pri = true;
         if (wurl) x.watch = { url: wurl, look: look.slice(0, 200) };
         commit(function (s) { if (o) s.opps = s.opps.map(function (y) { return y.id === x.id ? x : y; }); else s.opps.push(x); });
         calMonth = date.slice(0, 7); calDay = date;
