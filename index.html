@@ -1520,6 +1520,54 @@ button.label-box:hover{border-color:#38415a;border-left-color:var(--pc)}
 @media (hover: none){ .lbar-list .tact{opacity:1} }
 .lbar-empty{margin:2px 4px 4px}
 @media (max-width: 640px){ .lbar-add input{font-size:16px} }
+/* the opportunities calendar (8 Dec): openings and deadlines only, never your own schedule */
+.cbar-body{padding:0 12px 12px}
+.cal-h{display:flex;align-items:center;gap:4px;margin:0 0 6px}
+.cal-m{flex:1;border:0;background:none;color:var(--ink);font:600 14px var(--font-body);cursor:pointer;padding:4px 0;text-align:left}
+.cal-nav{border:0;background:none;color:var(--muted);font:16px/1 var(--font-body);padding:6px 10px;border-radius:8px;cursor:pointer}
+.cal-nav:hover,.cal-nav:focus-visible,.cal-m:hover{color:var(--ink)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-w{font-size:11px;color:var(--muted);padding:2px 0 4px}
+.cal-d{position:relative;height:38px;padding:0 0 8px;border:0;border-radius:8px;background:none;color:var(--ink);font:13px var(--font-body);cursor:pointer}
+.cal-d:hover{background:rgba(var(--accent-rgb),.08)}
+.cal-d.is-out{opacity:.35}
+.cal-d.is-past{color:var(--muted)}
+.cal-d.is-today{box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.6)}
+.cal-d.is-sel{background:rgba(var(--accent-rgb),.18)}
+.cal-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:3px;pointer-events:none}
+.cal-dots i,.cal-dot,.cal-key i{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none}
+.cal-dots i.is-exp,.cal-dot.is-exp{background:none!important;box-shadow:inset 0 0 0 1.5px var(--dc)}
+.cal-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 2px 0;font-size:11px;color:var(--muted)}
+.cal-key span{display:inline-flex;align-items:center;gap:5px}
+.cal-lh{display:flex;align-items:center;gap:10px;margin:12px 2px 2px;font-size:12px;color:var(--muted)}
+.cal-lh b{font-weight:600;color:var(--ink)}
+.cal-list{list-style:none;margin:0;padding:0}
+.cal-li{display:flex;align-items:baseline;gap:8px;padding:5px 2px;border-top:1px solid var(--rule)}
+.cal-li:first-child{border-top:0}
+.cal-li.is-past{opacity:.5}
+.cal-dd{flex:none;width:46px;font-size:12px;color:var(--muted)}
+.cal-li .cal-dot{align-self:center}
+.cal-t{flex:1;min-width:0;border:0;background:none;padding:0;color:var(--ink);font:13px/1.4 var(--font-body);text-align:left;cursor:pointer}
+.cal-t:hover{color:var(--accent-hi)}
+.cal-k{color:var(--muted)}
+.cal-tag{margin-left:6px;font-size:11px;color:var(--muted);white-space:nowrap}
+.cal-tag.is-exp{font-style:italic}
+.cal-tag.is-found{color:var(--ok)}
+.cal-tag.is-soon{color:var(--warn)}
+.cal-none{margin:6px 2px 0;font-size:13px;color:var(--muted)}
+.opp-line{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 4px 0;font-size:13px;color:var(--muted)}
+.opp-i{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.opp-i:hover,.opp-i:focus-visible{color:var(--ink)}
+.opp-i b{font-weight:500;color:var(--accent)}
+.opp-i b.is-soon{color:var(--warn)}
+.opp-i b.is-found{color:var(--ok)}
+.th-opps{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.th-opps .opp-i{display:inline;padding:0}
+.ap-coming{list-style:none;margin:0;padding:0}
+.ap-coming .cal-li{border-top:0;padding:3px 0}
+.cal-lh .cal-mon{display:none}
+@media (min-width: 900px){ .cbar-body{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:8px 32px;align-items:start} .cal-r .cal-lh{margin-top:8px} .cal-lh .cal-mon{display:inline} }
+@media (max-width: 640px){ .cal-d{height:40px} .cal-dd{width:42px} }
 /* Apply: references for a document */
 .ap-refs{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed var(--rule)}
 .ap-refs:empty{display:none}
@@ -1930,7 +1978,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
-      <div class="tdx" role="group" aria-label="Note and Later"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
+      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
+      <p class="opp-line" id="opp-line" hidden></p>
       <section class="nbar" id="nbar" aria-label="Note">
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
@@ -1940,6 +1989,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           <ul class="task-list lbar-list" id="later-list" data-sort-list="later"></ul>
           <p class="todo-empty lbar-empty" id="later-empty" hidden>Park what can wait here, so your head can let go of it.</p>
         </div>
+      </section>
+      <section class="nbar cbar" id="cbar" aria-label="Opportunities calendar">
+        <div class="nbar-body cbar-body" id="cbar-body" hidden></div>
       </section>
       <div id="todo-body"></div>
     </section>
@@ -2026,6 +2078,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   var TITLE_MAX = 300;                    // longest task or to-do title kept
   var NOTE_MAX = 20000;   // the To-do note
   var LATER_MAX = 300;    // the Later list
+  var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   var DIAMOND = '<svg class="dia" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6z"/></svg>';
@@ -2132,6 +2185,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   var DRIFT_DAYS = 5;    // a project with no update for this many days is "drifting"...
   var DRIFT_NEAR = 21;   // ...but only while its deadline or a dated task is within this many days
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   /* ================= helpers ================= */
@@ -2391,6 +2445,26 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (ldone && isoOf(lat) < cutoff) return;
       out.later.push({ id: lid, title: t.title.trim().slice(0, TITLE_MAX), url: (typeof t.url === 'string' && cleanUrl(t.url)) || '',
         created: Number(t.created) || 0, done: ldone, doneAt: lat });
+    });
+    // Opportunities (8 Dec): openings, deadlines and events you add to the calendar, for Research or Launchpad.
+    // Never your own schedule. Optional fields are saved only when set. Kept for a year after their date.
+    out.opps = [];
+    var oids = {}, ocut = addDays(todayISO(), -365);
+    (Array.isArray(s.opps) ? s.opps : []).forEach(function (o) {
+      if (!o || typeof o.title !== 'string' || !o.title.trim() || !isISO(o.date) || o.date < ocut || out.opps.length >= OPP_MAX) return;
+      var oid = String(o.id || uid());
+      if (oids[oid]) return;
+      oids[oid] = true;
+      var ox = { id: oid, title: o.title.trim().slice(0, 120), date: o.date, kind: o.kind === 'opens' || o.kind === 'event' ? o.kind : 'due',
+        place: o.place === 'research' ? 'research' : 'apply', created: Number(o.created) || 0 };
+      var ou = typeof o.url === 'string' && cleanUrl(o.url); if (ou) ox.url = ou;
+      if (typeof o.note === 'string' && o.note.trim()) ox.note = o.note.trim().slice(0, 1000);
+      if (o.exp) ox.exp = true;   // projected: the real date isn't announced yet
+      if (o.watch && typeof o.watch === 'object') {   // a page the morning watcher checks for these words
+        var wu = typeof o.watch.url === 'string' && cleanUrl(o.watch.url), wl = typeof o.watch.look === 'string' ? o.watch.look.trim().slice(0, 200) : '';
+        if (wu && wl) ox.watch = { url: wu, look: wl };
+      }
+      out.opps.push(ox);
     });
     pjMoveOldNotes(out);
     var pjs = {}; out.projects.forEach(function (p) { pjs[p.id] = p; });
@@ -3135,7 +3209,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#view-thesis').hidden = view !== 'thesis' && view !== 'apply' && view !== 'project';   // Launchpad and projects use the notebook too, each in its own space
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
-    fnoteSync(); laterSync();
+    fnoteSync(); laterSync(); calSync(); oppxLoad();
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
     whenWatch('#td-text', '#td-when'); if (view === 'project') whenWatch('#ta-title', '#ta-when');
@@ -4719,7 +4793,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     });
   }
   function apHomeHTML(T) {
-    var A = state.apply, h = apTodoHTML();
+    var A = state.apply, h = apTodoHTML() + apComingHTML(T);
     // documents
     h += '<section class="ap-sec" aria-labelledby="ap-docs-h"><div class="ap-sec-h"><h3 id="ap-docs-h">Documents</h3>' + ('<button type="button" class="link-btn" data-act="ap-doc-new">+ Document</button>') + '</div>';
     if (!A.docs.length) {
@@ -4925,6 +4999,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function fnoteOpen(on, focus) {
     var bar = $('#nbar'), h = $('#nbar-h'), bd = $('#nbar-body'); if (!bar) return;
     if (on && !$('#lbar-body').hidden) laterOpen(false);   // one panel at a time
+    if (on && !$('#cbar-body').hidden) calOpen(false);
     bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
     try { localStorage.setItem(FNOTE_KEY, on ? '1' : ''); } catch (e) {}
     fnoteSync();
@@ -4967,6 +5042,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function laterOpen(on, focus) {
     var bar = $('#lbar'), h = $('#lbar-h'), bd = $('#lbar-body'); if (!bar) return;
     if (on && !$('#nbar-body').hidden) { fnoteFlush(); fnoteOpen(false); }   // one panel at a time
+    if (on && !$('#cbar-body').hidden) calOpen(false);
     bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
     try { localStorage.setItem(LATER_KEY, on ? '1' : ''); } catch (e) {}
     laterSync();
@@ -5077,6 +5153,244 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var on = false; try { on = localStorage.getItem(LATER_KEY) === '1'; } catch (e) {}
     laterOpen(on, false);
   }
+  // ================================================================ Calendar (opportunities)
+  // A third quiet word under To-do's add bar (8 Dec, the owner's request): a month of openings and deadlines, never your
+  // own schedule. It gathers four things: Launchpad applications (deadlines, and tasks titled "Opens <date>: …"), the
+  // grad-school dates in the data repo's mail/schedule.json, opportunities added here by hand (for Research or
+  // Launchpad), and what the morning watcher has found (mail/found.json). Those two files are read, never written.
+  // Research and Launchpad each show their own next ones; To-do gets one quiet line on the day something opens or is
+  // 3 days from due. Folded at start unless you left it open last time (per browser).
+  var CAL_KEY = 'polaris:cal-open', OPPX_KEY = 'polaris:opp-ext', calMonth = '', calDay = '', calHtml = '';
+  var oppx = null, oppxAt = 0, oppxBusy = false, oppxSig = 0;
+  var OPP_SRC = { apply: 'Launchpad', research: 'Research', school: 'Grad school' };
+  function oppColor(src) { return src === 'research' ? 'var(--c1)' : src === 'school' ? 'var(--c2)' : 'var(--accent)'; }   // teal, lavender, blue: told apart at a glance
+  function oppxGet() {
+    if (!oppx) { try { oppx = JSON.parse(localStorage.getItem(OPPX_KEY) || 'null'); } catch (e) {} }
+    if (!oppx || typeof oppx !== 'object' || !Array.isArray(oppx.sched) || !oppx.found || typeof oppx.found !== 'object') oppx = { sched: [], found: {} };
+    return oppx;
+  }
+  // read the two files from the data repo: on start, when the calendar opens, and at most every 30 minutes
+  function oppxLoad(force) {
+    if (!gh || !gh.token || oppxBusy || mode !== 'github') return;
+    if (!force && Date.now() - oppxAt < 30 * 60000) return;
+    oppxBusy = true; oppxAt = Date.now();
+    var c = gh, rd = function (path) {
+      return ghReadFile(c, { f: ghRootDir(c) + path, t: 'application/json' }).then(function (b) { return b.text(); })
+        .then(function (t) { return JSON.parse(t); }, function (e) { return e && e.status ? undefined : /isn’t in your data repository/.test(e && e.message) ? null : undefined; });
+    };
+    Promise.all([rd('mail/schedule.json'), rd('mail/found.json')]).then(function (r) {
+      oppxBusy = false; if (gh !== c) return;
+      var old = oppxGet(), x = {
+        sched: Array.isArray(r[0]) ? r[0].slice(0, 60) : r[0] === null ? [] : old.sched,   // undefined: couldn't reach it, keep what we had
+        found: r[1] && typeof r[1] === 'object' && !Array.isArray(r[1]) ? r[1] : r[1] === null ? {} : old.found
+      };
+      if (JSON.stringify(x) === JSON.stringify(old)) return;
+      oppx = x; oppxSig++;
+      try { localStorage.setItem(OPPX_KEY, JSON.stringify(x)); } catch (e) {}
+      render();
+    }, function () { oppxBusy = false; });
+  }
+  function oppWhat(t) { var i = t.indexOf(':'); return i >= 0 ? t.slice(i + 1).trim() : ''; }
+  // every opportunity, from all four places, by date
+  function oppAll() {
+    var out = [], x = oppxGet(), found = x.found || {};
+    (state.opps || []).forEach(function (o) {
+      var f = found[o.id], fd = f && isISO(f.found) ? f.found : '';
+      out.push({ key: 'o:' + o.id, id: o.id, date: o.date, title: o.title, kind: o.kind, src: o.place, exp: !!o.exp && !fd, url: o.url || '', note: o.note || '', watch: !!o.watch, found: fd });
+    });
+    apApps().forEach(function (p) {
+      if (p.ended) return;
+      var M = p.milestones || [];
+      if (M.some(function (m) { return m.done && /^submit/i.test(m.title); })) return;   // sent: nothing more to watch
+      var conf = M.some(function (m) { return !m.done && /^confirm the deadline/i.test(m.title); });
+      if (p.deadline) out.push({ key: 'p:' + p.id, pid: p.id, date: p.deadline, title: p.name, kind: 'due', src: 'apply', exp: conf });
+      M.forEach(function (m) {
+        if (m.done || !isISO(m.date) || !/^(opens|applications open)/i.test(m.title)) return;
+        out.push({ key: 'm:' + p.id + ':' + m.id, pid: p.id, date: m.date, title: p.name, kind: 'opens', src: 'apply', exp: /\((expected|check)\)/i.test(m.title), note: oppWhat(m.title) });
+      });
+    });
+    (x.sched || []).forEach(function (r, i) {
+      if (!r || r.done || typeof r.name !== 'string' || !r.name.trim()) return;
+      var name = r.name.trim().slice(0, 120), link = (typeof r.link === 'string' && cleanUrl(r.link)) || '', nx = typeof r.next === 'string' ? r.next.slice(0, 300) : '';
+      (Array.isArray(r.opens) ? r.opens : []).forEach(function (o, j) {
+        if (o && isISO(o.date)) out.push({ key: 's:' + i + ':' + j, date: o.date, title: name, kind: 'opens', src: 'school', exp: o.status === 'expected' || o.status === 'check', url: link, note: typeof o.what === 'string' ? o.what.slice(0, 200) : '', next: nx });
+      });
+      if (isISO(r.deadline)) out.push({ key: 's:' + i + ':d', date: r.deadline, title: name, kind: 'due', src: 'school', exp: !!r.deadline_expected, url: link, next: nx });
+    });
+    return out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.title.localeCompare(b.title); });
+  }
+  function oppByKey(k) { var A = oppAll(); for (var i = 0; i < A.length; i++) if (A[i].key === k) return A[i]; return null; }
+  function oppKind(o) { return o.kind === 'opens' ? 'opens' : o.kind === 'due' ? 'due' : ''; }
+  function oppTags(o, T) {
+    var t = '';
+    if (o.found) t += '<span class="cal-tag is-found">out ' + esc(fmtShort(o.found)) + '</span>';
+    else if (o.watch) t += '<span class="cal-tag">watching</span>';
+    if (o.exp) t += '<span class="cal-tag is-exp">projected</span>';
+    if (o.kind === 'due' && o.date >= T && diffDays(T, o.date) <= 14) t += '<span class="cal-tag is-soon">' + (o.date === T ? 'today' : 'in ' + plural(diffDays(T, o.date), 'day')) + '</span>';
+    return t;
+  }
+  function oppRow(o, T) {
+    return '<li class="cal-li' + (o.date < T ? ' is-past' : '') + '"><span class="cal-dd">' + esc(fmtShort(o.date)) + '</span>' +
+      '<i class="cal-dot' + (o.exp ? ' is-exp' : '') + '" style="--dc:' + oppColor(o.src) + ';background:' + oppColor(o.src) + '" title="' + OPP_SRC[o.src] + '"></i>' +
+      '<button type="button" class="cal-t" data-act="cal-item" data-k="' + esc(o.key) + '">' + esc(o.title) + (oppKind(o) ? ' <span class="cal-k">' + oppKind(o) + '</span>' : '') + oppTags(o, T) + '</button></li>';
+  }
+  function calOpen(on) {
+    var bar = $('#cbar'), h = $('#cbar-h'), bd = $('#cbar-body'); if (!bar) return;
+    if (on) { if (!$('#nbar-body').hidden) { fnoteFlush(); fnoteOpen(false); } if (!$('#lbar-body').hidden) laterOpen(false); oppxLoad(); }   // one panel at a time
+    bd.hidden = !on; bar.classList.toggle('is-open', on); h.setAttribute('aria-expanded', String(on));
+    try { localStorage.setItem(CAL_KEY, on ? '1' : ''); } catch (e) {}
+    calSync();
+  }
+  function calSync() {
+    var h = $('#cbar-h'), bd = $('#cbar-body'); if (!h || !bd || !state) return;
+    var T = todayISO(), all = oppAll(), next = all.filter(function (o) { return o.date >= T; })[0];
+    h.title = next ? fmtShort(next.date) + ': ' + next.title + (oppKind(next) ? ' ' + oppKind(next) : '') : 'Openings and deadlines';
+    oppLineSync(all, T);
+    if (bd.hidden) return;
+    if (!/^\d{4}-\d{2}$/.test(calMonth)) calMonth = T.slice(0, 7);
+    var first = calMonth + '-01', start = addDays(first, -((dow(first) + 6) % 7)), byDay = {};
+    all.forEach(function (o) { (byDay[o.date] = byDay[o.date] || []).push(o); });
+    var mName = MONTHS_LONG[+calMonth.slice(5, 7) - 1] + ' ' + calMonth.slice(0, 4);
+    var g = '<div class="cal-l"><div class="cal-h"><button type="button" class="cal-nav" data-act="cal-prev" aria-label="Previous month">‹</button>' +
+      '<button type="button" class="cal-m" data-act="cal-now" title="Back to this month">' + mName + '</button>' +
+      '<button type="button" class="cal-nav" data-act="cal-next" aria-label="Next month">›</button><button type="button" class="link-btn" data-act="cal-add">+ Add</button></div>' +
+      '<div class="cal-g" role="grid" aria-label="' + mName + '">' + ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function (w) { return '<span class="cal-w" aria-hidden="true">' + w + '</span>'; }).join('');
+    for (var i = 0; i < 42; i++) {
+      var d = addDays(start, i);
+      if (i && i % 7 === 0 && d.slice(0, 7) > calMonth) break;
+      var L = byDay[d] || [], out = d.slice(0, 7) !== calMonth;
+      g += '<button type="button" class="cal-d' + (out ? ' is-out' : '') + (d < T ? ' is-past' : '') + (d === T ? ' is-today' : '') + (d === calDay ? ' is-sel' : '') + '" data-act="cal-day" data-d="' + d + '"' +
+        ' aria-pressed="' + (d === calDay) + '" aria-label="' + fmtLong(d) + (L.length ? ': ' + (L.length === 1 ? '1 opportunity' : L.length + ' opportunities') : '') + '">' + (+d.slice(8)) +
+        (L.length ? '<span class="cal-dots">' + L.slice(0, 3).map(function (o) { return '<i' + (o.exp ? ' class="is-exp"' : '') + ' style="--dc:' + oppColor(o.src) + ';background:' + oppColor(o.src) + '"></i>'; }).join('') + '</span>' : '') + '</button>';
+    }
+    g += '</div><p class="cal-key" aria-hidden="true">' + ['apply', 'research', 'school'].map(function (k) { return '<span><i style="background:' + oppColor(k) + '"></i>' + OPP_SRC[k] + '</span>'; }).join('') +
+      '<span><i class="is-exp" style="--dc:var(--muted);box-shadow:inset 0 0 0 1.5px var(--muted)"></i>Projected</span></p></div>';
+    var sel = calDay && calDay.slice(0, 7) === calMonth ? calDay : '';
+    var list = sel ? byDay[sel] || [] : all.filter(function (o) { return o.date.slice(0, 7) === calMonth; });
+    g += '<div class="cal-r"><div class="cal-lh">' + (sel ? '<b>' + esc(fmtLong(sel)) + '</b><button type="button" class="link-btn" data-act="cal-all">All of ' + MONTHS_LONG[+calMonth.slice(5, 7) - 1] + '</button>' : '<b class="cal-mon">' + MONTHS_LONG[+calMonth.slice(5, 7) - 1] + '</b>') + '</div>';
+    g += list.length ? '<ul class="cal-list">' + list.map(function (o) { return oppRow(o, T); }).join('') + '</ul>' :
+      '<p class="cal-none">' + (sel ? 'Nothing on this day.' : 'Nothing this month.') + '</p>';
+    g += '</div>';
+    if (g !== calHtml) { bd.innerHTML = g; calHtml = g; }
+  }
+  // To-do's one quiet line: something opens today, is 3 days or less from due, or the watcher found it in the last 3 days
+  function oppLineSync(all, T) {
+    var el = $('#opp-line'); if (!el) return;
+    var L = focusId() ? [] : all.filter(function (o) {
+      if (o.found) return diffDays(o.found, T) >= 0 && diffDays(o.found, T) <= 3;
+      if (o.kind === 'due') return o.date >= T && diffDays(T, o.date) <= 3;
+      return o.date === T;
+    }).slice(0, 4);
+    el.hidden = !L.length;
+    var h = L.map(function (o) {
+      var w = o.found ? '<b class="is-found">is out</b>' : o.kind === 'due' ? '<b class="is-soon">due ' + (o.date === T ? 'today' : diffDays(T, o.date) === 1 ? 'tomorrow' : 'in ' + diffDays(T, o.date) + ' days') + '</b>' :
+        '<b>' + (o.kind === 'opens' ? 'opens today' : 'today') + '</b>';
+      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + esc(o.found || o.date) + '"><i class="cal-dot" style="background:' + oppColor(o.src) + '"></i>' + esc(truncate(o.title, 60)) + ' ' + w + '</button>';
+    }).join('');
+    if (el.innerHTML !== h) el.innerHTML = h;
+  }
+  // Research and Launchpad: their own next ones, one quiet line or a short list; a tap opens the calendar on that day
+  function oppNext(srcs, T, n, days) {
+    return oppAll().filter(function (o) { return srcs.indexOf(o.src) >= 0 && o.date >= T && diffDays(T, o.date) <= days; }).slice(0, n);
+  }
+  function oppHeadHTML(T) {
+    var L = oppNext(['research'], T, 2, 180); if (!L.length) return '';
+    return '<p class="th-opps">Coming up: ' + L.map(function (o) {
+      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + o.date + '">' + esc(truncate(o.title, 70)) + (oppKind(o) ? ' ' + oppKind(o) : '') + ' <b>' + esc(fmtShort(o.date)) + (o.exp ? ' (projected)' : '') + '</b></button>';
+    }).join(' · ') + '</p>';
+  }
+  function apComingHTML(T) {
+    var L = oppNext(['apply', 'school'], T, 3, 120);
+    return '<section class="ap-sec" aria-labelledby="ap-coming-h"><div class="ap-sec-h"><h3 id="ap-coming-h">Coming up</h3><button type="button" class="link-btn" data-act="opp-cal" data-d="' + (L[0] ? L[0].date : T) + '">Calendar</button></div>' +
+      (L.length ? '<ul class="ap-coming">' + L.map(function (o) { return oppRow(o, T); }).join('') + '</ul>' : '') + '</section>';
+  }
+  // from anywhere: To-do, with the calendar open on that day
+  function oppGoCal(d) {
+    if (isISO(d)) { calMonth = d.slice(0, 7); calDay = d; }
+    calOpen(true);
+    if (currentView() !== 'todo') { if (focusId() && focusId() !== 'todo') { thToast('The calendar is on To-do. End focus to open it.', true); return; } location.hash = '#todo'; }
+    var b = $('#cbar'); if (b && b.scrollIntoView) setTimeout(function () { b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
+  }
+  function oppItem(k) {
+    var o = oppByKey(k); if (!o) return;
+    if (k.indexOf('o:') === 0) { oppEdit(o.id); return; }
+    if (o.pid) { openHub(o.pid); return; }
+    openModal({   // a grad-school date: it lives in mail/schedule.json, so it's shown here, not edited
+      draw: function () {
+        $('#modal-body').innerHTML = '<h2 id="modal-title">' + esc(o.title) + '</h2><p class="modal-sub">' + (o.kind === 'opens' ? 'Opens' : 'Due') + ' ' + esc(fmtLong(o.date)) + ', ' + o.date.slice(0, 4) + (o.exp ? ' · projected' : '') + '</p>' +
+          (o.note ? '<p>' + esc(o.note) + '</p>' : '') + (o.next ? '<p><b>Next:</b> ' + esc(o.next) + '</p>' : '') +
+          '<p class="muted" style="font-size:13px">From the grad-school schedule in your data repository (mail/schedule.json). Change it there; the email notices read it too.</p>' +
+          '<div class="modal-actions">' + (o.url ? '<a class="btn" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Open the page ↗</a>' : '') + '<button type="button" class="btn primary" data-close>Close</button></div>';
+      }
+    });
+  }
+  function oppEdit(id, d) {
+    var o = null; (state.opps || []).forEach(function (x) { if (x.id === id) o = x; });
+    var place = o ? o.place : currentView() === 'thesis' ? 'research' : 'apply', w = o && o.watch ? o.watch : { url: '', look: '' };
+    openModal({
+      draw: function () {
+        var opt = function (v, t, on) { return '<option value="' + v + '"' + (on ? ' selected' : '') + '>' + t + '</option>'; };
+        $('#modal-body').innerHTML = '<h2 id="modal-title">' + (o ? esc(o.title) : 'New opportunity') + '</h2>' +
+          '<p class="modal-sub">An opening, a deadline or an event. Not your own schedule.</p><form id="op-form" novalidate>' +
+          '<div class="field"><label for="op-title">What</label><input id="op-title" type="text" maxlength="120" placeholder="A call for papers, a fellowship, a grant" value="' + esc(o ? o.title : '') + '"></div>' +
+          '<div class="field-row"><div class="field"><label for="op-date">Date</label><input id="op-date" type="date" value="' + esc(o ? o.date : d || todayISO()) + '"></div>' +
+          '<div class="field"><label for="op-kind">It</label><select id="op-kind">' + opt('opens', 'opens', o && o.kind === 'opens') + opt('due', 'is due', !o || o.kind === 'due') + opt('event', 'happens', o && o.kind === 'event') + '</select></div></div>' +
+          '<div class="field-row"><div class="field"><label for="op-place">For</label><select id="op-place">' + opt('research', 'Research', place === 'research') + opt('apply', 'Launchpad', place === 'apply') + '</select></div>' +
+          '<div class="field" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="op-exp"' + (o && o.exp ? ' checked' : '') + '>Projected date</label></div></div>' +
+          '<div class="field"><label for="op-url">Link <span class="muted">(optional)</span></label><input id="op-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="The official page" value="' + esc(o && o.url || '') + '"></div>' +
+          '<div class="field"><label for="op-note">Note <span class="muted">(optional)</span></label><textarea id="op-note" rows="3" maxlength="1000">' + esc(o && o.note || '') + '</textarea></div>' +
+          '<details class="field"' + (w.url ? ' open' : '') + '><summary class="muted" style="cursor:pointer;font-size:13px">Watch a page for it</summary>' +
+          '<div class="field"><label for="op-wurl">Page to check every morning</label><input id="op-wurl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="' + esc(w.url) + '"></div>' +
+          '<div class="field"><label for="op-wlook">Words that mean it’s out <span class="muted">(use | for “or”)</span></label><input id="op-wlook" type="text" maxlength="200" placeholder="2027 Call for Applicants" value="' + esc(w.look) + '"></div>' +
+          '<p class="muted" style="font-size:12px;margin:4px 0 0">When the words first appear, you get one email and the calendar marks it “out”.</p></details>' +
+          '<p class="form-error" id="op-error" hidden></p>' +
+          '<div class="modal-actions">' + (o ? '<button type="button" class="btn btn-quiet" data-act="op-del" style="margin-right:auto">Delete</button>' : '') +
+          '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
+      },
+      onClick: function (e) {
+        if (!e.target.closest('[data-act="op-del"]')) return;
+        commit(function (s) { s.opps = s.opps.filter(function (x) { return x.id !== id; }); }); closeModal();
+      },
+      onSubmit: function () {
+        var err = $('#op-error'), fail = function (m) { err.textContent = m; err.hidden = false; };
+        var title = $('#op-title').value.trim(), date = $('#op-date').value, rawU = $('#op-url').value.trim(), url = rawU ? cleanUrl(rawU) : '';
+        var rawW = $('#op-wurl').value.trim(), wurl = rawW ? cleanUrl(rawW) : '', look = $('#op-wlook').value.trim();
+        if (!title) { fail('Give it a name.'); return; }
+        if (!isISO(date)) { fail('Pick a date. If it isn’t announced yet, guess from last year and tick Projected.'); return; }
+        if (rawU && !url) { fail('That link doesn’t look right. Copy the whole address from the browser bar.'); return; }
+        if (rawW && !wurl) { fail('The page to watch doesn’t look like a web address.'); return; }
+        if (wurl && !look) { fail('Add the words that mean it’s out, so the watcher knows what to look for.'); return; }
+        if (!o && state.opps.length >= OPP_MAX) { fail('The calendar is full. Delete an old one first.'); return; }
+        var x = { id: o ? o.id : uid(), title: title.slice(0, 120), date: date, kind: $('#op-kind').value, place: $('#op-place').value, created: o ? o.created : Date.now() };
+        if (url) x.url = url;
+        var nt = $('#op-note').value.trim(); if (nt) x.note = nt.slice(0, 1000);
+        if ($('#op-exp').checked) x.exp = true;
+        if (wurl) x.watch = { url: wurl, look: look.slice(0, 200) };
+        commit(function (s) { if (o) s.opps = s.opps.map(function (y) { return y.id === x.id ? x : y; }); else s.opps.push(x); });
+        calMonth = date.slice(0, 7); calDay = date;
+        closeModal();
+      }
+    });
+  }
+  function calAct(a, b) {
+    var T = todayISO();
+    if (a === 'cal-prev' || a === 'cal-next') { var m = (calMonth || T.slice(0, 7)) + '-15'; calMonth = addDays(m, a === 'cal-prev' ? -30 : 30).slice(0, 7); calDay = ''; calSync(); }
+    else if (a === 'cal-now') { calMonth = T.slice(0, 7); calDay = ''; calSync(); }
+    else if (a === 'cal-day') { var d = b.dataset.d; if (d.slice(0, 7) !== calMonth) calMonth = d.slice(0, 7); calDay = calDay === d ? '' : d; calSync(); }
+    else if (a === 'cal-all') { calDay = ''; calSync(); }
+    else if (a === 'cal-add') oppEdit(null, calDay || (calMonth === T.slice(0, 7) ? T : calMonth + '-01'));
+    else if (a === 'cal-item') oppItem(b.dataset.k);
+    else if (a === 'opp-cal') oppGoCal(b.dataset.d);
+  }
+  function initCal() {
+    $('#cbar-h').addEventListener('click', function () { calOpen($('#cbar-body').hidden); });
+    $('#cbar').addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || $('#cbar-body').hidden || $('#modal').hidden === false) return;
+      e.preventDefault(); e.stopPropagation(); calOpen(false); $('#cbar-h').focus();
+    });
+    var on = false; try { on = localStorage.getItem(CAL_KEY) === '1'; } catch (e) {}
+    calOpen(on);
+  }
   // A research page that belongs to a project (work notes written in Research, say): it moves, files and highlights
   // and all, to that project's notes. One step, no re-typing; misfiling shouldn't cost a cleanup session.
   function thMoveToProject(pgid) {
@@ -5184,7 +5498,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     head.innerHTML = '<div class="th-head-top"><div class="th-head-main">' +
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + ('Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
-      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + resumeHTML('research', 'rs-head') + '</div>' + thSkyHTML() +
+      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + oppHeadHTML(T) + resumeHTML('research', 'rs-head') + '</div>' + thSkyHTML() +
       ('<div class="th-head-acts"><button type="button" class="btn btn-sm" data-act="th-edit">Edit</button></div>') + '</div>' +
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
@@ -5288,7 +5602,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#th-list').innerHTML = h;
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -6793,6 +7107,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (cm && !e.target.closest('button, textarea, a, input, select')) { var cid = cm.getAttribute('data-aid') || cm.dataset.cid; if (cid && cid !== 'draft') thCmtActivate(cid, cm.tagName === 'MARK'); }
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, T = todayISO(), id = b.dataset.id;
+      if (a === 'opp-cal' || a === 'cal-item') { calAct(a, b); return; }   // their own opportunities: open the calendar, or the item
       if (a.indexOf('ap-') === 0) { apAct(a, b, T); return; }
       if (a.indexOf('th-cmt-') === 0) { thCmtAct(a, b); return; }
       if (a === 'th-to-note') { var mdt = b.closest('details'); if (mdt) mdt.open = false; thMoveToNote(thCurrent()); return; }
@@ -8851,6 +9166,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#view-todo').addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, T = todayISO();
+      if (a.indexOf('cal-') === 0 || a === 'opp-cal') { calAct(a, b); return; }   // the opportunities calendar and its line
       var p = b.dataset.pid ? getProject(b.dataset.pid) : null, m = p && b.dataset.mid ? taskById(p, b.dataset.mid) : null, t = null;
       if (b.dataset.tid) state.tasks.forEach(function (x) { if (x.id === b.dataset.tid) t = x; });
       if (a === 'td-toggle') {
@@ -9211,7 +9527,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     initDrag();
     initCompass();
     initThesis();
-    initFnote(); initLater(); initResume();
+    initFnote(); initLater(); initCal(); initResume();
     introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block
     $('#btn-intro').addEventListener('click', function () { var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return; introOpen(introQuote(introSlot())); });   // the name plays the intro again
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
