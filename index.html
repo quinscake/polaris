@@ -1244,6 +1244,8 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-nowread-t{min-width:0;padding:0;background:none;border:0;color:var(--ink);font:500 13.5px/1.4 var(--font-body);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-nowread-t:hover{color:var(--accent-hi)}
 .th-nowread-t .th-by{margin-left:6px}
+.th-nowread-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.th-nowread-f{min-width:0;font-size:12.5px;line-height:1.45;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-sky{flex:none;width:280px;height:72px;margin:-10px 6px -22px;overflow:visible}
 .sky-dust circle{fill:#fff;opacity:.2}
 .sky-lines polyline{fill:none;stroke:rgba(var(--accent-rgb),.3);stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
@@ -1284,6 +1286,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
   .th-sky{order:3;flex-basis:100%;width:100%;height:54px;margin:4px 0 -4px}
   .th-nowread{flex-basis:100%;flex-wrap:wrap;gap:2px 10px}
   .th-nowread-t{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .th-nowread-f{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .th-list-h:has(.th-bib) .th-prog{flex-basis:100%}
   .ct-k{width:auto}
   .ct-row{flex-wrap:wrap}
@@ -4074,7 +4077,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Key points', 'What it has to say']], add: 'Another section', cap: 10 },
       TH_FEEDBACK] },
     lit: { name: 'Reading cards', ico: CARDS_ICO, lists: [
-      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['reading', 'Reading', 'mid'], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', archive: true, links: true, groups: true, notes: true, sims: true, take: true, ref: true,
+      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['reading', 'Reading', 'mid'], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', archive: true, links: true, groups: true, notes: true, sims: true, take: true, focus: true, ref: true,
         legacy: [['problem', 'Problem'], ['method', 'Method'], ['result', 'Result'], ['limit', 'What they didn’t do'], ['use', 'How it helps you']],
         add: 'A paper, book or chapter', empty: 'No papers yet. Start with a survey or two and the classics.' }] },
     method: { name: 'Method chain', ico: CHAIN_ICO, sub: 'Each link leads to the next. Make one solid before leaning on it.', lists: [
@@ -4241,6 +4244,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           if (L.groups && typeof it.g === 'string' && gIds[it.g]) o.g = it.g;
           if (L.paper && typeof it.p === 'string' && it.p) o.p = it.p.slice(0, 60);
           if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);
+          if (L.focus && typeof it.focus === 'string' && it.focus.trim()) o.focus = it.focus.trim().slice(0, 300);   // how to read it: skim or full read, and which sections
           if (L.ref && (o.ref = thRefNorm(it.ref))) {   // two cards can't share a cite key (two devices may each have made one)
             var rk = o.ref.key, rj = 0; while (keys[o.ref.key.toLowerCase()]) o.ref.key = rk + String.fromCharCode(97 + rj++ % 26) + (rj > 26 ? rj : '');
             keys[o.ref.key.toLowerCase()] = true;
@@ -5734,8 +5738,10 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function thReadLine() {
     var L = thReadOrder(), now = L.filter(function (it) { return it.status === 'reading'; })[0], it = now || L.filter(function (x) { return x.status === 'toread'; })[0];
     if (!it) return '';
-    return '<p class="th-nowread"><span class="th-nowread-k">' + (now ? 'Reading now' : 'Next to read') + '</span><button type="button" class="th-nowread-t" data-act="th-sim-reading" data-id="' + esc(it.id) + '" title="Open the card">' +
-      esc(truncate(it.title, 90)) + (it.ref ? ' <span class="th-by">' + esc(thRefShort(it.ref)) + '</span>' : '') + '</button></p>';
+    var btn = '<button type="button" class="th-nowread-t" data-act="th-sim-reading" data-id="' + esc(it.id) + '" title="Open the card">' +
+      esc(truncate(it.title, 90)) + (it.ref ? ' <span class="th-by">' + esc(thRefShort(it.ref)) + '</span>' : '') + '</button>';
+    return '<p class="th-nowread"><span class="th-nowread-k">' + (now ? 'Reading now' : 'Next to read') + '</span>' +
+      (it.focus ? '<span class="th-nowread-b">' + btn + '<span class="th-nowread-f">' + esc(truncate(it.focus, 160)) + '</span></span>' : btn) + '</p>';
   }
 
   // ---- your constellation: a star for every paper you've read, gathered by reading group ----
@@ -5885,6 +5891,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var mySims = L.sims ? (state.thesis.lists['sims.list'] || []).filter(function (x) { return x.p === it.id; }) : [];
       body = '<div class="th-topic-body">' +
         ('<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>') +
+        (!L.focus ? '' : '<div class="th-cf"><label class="th-lbl" for="th-fc-' + id + '">Focus</label><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" placeholder="Skim or full read, and which sections">' + esc(it.focus || '') + '</textarea></div>') +
         (!L.take ? '' : '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Takeaway</label><input id="th-tk-' + id + '" data-tk="1"' + dk + (ui.thTakeAsk === it.id ? ' class="is-ask"' : '') + ' value="' + esc(it.take || '') + '" maxlength="300" autocomplete="off" placeholder="' + (ui.thTakeAsk === it.id ? 'What’s the one thing to remember?' : 'One thing to remember') + '"></div>') +
         '<div class="th-card-row"><div class="th-seg" role="group" aria-label="Status">' + L.st.map(function (x) {
           return '<button type="button" class="chip tone-' + (x[2] || 'none') + '" data-act="th-card-status"' + dk + ' data-st="' + x[0] + '" aria-pressed="' + (it.status === x[0]) + '">' + esc(x[1]) + '</button>';
@@ -5926,7 +5933,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       '<button type="button" class="th-topic-h" data-act="th-card-toggle" data-id="' + id + '" aria-expanded="' + open + '">' +
       '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
       (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + (it.ref && !open ? ' <span class="th-by">' + esc(thRefShort(it.ref)) + '</span>' : '') +
-      (ui.thRefBusy === it.id ? '<span class="th-take">Looking up the details…</span>' : L.take && it.take && !open ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
+      (ui.thRefBusy === it.id ? '<span class="th-take">Looking up the details…</span>' : open ? ''
+        : L.focus && it.focus && it.status !== L.done ? '<span class="th-take th-focus">' + esc(it.focus) + '</span>'   // until it's read: how to read it
+        : L.take && it.take ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
       '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span></button></div>' + body + '</article>';
   }
   // files from your computer go up to the private data repository, one after another; the card keeps only a reference
@@ -7035,6 +7044,11 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (t.dataset.tk) {
         var tkk = t.dataset.k, tkid = t.dataset.id, tkv = t.value.trim().slice(0, 300); if (ui.thTakeAsk === tkid) { ui.thTakeAsk = null; t.classList.remove('is-ask'); }
         thQuiet(function (s) { (s.thesis.lists[tkk] || []).forEach(function (it) { if (it.id !== tkid) return; if (tkv) it.take = tkv; else delete it.take; }); });
+        return;
+      }
+      if (t.dataset.fc) {
+        var fck = t.dataset.k, fcid = t.dataset.id, fcv = t.value.trim().slice(0, 300); thGrow(t);
+        thQuiet(function (s) { (s.thesis.lists[fck] || []).forEach(function (it) { if (it.id !== fcid) return; if (fcv) it.focus = fcv; else delete it.focus; }); });
         return;
       }
       var edEl = t.closest && t.closest('[data-ed]');
