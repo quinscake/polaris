@@ -966,7 +966,7 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-topic.is-chosen{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.15),0 0 22px rgba(var(--accent-rgb),.08)}
 .th-topic.is-dropped{opacity:.55}
 .th-topic-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:12px 14px;background:none;border:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
-.th-topic-t{flex:1;min-width:180px;font-size:14.5px;font-weight:500;line-height:1.4}
+.th-topic-t{flex:1;min-width:180px;font-size:14.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .th-take{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;font-size:12.5px;font-weight:400;line-height:1.45;color:var(--muted)}
 .th-tag{display:inline-flex;align-items:center;gap:4px;font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:2px 8px}
 .th-tag .star{width:10px;height:10px}
@@ -2232,7 +2232,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   function localTimeOf(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function wallIn(ms, tz) { var p = zoneParts(ms, tz); return { date: p.y + '-' + pad(p.mo) + '-' + pad(p.d), time: pad(p.h) + ':' + pad(p.mi) }; }
-  function zoneName(tz) { return String(tz || '').split('/').pop().replace(/_/g, ' '); }
+  function zoneName(tz) { return tz === 'Etc/GMT+12' ? 'AoE' : String(tz || '').split('/').pop().replace(/_/g, ' '); }
   // "Jan 31 23:59 Paris time", only when that zone's clock reads differently from yours
   function srcNote(ms, tz) {
     if (!ms || !tz || tz === LOCAL_TZ || !validTz(tz)) return '';
@@ -2485,13 +2485,15 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     return out;
   }
 
+  function forgetSync() { try { localStorage.removeItem(LS_KEY + ':sync'); } catch (e) {} }
   function loadLocal() {
     var raw = null;
     try { raw = localStorage.getItem(LS_KEY); } catch (e) { return null; }
-    if (!raw) return null;
+    if (!raw) { forgetSync(); return null; }   // no copy here: a record without its copy would send an empty board
     try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; return s0; } } catch (e) {}
     // the saved copy can't be read: keep it untouched under its own key before anything writes over it
     var hasGh = false; try { hasGh = !!localStorage.getItem('kepler:github'); if (!localStorage.getItem(CORRUPT_KEY)) localStorage.setItem(CORRUPT_KEY, JSON.stringify({ at: Date.now(), raw: raw })); } catch (e) {}
+    forgetSync();
     noticeSet('damaged', 'Polaris couldn’t read the copy saved in this browser, so it started from ' + (hasGh ? 'your GitHub board' : 'a blank board') + '. The unreadable copy is kept. ' + keptBtn(CORRUPT_KEY));
     return null;
   }
@@ -2637,6 +2639,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   var WHEN_MONTHS = { jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
     aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12 };
   var WHEN_DAYS = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, weds: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
+  // 12/15 or 15/12? The order this browser writes dates in decides (month first in the US, day first in most of the world)
+  var WHEN_MD = (function () { try { var p = new Intl.DateTimeFormat().formatToParts(new Date(2026, 11, 25)); for (var i = 0; i < p.length; i++) { if (p[i].type === 'month') return true; if (p[i].type === 'day') return false; } } catch (e) {} return true; })();
   function parseWhen(raw, T) {
     var s0 = String(raw || '').replace(/\s+$/, ''), cut = s0.length, date = null, time = null, rep = null, guard = 0, found = true;
     var MON = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec';
@@ -2662,7 +2666,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (!date && (m = rest.match(/(^|\s)(tomorrow|tmrw|tmr)$/i))) date = addDays(T, 1);
       else if (!date && (m = rest.match(/(^|\s)next\s+week$/i))) date = addDays(T, 7 - (dow(T) + 6) % 7);
       else if (!date && (m = rest.match(/(^|\s)in\s+(\d{1,3})\s+(days?|weeks?)$/i))) date = addDays(T, +m[2] * (/^w/i.test(m[3]) ? 7 : 1));
-      else if (!date && (m = rest.match(new RegExp('(^|\\s)(next\\s+|this\\s+)?(' + DAY + ')\\.?$', 'i')))) {
+      else if (!date && (m = rest.match(new RegExp('(^|\\s)(next\\s+|this\\s+)?(' + DAY + ')\\.?$', 'i'))) && (m[2] || !/(^|\s)(the|a|an|my|our|your)$/i.test(rest.slice(0, rest.length - m[0].length).replace(/\s+$/, ''))) && !/^(SAT|SUN)$/.test(m[3])) {   // "with the sat" is a satellite, "SAT" a solver
         var want = WHEN_DAYS[m[3].toLowerCase()], ahead = (want - dow(T) + 7) % 7;
         v = addDays(T, ahead);
         if (m[2] && /next/i.test(m[2]) && ahead < 7 - (dow(T) + 6) % 7) v = addDays(v, 7);   // "next fri" = Friday of next week
@@ -2671,6 +2675,13 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (!date && (m = rest.match(new RegExp('(^|\\s)(' + MON + ')\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?$', 'i')))) { date = withYear(WHEN_MONTHS[m[2].toLowerCase()], +m[3], m[4]); if (!date) m = null; }
       else if (!date && (m = rest.match(new RegExp('(^|\\s)(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + MON + ')\\.?(?:,?\\s+(\\d{4}))?$', 'i')))) { date = withYear(WHEN_MONTHS[m[3].toLowerCase()], +m[2], m[4]); if (!date) m = null; }
       else if (!date && (m = rest.match(/(^|\s)(\d{4})-(\d{2})-(\d{2})$/))) { date = ymd(+m[2], +m[3], +m[4]); if (!date) m = null; }
+      else if (!date && (m = rest.match(/(^|\s)(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/))) { date = ymd(+m[2], +m[3], +m[4]); if (!date) m = null; }
+      // numbers like 12/15 only after due, by, on, deadline, until or before, or with a year: "kp 3/8" stays a gain, not a date
+      else if (!date && (m = rest.match(/(^|\s)(?:due|by|on|deadline|until|before)\s+(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}|\d{2}))?\.?$/i) || rest.match(/(^|\s)(\d{1,2})[\/.](\d{1,2})[\/.](\d{4}|\d{2})$/))) {
+        var na = +m[2], nb = +m[3], ny = m[4] ? (m[4].length === 2 ? 2000 + +m[4] : +m[4]) : 0, mdf = WHEN_MD && !/\d\.\d/.test(m[0]), nmo = mdf ? na : nb, nd = mdf ? nb : na;   // 15.12. is day first everywhere
+        date = ny ? ymd(ny, nmo, nd) : withYear(nmo, nd);
+        if (!date) m = null; else m = [m[0].slice(m[0].search(/\d/))];   // cut the number only: the cue word goes as a joining word (or stays, like "deadline")
+      }
       else if ((date || time) && (m = rest.match(/(^|\s)(on|by|due|at|before|until|this)$|\s*[,–—-]$/i))) { /* joining words */ }
       else m = null;
       if (m) { cut -= m[0].length; found = true; }
@@ -2969,7 +2980,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     if (r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string') return r;
     return null;
   }
-  function syncSave(sha, rev) { if (!gh || !sha) return; syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; try { localStorage.setItem(SYNC_KEY, JSON.stringify({ sha: sha, rev: rev, repo: gh.repo, path: gh.path })); } catch (e) {} }
+  function syncSave(sha, rev) { if (!gh || !sha) return; syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
+    try { localStorage.setItem(SYNC_KEY, JSON.stringify({ sha: sha, rev: rev, repo: gh.repo, path: gh.path })); } catch (e) {} }
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
@@ -2977,7 +2989,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function idArr(x) { return Array.isArray(x) && x.every(function (v) { return isObj(v) && typeof v.id === 'string' && v.id; }); }
   // Three-way merge: b = the shared version, o = this device's, t = GitHub's. Lists of things with ids merge item by item.
-  function merge3(b, o, t, conf) {
+  function merge3(b, o, t, conf, key) {
     if (same(o, t)) return o;
     if (b !== undefined && same(b, o)) return t;
     if (b !== undefined && same(b, t)) return o;
@@ -2985,15 +2997,43 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var bb = isObj(b) ? b : {}, out = {};
       Object.keys(t).concat(Object.keys(o).filter(function (k) { return !(k in t); })).forEach(function (k) {
         var inO = k in o, inT = k in t, inB = k in bb;
-        if (inO && inT) out[k] = merge3(inB ? bb[k] : undefined, o[k], t[k], conf);
+        if (inO && inT) out[k] = merge3(inB ? bb[k] : undefined, o[k], t[k], conf, k);
         else if (inO) { if (!inB || !same(bb[k], o[k])) out[k] = o[k]; }   // removed on GitHub: gone, unless changed here
         else if (!inB || !same(bb[k], t[k])) out[k] = t[k];
       });
       return out;
     }
     if (idArr(o) && idArr(t) && (b === undefined || idArr(b))) return mergeList(b || [], o, t, conf);
+    if (key === 'blocks' && Array.isArray(o) && Array.isArray(t)) return mergeBlocks(Array.isArray(b) ? b : [], o, t, conf);
+    if ((key === 'note' || key === 'text') && typeof o === 'string' && typeof t === 'string') return mergeLines(typeof b === 'string' ? b : '', o, t);
     conf.n++;
     return o;   // both changed the same value: this device's version wins (the other is in the kept copy and GitHub's history)
+  }
+  // Text both devices changed (the To-do note, a note's text): keep this device's, and add the lines only the other device
+  // wrote, each after the line it followed there. Nothing written on either side is lost; a line both edited shows both ways.
+  function mergeLines(b, o, t) {
+    var B = b.split('\n'), O = o.split('\n'), Tl = t.split('\n'), nb = {}, no = {}, out = O.slice();
+    B.forEach(function (x) { nb[x] = (nb[x] || 0) + 1; }); O.forEach(function (x) { no[x] = (no[x] || 0) + 1; });
+    Tl.forEach(function (ln, i) {
+      if (!ln.trim()) return;
+      if (nb[ln]) { nb[ln]--; return; }   // was there before
+      if (no[ln]) { no[ln]--; return; }   // this device has it too
+      var at = -1;
+      for (var j = i - 1; j >= 0 && at < 0; j--) if (Tl[j].trim()) at = out.lastIndexOf(Tl[j]);
+      out.splice(at + 1, 0, ln);
+    });
+    return out.join('\n');
+  }
+  // A note's blocks have no ids: they line up by place. A block added on either side is kept; both adding one keeps both.
+  function mergeBlocks(b, o, t, conf) {
+    var out = [], extra = [];
+    for (var i = 0; i < Math.max(o.length, t.length); i++) {
+      var bi = b[i], oi = o[i], ti = t[i];
+      if (oi && ti) { if (bi === undefined && !same(oi, ti)) { out.push(oi); extra.push(ti); } else out.push(merge3(bi, oi, ti, conf)); }
+      else if (oi) out.push(oi);
+      else if (ti && !(bi && same(bi, ti))) out.push(ti);   // gone here and unchanged there: it stays gone
+    }
+    return out.concat(extra);
   }
   function mergeList(b, o, t, conf) {
     var B = {}, O = {}, T = {};
@@ -3043,8 +3083,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function ghReconcile(c, res, tries) {
     var rec = syncRec(), localMoved = dirty || !rec || state.rev !== rec.rev, ghMoved = !rec || res.sha !== rec.sha;
     ghSha = res.sha;
+    if (rec && !dirty && state.rev < rec.rev) { adoptRemote(res); return; }   // this browser's copy is older than what it last synced, so GitHub has all of it: never send it up
     if (rec && !ghMoved) { if (localMoved) { dirty = true; return ghPush(tries); } setStatus('gh'); return; }
-    if (sameBoard(state, res.data)) { state.rev = Math.max(state.rev, res.data.rev); dirty = false; syncSave(res.sha, state.rev); cacheLocal(); setStatus('gh'); return; }
+    if (sameBoard(state, res.data)) { state.rev = Math.max(state.rev, res.data.rev); dirty = false; cacheLocal(); syncSave(res.sha, state.rev); setStatus('gh'); return; }
     if (rec && !localMoved) { adoptRemote(res); return; }
     if (!rec) {   // first sync in this browser: no shared version to merge against
       if (!hasContent(state) || res.data.rev >= state.rev) {
@@ -4264,7 +4305,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       due: isISO(th.due) ? th.due : null, stage: stage, canvas: canvas, pages: [], marks: [], topics: []
     };
     var pids = {};
-    (Array.isArray(th.pages) ? th.pages : []).slice(0, 3000).forEach(function (pg) {
+    (Array.isArray(th.pages) ? th.pages : []).forEach(function (pg) {   // no cap: notes are an archive that grows (the newest used to be dropped past 3,000)
       if (!pg || typeof pg !== 'object') return;
       var id = typeof pg.id === 'string' && pg.id ? pg.id.slice(0, 40) : uid();
       if (pids[id]) return; pids[id] = true;
@@ -4296,7 +4337,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         lap.space = 'apply'; lap.doc = typeof pg.doc === 'string' && pg.doc ? pg.doc.slice(0, 40) : null; lap.card = null; lap.proj = null; lap.parked = null;
       }
     });
-    (Array.isArray(th.marks) ? th.marks : []).slice(0, 3000).forEach(function (m) {
+    (Array.isArray(th.marks) ? th.marks : []).forEach(function (m) {
       if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
       var mk = { id: typeof m.id === 'string' && m.id ? m.id.slice(0, 40) : uid(), page: pids[m.page] ? m.page : null, text: m.text.trim().slice(0, 3000), created: Number(m.created) || Date.now() };
       if (mk.page && typeof m.q === 'string' && m.q.trim()) { mk.q = m.q.slice(0, 20000); mk.pre = str(m.pre, 40); mk.suf = str(m.suf, 40); }
@@ -4751,7 +4792,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var h = '<div class="th-pins"><button type="button" class="th-item th-pin' + (cur === 'th:apply' ? ' is-on' : '') + '" data-act="th-open" data-id="th:apply">' + AP_ICO + '<span class="th-iname">Overview</span></button></div>';
     var groups = state.apply.docs.map(function (d) { return { id: d.id, name: d.name }; }).concat([{ id: '', name: 'Other notes' }]).map(function (g) {
       g.list = pages.filter(function (pg) { return (pg.doc || '') === g.id; }).map(function (pg) {
-        var sn = q ? (pg.title.toLowerCase().indexOf(q) >= 0 ? ' ' : thSnippet(pg, q)) : ' ';
+        var sn = q ? thHit(pg, q) : ' ';
         return sn ? { pg: pg, sn: sn.trim() } : null;
       }).filter(Boolean);
       return g;
@@ -5528,7 +5569,37 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var n = fl[j].n || '', kf = n.toLowerCase().indexOf(q);
       if (kf >= 0) return 'File: ' + esc(n.slice(0, kf)) + '<mark>' + esc(n.slice(kf, kf + q.length)) + '</mark>' + esc(n.slice(kf + q.length));
     }
+    var an = pg.ann || [];
+    for (var c = 0; c < an.length; c++) if (an[c].kind === 'comment') for (var d = 0; d < an[c].c.length; d++) {
+      var ct = an[c].c[d].text, kc = ct.toLowerCase().indexOf(q);
+      if (kc >= 0) { var ac = Math.max(0, kc - 30); return 'Comment: ' + (ac ? '…' : '') + esc(ct.slice(ac, kc)) + '<mark>' + esc(ct.slice(kc, kc + q.length)) + '</mark>' + esc(ct.slice(kc + q.length, kc + q.length + 50)); }
+    }
     return '';
+  }
+  // Search reads every word, in any order, anywhere in a note: title, text, file names and comments. Accents don't matter.
+  // What each note holds is lowercased once per board change, so typing in the search box stays quick on a big board.
+  var thHayC = { s: null, rev: -1, m: {} };
+  function thFold(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function thWords(q) { return thFold(q).split(/\s+/).filter(Boolean); }
+  function thHayOf(k, make) {
+    if (thHayC.s !== state || thHayC.rev !== state.rev) thHayC = { s: state, rev: state.rev, m: {} };
+    var h = thHayC.m[k]; if (h == null) h = thHayC.m[k] = thFold(make());
+    return h;
+  }
+  function thHay(pg) {
+    return thHayOf('p:' + pg.id, function () {
+      return [pg.title, pg.blocks.map(function (b) { return thPlain(b.text); }).join('\n'), (pg.files || []).map(function (f) { return f.n || ''; }).join('\n'),
+        (pg.ann || []).filter(function (a) { return a.kind === 'comment'; }).map(function (a) { return a.c.map(function (x) { return x.text; }).join('\n'); }).join('\n')].join('\n');
+    });
+  }
+  function thCardHay(c) {   // a reading card: title, authors, venue, year, cite key, DOI, arXiv, takeaway, focus, link names
+    return thHayOf('c:' + c.id, function () { var r = c.ref || {}; return [c.title, (r.authors || []).join(' '), r.venue, r.year, r.key, r.doi, r.arxiv, c.take, c.focus, (c.links || []).map(function (x) { return x.n || ''; }).join(' ')].filter(Boolean).join('\n'); });
+  }
+  function thAll(hay, w) { for (var i = 0; i < w.length; i++) if (hay.indexOf(w[i]) < 0) return false; return true; }
+  function thHit(pg, q) {   // '' = no match, ' ' = the title holds every word, else a snippet of where the first other word sits
+    var w = thWords(q); if (!w.length || !thAll(thHay(pg), w)) return '';
+    var t = thFold(pg.title), miss = w.filter(function (x) { return t.indexOf(x) < 0; });
+    return miss.length ? thSnippet(pg, miss[0]) || ' ' : ' ';
   }
   // ---- the notebook's order and its "group: name" groups ----
   // Which notebook section a page sits in: a stage, the Parking lot, or (when searching) Card notes.
@@ -5596,11 +5667,17 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         (label ? ' title="' + esc(pg.title) + '"' : '') + '><span class="th-iname">' + esc(label || pg.title) + '</span>' +
         '<span class="th-isub">' + (sn ? sn : thSourceName(pg) + ' · ' + fmtShort(isoOf(pg.updated))) + '</span></button>';
     }
+    if (q) {   // searching: the papers on your reading cards and your Important lines too
+      var qw = thWords(q), rc = thPapers().filter(function (c) { return thAll(thCardHay(c), qw); }), mk = th.marks.filter(function (m) { return thAll(thFold(m.text), qw); });
+      var found = function (name, rows) { return '<div class="th-sec"><button type="button" class="th-sec-h" data-act="th-sec" data-sec="__' + (name === 'Important' ? 'mk' : 'rc') + '" aria-expanded="true">' + '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + '<span>' + name + '</span><span class="th-sec-c">' + rows.length + '</span></button><div class="th-sec-list">' + rows.join('') + '</div></div>'; };
+      if (rc.length) { shown += rc.length; h += found('Reading cards', rc.map(function (c) { return '<button type="button" class="th-item" data-act="th-card-go" data-id="' + esc(c.id) + '"><span class="th-iname">' + esc(c.title) + '</span><span class="th-isub">' + esc(truncate(c.ref ? thRefLine(c.ref) : c.take || c.focus || 'Reading card', 90)) + '</span></button>'; })); }
+      if (mk.length) { shown += mk.length; h += found('Important', mk.map(function (m) { return '<button type="button" class="th-item" data-act="th-open" data-id="th:important"><span class="th-iname">' + esc(truncate(m.text, 90)) + '</span><span class="th-isub">Important</span></button>'; })); }
+    }
     TH_STAGES.concat([{ id: '__parked', name: 'Parking lot' }, { id: '__cards', name: 'Card notes' }]).forEach(function (g) {
       var parkSec = g.id === '__parked', cardSec = g.id === '__cards';
       if (cardSec && !q) return;   // card notes open from their cards; search finds them too
       var list = pages.filter(function (pg) { return thInSec(pg, g.id); }).map(function (pg) {
-        var sn = q ? (pg.title.toLowerCase().indexOf(q) >= 0 ? ' ' : thSnippet(pg, q)) : ' ';
+        var sn = q ? thHit(pg, q) : ' ';
         return sn ? { pg: pg, sn: sn.trim() } : null;
       }).filter(Boolean);
       if (!list.length) return;
@@ -5937,14 +6014,54 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }, function (e) { ui.thRefBusy = null; ui.thRefMsg = { id: cid, v: raw, msg: thRefErr(e) }; ui.thCard = cid; thRefresh(); });
   }
   function thRefresh() { var pe = $('#th-page'); if (pe) { pe.dataset.key = ''; renderThPage(); } }
+  // A paper already on a card: the same DOI or arXiv ID, the same link, or the same words pasted before
+  function thPaperDup(raw, id, url) {
+    var lo = String(raw).toLowerCase();
+    return thPapers().filter(function (c) {
+      var r = c.ref || {};
+      if (id && ((id.arxiv && r.arxiv === id.arxiv) || (r.doi && r.doi.toLowerCase() === id.doi.toLowerCase()))) return true;
+      if (url && (c.links || []).some(function (x) { return x.u === url; })) return true;
+      return c.title.toLowerCase() === lo;
+    })[0] || null;
+  }
+  // No DOI at hand: ask Crossref for the record closest to the card's title, and show it so you can say yes or no
+  function thRefByTitle(cid) {
+    var it = thPaper(cid); if (!it) return;
+    var t = it.title.trim();
+    if (!/\S\s+\S/.test(t) || /^https?:|\.\w{2,}\s\/\s|^\S+\.\w{2,}\//i.test(t)) { ui.thRefMsg = { id: cid, v: '', msg: 'Give the card the paper’s title first, then Find by title.' }; ui.thCard = cid; thRefresh(); return; }
+    ui.thRefBusy = cid; ui.thRefMsg = null; ui.thRefPick = null; thRefresh();
+    thGetJSON('https://api.crossref.org/works?rows=1&query.bibliographic=' + encodeURIComponent(t)).then(function (j) {
+      var m = j && j.message && j.message.items && j.message.items[0], r = m ? thFromCrossref({ message: m }) : null;
+      if (!r || !r.title) { var e = new Error('none'); e.status = 404; throw e; }
+      ui.thRefBusy = null; ui.thRefPick = { id: cid, r: r }; ui.thCard = cid; thRefresh();
+    }).catch(function (e) {
+      ui.thRefBusy = null; ui.thRefMsg = { id: cid, v: '', msg: e && e.status === 404 ? 'Nothing found for that title. Paste its DOI, or fill it in yourself.' : thRefErr(e) }; ui.thCard = cid; thRefresh();
+    });
+  }
 
   // ---- BibTeX ----
   function texEsc(s, braces) {
     return String(s || '').replace(/\\/g, '\u0001').replace(braces ? /([&%$#_])/g : /([&%$#_{}])/g, '\\$1').replace(/~/g, '\\textasciitilde{}').replace(/\^/g, '\\textasciicircum{}').replace(/\u0001/g, '\\textbackslash{}');
   }
+  // Characters pdfLaTeX can't typeset from UTF-8 on its own (accents and Latin-1 are fine): math symbols, Greek, small sub- and superscripts
+  var TEX_SYM = (function () {
+    var m = { '∞': 'infty', '−': '-', '≤': 'leq', '≥': 'geq', '≈': 'approx', '≠': 'neq', '∼': 'sim', '→': 'rightarrow', '←': 'leftarrow', '↔': 'leftrightarrow', '⇒': 'Rightarrow',
+      '∂': 'partial', '∇': 'nabla', '∈': 'in', '∑': 'sum', '∏': 'prod', '∫': 'int', '√': 'surd', '′': 'prime', 'ℓ': 'ell', '∝': 'propto', '∀': 'forall', '∃': 'exists', '∅': 'emptyset',
+      'ς': 'varsigma', 'ϕ': 'phi', 'ϵ': 'epsilon', 'ϑ': 'vartheta' }, o = {};
+    'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi o pi rho _ sigma tau upsilon phi chi psi omega'.split(' ').forEach(function (n, i) {
+      if (n !== '_') m[String.fromCharCode(0x3b1 + i)] = n === 'o' ? 'o' : n;
+      var up = String.fromCharCode(0x391 + i), U = { gamma: 1, delta: 1, theta: 1, lambda: 1, xi: 1, pi: 1, sigma: 1, upsilon: 1, phi: 1, psi: 1, omega: 1 };
+      if (n !== '_') m[up] = U[n] ? n.charAt(0).toUpperCase() + n.slice(1) : 'ABGDEZHQIKLMNXOPP_STUFXYW'.charAt(i);
+    });
+    '₀₁₂₃₄₅₆₇₈₉'.split('').forEach(function (c, i) { o[c] = '{$_{' + i + '}$}'; });
+    '⁰ⁱ⁴⁵⁶⁷⁸⁹⁺⁻'.split('').forEach(function (c, i) { o[c] = '{$^{' + '0i456789+-'.charAt(i) + '}$}'; });
+    Object.keys(m).forEach(function (c) { var v = m[c]; o[c] = /^[A-Za-z]$/.test(v) && v !== 'o' && c.charCodeAt(0) < 0x3b1 ? v : v === '-' ? '{$-$}' : v === 'o' ? 'o' : '{$\\' + v + '$}'; });
+    return o;
+  })();
+  function texSym(s) { return String(s || '').replace(/[^\x00-\xff]/g, function (c) { return TEX_SYM[c] || c; }); }
   function thBib(it) {
     var r = it.ref, T = refType(r.type), F = [];
-    function f(k, v) { if (v) F.push('  ' + k + ' = {' + v + '}'); }
+    function f(k, v) { if (v) F.push('  ' + k + ' = {' + (k === 'doi' || k === 'url' || k === 'eprint' ? v : texSym(v)) + '}'); }
     f('author', (r.authors || []).map(function (a) { return texEsc(a, true); }).join(' and '));
     // words with two capitals (DNA, LaTeX, McDonald) keep their case whatever the bibliography style does
     f('title', texEsc(r.title || it.title).replace(/(^|[\s(\-\/])([A-Za-z]*[A-Z][a-z0-9]*[A-Z][A-Za-z0-9]*)/g, '$1{$2}'));
@@ -6138,7 +6255,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     s = s.replace(/(^|[\s(])(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, function (m, pre, u) { return pre + stash('\\url{' + texUrl(u) + '}'); });
     s = s.replace(/^\[( |x|X)\]\s/, function (m, x) { return stash('\\texttt{[' + (x === ' ' ? '~' : 'x') + ']} '); });
     s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, '$1').replace(/(^|[^\w])__(?=\S)([\s\S]*?\S)__(?!\w)/g, '$1**$2**').replace(/(^|[^_\w])_(?=[^\s_])([^_\n]*?[^\s_])_(?![_\w])/g, '$1*$2*');
-    s = texEsc(s).replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '\\textbf{$1}')
+    s = texSym(texEsc(s)).replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '\\textbf{$1}')
       .replace(/(^|[^*\w])\*(?=[^\s*])([^*\n]*?[^\s*])?\*(?![*\w])/g, function (m, pre, t) { return t === undefined ? m : pre + '\\emph{' + t + '}'; })
       .replace(/(^|[^*\w])\*([^\s*])\*(?![*\w])/g, '$1\\emph{$2}');
     for (var g = 0; g < 3 && /\u0000\d+\u0000/.test(s); g++) s = s.replace(/\u0000(\d+)\u0000/g, function (m, k) { return keep[+k] || ''; });
@@ -6210,9 +6327,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         ('<button type="button" class="link-btn" data-act="th-ref-edit"' + dk + '>Edit</button>') +
         (link ? '<a class="th-ref-doi" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(r.doi ? 'doi:' + r.doi : r.arxiv ? 'arXiv:' + r.arxiv : 'Link') + ' ↗</a>' : '') + '</div>' +
         (men.length ? '<p class="th-ref-men"><span class="th-lbl">Mentioned in</span>' + men.map(function (pg) { return '<button type="button" class="link-btn" data-act="th-open" data-id="' + esc(pg.id) + '">' + esc(truncate(pg.title, 50)) + '</button>'; }).join('<span aria-hidden="true">·</span>') + '</p>' : '');
+    } else if (ui.thRefPick && ui.thRefPick.id === it.id) {   // found by title: yours to confirm
+      var pk = ui.thRefPick.r;
+      h = '<p class="th-ref-line">Found: <b>' + esc(pk.title) + '</b>' + (thRefLine(pk) ? ' · ' + esc(thRefLine(pk)) : '') + '</p><div class="th-ref-acts"><button type="button" class="btn btn-sm" data-act="th-ref-use"' + dk + '>Use it</button><button type="button" class="link-btn" data-act="th-ref-no"' + dk + '>Not it</button></div>';
     } else {
       h = '<form class="th-ref-find" data-form="th-ref-look"' + dk + '><label class="sr-only" for="th-rf-' + id + '">DOI or arXiv link</label><input id="th-rf-' + id + '" value="' + esc(msg ? msg.v : '') + '" placeholder="Paste a DOI or arXiv link" autocomplete="off" spellcheck="false"' + (busy ? ' disabled' : '') + '>' +
-        '<button type="submit" class="btn btn-sm"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Looking up…' : 'Look up') + '</button></form>' +
+        '<button type="submit" class="btn btn-sm"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Looking up…' : msg && msg.v ? 'Look up' : 'Find by title') + '</button></form>' +
         '<button type="button" class="link-btn th-ref-hand" data-act="th-ref-edit"' + dk + '>or fill it in yourself</button>';
     }
     return '<div class="th-cf th-ref"><span class="th-lbl">Reference</span>' + h + (msg ? '<p class="th-ref-msg" role="status">' + esc(msg.msg) + '</p>' : '') + '</div>';
@@ -7251,10 +7371,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (a === 'th-note-add') { ui.thNoteAdd = ui.thNoteAdd === id ? null : id; renderThPage(); var nn = $('#th-nn-' + id); if (nn) nn.focus(); }
       else if (a === 'th-sim-add') { ui.thSimAdd = ui.thSimAdd === id ? null : id; renderThPage(); var sn = $('#th-simname-' + id); if (sn) sn.focus(); }
       else if (a === 'th-sim-more') { ui.thSimOpen = ui.thSimOpen === id ? null : id; renderThPage(); }
-      else if (a === 'th-sim-reading') thGoCard(id);
+      else if (a === 'th-sim-reading' || a === 'th-card-go') thGoCard(id);
       else if (a === 'th-cite-go') { var cc = thCiteIndex()[String(b.dataset.key).toLowerCase()]; if (cc) thGoCard(cc.id); }
       else if (a === 'th-ref-cite') openCite(id);
       else if (a === 'th-ref-edit') openRefEdit(id);
+      else if (a === 'th-ref-use') { var pk = ui.thRefPick; ui.thRefPick = null; if (pk && pk.id === id) commit(function () { var it = thPaper(id); if (!it) return; pk.r.key = thRefKey(pk.r, it.title, id); it.ref = thRefNorm(pk.r); }); else thRefresh(); }
+      else if (a === 'th-ref-no') { ui.thRefPick = null; ui.thRefMsg = { id: id, v: '', msg: 'Not used. Paste its DOI, or fill it in yourself.' }; thRefresh(); }
       else if (a === 'th-bib') saveFile('references.bib', '% From Polaris, ' + T + '\n\n' + thPapers().filter(function (c) { return c.ref; }).map(thBib).join('\n\n') + '\n', 'text/x-bibtex');
       else if (a === 'th-jump-h') { var hj = $$('#th-page .th-blocks .md-h')[+b.dataset.i]; if (hj) hj.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else if (a === 'th-copy-md' || a === 'th-copy-tex' || a === 'th-dl-md') {
@@ -7353,16 +7475,19 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         ins[0].value = ''; ins[1].value = ''; ins[0].blur(); ins[1].blur(); ui.thFileAdd = null;
         commit(function (s) { (s.thesis.lists[lak] || []).forEach(function (it) { if (it.id !== laid) return; it.links = it.links || []; if (it.links.length < 12) it.links.push({ u: lu.slice(0, 2000), n: ln.slice(0, 80) }); }); });
       } else if (f.dataset.form === 'th-ref-look') {
-        var rv = f.querySelector('input').value.trim(), rid = thRefParse(rv); if (!rv) return;
+        var rv = f.querySelector('input').value.trim(), rid = thRefParse(rv); if (!rv) { thRefByTitle(f.dataset.id); return; }   // nothing pasted: find it by the card's title
         if (rid) thRefFetch(f.dataset.id, rid, rv);
         else { ui.thRefMsg = { id: f.dataset.id, v: rv, msg: 'That isn’t a DOI or an arXiv link. A DOI starts with 10. (like 10.1000/xyz123); arXiv IDs look like 2401.01234.' }; thRefresh(); }
       } else if (f.dataset.form === 'th-card-add') {
         var k1 = f.dataset.k, L1 = thListDef(k1), ci = f.querySelector('input'), cv = ci.value.trim(); if (!cv || !L1) return;
         if (L1.cap && (state.thesis.lists[k1] || []).length >= L1.cap) return;
+        var cref = L1.ref ? thRefParse(cv) : null, curl = L1.ref && !cref && /^(?:https?:\/\/|www\.)\S+$/i.test(cv) ? cleanUrl(/^www\./i.test(cv) ? 'https://' + cv : cv) || '' : '';
+        var dup = L1.ref ? thPaperDup(cv, cref, curl) : null;
+        if (dup) { ci.value = ''; thToast('Already in your list'); thGoCard(dup.id); return; }   // the same paper again: open its card instead of making a second
         ci.value = ''; ci.blur();
-        var cid = uid(), gsel = f.querySelector('select[data-addg]'), cg = gsel ? gsel.value : '', cref = L1.ref ? thRefParse(cv) : null;
-        commit(function (s) { var it = { id: cid, title: cv.slice(0, 300), status: L1.st[0][0], f: {}, created: Date.now() }; if (L1.links) it.links = []; if (cg) it.g = cg; (s.thesis.lists[k1] = s.thesis.lists[k1] || []).push(it); });
-        if (L1.archive) { var gn = (thGroupsFor(k1).filter(function (g) { return g.id === cg; })[0] || {}).name; thToast(gn ? 'Added to ' + gn : 'Added at the end of the list'); }
+        var cid = uid(), gsel = f.querySelector('select[data-addg]'), cg = gsel ? gsel.value : '';
+        commit(function (s) { var it = { id: cid, title: (curl ? linkTitle({ url: curl, title: '' }) : cv).slice(0, 300), status: L1.st[0][0], f: {}, created: Date.now() }; if (L1.links) it.links = curl ? [{ u: curl.slice(0, 2000), n: '' }] : []; if (cg) it.g = cg; (s.thesis.lists[k1] = s.thesis.lists[k1] || []).push(it); });
+        if (L1.archive) { var gn = (thGroupsFor(k1).filter(function (g) { return g.id === cg; })[0] || {}).name; thToast(curl ? 'Added with its link. Give it the paper’s title, then Find by title.' : gn ? 'Added to ' + gn : 'Added at the end of the list'); }
         if (cref) thRefFetch(cid, cref, cv);
         var again = $('#' + f.querySelector('input').id); if (again && L1.check) again.focus();
       }
@@ -7378,6 +7503,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     box.addEventListener('input', function (e) {
       var t = e.target;
       if (t.id === 'th-q') { ui.thQuery = t.value; renderThList(); return; }
+      if (t.id && t.id.indexOf('th-rf-') === 0) { var rb = t.form && t.form.querySelector('button[type=submit]'); if (rb && !rb.disabled) rb.textContent = t.value.trim() ? 'Look up' : 'Find by title'; return; }
       if (t.dataset.tk) {
         var tkk = t.dataset.k, tkid = t.dataset.id, tkv = t.value.trim().slice(0, 300); if (ui.thTakeAsk === tkid) { ui.thTakeAsk = null; t.classList.remove('is-ask'); }
         thQuiet(function (s) { (s.thesis.lists[tkk] || []).forEach(function (it) { if (it.id !== tkid) return; if (tkv) it.take = tkv; else delete it.take; }); });
@@ -8432,7 +8558,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) {}
     if (!zones.length) zones = ['Europe/Paris', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Asia/Manila', 'Asia/Taipei', 'Asia/Tokyo', 'UTC'];
     var dl = document.createElement('datalist'); dl.id = 'tz-list';
-    dl.innerHTML = zones.map(function (z) { return '<option value="' + esc(z) + '">' + esc(zoneName(z)) + '</option>'; }).join('');
+    dl.innerHTML = ['Etc/GMT+12'].concat(zones).map(function (z) { return '<option value="' + esc(z) + '">' + esc(z === 'Etc/GMT+12' ? 'AoE (Anywhere on Earth)' : zoneName(z)) + '</option>'; }).join('');   // AoE: how many conferences set deadlines
     document.body.appendChild(dl);
   }
   function whenFields(pre, label, v, minDate) {
@@ -8448,6 +8574,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   function whenRead(pre) {
     var d = $('#' + pre + '-date').value, t = $('#' + pre + '-time').value, z = ($('#' + pre + '-tz').value || '').trim();
+    if (/^(aoe|anywhere on earth)$/i.test(z)) z = 'Etc/GMT+12';
     if (z && !validTz(z)) return { error: 'Pick a time zone from the list, like Europe/Paris, or leave it empty for your own time.' };
     if (d && !isISO(d)) return { error: 'That date isn’t valid.' };
     return moment(d, t, z);
@@ -8882,7 +9009,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var h = '<div class="th-pins">' + pin('pj:tasks', TASKS_ICO, 'Tasks', P.length ? P.filter(function (m) { return m.done; }).length + '/' + P.length : '') +
       pin('pj:files', PCLIP_ICO.replace('<svg ', '<svg class="ico" '), 'Files &amp; links', linksOf(p).length || '') + pin('pj:log', LOG_ICO, 'Activity', '') + '</div>';
     if (q) {
-      var hits = all.map(function (pg) { var sn = pg.title.toLowerCase().indexOf(q) >= 0 ? ' ' : thSnippet(pg, q); return sn ? item(pg, sn.trim()) : ''; }).join('');
+      var hits = all.map(function (pg) { var sn = thHit(pg, q); return sn ? item(pg, sn.trim()) : ''; }).join('');
       h += hits ? '<div class="th-sec-list">' + hits + '</div>' : '<p class="th-none">Nothing matches “' + esc(ui.thQuery.trim()) + '”.</p>';
     } else {
       [{ id: '', name: 'Project notes' }].concat(P.map(function (m) { return { id: m.id, name: m.title }; })).forEach(function (g) {
@@ -9119,7 +9246,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       }
       else if (a === 'log-project') openHub(b.dataset.pid, 'log');   // the project window, at Activity
       else if (a === 'more-reminders') { ui.allReminders = !ui.allReminders; render(); }
-      else if (a === 'notice-x') noticeClear(b.dataset.key);
+      else if (a === 'notice-x') { if (b.dataset.key === 'sync') { try { localStorage.removeItem(BACKUP_KEY); } catch (er) {} } noticeClear(b.dataset.key); }
       else if (a === 'tok-renew') openSync('', true);
       else if (a === 'kept-dl') downloadKept(b.dataset.key);
       else if (a === 'review') openReview();

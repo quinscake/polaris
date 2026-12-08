@@ -1,4 +1,5 @@
-# Polaris sync test: two tabs, a slow first read, and a long reading list, all against a fake GitHub (no personal data).
+# Polaris sync test: two tabs, a slow first read, a long reading list, a damaged or out-of-date browser copy, a browser that can't hold
+# the board, more than 3,000 notes, and two devices editing the same note, all against a fake GitHub (no personal data).
 # Needs: pip install playwright && playwright install chromium
 # Usage: python polaris-sync-test.py path/to/index.html [path/to/data.json]
 # With a data.json (a COPY on your own computer; never commit it to the app repo) it also checks your real board:
@@ -24,7 +25,7 @@ def fake_github(board=None):
         if url.startswith(SITE):
             if url.split('?')[0].endswith(('.js', '.webmanifest', '.png')): return await r.fulfill(status=404, body='')
             return await r.fulfill(path=APP, headers={'Content-Type': 'text/html; charset=utf-8'})
-        if not url.startswith('https://api.github.com/'): return await r.abort()
+        if not url.startswith('https://api.github.com/') or g.get('down'): return await r.abort()   # down: GitHub can't be reached
         if req.method == 'OPTIONS': return await r.fulfill(status=204, headers=H)
         if '/git/blobs/' in url:
             b = g['blobs'].get(url.split('/git/blobs/')[1].split('?')[0])
@@ -91,6 +92,71 @@ async def day_order(browser):   # Today's order, as you dragged it, survives loa
     await ctx.close()
     return None if 'q:b' in ids and 'q:a' in ids and ids.index('q:b') < ids.index('q:a') else "today's order: the dragged order was lost on load"
 
+def tasks_board(n, rev=9, pad=0):
+    T = datetime.date.today().isoformat(); b = {'v': 2, 'rev': rev, 'title': 'Polaris', 'projects': [], 'updates': [], 'tasks': [{'id': 'q%d' % i, 'title': 'Task %d' % i, 'day': T, 'created': i + 1, 'done': False} for i in range(n)]}
+    if pad: b['thesis'] = {'v': 2, 'pages': [{'id': 'pad', 'title': 'Old notes', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 1, 'blocks': [{'role': 'note', 'text': 'x' * pad}], 'parked': None, 'card': None, 'ann': []}]}
+    return b
+
+async def leave_free(p, free):   # fill this browser's storage (another app on the same site) so only `free` characters are left
+    await p.evaluate("""(free) => { let lo = 0, hi = 64 * 1024 * 1024; localStorage.removeItem('other:app');
+      while (hi - lo > 1024) { const mid = (lo + hi) >> 1; try { localStorage.setItem('probe', 'a'.repeat(mid)); lo = mid; } catch (e) { hi = mid; } }
+      localStorage.removeItem('probe'); localStorage.setItem('other:app', 'z'.repeat(Math.max(0, lo - free))); }""", free)
+
+async def damaged_copy(browser):   # a copy this browser can't read must never reach GitHub as an empty board
+    g, route = fake_github(tasks_board(5)); ctx = await browser_ctx(browser, route)
+    p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(2000)
+    await p.evaluate("""localStorage.setItem('kepler:v1', '{"v":2,"rev":')"""); await p.reload(); await p.wait_for_timeout(3500)
+    n = len(json.loads(g['file']).get('tasks') or []); await ctx.close()
+    return None if n == 5 else 'damaged copy: GitHub went from 5 tasks to %d' % n
+
+async def full_storage(browser):   # the copy stops updating when storage is full: the next open, online or offline, must not undo newer work
+    g, route = fake_github(tasks_board(3, pad=40000)); ctx = await browser_ctx(browser, route)
+    p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    await leave_free(p, 120000); await p.reload(); await p.wait_for_timeout(2000)
+    await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(300)
+    await p.click('[data-act="th-paste"]'); await p.wait_for_timeout(300)
+    await p.fill('#thp-title', 'Long chat'); await p.fill('#thp-text', 'You said:\n\nq\n\nClaude said:\n\n' + 'A long answer line. ' * 7000)
+    await p.evaluate("document.querySelector('#thp-form').requestSubmit()"); await p.wait_for_timeout(3000)
+    await add_task(p, 'Made after storage filled'); await p.wait_for_timeout(3500)
+    await p.reload(); await p.wait_for_timeout(3500)                                  # open again, online
+    g['down'] = True; await p.reload(); await p.wait_for_timeout(1500)               # and offline, on the older copy, with an edit
+    await add_task(p, 'Made offline'); await p.wait_for_timeout(2000)
+    g['down'] = False; await p.evaluate("window.dispatchEvent(new Event('online')); document.dispatchEvent(new Event('visibilitychange'))"); await p.wait_for_timeout(5000)
+    f = g['file']; await ctx.close()
+    miss = [x for x in (b'Long chat', b'Made after storage filled', b'Made offline') if x not in f]
+    return None if not miss else 'full storage: GitHub lost ' + ', '.join(x.decode() for x in miss)
+
+async def too_big(browser):   # a device that can't hold the board at all: opening it twice must not empty the board on GitHub
+    big = tasks_board(3); big['thesis'] = {'v': 2, 'pages': [{'id': 'p%d' % i, 'title': 'Notes %d' % i, 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 1, 'blocks': [{'role': 'note', 'text': 'y' * 100000}], 'parked': None, 'card': None, 'ann': []} for i in range(2)]}
+    g, route = fake_github(big); ctx = await browser_ctx(browser, route)
+    p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    await p.evaluate("['kepler:v1', 'kepler:v1:sync', 'polaris:backup'].forEach(k => localStorage.removeItem(k))"); await leave_free(p, 100000)
+    await p.reload(); await p.wait_for_timeout(3000); await p.reload(); await p.wait_for_timeout(3500)
+    b = json.loads(g['file']); await ctx.close()
+    return None if len(b.get('tasks') or []) == 3 and len((b.get('thesis') or {}).get('pages') or []) == 2 else 'too big for the browser: the second open emptied the board on GitHub'
+
+async def many_notes(browser):   # notes are an archive that grows: the 3,001st must survive the next load
+    pages = [{'id': 'n%04d' % i, 'title': 'Note %d' % i, 'kind': 'note', 'source': '', 'stage': 'lit', 'created': i + 1, 'updated': i + 1, 'blocks': [{'role': 'note', 'text': 'Short.'}], 'parked': None, 'card': None, 'ann': []} for i in range(3000)]
+    g, route = fake_github({'v': 2, 'rev': 5, 'title': 'Polaris', 'projects': [], 'updates': [], 'thesis': {'v': 2, 'pages': pages}}); ctx = await browser_ctx(browser, route)
+    p = await ctx.new_page(); await p.goto(SITE + '#research'); await p.wait_for_timeout(2500)
+    await p.click('[data-act="th-note"]'); await p.wait_for_timeout(3000)
+    await p.reload(); await p.wait_for_timeout(2500); await add_task(p, 'Any change'); await p.wait_for_timeout(3500)
+    n = len(json.loads(g['file'])['thesis']['pages']); await ctx.close()
+    return None if n == 3001 else 'many notes: 3,001 notes became %d after the next load' % n
+
+async def same_note_two_devices(browser):   # the phone edits the To-do note offline, the laptop edits it too: both lines stay
+    b0 = tasks_board(1); b0['note'] = 'Errands\nBuy paper'
+    g, route = fake_github(b0)
+    A = await browser_ctx(browser, route); a = await A.new_page(); await a.goto(SITE + '#todo')
+    B = await browser_ctx(browser, route); b = await B.new_page(); await b.goto(SITE + '#todo'); await a.wait_for_timeout(2500)
+    async def line(p, t): await p.evaluate("""(t) => { if (document.getElementById('nbar-body').hidden) document.getElementById('nbar-h').click();
+      const x = document.getElementById('fnote-text'); x.value = x.value + '\\n' + t; x.dispatchEvent(new Event('input', { bubbles: true })); }""", t)
+    g['down'] = True; await line(b, 'Written on the phone'); await b.wait_for_timeout(2500)
+    g['down'] = False; await line(a, 'Written on the laptop'); await a.wait_for_timeout(3000)
+    await b.evaluate("window.dispatchEvent(new Event('online')); document.dispatchEvent(new Event('visibilitychange'))"); await b.wait_for_timeout(5000)
+    note = json.loads(g['file']).get('note', ''); await A.close(); await B.close()
+    return None if all(x in note for x in ('Buy paper', 'Written on the phone', 'Written on the laptop')) else 'same note on two devices: a line was lost: %r' % note
+
 async def real_round_trip(browser):   # your board: one new task, nothing else changes
     g, route = fake_github(json.loads(json.dumps(REAL))); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(2500)
@@ -112,7 +178,7 @@ async def real_two_devices(browser):   # your board on two devices (separate sto
 async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
-        tests = [two_tabs, slow_read, long_reading_list, day_order] + ([real_round_trip, real_two_devices] if REAL else [])
+        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in [await t(browser) for t in tests] if x]
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))

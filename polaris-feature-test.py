@@ -1,5 +1,5 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
-# project kinds in the Library, and deleting a project with its note files. Fake GitHub and fake Python; no personal data.
+# project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE. Fake GitHub, Python and Crossref; no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, datetime, importlib.util, json, os, re, sys
 sys.dont_write_bytecode = True
@@ -193,6 +193,69 @@ async def kinds_and_delete(browser):
     check('library: no page errors', not p.errs, p.errs[:2])
     await ctx.close()
 
+CR = {'10.1000/abc1': {'DOI': '10.1000/abc1', 'type': 'journal-article', 'title': ['Robust <i>H</i><sub>∞</sub> control with μ-analysis and Δv budgets'], 'author': [{'given': 'Ana', 'family': 'Silva'}],
+                       'container-title': ['Sample Journal'], 'issued': {'date-parts': [[2021]]}},
+      '10.1000/abc2': {'DOI': '10.1000/abc2', 'type': 'journal-article', 'title': ['Attitude control of a rigid body with reaction wheels'], 'author': [{'given': 'Lee', 'family': 'Kim'}],
+                       'container-title': ['Sample Journal'], 'issued': {'date-parts': [[2019]]}}}
+def lib_board():
+    b = board(); th = b['thesis']; th['stage'] = 'lit'
+    th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'Sample paper on observability', 'status': 'carded', 'f': {}, 'created': 1, 'links': [], 'take': 'Range needs relative motion to show up.',
+                                  'ref': {'key': 'garcia2020sample', 'type': 'article', 'authors': ['García, José'], 'title': 'Sample paper on observability', 'year': '2020', 'doi': '10.1000/abc0'}},
+                                 {'id': 'c2', 'title': 'Attitude control of a rigid body with reaction wheels', 'status': 'toread', 'f': {}, 'created': 2, 'links': []}]
+    th['pages'][0]['ann'] = [{'id': 'cm1', 'kind': 'comment', 'q': 'sleep matters', 'pre': 'why ', 'suf': ' for', 'c': [{'id': 'm1', 'text': 'Ask about the tuning step', 'at': 1, 'ed': 0}], 'res': 0, 'u': 1}]
+    th['marks'] = [{'id': 'mk1', 'page': None, 'text': 'Sensors drift with temperature', 'created': 1}]
+    return b
+
+async def library(browser, w):   # search finds cards, comments and Important lines in any word order; papers; dates; .bib; AoE
+    g, route0 = ns['fake_github'](lib_board())
+    async def route(r):
+        u = r.request.url
+        if u.startswith('https://api.crossref.org/works?'):
+            items = [{**v} for v in CR.values() if 'reaction wheels' in v['title'][0] and 'reaction' in u]
+            return await r.fulfill(headers=H, body=json.dumps({'message': {'items': items}}))
+        if u.startswith('https://api.crossref.org/works/'):
+            m = CR.get(u.split('/works/')[1].replace('%2F', '/').lower())
+            return await r.fulfill(status=200 if m else 404, headers=H, body=json.dumps({'message': m} if m else {}))
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    async def chip(t):
+        await p.fill('#td-text', t); await p.wait_for_timeout(60)
+        return await p.evaluate("(() => { const c = document.getElementById('td-when'); return c && !c.hidden ? c.textContent : ''; })()")
+    check('w%d "due 12/15" is read, "kp 3/8" and "with the sat" are not' % w, '15' in await chip('Submit the report due 12/15') and not await chip('tune gains kp 3/8, kd 5/16') and not await chip('Downlink test with the sat') and not await chip('Run it on SAT'))
+    check('w%d "15.12.2026" is day first' % w, 'Dec' in await chip('Hand in 15.12.2026')); await p.fill('#td-text', '')
+    await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(500)
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    for q, want in (('garcia', 'c1'), ('relative motion', 'c1'), ('tuning', 'pg1'), ('matters sleep', 'pg1'), ('temperature', 'th:important')):
+        await p.fill('#th-q', q); await p.wait_for_timeout(150)
+        ids = await p.evaluate("Array.from(document.querySelectorAll('#th-list .th-item:not(.th-pin)')).map(e => e.dataset.id)")
+        check('w%d search %r finds %s' % (w, q, want), want in ids, ids)
+    await p.fill('#th-q', '')
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
+    async def add(t):
+        await p.evaluate("(t) => { const i = document.querySelector('form[data-form=\"th-card-add\"] input'); i.value = t; i.closest('form').requestSubmit(); }", t); await p.wait_for_timeout(900)
+        return saved(g)['thesis']['lists']['lit.papers'] if False else await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers']")
+    c = await add('https://ieeexplore.ieee.org/document/1234567')
+    check('w%d a link without a DOI keeps the link and a readable title' % w, c[-1]['links'] and c[-1]['links'][0]['u'].endswith('/1234567') and not c[-1]['title'].startswith('http'), c[-1])
+    n = len(c); c = await add('https://doi.org/10.1000/ABC0')
+    check('w%d the same DOI again makes no second card' % w, len(c) == n)
+    c = await add('10.1000/abc1'); await p.wait_for_timeout(500)
+    await p.evaluate("(() => { const b = document.querySelector('[data-act=\"th-card-toggle\"][data-id=\"c2\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.evaluate("document.querySelector('form[data-form=\"th-ref-look\"][data-id=\"c2\"]').requestSubmit()"); await p.wait_for_timeout(900)
+    await p.evaluate("(() => { const b = document.querySelector('[data-act=\"th-ref-use\"][data-id=\"c2\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(600)
+    c = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers']")
+    check('w%d Find by title fills a card after you confirm' % w, [x for x in c if x['id'] == 'c2'][0].get('ref', {}).get('doi') == '10.1000/abc2')
+    if w > 500:
+        async with p.expect_download() as dl: await p.evaluate("document.querySelector('[data-act=\"th-bib\"]').click()")
+        bib = open(await (await dl.value).path(), encoding='utf-8').read()
+        check('.bib writes symbols as LaTeX', '{$\\infty$}' in bib and '{$\\mu$}' in bib and '∞' not in bib and 'μ' not in bib, bib[:300])
+        await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(300); await p.click('#btn-new-project'); await p.wait_for_timeout(400)
+        check('AoE is offered as a time zone', await p.evaluate("(() => { const d = document.getElementById('tz-list'); return !!d && d.options[0].value === 'Etc/GMT+12'; })()"))
+    check('w%d library: no page errors' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -201,6 +264,7 @@ async def main():
         for w in (1366, 390): await drags(br, w)
         await python_sealed(br)
         await kinds_and_delete(br)
+        for w in (1366, 390): await library(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
