@@ -7976,7 +7976,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       s.tasks.filter(function (t) { return go[t.id]; }).forEach(function (t, i) { s.later.push(laterNew(t.title, t.url, now + i)); });
       s.tasks = s.tasks.filter(function (t) { return !go[t.id]; });
     });
-    thToast('They’re in Later now. Today starts fresh.', true);
+    thToast(ids.length > room ? 'Later is full, so ' + (ids.length - room) + ' stay here.' : 'They’re in Later now. Today starts fresh.', true);
   }
   // A quick task: rename it, attach a link, or move it into one of your projects.
   function openQuickTask(tid) {

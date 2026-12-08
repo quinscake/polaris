@@ -1,6 +1,6 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
-# Start fresh, no counts). Fake GitHub, Python and Crossref; no personal data.
+# Start fresh, also with Later almost full; no counts). Fake GitHub, Python and Crossref; no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, datetime, importlib.util, json, os, re, sys
 sys.dont_write_bytecode = True
@@ -257,7 +257,7 @@ async def library(browser, w):   # search finds cards, comments and Important li
     check('w%d library: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
-def day_board(hard=True, away=False):
+def day_board(hard=True, away=False, later_n=0):
     T = datetime.date.today(); iso = lambda d: (T + datetime.timedelta(days=d)).isoformat()
     ms = [{'id': 'm1', 'title': 'Overdue project task', 'date': iso(-3), 'status': 'todo', 'created': 1},
           {'id': 'm2', 'title': 'Project task due today', 'date': iso(0), 'status': 'todo', 'created': 2},
@@ -266,7 +266,7 @@ def day_board(hard=True, away=False):
     tasks = [{'id': 'q%d' % i, 'title': 'Quick task %d' % i, 'day': iso(-4 if away else 0), 'created': 10 + i, 'done': False} for i in range(1, 5)]
     if away: tasks.append({'id': 'qw', 'title': 'Weekly lab meeting', 'day': iso(-3), 'created': 20, 'done': False, 'rep': (T.weekday() + 1) % 7})
     return {'v': 2, 'rev': 3, 'kindsV': 3, 'title': 'Polaris', 'reviewWeek': iso(-40), 'areas': [{'id': 'research', 'name': 'Research'}, {'id': 'application', 'name': 'Application'}, {'id': 'class', 'name': 'Class'}],
-            'projects': [{'id': 'pj1', 'name': 'Sample project', 'start': iso(-30), 'color': 1, 'milestones': ms}], 'updates': [], 'tasks': tasks, 'later': []}
+            'projects': [{'id': 'pj1', 'name': 'Sample project', 'start': iso(-30), 'color': 1, 'milestones': ms}], 'updates': [], 'tasks': tasks, 'later': [{'id': 'l%d' % i, 'title': 'Kept for later %d' % i, 'created': i, 'done': False} for i in range(later_n)]}
 
 async def hard_days(browser, w):   # a hard day starts with one thing, no counts or review word; Start fresh parks the waited quick tasks
     async def open_board(b):
@@ -298,6 +298,15 @@ async def hard_days(browser, w):   # a hard day starts with one thing, no counts
     check('w%d Start fresh: waited quick tasks go to Later, weekly and project tasks stay' % w,
           sorted(later) == ['Quick task %d' % i for i in range(1, 5)] and left == ['Weekly lab meeting'] and rows_left == 2, (later, left, rows_left))
     check('w%d start fresh: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+    g, ctx, p = await open_board(day_board(hard=True, away=True, later_n=298))   # room for 2 of the 4
+    await p.click('[data-act="td-sort"]'); await p.wait_for_timeout(400)
+    if await p.locator('#modal [data-swall]').count(): await p.click('#modal [data-swall]')
+    await p.wait_for_timeout(300); msg = await p.evaluate("(document.getElementById('th-toast') || {}).textContent || ''")
+    await p.wait_for_timeout(3200); b = saved(g)
+    moved = [x['title'] for x in b['later'] if x['title'].startswith('Quick')]; left = sorted(t['title'] for t in b['tasks'] if not t.get('done') and t['title'].startswith('Quick'))
+    check('w%d start fresh with Later almost full: moves what fits and says the rest stay' % w,
+          len(b['later']) == 300 and len(moved) == 2 and len(left) == 2 and msg == 'Later is full, so 2 stay here.', (len(b['later']), moved, left, msg))
+    await ctx.close()
 
 async def main():
     async with async_playwright() as pw:
