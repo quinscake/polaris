@@ -1,5 +1,6 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
-# project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE. Fake GitHub, Python and Crossref; no personal data.
+# project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
+# Start fresh, no counts). Fake GitHub, Python and Crossref; no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, datetime, importlib.util, json, os, re, sys
 sys.dont_write_bytecode = True
@@ -256,6 +257,48 @@ async def library(browser, w):   # search finds cards, comments and Important li
     check('w%d library: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
+def day_board(hard=True, away=False):
+    T = datetime.date.today(); iso = lambda d: (T + datetime.timedelta(days=d)).isoformat()
+    ms = [{'id': 'm1', 'title': 'Overdue project task', 'date': iso(-3), 'status': 'todo', 'created': 1},
+          {'id': 'm2', 'title': 'Project task due today', 'date': iso(0), 'status': 'todo', 'created': 2},
+          {'id': 'm3', 'title': 'Later project task', 'date': iso(12), 'status': 'todo', 'created': 3}]
+    if not hard: ms = ms[1:]
+    tasks = [{'id': 'q%d' % i, 'title': 'Quick task %d' % i, 'day': iso(-4 if away else 0), 'created': 10 + i, 'done': False} for i in range(1, 5)]
+    if away: tasks.append({'id': 'qw', 'title': 'Weekly lab meeting', 'day': iso(-3), 'created': 20, 'done': False, 'rep': (T.weekday() + 1) % 7})
+    return {'v': 2, 'rev': 3, 'kindsV': 3, 'title': 'Polaris', 'reviewWeek': iso(-40), 'areas': [{'id': 'research', 'name': 'Research'}, {'id': 'application', 'name': 'Application'}, {'id': 'class', 'name': 'Class'}],
+            'projects': [{'id': 'pj1', 'name': 'Sample project', 'start': iso(-30), 'color': 1, 'milestones': ms}], 'updates': [], 'tasks': tasks, 'later': []}
+
+async def hard_days(browser, w):   # a hard day starts with one thing, no counts or review word; Start fresh parks the waited quick tasks
+    async def open_board(b):
+        g, route = ns['fake_github'](b)
+        ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+        p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+        return g, ctx, p
+    rows = "document.querySelectorAll('#todo-body .todo-main li.task:not(.is-star)').length"
+    seen = "(() => { const c = document.querySelector('#td-h-today').parentNode.querySelector('.count'); const r = document.getElementById('td-review'); return [c ? c.textContent : '', !!r && !r.hidden, !!document.querySelector('[data-act=\"td-rest\"]')]; })()"
+    g, ctx, p = await open_board(day_board(hard=True))
+    n1, (cnt, rev, rest) = await p.evaluate(rows), await p.evaluate(seen)
+    check('w%d hard day: one task first, no count, no review word' % w, n1 == 1 and cnt == '' and not rev and rest, (n1, cnt, rev, rest))
+    if await p.locator('[data-act="td-rest"]').count(): await p.click('[data-act="td-rest"]'); await p.wait_for_timeout(300)
+    check('w%d hard day: The rest of today shows everything' % w, await p.evaluate(rows) == 6 and not await p.locator('[data-act="td-rest"]').count())
+    await p.reload(); await p.wait_for_timeout(1500)
+    check('w%d hard day: opening again starts with one thing again' % w, await p.evaluate(rows) == 1)
+    check('w%d hard days: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+    g, ctx, p = await open_board(day_board(hard=False))
+    n2, (cnt, rev, rest) = await p.evaluate(rows), await p.evaluate(seen)
+    check('w%d normal day: the whole list, its count and the review word' % w, n2 == 5 and cnt == '5' and rev and not rest, (n2, cnt, rev, rest)); await ctx.close()
+    g, ctx, p = await open_board(day_board(hard=True, away=True))
+    await p.click('[data-act="td-sort"]'); await p.wait_for_timeout(400)
+    if await p.locator('#modal [data-swall]').count(): await p.click('#modal [data-swall]')
+    await p.wait_for_timeout(3500)
+    b = saved(g); later = [x['title'] for x in b['later']]; left = [t['title'] for t in b['tasks'] if not t.get('done')]
+    rows_left = await p.locator('#modal .sw-list li').count()
+    check('w%d Start fresh: waited quick tasks go to Later, weekly and project tasks stay' % w,
+          sorted(later) == ['Quick task %d' % i for i in range(1, 5)] and left == ['Weekly lab meeting'] and rows_left == 2, (later, left, rows_left))
+    check('w%d start fresh: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -265,6 +308,7 @@ async def main():
         await python_sealed(br)
         await kinds_and_delete(br)
         for w in (1366, 390): await library(br, w)
+        for w in (1366, 390): await hard_days(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))

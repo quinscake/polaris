@@ -1445,6 +1445,9 @@ body[data-view="todo"] #quick-add,body[data-view="table"] #quick-add{display:non
 .td-waited{display:flex;align-items:baseline;gap:0;width:100%;margin:0 0 6px;padding:2px 8px;border:0;background:none;color:#a3a7b8;font:400 13px var(--font-body);text-align:left;cursor:pointer}
 .td-waited span{color:var(--accent)}
 .td-waited:hover span{text-decoration:underline}
+.td-rest{display:block;margin:4px 0 2px;padding:6px 8px;border:0;background:none;color:var(--accent);font:400 13px var(--font-body);text-align:left;cursor:pointer}
+.td-rest:hover{text-decoration:underline}
+.sw-fresh{display:block;width:100%;margin:0 0 12px}
 .sw-list{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
 .sw-list li{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-bottom:1px solid var(--rule)}
 .sw-t{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
@@ -7863,23 +7866,29 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           (open ? (g.items.length ? rowsHTML(g.items) : '<p class="todo-empty">Nothing here today.</p>') : '') + '</div>';
       }).join('');
     }
-    var openN = L.today.filter(function (x) { return x.kind !== 'deadline'; }).length, waitN = L.today.filter(function (x) { return waitedDays(x, T) >= 2; }).length;
+    var tasksN = L.today.filter(function (x) { return x.kind !== 'deadline'; }), openN = tasksN.length, waitN = L.today.filter(function (x) { return waitedDays(x, T) >= 2; }).length;
     var waitLine = waitN ? '<button type="button" class="td-waited" data-act="td-sort">' + waitedWords(waitN) + '<span> · Sort ' + (waitN === 1 ? 'it' : 'them') + '</span></button>' : '';
-    var todaySec = '<section class="hsec" aria-labelledby="td-h-today"><div class="hsec-h"><h3 id="td-h-today">Today</h3><span class="hsec-date">' + fmtLong(T) + '</span><span class="count">' + (openN || '') + '</span></div>' +
-      waitLine + (todayPlacesHTML() || (L.today.length ? rowsHTML(L.today)
+    // A hard day (something overdue, or a final deadline within 3 days: the day the bee line moves up) starts with one thing:
+    // today's final deadlines and the first task in your order. The rest is one tap away, and no counts or review word ask
+    // for attention. A place you tapped, or "The rest of today", shows everything as on any other day (8 Dec).
+    var hard = hardDay(L, T), one = hard && !placeGet() && ui.todayAll !== T && openN > 1;
+    var oneHTML = one ? '<ul class="task-list">' + L.today.filter(function (x) { return x.kind === 'deadline'; }).concat([tasksN[0]]).map(todayRow).join('') + '</ul>' +
+      '<button type="button" class="td-rest" data-act="td-rest">The rest of today</button>' : '';
+    var todaySec = '<section class="hsec" aria-labelledby="td-h-today"><div class="hsec-h"><h3 id="td-h-today">Today</h3><span class="hsec-date">' + fmtLong(T) + '</span><span class="count">' + (hard ? '' : openN || '') + '</span></div>' +
+      waitLine + (oneHTML || todayPlacesHTML() || (L.today.length ? rowsHTML(L.today)
         : '<p class="todo-empty">' + (L.done.length ? 'All done for today.' : 'Nothing for today.') + '</p>')) +
       // finished tasks fold away under one line; folded every time Polaris opens, active tasks stay as they are
       (L.done.length ? '<div class="td-done' + (todoShowDone ? ' is-open' : '') + '"><button type="button" class="td-done-h" data-act="td-done-toggle" aria-expanded="' + todoShowDone + '" aria-controls="td-done-list">' +
         '<svg class="td-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>Done<span class="td-done-n">' + L.done.length + '</span></button>' +
         (todoShowDone ? '<ul class="task-list task-stars" id="td-done-list" aria-label="Done in the last 3 hours">' + L.done.map(doneRow).join('') + '</ul>' : '') + '</div>' : '') +
       '</section>';
-    var weekSec = !L.week.length ? '' : '<section class="hsec" aria-labelledby="td-h-week"><div class="hsec-h"><h3 id="td-h-week">This week</h3><span class="count">' + (L.week.length || '') + '</span></div>' +
+    var weekSec = !L.week.length ? '' : '<section class="hsec" aria-labelledby="td-h-week"><div class="hsec-h"><h3 id="td-h-week">This week</h3><span class="count">' + (hard ? '' : L.week.length || '') + '</span></div>' +
       (L.week.length ? '<ul class="task-list">' + L.week.map(weekRow).join('') + '</ul>' : '<p class="todo-empty">Nothing due in the next 7 days.</p>') + '</section>';
     var nextSec = L.next.length ? '<section class="hsec" aria-labelledby="td-h-next"><div class="hsec-h"><h3 id="td-h-next">Next steps</h3></div>' +
       '<ul class="task-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul></section>' : '';
     var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // any day of the week, until this week's review is done (5 Dec: it used to hide after Wednesday)
-    if (rvB) rvB.hidden = !!fo || state.reviewWeek === addDays(T, -rvOff);   // the review spans every area, so not during focus
-    beeUp = hardDay(L, T);
+    if (rvB) rvB.hidden = !!fo || hard || state.reviewWeek === addDays(T, -rvOff);   // the review spans every area, so not during focus, and it can wait on a hard day
+    beeUp = hard;
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
     $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
@@ -7937,8 +7946,10 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     function draw() {
       var W = waitedItems(T);
       if (!W.length) { closeModal(); return; }
+      var fresh = W.filter(function (x) { return x.kind === 'quick' && x.t.rep == null; }).length > 1;   // back after time away: one tap instead of one decision each
       $('#modal-body').innerHTML = '<h2 id="modal-title">' + waitedWords(W.length) + '</h2>' +
         '<p class="modal-sub">Give each one a day, park it in Later, or let it go. One decision each, then they’re quiet.</p>' +
+        (fresh ? '<button type="button" class="btn sw-fresh" data-swall="1">Start fresh: the quick ones to Later</button>' : '') +
         '<ul class="sw-list">' + W.map(function (x, i) {
           var title = x.kind === 'quick' ? x.t.title : x.m.title, where = x.kind === 'ms' ? '<span class="sw-w"><i class="pdot" style="background:var(--c' + x.p.color + ')"></i>' + esc(x.p.name) + '</span>' : '';
           function b(how, label) { return '<button type="button" class="btn btn-sm" data-sw="' + how + '" data-i="' + i + '">' + label + '</button>'; }
@@ -7948,10 +7959,24 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         }).join('') + '</ul><div class="modal-actions"><button type="button" class="btn" data-close>Done</button></div>';
     }
     openModal({ draw: draw, onClick: function (e) {
+      if (e.target.closest('[data-swall]')) { freshStart(T); draw(); return; }
       var b = e.target.closest('[data-sw]'); if (!b) return;
       var x = waitedItems(T)[Number(b.dataset.i)]; if (!x) return;
       waitAct(x, b.dataset.sw, T); draw();
     } });
+  }
+  // Start fresh: every quick task that waited goes to Later, where nothing has a date (weekly ones stay, so their repeat
+  // isn't lost; project tasks stay, since their dates belong to the project). Your call, one tap, never automatic (8 Dec).
+  function freshStart(T) {
+    var ids = waitedItems(T).filter(function (x) { return x.kind === 'quick' && x.t.rep == null; }).map(function (x) { return x.t.id; });
+    var room = LATER_MAX - state.later.length; if (!ids.length) return;
+    if (room <= 0) { thToast('Later is full. Finish or delete one first.', true); return; }
+    var go = {}, now = Date.now(); ids.slice(0, room).forEach(function (id) { go[id] = true; });
+    commit(function (s) {
+      s.tasks.filter(function (t) { return go[t.id]; }).forEach(function (t, i) { s.later.push(laterNew(t.title, t.url, now + i)); });
+      s.tasks = s.tasks.filter(function (t) { return !go[t.id]; });
+    });
+    thToast('They’re in Later now. Today starts fresh.', true);
   }
   // A quick task: rename it, attach a link, or move it into one of your projects.
   function openQuickTask(tid) {
@@ -9328,7 +9353,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (a === 'td-hub' && p) openHub(p.id, b.dataset.focus || null);
       else if (a === 'td-done-toggle') { todoShowDone = !todoShowDone; render(); }
       else if (a === 'td-sort') openSortWaited();
-      else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }
+      else if (a === 'td-rest') { ui.todayAll = todayISO(); render(); }   // the rest of a hard day's list, until Polaris opens again
+      else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); if (!b.dataset.place) ui.todayAll = todayISO(); placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }
       else if (a === 'td-review') openReview();
     });
 
