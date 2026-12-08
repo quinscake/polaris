@@ -1182,6 +1182,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-grp-t{display:inline-flex;align-items:center;gap:8px;padding:4px 2px;border:0;background:none;color:var(--ink);font:600 14px var(--font-body);cursor:pointer;text-align:left;min-width:0}
 .th-grp-t > span:not(.th-sec-c){overflow:hidden;text-overflow:ellipsis}
 .th-grp-t .th-sec-c{margin-left:6px}
+.th-grp-t .th-sec-c.is-all{color:var(--ok)}
 .th-grp.is-none .th-grp-t{color:var(--muted);font-weight:500}
 .th-grp-a{width:26px;height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:#59617a;font:500 15px/1 var(--font-body);cursor:pointer;opacity:.7}
 .th-grp-a:hover,.th-grp-a:focus-visible{opacity:1;color:var(--ink);background:rgba(255,255,255,.05)}
@@ -1799,7 +1800,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
 .th-here{display:block;width:100%;margin:0 0 10px;padding:6px 8px;border:1px dashed var(--rule);border-radius:9px;background:none;color:#97a1b8;font:400 12.5px var(--font-body);text-align:left;cursor:pointer}
 .th-here b{color:var(--ink);font-weight:500}
 .th-here:hover{border-color:rgba(var(--accent-rgb),.45);color:var(--ink)}
-.th-grp-ok svg{width:11px;height:11px;stroke:var(--ok);fill:none;stroke-width:2}
 /* quieter: controls that only matter when you reach for them */
 .th-grp-h .th-grp-a{opacity:0}
 .th-grp-h:hover .th-grp-a,.th-grp-a:focus-visible{opacity:.7}
@@ -5431,7 +5431,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var th = state.thesis;
     if (stg === 'topic') return th.topics.filter(function (t) { return t.status !== 'dropped'; }).length || '';
     var L = TH_TOOLS[stg].lists[0], items = th.lists[stg + '.' + L.key] || [];
-    if (!items.length || L.archive) return '';
+    if (!items.length) return '';
     return L.done ? items.filter(function (it) { return it.status === L.done; }).length + '/' + items.length : items.length;
   }
   function thUmbColor(i) { return 'var(--c' + TH_UMB_COLORS[i % TH_UMB_COLORS.length] + ')'; }
@@ -6264,7 +6264,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       (g && !shared && !ren ? '<button type="button" class="th-grip" data-grip="grp" aria-label="Move the ' + esc(g.name) + ' group (drag, or use the arrow keys)" title="Drag to move">' + GRIP_ICO + '</button>' : '');
     if (ren) h += '<form class="th-grp-ren" data-form="th-grp-ren" data-k="' + key + '" data-gid="' + esc(g.id) + '"><label class="sr-only" for="th-gr-' + esc(g.id) + '">Group name</label><input id="th-gr-' + esc(g.id) + '" maxlength="60" value="' + esc(g.name) + '"><button type="submit" class="btn btn-sm">Save</button></form>';
     else h += '<button type="button" class="th-grp-t" data-act="th-grp-fold" data-gid="' + (L.groupsFrom ? key + ':' : '') + (g ? esc(g.id) : '_none') + '" aria-expanded="' + !fold + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>' + (g ? esc(g.name) : 'No group') + '</span>' +
-      (L.archive ? (its.length && done === its.length ? '<span class="th-sec-c th-grp-ok" title="All read">' + CK + '</span>' : '') : its.length ? '<span class="th-sec-c">' + (L.done ? done + '/' + its.length : its.length) + '</span>' : '') + '</button>' +
+      (its.length ? '<span class="th-sec-c' + (L.archive && done === its.length ? ' is-all" title="All read' : '') + '"' + (L.archive ? ' aria-label="' + done + ' of ' + its.length + ' read"' : '') + '>' + (L.done ? done + '/' + its.length : its.length) + '</span>' : '') + '</button>' +
       (g && !shared ? '<button type="button" class="th-grp-a" data-act="th-grp-ren" data-gid="' + esc(g.id) + '" title="Rename" aria-label="Rename ' + esc(g.name) + '">' + PENCIL_ICO + '</button><button type="button" class="th-grp-a" data-act="th-grp-del" data-k="' + key + '" data-gid="' + esc(g.id) + '" title="Delete group" aria-label="Delete ' + esc(g.name) + '">×</button>' : '');
     h += '</div>';
     if (!fold) h += '<div class="th-topics" data-gid="' + (g ? esc(g.id) : '') + '">' + (its.length ? its.map(function (it, i) { return thCardHTML(L, key, it, i); }).join('') : '<p class="th-grp-empty">Nothing here yet.</p>') + '</div>';
