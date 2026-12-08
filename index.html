@@ -4139,6 +4139,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function penLayer(k) { return k === 'yellow' || k === 'red' || k === 'done' ? 'hl' : k === 'tyellow' || k === 'tred' ? 'tc' : k; }
   var TARGET_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.6"/></svg>';
   var CANVAS_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M2.5 7h11M7 7v6.5"/></svg>';
+  var HABIT_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7.4a5 5 0 0 1 9.1-2.2M13 8.6a5 5 0 0 1-9.1 2.2"/><path d="M12.3 2.4v2.9H9.4M3.7 13.6v-2.9h2.9"/></svg>';
 
   // Each stage gets one working page, shown only while you're on that stage. Stage 1 is Topic candidates.
   var TH_UMB_MAX = 4, TH_UMB_COLORS = [1, 2, 5, 4];
@@ -5532,6 +5533,13 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   // ---- the notebook's order and its "group: name" groups ----
   // Which notebook section a page sits in: a stage, the Parking lot, or (when searching) Card notes.
   function thInSec(pg, id) { return id === '__cards' ? !!pg.card : pg.card ? false : id === '__parked' ? !!pg.parked : !pg.parked && pg.stage === id; }
+  // A Research note titled "Habits" gets its own pin under Important. It stays an ordinary note: rename it, park it or
+  // delete it and the pin goes; nothing new is saved, so older versions simply list it with the other notes.
+  function thHabitsPage() {
+    var ps = state.thesis.pages;
+    for (var i = 0; i < ps.length; i++) if (isRsPage(ps[i]) && !ps[i].card && !ps[i].parked && /^habits$/i.test((ps[i].title || '').trim())) return ps[i];
+    return null;
+  }
   // A title written "Group: the name" belongs to that group (a space after the colon, so "10:30" or a link isn't one).
   var NB_GROUP = /^([^:\n]{1,40}?)\s*:\s+(\S[\s\S]*)$/;
   function thNbKey(pg) { var m = NB_GROUP.exec(pg.title || ''); return m && m[1].trim() ? { key: m[1].trim().toLowerCase(), name: m[1].trim(), rest: m[2].trim() } : null; }
@@ -5573,13 +5581,15 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     function pin(id, ico, name, n) {
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
     }
-    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null;
+    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage();
     var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
       '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.length || '') +
+      (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) +
       pin('th:sims', SIM_ICO, 'Sims', '') +
       pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div>';
-    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage), shown = 0;
+    // the Habits note has its pin above, so it isn't listed a second time (a search still finds it)
+    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || !hab || pg.id !== hab.id; }), shown = 0;
     var sort = !q;   // drag to reorder; not while searching
     function item(pg, sn, label) {
       return '<button type="button" class="th-item' + (cur === pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(pg.id) + '"' + (sort ? sortAttr('p:' + pg.id) : '') +
