@@ -1232,6 +1232,13 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-bib{margin-left:auto;padding:0;font-size:13px}
 .th-bib + .th-grp-new{margin-left:14px}
 .th-by{font:500 11.5px var(--font-mono);color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.th-byl{display:block;margin-top:2px;white-space:normal}
+.th-have{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px rgba(var(--ok-rgb),.55)}
+.th-st-w{flex:none;display:inline-flex;align-items:center;gap:8px}
+.th-have-btn{display:inline-flex;align-items:center;gap:7px}
+.th-have-btn .th-have{background:none;box-shadow:none;border:1.5px solid var(--muted)}
+.th-have-btn[aria-pressed="true"]{border-color:var(--ok);background:rgba(var(--ok-rgb),.12)}
+.th-have-btn[aria-pressed="true"] .th-have{background:var(--ok);border-color:var(--ok);box-shadow:0 0 6px rgba(var(--ok-rgb),.55)}
 .th-ref-line{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .th-ref-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .th-ref-acts .link-btn{padding:0;font-size:12.5px}
@@ -4211,7 +4218,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         st: [['todo', 'To write', ''], ['draft', 'Draft', 'mid'], ['done', 'Done', 'go']], done: 'done', doneWord: 'done', fields: [['notes', 'Key points', 'What it has to say']], add: 'Another section', cap: 10 },
       TH_FEEDBACK] },
     lit: { name: 'Reading cards', ico: CARDS_ICO, lists: [
-      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['reading', 'Reading', 'mid'], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', archive: true, links: true, groups: true, notes: true, sims: true, take: true, focus: true, ref: true,
+      { key: 'papers', title: 'Reading', st: [['toread', 'To read', ''], ['reading', 'Reading', 'mid'], ['carded', 'Read', 'go']], done: 'carded', doneWord: 'read', archive: true, links: true, groups: true, notes: true, sims: true, take: true, focus: true, ref: true, have: true,
         legacy: [['problem', 'Problem'], ['method', 'Method'], ['result', 'Result'], ['limit', 'What they didn’t do'], ['use', 'How it helps you']],
         add: 'A paper, book or chapter', empty: 'No papers yet. Start with a survey or two and the classics.' }] },
     method: { name: 'Method chain', ico: CHAIN_ICO, sub: 'Each link leads to the next. Make one solid before leaning on it.', lists: [
@@ -4379,6 +4386,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           if (L.paper && typeof it.p === 'string' && it.p) o.p = it.p.slice(0, 60);
           if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);
           if (L.focus && typeof it.focus === 'string' && it.focus.trim()) o.focus = it.focus.trim().slice(0, 300);   // how to read it: skim or full read, and which sections
+          if (L.have && it.have === true) o.have = true;   // you have the article itself: set by hand on the card, never by an upload
           if (L.ref && (o.ref = thRefNorm(it.ref))) {   // two cards can't share a cite key (two devices may each have made one)
             var rk = o.ref.key, rj = 0; while (keys[o.ref.key.toLowerCase()]) o.ref.key = rk + String.fromCharCode(97 + rj++ % 26) + (rj > 26 ? rj : '');
             keys[o.ref.key.toLowerCase()] = true;
@@ -5943,6 +5951,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var A = r.authors || [], who = !A.length ? r.key : A.length === 1 ? thRefFam(A[0]) : A.length === 2 ? thRefFam(A[0]) + ' & ' + thRefFam(A[1]) : thRefFam(A[0]) + ' et al.';
     return who + (A.length && r.year ? ' ' + r.year : '');
   }
+  // what a card's reference is, in a word: it leads the line under a closed card's title ("Paper · Smith et al. 2020")
+  var REF_WORD = { article: 'Paper', inproceedings: 'Conference paper', incollection: 'Book chapter', book: 'Book', phdthesis: 'Thesis', techreport: 'Report' };
+  function thRefWord(r) { return REF_WORD[r.type] || (r.arxiv ? 'Preprint' : 'Other'); }
   function thRefLine(r) {
     var A = r.authors || [];
     return [A.slice(0, 3).map(thRefFam).join(', ') + (A.length > 3 ? ' et al.' : ''), r.year, r.venue || (r.arxiv ? 'arXiv' : r.pub)].filter(Boolean).join(' · ');
@@ -6366,7 +6377,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         (L.paper && papers.length ? '<label class="th-card-g th-card-p"><span class="sr-only">From reading</span><select data-cp="1"' + dk + '><option value="">Not from a reading</option>' +
           papers.map(function (x) { return '<option value="' + esc(x.id) + '"' + (it.p === x.id ? ' selected' : '') + '>' + esc(truncate(x.title, 60)) + '</option>'; }).join('') + '</select></label>' : '') +
         (G.length ? '<label class="th-card-g"><span class="sr-only">Group</span><select data-cg="1"' + dk + '><option value="">No group</option>' +
-          G.map(function (g) { return '<option value="' + esc(g.id) + '"' + (it.g === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
+          G.map(function (g) { return '<option value="' + esc(g.id) + '"' + (it.g === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' : '') +
+        (L.have ? '<button type="button" class="chip th-have-btn" data-act="th-card-have"' + dk + ' aria-pressed="' + !!it.have + '" title="Yours to set: on once you have the article itself"><span class="th-have" aria-hidden="true"></span>I have the article</button>' : '') + '</div>' +
         (L.ref ? thRefHTML(key, it) : '') +
         (L.links ? thLinksHTML(key, it) : '') +
         (L.run ? (thSimFiles(it).some(function (x) { return /\.py$/i.test(thFileName(x)); }) ? '<div class="th-cf th-run" id="th-run-' + id + '">' + thRunInner(key, it) + '</div>'
@@ -6399,11 +6411,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       ('<button type="button" class="th-grip" data-grip="card" aria-label="Move ' + esc(it.title) + ' (drag, or use the arrow keys)" title="Drag to move">' + GRIP_ICO + '</button>') +
       '<button type="button" class="th-topic-h" data-act="th-card-toggle" data-id="' + id + '" aria-expanded="' + open + '">' +
       '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
-      (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + (it.ref && !open ? ' <span class="th-by">' + esc(thRefShort(it.ref)) + '</span>' : '') +
+      (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + (it.ref && !open ? '<span class="th-by th-byl">' + esc(thRefWord(it.ref) + ' · ' + thRefShort(it.ref)) + '</span>' : '') +
       (ui.thRefBusy === it.id ? '<span class="th-take">Looking up the details…</span>' : open ? ''
         : L.focus && it.focus && it.status !== L.done ? '<span class="th-take th-focus">' + esc(it.focus) + '</span>'   // until it's read: how to read it
         : L.take && it.take ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
-      '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span></button></div>' + body + '</article>';
+      (L.have && it.have ? '<span class="th-st-w"><span class="th-have" role="img" aria-label="You have the article" title="You have the article"></span>' : '') +
+      '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span>' + (L.have && it.have ? '</span>' : '') + '</button></div>' + body + '</article>';
   }
   // files from your computer go up to the private data repository, one after another; the card keeps only a reference
   function thUploadFiles(k, cid, files) {
@@ -7328,6 +7341,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         if (lit) { ui.thSkyNew = id; ui.thTakeAsk = was0.take ? null : id; }   // a new star, and the one thing to remember
         commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) it.status = nst; }); });
         var tk0 = lit && ui.thTakeAsk === id && document.getElementById('th-tk-' + id); if (tk0) tk0.focus();
+      }
+      else if (a === 'th-card-have') {   // yours to set: a green dot on the card once you have the article itself (an upload never sets it)
+        commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) { if (it.have) delete it.have; else it.have = true; } }); });
       }
       else if (a === 'th-card-del') {
         var k0 = b.dataset.k, it0 = (state.thesis.lists[k0] || []).filter(function (it) { return it.id === id; })[0]; if (!it0) return;
