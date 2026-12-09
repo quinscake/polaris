@@ -1,6 +1,7 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
-# Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, and folding This week and Next steps. Fake GitHub, Python and Crossref;
+# Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
+# (titles, editing in place, search, Look back, an old mark keeping its place). Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, datetime, importlib.util, json, os, re, sys
@@ -368,6 +369,66 @@ async def fold_sections(browser, w):   # This week and Next steps fold with a ta
     check('w%d fold: nothing saved to the board' % w, 'fold' not in g['file'].decode() if isinstance(g['file'], bytes) else 'fold' not in g['file'])
     check('w%d fold: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+def imp_board():
+    b = board(); th = b['thesis']
+    week = int((datetime.datetime.now() - datetime.timedelta(days=7)).timestamp() * 1000)
+    th['marks'] = [{'id': 'mk1', 'page': None, 'text': 'Sensors drift with temperature', 'created': 1},
+                   {'id': 'mk2', 'page': 'pg1', 'text': 'why sleep matters for memory', 'created': 2},   # marked before marks were anchored: no q
+                   {'id': 'mk3', 'page': None, 'title': 'Boiling cue', 'text': 'Water boils sooner up a mountain', 'created': week}]   # a week old: Look back
+    return b
+
+async def important(browser, w):   # Important lines: a title, edit in place (saved as you type), search, Look back, an old mark keeps its place
+    g, route = ns['fake_github'](imp_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(500)
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    lb = await p.evaluate("(document.querySelector('#th-head .th-lbk') || {}).textContent || ''")
+    check('w%d imp: Look back asks with the title first' % w, 'Boiling cue' in lb and 'what did you mark as important?' in lb and 'Water' not in lb, lb)
+    board_now = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks")
+    mark = lambda ms, i: [m for m in ms if m['id'] == i][0]
+    act = lambda a, i: p.evaluate("([a, i]) => document.querySelector('#th-page [data-act=\"' + a + '\"][data-id=\"' + i + '\"]').click()", [a, i])
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
+    await p.click('#th-mark-ti'); await p.keyboard.type('New title'); await p.keyboard.press('Enter')
+    check('w%d imp: Enter on the title goes on to the text' % w, await p.evaluate("document.activeElement.id") == 'th-mark-new')
+    await p.keyboard.type('A new important line'); await p.keyboard.press('Control+Enter'); await p.wait_for_timeout(300)
+    new = [m for m in await board_now() if m['text'] == 'A new important line']
+    check('w%d imp: Add keeps the title' % w, new and new[0].get('title') == 'New title', new)
+    check('w%d imp: the title shows above its line' % w, 'New title' in await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-mark-t')).map(e => e.textContent).join('|')"))
+    await act('th-mark-edit', 'mk1'); await p.wait_for_timeout(200)
+    check('w%d imp: Edit on a line with no title starts in Title' % w, await p.evaluate("document.activeElement.id") == 'th-mk-ti')
+    await p.keyboard.type('Drift'); await p.wait_for_timeout(1200)
+    check('w%d imp: the title saves as you type' % w, mark(await board_now(), 'mk1').get('title') == 'Drift')
+    await p.keyboard.press('Enter'); await p.keyboard.type(' a lot'); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    m1 = mark(await board_now(), 'mk1')
+    check('w%d imp: the text saves, and Esc closes the editor' % w, m1['text'] == 'Sensors drift with temperature a lot' and not await p.evaluate("!!document.querySelector('#th-mk-tx')"), m1)
+    check('w%d imp: the edited line shows its title and text' % w, await p.evaluate("(() => { const li = document.querySelector('#th-page .th-mark[data-mk=\"mk1\"]'); return li.querySelector('.th-mark-t').textContent + '|' + li.querySelector('blockquote').textContent; })()") == 'Drift|Sensors drift with temperature a lot')
+    await act('th-mark-edit', 'mk2'); await p.wait_for_timeout(200)
+    await p.fill('#th-mk-tx', 'Sleep matters for memory, in my words'); await act('th-mark-done', 'mk2'); await p.wait_for_timeout(300)
+    m2 = mark(await board_now(), 'mk2')
+    check('w%d imp: an old page mark keeps its words as its anchor' % w, m2['text'] == 'Sleep matters for memory, in my words' and m2.get('q') == 'why sleep matters for memory' and m2.get('pre') == '' and m2.get('suf') == '', m2)
+    await act('th-mark-edit', 'mk1'); await p.wait_for_timeout(200)
+    await p.fill('#th-mk-tx', ''); await p.fill('#th-mk-ti', ''); await act('th-mark-done', 'mk1'); await p.wait_for_timeout(300)
+    m1 = mark(await board_now(), 'mk1')
+    check('w%d imp: emptied text is not saved; a cleared title is removed' % w, m1['text'] == 'Sensors drift with temperature a lot' and 'title' not in m1, m1)
+    check('w%d imp: emptying the text says Remove takes a line away' % w, 'Remove' in await p.evaluate("(document.getElementById('th-toast') || {}).textContent || ''"))
+    await act('th-goto-mark', 'mk2'); await p.wait_for_timeout(400)
+    check('w%d imp: the old mark is still marked on its page' % w, await p.evaluate("(document.querySelector('#th-page mark.th-hl[data-mid=\"mk2\"]') || {}).textContent || ''") == 'why sleep matters for memory')
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.fill('#th-q', 'cue'); await p.wait_for_timeout(200)
+    hit = await p.evaluate("(() => { const b = document.querySelector('#th-list [data-mk=\"mk3\"]'); return b ? b.querySelector('.th-iname').textContent + '|' + b.querySelector('.th-isub').textContent : ''; })()")
+    check('w%d imp: search finds a title and shows it' % w, hit == 'Boiling cue|Water boils sooner up a mountain', hit)
+    await p.evaluate("document.querySelector('#th-list [data-mk=\"mk3\"]').click()"); await p.wait_for_timeout(100)
+    check('w%d imp: a search hit opens its line' % w, await p.evaluate("(() => { const li = document.querySelector('#th-page .th-mark[data-mk=\"mk3\"]'); return !!li && li.classList.contains('is-flash'); })()"))
+    await p.evaluate("(() => { const q = document.getElementById('th-q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); })()"); await p.wait_for_timeout(3000)
+    gm = {m['id']: m for m in saved(g)['thesis']['marks']}
+    check('w%d imp: titles reach GitHub' % w, gm.get('mk3', {}).get('title') == 'Boiling cue' and any(m.get('title') == 'New title' for m in gm.values()), list(gm.values()))
+    await p.reload(); await p.wait_for_timeout(1800)
+    check('w%d imp: titles survive a reload' % w, any(m.get('title') == 'New title' for m in await board_now()))
+    check('w%d imp: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -380,6 +441,7 @@ async def main():
         for w in (1366, 390): await hard_days(br, w)
         for w in (1366, 390): await priority_star(br, w)
         for w in (1366, 390): await fold_sections(br, w)
+        for w in (1366, 390): await important(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))

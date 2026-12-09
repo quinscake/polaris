@@ -965,8 +965,30 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-mark-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted)}
 .th-mark-foot .link-btn{font-size:12.5px;padding-left:0}
 .th-mark-d{font-family:var(--font-mono)}
-.th-unmark{margin-left:auto;color:var(--muted) !important}
+.th-unmark{color:var(--muted) !important}
 .th-unmark:hover{color:var(--stop) !important}
+/* Important lines: a title, and Edit opens title and text in place (9 Dec) */
+.th-mark-t{margin:0 0 5px;font:600 15.5px/1.4 var(--font-body);color:var(--ink);overflow-wrap:anywhere}
+.th-mark blockquote{overflow-wrap:anywhere}
+.th-mark-acts{margin-left:auto;display:flex;align-items:center;gap:10px}
+.th-mark-acts .link-btn{color:var(--muted);padding-right:0}
+.th-mark-acts .link-btn:hover{color:var(--accent)}
+.th-mark-ok{margin-left:auto}
+.th-mark{transition:box-shadow .3s}
+.th-mark.is-flash{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
+.th-mk-add{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px}
+.th-mk-box{flex:1;min-width:0;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:8px;background:var(--panel-2);transition:border-color .15s}
+.th-mk-box:focus-within{border-color:var(--accent)}
+.th-mk-box input,.th-mk-box textarea{border:0;border-radius:8px;background:transparent}
+.th-mk-box .th-mk-ti{font-weight:600;padding-bottom:3px}
+.th-mk-box .th-mk-tx{min-height:46px;padding-top:3px}
+.th-mark.is-ed .th-mk-box{background:var(--panel)}
+.th-mark.is-ed .th-mk-ti{font-size:15.5px}
+.th-mark.is-ed .th-mk-tx{font-size:15.5px;line-height:1.6}
+@media (max-width: 640px){
+  .th-mark.is-ed .th-mk-ti,.th-mark.is-ed .th-mk-tx{font-size:16px}   /* 16 px, so phones don't zoom in */
+  .th-mark-acts .link-btn{padding-top:10px;padding-bottom:10px;margin:-10px 0}   /* taller tap areas than they look */
+}
 .th-topics{display:flex;flex-direction:column;gap:10px}
 .th-topic{border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
 .th-topic.is-chosen{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.15),0 0 22px rgba(var(--accent-rgb),.08)}
@@ -2106,6 +2128,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   var NOTE_MAX = 20000;   // the To-do note
   var LATER_MAX = 300;    // the Later list
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
+  var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   var DIAMOND = '<svg class="dia" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6z"/></svg>';
@@ -4357,6 +4380,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     (Array.isArray(th.marks) ? th.marks : []).forEach(function (m) {
       if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
       var mk = { id: typeof m.id === 'string' && m.id ? m.id.slice(0, 40) : uid(), page: pids[m.page] ? m.page : null, text: m.text.trim().slice(0, 3000), created: Number(m.created) || Date.now() };
+      var mt = typeof m.title === 'string' ? m.title.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
+      if (mt) mk.title = mt;   // saved only when set
       if (mk.page && typeof m.q === 'string' && m.q.trim()) { mk.q = m.q.slice(0, 20000); mk.pre = str(m.pre, 40); mk.suf = str(m.suf, 40); }
       out.marks.push(mk);
     });
@@ -4734,6 +4759,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function thOpen(id, reading) {
     var ap = id === 'th:apply' || isApPage(getThPage(id)), pj = id.indexOf('pj:') === 0 || isPjPage(getThPage(id));
     if (pj) ui.pjPage = id; else if (ap) ui.apPage = id; else ui.thPage = id;
+    if (id !== 'th:important') ui.thMarkEd = null;   // an Important line being edited closes when you go elsewhere
     if (reading !== undefined) ui.thReading = reading;
     if (reading === true && isPhone()) layerOpen('th');
     if (!pj) try { localStorage.setItem(ap ? AP_PAGE_KEY : TH_PAGE_KEY, id); } catch (e) {}
@@ -5535,15 +5561,15 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function lbHTML(T) {
     var it = lbToday(T); if (!it) return '';
     var kick = '<span class="th-lbk-k">Look back · ' + lbAgo(diffDays(isoOf(it.at), T)) + '</span>', dis = '<button type="button" class="link-btn th-lbk-x" data-act="th-lb-x">Dismiss</button>';
-    var mpg = it.m && it.m.page ? getThPage(it.m.page) : null;
-    if (it.c || mpg) {
+    var mpg = it.m && it.m.page ? getThPage(it.m.page) : null, mt = it.m && it.m.title;
+    if (it.c || mpg || mt) {   // an Important line with a title asks with its title
       if (ui.lbShow !== lbMem.ref) return '<p class="th-lbk">' + kick + '<button type="button" class="th-lbk-t is-ask" data-act="th-lb-show" title="Think of it first, then tap to see">' +
-        esc(truncate(it.c ? it.c.title : mpg.title, 110)) + ' <span class="th-lbk-q">· ' + (it.c ? 'what was the one thing to remember?' : 'what did you mark as important?') + '</span></button>' + dis + '</p>';
+        esc(truncate(it.c ? it.c.title : mt || mpg.title, 110)) + ' <span class="th-lbk-q">· ' + (it.c ? 'what was the one thing to remember?' : 'what did you mark as important?') + '</span></button>' + dis + '</p>';
       return '<p class="th-lbk">' + kick + '<span class="th-lbk-a">“' + esc(truncate(it.c ? it.c.take : thPlain(it.m.text), 240)) + '”</span>' +
-        '<button type="button" class="link-btn th-lbk-x" data-lb="1" ' + (it.c ? 'data-act="th-sim-reading" data-id="' + esc(it.c.id) + '"' : 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"') + '>Open</button>' + dis + '</p>';
+        '<button type="button" class="link-btn th-lbk-x" data-lb="1" ' + (it.c ? 'data-act="th-sim-reading" data-id="' + esc(it.c.id) + '"' : mpg ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important" data-mk="' + esc(it.m.id) + '"') + '>Open</button>' + dis + '</p>';
     }
     var txt, open;
-    if (it.m) { txt = '“' + thPlain(it.m.text) + '”'; open = it.m.page ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important"'; }
+    if (it.m) { txt = '“' + thPlain(it.m.text) + '”'; open = it.m.page ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important" data-mk="' + esc(it.m.id) + '"'; }
     else { txt = it.pg.title; open = 'data-act="th-open" data-id="' + esc(it.pg.id) + '"'; }
     return '<p class="th-lbk"><span class="th-lbk-k">Look back · ' + lbAgo(diffDays(isoOf(it.at), T)) + '</span>' +
       '<button type="button" class="th-lbk-t" ' + open + ' data-lb="1" title="Open">' + esc(truncate(txt, 160)) + '</button>' +
@@ -5685,10 +5711,10 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         '<span class="th-isub">' + (sn ? sn : thSourceName(pg) + ' · ' + fmtShort(isoOf(pg.updated))) + '</span></button>';
     }
     if (q) {   // searching: the papers on your reading cards and your Important lines too
-      var qw = thWords(q), rc = thPapers().filter(function (c) { return thAll(thCardHay(c), qw); }), mk = th.marks.filter(function (m) { return thAll(thFold(m.text), qw); });
+      var qw = thWords(q), rc = thPapers().filter(function (c) { return thAll(thCardHay(c), qw); }), mk = th.marks.filter(function (m) { return thAll(thFold((m.title || '') + '\n' + m.text), qw); });
       var found = function (name, rows) { return '<div class="th-sec"><button type="button" class="th-sec-h" data-act="th-sec" data-sec="__' + (name === 'Important' ? 'mk' : 'rc') + '" aria-expanded="true">' + '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + '<span>' + name + '</span><span class="th-sec-c">' + rows.length + '</span></button><div class="th-sec-list">' + rows.join('') + '</div></div>'; };
       if (rc.length) { shown += rc.length; h += found('Reading cards', rc.map(function (c) { return '<button type="button" class="th-item" data-act="th-card-go" data-id="' + esc(c.id) + '"><span class="th-iname">' + esc(c.title) + '</span><span class="th-isub">' + esc(truncate(c.ref ? thRefLine(c.ref) : c.take || c.focus || 'Reading card', 90)) + '</span></button>'; })); }
-      if (mk.length) { shown += mk.length; h += found('Important', mk.map(function (m) { return '<button type="button" class="th-item" data-act="th-open" data-id="th:important"><span class="th-iname">' + esc(truncate(m.text, 90)) + '</span><span class="th-isub">Important</span></button>'; })); }
+      if (mk.length) { shown += mk.length; h += found('Important', mk.map(function (m) { return '<button type="button" class="th-item" data-act="th-open" data-id="th:important" data-mk="' + esc(m.id) + '"><span class="th-iname">' + esc(truncate(m.title || m.text, 90)) + '</span><span class="th-isub">' + (m.title ? esc(truncate(thPlain(m.text), 90)) : 'Important') + '</span></button>'; })); }
     }
     TH_STAGES.concat([{ id: '__parked', name: 'Parking lot' }, { id: '__cards', name: 'Card notes' }]).forEach(function (g) {
       var parkSec = g.id === '__parked', cardSec = g.id === '__cards';
@@ -5718,7 +5744,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#th-list').innerHTML = h;
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -5848,18 +5874,55 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }).join('') : '<section class="th-b is-note"><div class="md"' + ed + ' data-bi="0" data-ph="Write here…"></div></section>') + '</div>';
     return h + thCmtsHTML(pg);
   }
+  // The Important page. Each line can have a title, and Edit opens its title and text in place, saved as you type
+  // (Done, Esc or Ctrl+Enter closes it). The text can't be emptied there: Remove takes a line away.
   function thImportantHTML() {
-    var th = state.thesis;
+    var th = state.thesis, tmax = ' maxlength="' + MARK_TITLE_MAX + '"';
     var h = thHeader('', 'Important', '');
-    h += '<form class="th-quick" data-form="th-mark-add"><label for="th-mark-new" class="sr-only">Something important</label><textarea id="th-mark-new" rows="2" data-grow placeholder="Write something important…"></textarea><button type="submit" class="btn btn-sm">Add</button></form>';
+    h += '<form class="th-mk-add" data-form="th-mark-add"><div class="th-mk-box">' +
+      '<label for="th-mark-ti" class="sr-only">Title</label><input id="th-mark-ti" class="th-mk-ti" type="text"' + tmax + ' autocomplete="off" placeholder="Title">' +
+      '<label for="th-mark-new" class="sr-only">Something important</label><textarea id="th-mark-new" class="th-mk-tx" rows="2" data-grow placeholder="Write something important…"></textarea></div>' +
+      '<button type="submit" class="btn btn-sm">Add</button></form>';
     if (!th.marks.length) return h;
     return h + '<ul class="th-marks">' + th.marks.slice().sort(function (a, b) { return b.created - a.created; }).map(function (m) {
-      var pg = m.page && getThPage(m.page);
-      return '<li class="th-mark"><blockquote>' + esc(m.text).replace(/\n/g, '<br>') + '</blockquote><div class="th-mark-foot">' +
-        (pg ? '<button type="button" class="link-btn" data-act="th-goto-mark" data-id="' + esc(m.id) + '">' + esc(truncate(pg.title, 60)) + ' →</button>' : '<span>Your note</span>') +
+      var pg = m.page && getThPage(m.page), mid = esc(m.id), ed = ui.thMarkEd === m.id;
+      var foot = '<div class="th-mark-foot">' +
+        (pg ? '<button type="button" class="link-btn" data-act="th-goto-mark" data-id="' + mid + '">' + esc(truncate(pg.title, 60)) + ' →</button>' : '<span>Your note</span>') +
         '<span class="th-mark-d">' + fmtShort(isoOf(m.created)) + '</span>' +
-        ('<button type="button" class="link-btn th-unmark" data-act="th-unmark" data-id="' + esc(m.id) + '">Remove</button>') + '</div></li>';
+        (ed ? '<button type="button" class="btn btn-sm primary th-mark-ok" data-act="th-mark-done" data-id="' + mid + '">Done</button>'
+          : '<span class="th-mark-acts"><button type="button" class="link-btn" data-act="th-mark-edit" data-id="' + mid + '">Edit</button>' +
+            '<button type="button" class="link-btn th-unmark" data-act="th-unmark" data-id="' + mid + '">Remove</button></span>') + '</div>';
+      if (ed) return '<li class="th-mark is-ed" data-mk="' + mid + '"><div class="th-mk-box">' +
+        '<label for="th-mk-ti" class="sr-only">Title</label><input id="th-mk-ti" class="th-mk-ti" type="text"' + tmax + ' autocomplete="off" placeholder="Title" data-mk-f="title" data-id="' + mid + '" value="' + esc(m.title || '') + '">' +
+        '<label for="th-mk-tx" class="sr-only">Text</label><textarea id="th-mk-tx" class="th-mk-tx" rows="2" data-grow maxlength="3000" data-mk-f="text" data-id="' + mid + '">' + esc(m.text) + '</textarea></div>' + foot + '</li>';
+      return '<li class="th-mark" data-mk="' + mid + '">' + (m.title ? '<h3 class="th-mark-t">' + esc(m.title) + '</h3>' : '') +
+        '<blockquote>' + esc(m.text).replace(/\n/g, '<br>') + '</blockquote>' + foot + '</li>';
     }).join('') + '</ul>';
+  }
+  // An Important line marked on a page before marks were anchored (no q) is found there by its own words. Before those
+  // words are edited, keep them as its anchor (the same words the page looks for), so the line stays marked on its page.
+  function thMarkKeep(m) {
+    if (!m.page || m.q) return;
+    var pg = getThPage(m.page), t0 = m.text.trim(), first = t0.split('\n')[0].trim();
+    var n = t0.indexOf('\n') < 0 || (pg && pg.blocks.some(function (b) { return b.text.indexOf(t0) >= 0; })) ? t0 : first.length >= 12 ? first : '';
+    if (n.length >= 2) { m.q = n; m.pre = ''; m.suf = ''; }
+  }
+  function thMarkEdit(id) {
+    var m = state.thesis.marks.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+    ui.thMarkEd = id; renderThPage();
+    var f = $(m.title ? '#th-mk-tx' : '#th-mk-ti');   // no title yet: start there
+    if (f) { f.focus(); if (f.tagName === 'TEXTAREA') f.setSelectionRange(f.value.length, f.value.length); }
+  }
+  function thMarkDone() {
+    var tx = $('#th-mk-tx'), empty = !!tx && !tx.value.trim(), ae = document.activeElement, pe = $('#th-page');
+    ui.thMarkEd = null; thQuietFlush();
+    if (ae && pe && pe.contains(ae) && ae.blur) ae.blur();
+    renderThPage();
+    if (empty) thToast('Empty text isn’t kept. Remove takes a line away.', true);
+  }
+  function thMarkGo(id) {   // bring one line on the Important page into view (from search or Look back)
+    var li = $('#th-page .th-mark[data-mk="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (!li) return;
+    li.scrollIntoView({ block: 'center' }); li.classList.add('is-flash'); setTimeout(function () { li.classList.remove('is-flash'); }, 1600);
   }
   function thToolCount(stg) {
     var th = state.thesis;
@@ -7280,7 +7343,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
       if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
-      if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } }
+      if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
       else if (a === 'th-note') {
@@ -7424,6 +7487,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       else if (a === 'th-jump') { var q = $('#th-you-' + b.dataset.i); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else if (a === 'th-showall') { var sec = b.closest('.th-b'); if (sec) sec.classList.remove('is-long'); b.remove(); }
       else if (a === 'th-unmark') commit(function (s) { s.thesis.marks = s.thesis.marks.filter(function (m) { return m.id !== id; }); });
+      else if (a === 'th-mark-edit') thMarkEdit(id);
+      else if (a === 'th-mark-done') thMarkDone();
       else if (a === 'th-goto-mark') {
         var mk = state.thesis.marks.filter(function (m) { return m.id === id; })[0]; if (!mk || !mk.page) return;
         thOpen(mk.page, true);
@@ -7458,9 +7523,10 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         return;
       }
       if (f.dataset.form === 'th-mark-add') {
-        var ta = $('#th-mark-new'), v = ta.value.trim(); if (!v) return;
-        ta.value = ''; ta.blur();
-        commit(function (s) { s.thesis.marks.push({ id: uid(), page: null, text: v.slice(0, 3000), created: Date.now() }); });
+        var ta = $('#th-mark-new'), ti = $('#th-mark-ti'), v = ta.value.trim(), mtv = ti ? ti.value.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
+        if (!v) { if (mtv) ta.focus(); return; }   // a title alone isn't kept: the text comes first
+        ta.value = ''; ta.blur(); if (ti) { ti.value = ''; ti.blur(); }
+        commit(function (s) { var nm = { id: uid(), page: null, text: v.slice(0, 3000), created: Date.now() }; if (mtv) nm.title = mtv; s.thesis.marks.push(nm); });
       } else if (f.dataset.form === 'th-topic-add') {
         var inp = $('#th-topic-new'), tv = inp.value.trim(); if (!tv) return;
         var us = $('#th-topic-umb'), umb = us ? us.value || null : null; ui.thUmbSel = us ? us.value : undefined;
@@ -7522,12 +7588,23 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var cc = thCiteIndex()[String(cb.dataset.key).toLowerCase()]; if (cc) thGoCard(cc.id);
     });
     box.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'th-mark-new') { e.preventDefault(); var f = e.target.closest('form'); if (f.requestSubmit) f.requestSubmit(); }
+      var tg = e.target, mkf = tg.dataset && tg.dataset.mkF;
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && (tg.id === 'th-mark-new' || tg.id === 'th-mark-ti')) { e.preventDefault(); var f = tg.closest('form'); if (f.requestSubmit) f.requestSubmit(); }
+      else if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && (tg.id === 'th-mark-ti' || mkf === 'title')) {   // Enter on a title goes on to the text
+        e.preventDefault(); var mtx = $(tg.id === 'th-mark-ti' ? '#th-mark-new' : '#th-mk-tx'); if (mtx) { mtx.focus(); mtx.setSelectionRange(mtx.value.length, mtx.value.length); }
+      }
+      else if (mkf && !e.isComposing && (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey)))) { e.preventDefault(); e.stopPropagation(); thMarkDone(); }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sky-star')) { e.preventDefault(); thGoCard(e.target.getAttribute('data-id')); }
     });
     box.addEventListener('input', function (e) {
       var t = e.target;
       if (t.id === 'th-q') { ui.thQuery = t.value; renderThList(); return; }
+      if (t.dataset.mkF) {   // editing an Important line: saved as you type; emptied text isn't saved
+        var mkid = t.dataset.id, mkt = t.dataset.mkF === 'title', mkv = mkt ? t.value.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : t.value.trim().slice(0, 3000);
+        if (!mkt) { thGrow(t); if (!mkv) return; }
+        thQuiet(function (s) { s.thesis.marks.forEach(function (m) { if (m.id !== mkid) return; if (!mkt) { thMarkKeep(m); m.text = mkv; } else if (mkv) m.title = mkv; else delete m.title; }); });
+        return;
+      }
       if (t.id && t.id.indexOf('th-rf-') === 0) { var rb = t.form && t.form.querySelector('button[type=submit]'); if (rb && !rb.disabled) rb.textContent = t.value.trim() ? 'Look up' : 'Find by title'; return; }
       if (t.dataset.tk) {
         var tkk = t.dataset.k, tkid = t.dataset.id, tkv = t.value.trim().slice(0, 300); if (ui.thTakeAsk === tkid) { ui.thTakeAsk = null; t.classList.remove('is-ask'); }

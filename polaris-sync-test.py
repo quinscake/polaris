@@ -1,5 +1,6 @@
 # Polaris sync test: two tabs, a slow first read, a long reading list, a damaged or out-of-date browser copy, a browser that can't hold
-# the board, more than 3,000 notes, and two devices editing the same note, all against a fake GitHub (no personal data).
+# the board, more than 3,000 notes, two devices editing the same note, and two devices editing one Important line (its title on one,
+# its text on the other), all against a fake GitHub (no personal data).
 # Needs: pip install playwright && playwright install chromium
 # Usage: python polaris-sync-test.py path/to/index.html [path/to/data.json]
 # With a data.json (a COPY on your own computer; never commit it to the app repo) it also checks your real board:
@@ -157,6 +158,25 @@ async def same_note_two_devices(browser):   # the phone edits the To-do note off
     note = json.loads(g['file']).get('note', ''); await A.close(); await B.close()
     return None if all(x in note for x in ('Buy paper', 'Written on the phone', 'Written on the laptop')) else 'same note on two devices: a line was lost: %r' % note
 
+async def imp_edit(p, mid, field, value):   # open the Important page, edit one line's title or text, then Done
+    await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(400)
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(300)
+    await p.evaluate("(m) => document.querySelector('[data-act=\"th-mark-edit\"][data-id=\"' + m + '\"]').click()", mid); await p.wait_for_timeout(200)
+    await p.evaluate("""([f, v]) => { const x = document.querySelector('[data-mk-f="' + f + '"]'); x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); }""", [field, value])
+    await p.evaluate("document.querySelector('[data-act=\"th-mark-done\"]').click()")
+
+async def important_two_devices(browser):   # the phone gives an Important line a title offline, the laptop edits its text: both stay
+    b0 = tasks_board(1); b0['thesis'] = {'v': 2, 'marks': [{'id': 'mk1', 'page': None, 'text': 'Sensors drift with temperature', 'created': 1}]}
+    g, route = fake_github(b0)
+    A = await browser_ctx(browser, route); a = await A.new_page(); await a.goto(SITE + '#todo')
+    B = await browser_ctx(browser, route); b = await B.new_page(); await b.goto(SITE + '#todo'); await a.wait_for_timeout(2500)
+    g['down'] = True; await imp_edit(b, 'mk1', 'title', 'Written on the phone'); await b.wait_for_timeout(2500)
+    g['down'] = False; await imp_edit(a, 'mk1', 'text', 'Sensors drift with temperature, seen on the laptop'); await a.wait_for_timeout(3000)
+    await b.evaluate("window.dispatchEvent(new Event('online')); document.dispatchEvent(new Event('visibilitychange'))"); await b.wait_for_timeout(5000)
+    mk = json.loads(g['file'])['thesis']['marks']; await A.close(); await B.close()
+    ok = len(mk) == 1 and mk[0].get('title') == 'Written on the phone' and mk[0]['text'] == 'Sensors drift with temperature, seen on the laptop'
+    return None if ok else 'Important line on two devices: the title or the text was lost: %r' % mk
+
 async def real_round_trip(browser):   # your board: one new task, nothing else changes
     g, route = fake_github(json.loads(json.dumps(REAL))); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(2500)
@@ -178,7 +198,7 @@ async def real_two_devices(browser):   # your board on two devices (separate sto
 async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
-        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices] + ([real_round_trip, real_two_devices] if REAL else [])
+        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in [await t(browser) for t in tests] if x]
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))
