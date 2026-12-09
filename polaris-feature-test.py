@@ -1,6 +1,6 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
-# Start fresh, also with Later almost full; no counts), and the high-priority star on calendar entries. Fake GitHub, Python and Crossref;
+# Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, and folding This week and Next steps. Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, datetime, importlib.util, json, os, re, sys
@@ -342,6 +342,32 @@ async def priority_star(browser, w):   # a starred calendar entry: a star by its
     check('w%d star: unticking removes it' % w, oa and 'pri' not in oa[0], oa)
     check('w%d star: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+async def fold_sections(browser, w):   # This week and Next steps fold with a tap, stay folded across tabs, and open again when Polaris opens
+    T = datetime.date.today(); iso = lambda d: (T + datetime.timedelta(days=d)).isoformat()
+    b = day_board(hard=False)
+    b['projects'][0]['milestones'].append({'id': 'm4', 'title': 'Due in three days', 'date': iso(3), 'status': 'todo', 'created': 4})
+    b['projects'].append({'id': 'pj2', 'name': 'Second project', 'start': iso(-10), 'color': 2, 'milestones': [{'id': 'n1', 'title': 'Undated next task', 'status': 'todo', 'created': 5}]})
+    g, route = ns['fake_github'](b)
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    st = "(() => ['week', 'next'].map(k => { const h = document.querySelector('#td-h-' + k); const s = h && h.closest('section'); return h ? [s.querySelectorAll('li.task').length, h.querySelector('.hsec-fold').getAttribute('aria-expanded')] : null; }))()"
+    a = await p.evaluate(st)
+    check('w%d fold: This week and Next steps open at start' % w, a == [[1, 'true'], [1, 'true']], a)
+    await p.click('.hsec-fold[data-k="week"]'); await p.click('.hsec-fold[data-k="next"]'); await p.wait_for_timeout(200)
+    a = await p.evaluate(st)
+    check('w%d fold: a tap folds each to its heading' % w, a == [[0, 'false'], [0, 'false']], a)
+    await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(400); await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(400)
+    check('w%d fold: stays folded across tabs' % w, await p.evaluate(st) == [[0, 'false'], [0, 'false']])
+    await p.click('.hsec-fold[data-k="next"]'); await p.wait_for_timeout(200)
+    check('w%d fold: a second tap opens it' % w, await p.evaluate(st) == [[0, 'false'], [1, 'true']])
+    await p.reload(); await p.wait_for_timeout(1500)
+    a = await p.evaluate(st)
+    check('w%d fold: open again when Polaris opens' % w, a == [[1, 'true'], [1, 'true']], a)
+    check('w%d fold: nothing saved to the board' % w, 'fold' not in g['file'].decode() if isinstance(g['file'], bytes) else 'fold' not in g['file'])
+    check('w%d fold: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -353,6 +379,7 @@ async def main():
         for w in (1366, 390): await library(br, w)
         for w in (1366, 390): await hard_days(br, w)
         for w in (1366, 390): await priority_star(br, w)
+        for w in (1366, 390): await fold_sections(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
