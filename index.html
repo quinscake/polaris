@@ -1583,8 +1583,6 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .opp-i b{font-weight:500;color:var(--accent)}
 .opp-i b.is-soon{color:var(--warn)}
 .opp-i b.is-found{color:var(--ok)}
-.th-opps{margin:6px 0 0;font-size:13px;color:var(--muted)}
-.th-opps .opp-i{display:inline;padding:0}
 .ap-coming{list-style:none;margin:0;padding:0}
 .ap-coming .cal-li{border-top:0;padding:3px 0}
 .cal-lh .cal-mon{display:none}
@@ -3673,7 +3671,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function placeDot(id) { var p = id !== 'research' && id !== 'other' ? getProject(id) : null; return '<i class="tdp-dot" style="background:' + (p ? 'var(--c' + p.color + ')' : id === 'research' ? 'var(--c' + RESEARCH_INK + ')' : '#616576') + '"></i>'; }
   function placeSel() { var h = placeGet(); return h === 'research' ? '__research' : h && h !== 'other' ? h : ''; }
   function resumeOf(id) { if (id === 'research') return state.thesis.resume || ''; var p = getProject(id); return p ? p.resume || '' : ''; }
-  // the one-line "left off" box: on Today's open place, a project's page and the Research header
+  // the one-line "left off" box: on Today's open place and a project's page (not the Research header since 9 Dec)
   function resumeHTML(id, cls) {
     if (id === 'other') return '';
     var fid = 'rs-' + cls + '-' + id;
@@ -5366,15 +5364,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }).join('');
     if (el.innerHTML !== h) el.innerHTML = h;
   }
-  // Research and Launchpad: their own next ones, one quiet line or a short list; a tap opens the calendar on that day
+  // Launchpad: its own next ones as a short list; a tap opens the calendar on that day (Research's header has none since 9 Dec)
   function oppNext(srcs, T, n, days) {
     return oppPriFirst(oppAll().filter(function (o) { return srcs.indexOf(o.src) >= 0 && o.date >= T && diffDays(T, o.date) <= days; })).slice(0, n);
-  }
-  function oppHeadHTML(T) {
-    var L = oppNext(['research'], T, 2, 180); if (!L.length) return '';
-    return '<p class="th-opps">Coming up: ' + L.map(function (o) {
-      return '<button type="button" class="opp-i" data-act="opp-cal" data-d="' + o.date + '">' + oppStar(o) + esc(truncate(o.title, 70)) + (oppKind(o) ? ' ' + oppKind(o) : '') + ' <b>' + esc(fmtShort(o.date)) + (o.exp ? ' (projected)' : '') + '</b></button>';
-    }).join(' · ') + '</p>';
   }
   function apComingHTML(T) {
     var L = oppNext(['apply', 'school'], T, 3, 120);
@@ -5577,7 +5569,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     head.innerHTML = '<div class="th-head-top"><div class="th-head-main">' +
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + ('Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
-      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + oppHeadHTML(T) + resumeHTML('research', 'rs-head') + '</div>' + thSkyHTML() +
+      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' + thSkyHTML() +
       ('<div class="th-head-acts"><button type="button" class="btn btn-sm" data-act="th-edit">Edit</button></div>') + '</div>' +
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
