@@ -1,5 +1,7 @@
-# Polaris smoke test: opens index.html in Chrome with a fake GitHub, visits every tab (Launchpad too) at laptop and
-# phone size, makes a change, opens and leaves N, parks a task in Later and brings it to today, and fails if anything breaks. Needs: pip install playwright && playwright install chromium
+# Polaris smoke test: opens index.html in Chrome with a fake GitHub, ends focus with the star if the board has it on,
+# visits every tab (Launchpad too) at laptop and phone size and checks each one really opens, makes a change, opens and
+# leaves N, parks a task in Later and brings it to today, turns focus on and off, and fails if anything breaks.
+# Needs: pip install playwright && playwright install chromium
 # Usage: python polaris-smoke-test.py path/to/index.html [path/to/data.json]
 # Use a COPY of data.json on your own computer only. Never commit data.json to the public repo.
 import asyncio, base64, hashlib, json, sys
@@ -44,9 +46,15 @@ async def main():
             page = await ctx.new_page()
             page.on('pageerror', lambda e, n=name: problems.append(n + ': ' + str(e)))
             await page.goto(SITE + '#todo'); await page.wait_for_timeout(1500)
-            for tab in ('#todo', '#timeline', '#compass', '#research', '#apply', '#library'):
+            # a board saved with focus on hides every other tab: end it with the star first, as you would
+            if await page.evaluate("document.body.hasAttribute('data-focus')"):
+                await page.click('#btn-focus'); await page.wait_for_timeout(500)
+                if await page.evaluate("document.body.hasAttribute('data-focus')"): problems.append(name + ': the star did not end focus')
+            for tab, view in (('#todo', 'todo'), ('#timeline', 'timeline'), ('#compass', 'compass'), ('#research', 'thesis'), ('#apply', 'apply'), ('#library', 'table')):
                 await page.evaluate('h => location.hash = h', tab); await page.wait_for_timeout(400)
                 if not await page.locator('main section:not([hidden])').count(): problems.append(name + ': nothing shown on ' + tab)
+                shown = await page.evaluate('document.body.dataset.view')
+                if shown != view: problems.append(name + ': ' + tab + ' opened ' + str(shown) + ' instead')
             # a project opens as its own page, with its tasks, files, activity and notes
             await page.evaluate("location.hash = '#timeline'"); await page.wait_for_timeout(400)
             pj = page.locator('[data-pid]:visible')
@@ -84,6 +92,15 @@ async def main():
                 if b'Smoke test later' not in files['data.json']: problems.append('the Later item did not reach GitHub')
                 await page.locator('#later-list li', has_text='Smoke test later').locator('[data-act="lt-today"]').click(); await page.wait_for_timeout(500)
                 if not await page.locator('#todo-body .task-title', has_text='Smoke test later').count(): problems.append('Do today did not move the Later item onto today')
+                # the star: focus on To-do leaves one tab and keeps you there; the star again brings the others back
+                await page.evaluate("location.hash = '#todo'"); await page.wait_for_timeout(300)
+                await page.click('#btn-focus'); await page.wait_for_timeout(500)
+                await page.evaluate("location.hash = '#research'"); await page.wait_for_timeout(400)
+                on = await page.evaluate("[document.body.dataset.focus, document.body.dataset.view, [...document.querySelectorAll('.view-tab')].filter(a => !a.hidden).length]")
+                if on != ['todo', 'todo', 1]: problems.append('focus on To-do: expected one tab and To-do kept, got ' + str(on))
+                await page.click('#btn-focus'); await page.wait_for_timeout(500)
+                await page.evaluate("location.hash = '#research'"); await page.wait_for_timeout(400)
+                if await page.evaluate("document.body.hasAttribute('data-focus') || document.body.dataset.view !== 'thesis'"): problems.append('ending focus did not bring Research back')
             await ctx.close()
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))
