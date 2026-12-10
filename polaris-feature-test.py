@@ -586,7 +586,7 @@ def sim_board():
     th['lists']['sims.list'].append({'id': 's2', 'title': 'Tilt sim', 'status': 'ok', 'f': {}, 'created': 2, 'p': 'c1',
         'links': [{'f': 'sims/tilt-sim/abc123-Tilt-Sim.html', 'n': 'Tilt Sim.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h1'}]})
     th['pages'].append({'id': 'pgs', 'title': 'Sim note', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 5, 'updated': 5, 'parked': None, 'card': 'lit.papers|c1', 'ann': [],
-        'blocks': [{'role': 'note', 'text': 'Before the sims.\n\n![The set-up](<Tilt Sim.html>)\n\nBetween the sims.\n\n![Own sim](own.html)\n\n![Lost sim](lost.html)\n\nAfter the sims.'}],
+        'blocks': [{'role': 'note', 'text': 'Before the sims.\n\n![The set-up](<Tilt Sim.html>)\n\nBetween the sims.\n\n![Own sim](own.html)\n\n![Lost sim](lost.html)\n\nAfter the sims.\n\n> **Our take (not in the papers read):** the tilt hides in the ring.\n\n> A plain quote from a paper.'}],
         'files': [{'f': 'files/2026-12/ddd444-own.html', 'n': 'own.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h2'}]})
     return b
 
@@ -663,6 +663,8 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     await p.wait_for_timeout(2500)
     st = [x for x in saved(g)['thesis']['pages'] if x['id'] == 'pgs'][0]
     check('w%d sim: the note reaches GitHub with its sim line' % w, '![Roll demo](<Roll demo.html>)' in st['blocks'][0]['text'] and '![Lost sim](lost.html)' in st['blocks'][0]['text'], st['blocks'][0]['text'][:300])
+    ours = await p.evaluate("(() => { const q = Array.from(document.querySelectorAll('#th-page .md blockquote')); const c = e => getComputedStyle(e); return q.map(e => [e.className, c(e).borderLeftColor, c(e).backgroundColor !== 'rgba(0, 0, 0, 0)', (e.querySelector('strong') ? c(e.querySelector('strong')).color : '')]); })()")
+    check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 async def main():

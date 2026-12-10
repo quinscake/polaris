@@ -886,6 +886,10 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md .md-pre code{background:none;border:0;padding:0;font-size:12.8px;line-height:1.55;white-space:pre}
 .md .md-lang{position:absolute;top:6px;right:10px;font:500 10.5px var(--font-mono);color:#666a7c;text-transform:lowercase}
 .md blockquote{margin:0 0 1em;padding:2px 0 2px 14px;border-left:3px solid #383f5b;color:#d1c9ba}
+/* a quote that opens with a bold "Our take": our own result or claim, not a published one. Same amber as the OUR TAKE tag in the sims. */
+.md blockquote.md-ours{padding:9px 14px;border-left-color:#e8b872;border-radius:0 10px 10px 0;background:rgba(232,184,114,.09);color:#eee7d9}
+.md blockquote.md-ours>:last-child{margin-bottom:0}
+.md blockquote.md-ours>p:first-child>strong:first-child{color:#e8b872;letter-spacing:.03em}
 .md hr{border:0;border-top:1px dashed #2a304a;margin:1.4em 0}
 .md .md-table{overflow:auto;margin:0 0 1em;border:1px solid var(--rule);border-radius:10px}
 .md table{border-collapse:collapse;font-size:14px;min-width:100%}
@@ -4705,7 +4709,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       }
       if (/^\s*>/.test(l)) {
         var q = []; while (i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, ''));
-        put('<blockquote>' + mdToHtml(q.join('\n')) + '</blockquote>'); continue;
+        // a quote that opens with a bold "Our take" is ours, not a published result: it gets its own mark so the two are never mixed up
+        put('<blockquote' + (/^\s*\*\*our take\b/i.test(q[0] || '') ? ' class="md-ours"' : '') + '>' + mdToHtml(q.join('\n')) + '</blockquote>'); continue;
       }
       if ((m = l.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))) {
         var base = m[1].length, ordered = /\d/.test(m[2]), start = parseInt(m[2], 10) || 1, items = [], it = null;
