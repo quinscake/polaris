@@ -486,6 +486,8 @@ async def pictures(browser, w):   # pictures in a note: shown from attached file
     if w < 500:
         fit = await p.evaluate("(() => { const i = document.querySelector('#th-page .md-fig img'), b = document.querySelector('#th-page .th-blocks'); return [i.getBoundingClientRect().right, b.getBoundingClientRect().right]; })()")
         check('w%d pic: a picture fits the phone screen' % w, fit[0] <= fit[1] + 1, fit)
+    mid = await p.evaluate("(() => { const i = document.querySelector('#th-page .md-fig img').getBoundingClientRect(), m = document.querySelector('#th-page .md-fig').getBoundingClientRect(); return [i.left + i.width / 2, m.left + m.width / 2]; })()")
+    check('w%d pic: a picture sits centered' % w, abs(mid[0] - mid[1]) < 2, mid)
     text = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].blocks.map(b => b.text).join('\\n\\n')")
     caret = """(n) => { const root = document.querySelector('#th-page .th-blocks'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
       while ((t = w.nextNode())) { const k = t.nodeValue.indexOf(n); if (k >= 0) { t.parentNode.closest('[data-ed]').focus(); const r = document.createRange(); r.setStart(t, k + n.length); r.collapse(true);
