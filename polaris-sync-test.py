@@ -10,6 +10,7 @@ from playwright.async_api import async_playwright
 
 APP = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 REAL = json.load(open(sys.argv[2], encoding='utf-8')) if len(sys.argv) > 2 and sys.argv[2].endswith('.json') else None
+if REAL and REAL.get('focus'): REAL['focus'] = ''   # focus hides To-do, where the real-board tests add their tasks: test the board with focus off (10 Dec)
 SITE = 'https://example.github.io/polaris/'
 sha = lambda b: hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()
 SEED = """try { if (!sessionStorage.getItem('s')) { localStorage.clear();

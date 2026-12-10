@@ -1,10 +1,11 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
-# (titles, editing in place, search, Look back, an old mark keeping its place). Fake GitHub, Python and Crossref;
+# (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file). Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
-import asyncio, datetime, importlib.util, json, os, re, sys
+import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
 sys.dont_write_bytecode = True
 APP = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 _spec = importlib.util.spec_from_file_location('polaris_sync_test', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'polaris-sync-test.py'))
@@ -429,6 +430,90 @@ async def important(browser, w):   # Important lines: a title, edit in place (sa
     check('w%d imp: titles survive a reload' % w, any(m.get('title') == 'New title' for m in await board_now()))
     check('w%d imp: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+def png(w, h, rgb=(171, 182, 243)):   # a tiny real PNG, no imaging library needed
+    raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
+    def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+PNG43 = png(4, 3)
+SVG_EVIL = b'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" onload="top.__pwned=2"><script>top.__pwned=1</script><rect width="40" height="20" fill="#abb6f3"/></svg>'
+
+def pic_board():
+    b = board(); th = b['thesis']; th['stage'] = 'lit'
+    th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'Sample paper on observability', 'status': 'toread', 'f': {}, 'created': 1, 'links': []}]
+    th['pages'].append({'id': 'pgp', 'title': 'Picture note', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 3, 'updated': 3, 'parked': None, 'card': 'lit.papers|c1', 'ann': [],
+        'blocks': [{'role': 'note', 'text': 'Intro paragraph about the cloud.\n\n![Error cloud](cloud.svg)\n\nMiddle paragraph here.\n\n![A photo](<my photo.png>)\n\n![Not a picture](notes.pdf)\n\n![Gone](gone.png)\n\nLast paragraph.'}],
+        'files': [{'f': 'files/2026-12/aaa111-cloud.svg', 'n': 'cloud.svg', 's': len(SVG_EVIL), 't': 'image/svg+xml', 'sha': 's1'},
+                  {'f': 'files/2026-12/bbb222-my-photo.png', 'n': 'my photo.png', 's': len(PNG43), 't': 'image/png', 'sha': 's2'},
+                  {'f': 'files/2026-12/ccc333-notes.pdf', 'n': 'notes.pdf', 's': 10, 't': 'application/pdf', 'sha': 's3'}]})
+    return b
+
+async def pictures(browser, w):   # pictures in a note: shown from attached files, SVG sealed, kept when you type, pasted where the caret is, the paperclip, removing the file
+    g, route0 = ns['fake_github'](pic_board())
+    g['got'], g['put'], g['deleted'] = [], [], []
+    async def route(r):
+        u, m = r.request.url, r.request.method
+        if '/contents/files/' in u:
+            if m == 'OPTIONS': return await r.fulfill(status=204, headers=ns['H'])
+            if m == 'GET':
+                g['got'].append(u)
+                return await r.fulfill(body=SVG_EVIL if '-cloud.svg' in u else PNG43 if '.png' in u else b'%PDF-1.4', headers={'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/octet-stream'})
+            if m == 'PUT': g['put'].append(u); return await r.fulfill(headers=ns['H'], body=json.dumps({'content': {'sha': 'up%d' % len(g['put'])}}))
+            if m == 'DELETE': g['deleted'].append(u); return await r.fulfill(headers=ns['H'], body='{}')
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
+    await p.evaluate("(() => { const b = document.querySelector('[data-act=\"th-card-toggle\"][data-id=\"c1\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(300)
+    snip = await p.evaluate("(document.querySelector('.th-noterow[data-pid=\"pgp\"] .th-simfile') || {}).textContent || ''")
+    check('w%d pic: the card shows the note without picture code' % w, 'Intro paragraph' in snip and 'Middle paragraph' in snip and '![' not in snip and '.svg' not in snip, snip)
+    await p.evaluate("document.querySelector('.th-noterow[data-pid=\"pgp\"] [data-act=\"th-open\"]').click()"); await p.wait_for_timeout(1500)
+    figs = await p.evaluate("""() => Array.from(document.querySelectorAll('#th-page .md-fig')).map(f => { const i = f.querySelector('img');
+        return { src: f.dataset.src, ok: !!i && i.complete && i.naturalWidth > 0, url: i ? i.getAttribute('src').slice(0, 24) : '', ph: (f.querySelector('.md-fig-ph') || {}).textContent || '',
+                 cap: (f.querySelector('figcaption') || {}).textContent || '', bad: f.classList.contains('is-missing'), alt: i ? i.alt : '' }; })""")
+    by = {f['src']: f for f in figs}
+    check('w%d pic: four picture lines become four figures' % w, len(figs) == 4, figs)
+    check('w%d pic: an attached SVG shows as a picture, from a data: address' % w, by.get('cloud.svg', {}).get('ok') and by['cloud.svg']['url'].startswith('data:image/svg+xml') and by['cloud.svg']['cap'] == 'Error cloud' and by['cloud.svg']['alt'] == 'Error cloud', by.get('cloud.svg'))
+    check('w%d pic: a PNG named with spaces shows' % w, by.get('my photo.png', {}).get('ok') and by['my photo.png']['url'].startswith('data:image/png'), by.get('my photo.png'))
+    check('w%d pic: a file that isn’t a picture says so' % w, by.get('notes.pdf', {}).get('bad') and 'isn’t a picture' in by['notes.pdf']['ph'], by.get('notes.pdf'))
+    check('w%d pic: a missing file says so' % w, by.get('gone.png', {}).get('bad') and 'No file called' in by['gone.png']['ph'], by.get('gone.png'))
+    check('w%d pic: the SVG’s scripts never ran' % w, await p.evaluate("window.__pwned === undefined"))
+    if w < 500:
+        fit = await p.evaluate("(() => { const i = document.querySelector('#th-page .md-fig img'), b = document.querySelector('#th-page .th-blocks'); return [i.getBoundingClientRect().right, b.getBoundingClientRect().right]; })()")
+        check('w%d pic: a picture fits the phone screen' % w, fit[0] <= fit[1] + 1, fit)
+    text = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].blocks.map(b => b.text).join('\\n\\n')")
+    caret = """(n) => { const root = document.querySelector('#th-page .th-blocks'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
+      while ((t = w.nextNode())) { const k = t.nodeValue.indexOf(n); if (k >= 0) { t.parentNode.closest('[data-ed]').focus(); const r = document.createRange(); r.setStart(t, k + n.length); r.collapse(true);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } } return false; }"""
+    await p.evaluate(caret, 'Middle paragraph here.'); await p.keyboard.type(' More.'); await p.wait_for_timeout(1500)
+    t1 = await text()
+    check('w%d pic: typing keeps every picture line as it was' % w, 'Middle paragraph here. More.' in t1 and all(x in t1 for x in ('![Error cloud](cloud.svg)', '![A photo](<my photo.png>)', '![Not a picture](notes.pdf)', '![Gone](gone.png)')), t1)
+    await p.evaluate(caret, 'Intro paragraph about the cloud.')
+    await p.evaluate("""(b64) => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dt = new DataTransfer(); dt.items.add(new File([bin], 'image.png', { type: 'image/png' }));
+      document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }""", base64.b64encode(PNG43).decode())
+    await p.wait_for_timeout(2500)
+    t2 = await text(); pf = [x['n'] for x in await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].files")]
+    pn = [n for n in pf if n.startswith('Pasted image')]
+    line = ('![%s](<%s>)' % (pn[0][:-4], pn[0])) if pn else '?'
+    check('w%d pic: a pasted picture is uploaded and attached' % w, pn and any('Pasted-image' in u for u in g['put']), [pf, g['put']])
+    check('w%d pic: it goes right where you pasted it' % w, line in t2 and t2.index('Intro paragraph') < t2.index(line) < t2.index('![Error cloud]'), t2)
+    shown = await p.evaluate("(n) => { const f = Array.from(document.querySelectorAll('#th-page .md-fig')).filter(x => x.dataset.src === n)[0], i = f && f.querySelector('img'); return !!i && i.naturalWidth > 0; }", pn[0] if pn else '')
+    check('w%d pic: it shows at once, from this device, without downloading it again' % w, shown and not any('Pasted' in u for u in g['got']), g['got'])
+    await p.set_input_files('#th-page input[data-page-up]', files=[{'name': 'diagram.png', 'mimeType': 'image/png', 'buffer': PNG43}]); await p.wait_for_timeout(2500)
+    t3 = await text()
+    check('w%d pic: the paperclip puts a picture at the end of the note' % w, t3.rstrip().endswith('![diagram](diagram.png)'), t3[-120:])
+    li = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf [data-act=\"th-pfile-open\"]')).findIndex(b => b.textContent.indexOf('cloud.svg') >= 0)")
+    await p.evaluate("(li) => document.querySelectorAll('#th-page .th-pf [data-act=\"th-pfile-del\"]')[li].click()", li); await p.wait_for_timeout(300)
+    await p.click('#modal .btn.danger'); await p.wait_for_timeout(1500)
+    t4 = await text()
+    check('w%d pic: removing a picture’s file takes its line too' % w, '![Error cloud]' not in t4 and 'Intro paragraph' in t4 and any('-cloud.svg' in u for u in g['deleted']) and not await p.evaluate("!!Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'cloud.svg').length"), t4)
+    await p.wait_for_timeout(2500)
+    st = saved(g)['thesis']['pages'][-1]
+    check('w%d pic: the note reaches GitHub with its picture lines' % w, st['id'] == 'pgp' and '![diagram](diagram.png)' in st['blocks'][0]['text'] and line in st['blocks'][0]['text'], st['blocks'][0]['text'][:300])
+    check('w%d pic: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -442,6 +527,7 @@ async def main():
         for w in (1366, 390): await priority_star(br, w)
         for w in (1366, 390): await fold_sections(br, w)
         for w in (1366, 390): await important(br, w)
+        for w in (1366, 390): await pictures(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))

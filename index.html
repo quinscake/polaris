@@ -884,6 +884,14 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md .md-mathblock .md-math:not(.is-typeset){display:block;white-space:pre-wrap;text-align:left;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px}
 .md .katex{font-size:1.06em}
 .md .md-box{color:var(--muted)}
+/* pictures in a note: "![caption](file)" on a line of its own shows that attached file (10 Dec) */
+.md .md-fig{display:block;margin:.4em 0 1.1em}
+.md .md-fig-open{display:block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.md .md-fig-open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.md .md-fig img{display:block;max-width:100%;height:auto;max-height:560px;border-radius:10px}
+.md .md-fig figcaption{margin-top:6px;font-size:13px;line-height:1.45;color:var(--muted)}
+.md .md-fig-ph{display:block;padding:12px 14px;border:1px dashed var(--rule);border-radius:10px;color:var(--muted);font-size:13px}
+.md .md-fig.is-missing .md-fig-ph{color:var(--warn)}
 mark.th-hl{background:none;color:inherit;border-radius:0;padding:0;box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),.85)}
 mark.th-ann{background:none;color:inherit;border-radius:3px;padding:.05em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
 mark.th-a-yellow{background:#f2cf5e;color:#1d1905}
@@ -4526,6 +4534,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var tag = n.tagName.toLowerCase(), cls = typeof n.className === 'string' ? n.className : '';
     if (/^(script|style|noscript|svg|button|img|picture|video|audio|canvas|iframe|template|select|input|textarea|head|meta|link|title)$/.test(tag)) return '';
     if (/\bmd-cite\b/.test(cls) && n.hasAttribute('data-cite')) return n.getAttribute('data-cite');
+    if (/\bmd-fig\b/.test(cls) && n.getAttribute('data-src')) return '\n\n![' + (n.getAttribute('data-alt') || '').replace(/[\]\n]/g, ' ') + '](' + mdPicDest(n.getAttribute('data-src')) + ')\n\n';
     if (/\bmd-math\b/.test(cls) && n.getAttribute('data-tex') !== null) { var tx = n.getAttribute('data-tex'); return /\bis-display\b/.test(cls) ? '\n\n$$' + tx + '$$\n\n' : '$' + tx + '$'; }
     if (/\bmd-lang\b/.test(cls)) return '';
     if (/\bmd-box\b/.test(cls)) return n.textContent.indexOf('☑') >= 0 ? '[x]' : '[ ]';
@@ -4616,7 +4625,18 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     return s;
   }
   function mdIsStart(l) {
-    return /^\s*(```|~~~|\$\$|\\\[|#{1,6}\s|>)/.test(l) || /^\s*([-*+]|\d+[.)])\s+\S/.test(l) || /^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l);
+    return /^\s*(```|~~~|\$\$|\\\[|#{1,6}\s|>)/.test(l) || /^\s*([-*+]|\d+[.)])\s+\S/.test(l) || /^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l) || !!mdPicLine(l);
+  }
+  // A picture: "![caption](file name)" on a line of its own (or "![caption](<file name>)") shows a file attached to the
+  // page, drawn by thPics() once the page is on screen. Links to the web stay links; nothing is fetched from elsewhere.
+  function mdPicLine(l) {
+    var m = /^\s*!\[([^\]\n]*)\]\(\s*(?:<([^>\n]+)>|([^)\n]+?))\s*\)\s*$/.exec(l), src = m ? (m[2] || m[3] || '').trim() : '';
+    return src && !/^[a-z][\w+.-]*:/i.test(src) ? { alt: m[1].trim(), src: src } : null;
+  }
+  function mdPicDest(src) { return /[\s()<>]/.test(src) ? '<' + src.replace(/[<>\n]/g, '') + '>' : src; }
+  function mdPicHTML(p) {
+    return '<figure class="md-fig" contenteditable="false" data-src="' + esc(p.src) + '" data-alt="' + esc(p.alt) + '"><span class="md-fig-ph">Picture: ' + esc(p.src) + '</span>' +
+      (p.alt ? '<figcaption>' + esc(p.alt) + '</figcaption>' : '') + '</figure>';
   }
   function mdToHtml(src, gaps) {
     var L = String(src || '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n'), out = [], lev = [], i = 0, m;
@@ -4645,6 +4665,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         if (buf.trim()) put('<div class="md-mathblock">' + mathSpan(buf, true) + '</div>');
         continue;
       }
+      if ((m = mdPicLine(l))) { put(mdPicHTML(m)); i++; continue; }
       if ((m = l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/))) {
         var lv = m[1].length; put('<h' + Math.min(6, lv + 2) + ' class="md-h md-h' + lv + '">' + mdInline(m[2]) + '</h' + Math.min(6, lv + 2) + '>', lv); i++; continue;
       }
@@ -4732,7 +4753,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function getThPage(id) { var r = null; state.thesis.pages.forEach(function (p) { if (p.id === id) r = p; }); return r; }
   function thAiName(pg) { return pg.source === 'chatgpt' ? 'ChatGPT' : pg.source === 'claude' ? 'Claude' : 'AI'; }
   function thSourceName(pg) { return pg.kind === 'note' ? 'Note' : pg.source === 'chatgpt' ? 'ChatGPT' : pg.source === 'claude' ? 'Claude' : 'Chat'; }
-  function thPlain(t) { return String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>$|\\]/g, '').replace(/\s+/g, ' ').trim(); }
+  function thPlain(t) { return String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/^[ \t]*!\[([^\]\n]*)\]\([^)\n]*\)[ \t]*$/gm, ' ').replace(/[#*_`>$|\\]/g, '').replace(/\s+/g, ' ').trim(); }
   function thAutoTitle(blocks) {
     var y = blocks.filter(function (b) { return b.role === 'you'; })[0], b0 = y || blocks[0];
     if (!b0) return 'Untitled';
@@ -5768,12 +5789,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var sysPg = /^(th|pj):/.test(id);
     if (!sysPg && gh) { el.dataset.drop = '1'; el.dataset.pg = id; } else { delete el.dataset.drop; delete el.dataset.pg; }
     el.classList.toggle('has-cmts', !sysPg && !!el.querySelector('#th-cmts'));
-    if (!sysPg) { thPaint(el, id); thTypeset(el); thCmtPlace(); setTimeout(thCmtPlace, 400); }
+    if (!sysPg) { thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
     else {
       var prevs = el.querySelectorAll('.th-cnote-prev[data-pg]');
       if (prevs.length) {
         var keepPos = ui.thAnnPos;
-        Array.prototype.forEach.call(prevs, function (pv) { thPaint(pv, pv.dataset.pg); pv.classList.toggle('is-long', pv.scrollHeight > pv.clientHeight + 4); });
+        Array.prototype.forEach.call(prevs, function (pv) { thPaint(pv, pv.dataset.pg); thPics(pv, pv.dataset.pg); pv.classList.toggle('is-long', pv.scrollHeight > pv.clientHeight + 4); });
         ui.thAnnPos = keepPos; thTypeset(el);
       }
     }
@@ -5803,7 +5824,84 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
     try { return new File([f], 'Pasted image ' + todayISO() + ' ' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.' + m[1].toLowerCase(), { type: f.type }); } catch (e) { return f; }
   }
-  function thUploadPageFiles(pid, files) {
+  // Pictures in a note (10 Dec, the owner's request: "accept pictures, diagrams like these"). A line "![caption](file)"
+  // shows the page's attached file of that name. It's drawn as an <img> from a data: address: an SVG's scripts never run
+  // there, and the address can't become a Polaris page. Tapping it opens the file the usual way (an SVG in the sealed frame).
+  var PIC_RE = /^image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)$/i, PIC_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i, thPicCache = {}, thPicWait = {}, thPicN = 0;
+  function thIsPic(x) { return !!x && (PIC_RE.test(x.t || '') || PIC_EXT.test(x.n || x.f || '')); }
+  function thPicFile(pg, src) {
+    var s = String(src || '').trim(), hit = null;
+    ((pg && pg.files) || []).forEach(function (x) { if (!hit && (x.n === s || x.f === s || x.f.split('/').pop() === s)) hit = x; });
+    return hit;
+  }
+  function thPicKey(x) { return x.f + '|' + (x.sha || ''); }
+  function thPicKeep(x, url) { if (++thPicN > 60) { thPicCache = {}; thPicN = 1; } thPicCache[thPicKey(x)] = url; }
+  function thPicUrl(x, blob) {
+    var b = /\.svg$/i.test(x.n || x.f) || /svg/i.test(x.t || '') ? new Blob([blob], { type: 'image/svg+xml' }) : blob;   // an <img> needs the SVG type to draw it
+    return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result)); }; r.onerror = function () { no(new Error('Couldn’t read that picture.')); }; r.readAsDataURL(b); });
+  }
+  function thPics(el, pid) {
+    var figs = el.querySelectorAll('.md-fig[data-src]:not(.is-done)'); if (!figs.length) return;
+    var pg = getThPage(pid);
+    Array.prototype.forEach.call(figs, function (fg) {
+      var src = fg.getAttribute('data-src'), x = thPicFile(pg, src), ph = fg.querySelector('.md-fig-ph');
+      var say = function (t, bad) { if (ph) ph.textContent = t; fg.classList.toggle('is-missing', !!bad); };
+      if (!x) return say('No file called “' + src + '” is attached to this page.', true);
+      if (!thIsPic(x)) return say('“' + src + '” isn’t a picture (PNG, JPEG, GIF, WebP or SVG).', true);
+      var show = function (url) {
+        if (!fg.isConnected || fg.classList.contains('is-done')) return;
+        fg.classList.add('is-done'); fg.classList.remove('is-missing');
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'md-fig-open'; b.setAttribute('data-act', 'th-pic-open'); b.setAttribute('data-src', src); b.title = 'Open full size';
+        var im = document.createElement('img'); im.alt = fg.getAttribute('data-alt') || x.n || 'Picture'; im.src = url; b.appendChild(im);
+        if (ph) ph.replaceWith(b); else fg.insertBefore(b, fg.firstChild);
+      };
+      var key = thPicKey(x);
+      if (thPicCache[key]) return show(thPicCache[key]);
+      if (!gh) return say('Connect GitHub to see this picture.');
+      say('Loading ' + (x.n || src) + '…');
+      var w = thPicWait[key] || (thPicWait[key] = ghReadFile(gh, x).then(function (blob) { return thPicUrl(x, blob); })
+        .then(function (url) { delete thPicWait[key]; thPicKeep(x, url); return url; }, function (e) { delete thPicWait[key]; throw e; }));
+      w.then(show, function (e) { say('Couldn’t show “' + src + '”. ' + e.message, true); });
+    });
+  }
+  // where a pasted or dropped picture goes: after the paragraph, list or table the caret is in (otherwise at the end of the page)
+  function thPicSpot(node) {
+    var start = node && (node.nodeType === 1 ? node : node.parentNode), blk = start && start.closest ? start.closest('#th-page .th-blocks [data-ed="b"]') : null;
+    if (!blk) return null;
+    var n = start;
+    while (n && n !== blk && n.parentNode !== blk && !(n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('md-sec'))) n = n.parentNode;
+    return { blk: blk, after: n && n !== blk ? n : null };
+  }
+  function thPicLineOf(x) { return '![' + (x.n || 'Picture').replace(/\.[^.]+$/, '').replace(/[\]\n]/g, ' ') + '](' + mdPicDest(x.n || x.f.split('/').pop()) + ')'; }
+  // put a new picture's line in the page: in the open page's text (saved at once), else at the end of its text
+  function thPicPlace(pid, x, spot) {
+    var line = thPicLineOf(x), el = $('#th-page'), blk = null;
+    if (el && el.dataset.id === pid) {
+      blk = spot && spot.blk && spot.blk.isConnected && el.contains(spot.blk) ? spot.blk : null;
+      if (!blk) { var all = el.querySelectorAll('.th-blocks [data-ed="b"]'); blk = all.length ? all[all.length - 1] : null; spot = null; }
+    }
+    if (blk) {
+      var tmp = document.createElement('div'); tmp.innerHTML = mdPicHTML(mdPicLine(line)); var fig = tmp.firstChild;
+      var at = spot && spot.after && spot.after.isConnected && blk.contains(spot.after) ? spot.after : null;
+      if (at) at.parentNode.insertBefore(fig, at.nextSibling); else blk.appendChild(fig);
+      if (spot) spot.after = fig;   // the next picture goes after this one
+      thEdMark(blk); thEdFlush(false); thPics(el, pid);
+      return;
+    }
+    commit(function (s) { s.thesis.pages.forEach(function (p) {
+      if (p.id !== pid) return;
+      var b = p.blocks[p.blocks.length - 1];
+      if (b) b.text = b.text.replace(/\s+$/, '') + '\n\n' + line; else p.blocks.push({ role: 'note', text: line });
+      p.updated = Date.now();
+    }); });
+  }
+  // a removed picture takes its lines with it
+  function thPicDrop(p, x) {
+    var names = [x.n, x.f.split('/').pop()].filter(Boolean);
+    p.blocks.forEach(function (b) { b.text = b.text.split('\n').filter(function (l) { var m = mdPicLine(l); return !m || names.indexOf(m.src) < 0; }).join('\n').replace(/\n{3,}/g, '\n\n'); });
+    p.blocks = p.blocks.filter(function (b) { return b.text.trim(); });
+  }
+  function thUploadPageFiles(pid, files, spot) {
     var key = 'pg:' + pid, pg0 = getThPage(pid);
     if (!gh || !files.length || !pg0) return;
     if (ui.thUp) { thFileErrShow(key, 'Another file is still uploading. Try again in a moment.'); return; }
@@ -5826,7 +5924,14 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         }); });
         thPfRefresh(pid);
         if (old) thDropFiles([old], key);
-        next(i + 1);
+        if (!thIsPic(ref)) { next(i + 1); return; }
+        // a picture shows in the text: drawn from the copy on this device, no second download; one that replaced
+        // a picture of the same name keeps its lines, which now show the new one
+        thPicUrl(ref, go[i]).then(function (u) { thPicKeep(ref, u); }, function () {}).then(function () {
+          if (!old) thPicPlace(pid, ref, spot);
+          else { var op = $('#th-page'); if (op && op.dataset.id === pid) { delete op.dataset.key; renderThPage(); } }
+          next(i + 1);
+        });
       }, function (e) { ui.thUp = null; thFileErrShow(key, (errs.length ? errs.join(' ') + ' ' : '') + 'Couldn’t upload “' + go[i].name + '”. ' + e.message); });
     };
     next(0);
@@ -6379,6 +6484,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         if (buf.trim()) out.push('\\[\n' + buf.trim() + '\n\\]');
         continue;
       }
+      if ((m = mdPicLine(l))) {   // a picture: upload its file to Overleaf next to the .tex
+        flush(); out.push('\\begin{figure}[h]\n\\centering\n\\includegraphics[width=\\linewidth]{' + m.src.replace(/[{}\\%#&$^~]/g, '') + '}' + (m.alt ? '\n\\caption{' + texInline(m.alt) + '}' : '') + '\n\\end{figure}'); i++; continue;
+      }
       if ((m = l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/))) { flush(); out.push('\\' + SEC[m[1].length - 1] + '{' + texInline(m[2]) + '}'); i++; continue; }
       if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l)) { flush(); out.push('\\bigskip'); i++; continue; }
       if (l.indexOf('|') >= 0 && i + 1 < L.length && MD_SEP.test(L[i + 1]) && L[i + 1].indexOf('-') >= 0) {
@@ -6870,7 +6978,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   function thTextIndex(root) {
     var nodes = [], full = '', w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
-      if (n.parentNode.closest('.md-math, .md-cite, .th-who, button')) continue;
+      if (n.parentNode.closest('.md-math, .md-cite, .md-fig, .th-who, button')) continue;
       nodes.push({ n: n, a: full.length }); full += n.nodeValue;
     }
     return { nodes: nodes, full: full };
@@ -6930,7 +7038,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         if (needle.length < 2) return false;
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
         while ((n = w.nextNode())) {
-          if (n.parentNode.closest('.md-math, mark, pre')) continue;
+          if (n.parentNode.closest('.md-math, .md-fig, mark, pre')) continue;
           var k = n.nodeValue.indexOf(needle);
           if (k >= 0) {
             var r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + needle.length);
@@ -7388,11 +7496,13 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         thOpenRepoFile(fit && fit.links && fit.links[Number(b.dataset.li)], b, id);
       }
       else if (a === 'th-pfile-open') { var opg = getThPage(b.dataset.pg); thOpenRepoFile(opg && opg.files && opg.files[Number(b.dataset.li)], b, 'pg:' + b.dataset.pg); }
+      else if (a === 'th-pic-open') { var ppid = ($('#th-page') || {}).dataset ? $('#th-page').dataset.id : ''; thOpenRepoFile(thPicFile(getThPage(ppid), b.dataset.src), b, 'pg:' + ppid); }
       else if (a === 'th-pfile-del') {
         var dpid = b.dataset.pg, dpg = getThPage(dpid), dx = dpg && dpg.files && dpg.files[Number(b.dataset.li)]; if (!dx) return;
         confirmDialog({ title: 'Delete “' + truncate(dx.n || dx.f, 50) + '”?', body: 'It’s removed from your data repository too.', yes: 'Delete file', danger: true,
           onYes: function () {
-            commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== dpid || !p.files) return; p.files = p.files.filter(function (y) { return y.f !== dx.f; }); if (!p.files.length) delete p.files; }); });
+            commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== dpid || !p.files) return; p.files = p.files.filter(function (y) { return y.f !== dx.f; }); if (!p.files.length) delete p.files; if (thIsPic(dx)) { thPicDrop(p, dx); p.updated = Date.now(); } }); });
+            if (thIsPic(dx)) Array.prototype.forEach.call(document.querySelectorAll('#th-page .md-fig'), function (fg) { var fs = fg.getAttribute('data-src'); if (fs === dx.n || fs === dx.f.split('/').pop()) fg.remove(); });   // also when the page wasn't redrawn under the caret
             thPfRefresh(dpid); thDropFiles([dx], 'pg:' + dpid);
           } });
       }
@@ -7636,7 +7746,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (pfl && gh) {
         var pzone = e.target.closest && e.target.closest('#th-page[data-pg]'), ptxt = (cdf.getData('text/plain') || '').trim();
         if (pzone && (!ptxt || pfl.some(function (f) { return ptxt === f.name || ptxt.slice(-f.name.length - 1) === '/' + f.name; }))) {
-          e.preventDefault(); thUploadPageFiles(pzone.dataset.pg, pfl.map(thPastedName)); return;
+          var pwin = window.getSelection(), pspot = pwin && pwin.rangeCount ? thPicSpot(pwin.getRangeAt(0).startContainer) : null;   // a picture goes where you pasted it
+          e.preventDefault(); thUploadPageFiles(pzone.dataset.pg, pfl.map(thPastedName), pspot); return;
         }
       }
       // a pasted list in a card bar: one item per line
@@ -7812,7 +7923,10 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     box.addEventListener('drop', function (e) {
       var z = dropZone(e); if (!z) return; e.preventDefault(); z.classList.remove('is-drop');
       var dfl = Array.prototype.slice.call(e.dataTransfer.files || []);
-      if (z.dataset.pg) thUploadPageFiles(z.dataset.pg, dfl); else thUploadFiles(z.dataset.k, z.dataset.id, dfl);
+      if (z.dataset.pg) {   // a picture dropped on the text goes where it was dropped
+        var dpos = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : document.caretPositionFromPoint ? document.caretPositionFromPoint(e.clientX, e.clientY) : null;
+        thUploadPageFiles(z.dataset.pg, dfl, dpos ? thPicSpot(dpos.startContainer || dpos.offsetNode) : null);
+      } else thUploadFiles(z.dataset.k, z.dataset.id, dfl);
     });
     box.addEventListener('change', function (e) {
       var t = e.target;
