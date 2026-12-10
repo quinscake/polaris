@@ -772,7 +772,21 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-stages li.is-now .th-sname{color:var(--ink);font-weight:600}
 
 .th-wrap{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:16px;align-items:start}
-.th-index{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.th-side{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.th-cbox{flex:0 0 auto;max-height:42vh;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.th-cbox[hidden]{display:none}
+.th-cbox .th-kicker{margin:0 0 2px}
+.th-cbox-card{display:flex;flex-direction:column;gap:3px;width:100%;padding:4px 10px 8px;border:0;border-bottom:1px dashed var(--rule);background:none;color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.th-cbox-card .th-cbox-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.th-cbox-card .th-cbox-by{font-size:12px;color:var(--muted)}
+.th-cbox-card:hover .th-cbox-t{color:var(--accent)}
+.th-cbox-list{display:flex;flex-direction:column;gap:2px}
+.th-cbox-list .th-iname{display:flex;align-items:center;gap:6px}
+.th-cbox-list .th-iname svg{width:12px;height:12px;flex:none;color:var(--muted)}
+.th-cbox-none{margin:2px 10px;font-size:13px;color:var(--muted)}
+.th-cbox-add{align-self:flex-start;margin:2px 10px 0}
+.th-cbox .th-simform{margin:4px 0 0}
+.th-index{flex:0 1 auto;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .th-tools{display:flex;gap:6px}
 .th-tools .btn{flex:1;justify-content:center}
 .th-search{width:100%;box-sizing:border-box}
@@ -886,7 +900,11 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md .md-box{color:var(--muted)}
 /* pictures in a note: "![caption](file)" on a line of its own shows that attached file (10 Dec) */
 .md .md-fig{display:block;margin:.4em 0 1.1em}
+.md .md-fig-box{position:relative;display:inline-block;max-width:100%;vertical-align:top}
 .md .md-fig-open{display:block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.md .md-fig-x{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0;border:1px solid var(--rule);border-radius:50%;background:rgba(9,12,26,.82);color:var(--muted);font:500 16px/1 var(--font-body);cursor:pointer}
+.md .md-fig-x:hover{color:var(--ink)}
+@media (hover: hover){.md .md-fig-x{opacity:0;transition:opacity .12s}.md .md-fig-box:hover .md-fig-x,.md .md-fig-box:focus-within .md-fig-x{opacity:1}}
 .md .md-fig-open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .md .md-fig img{display:block;max-width:100%;height:auto;max-height:560px;border-radius:10px}
 .md .md-fig figcaption{margin-top:6px;font-size:13px;line-height:1.45;color:var(--muted)}
@@ -1375,8 +1393,9 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
   #view-thesis.is-reading .th-head{display:none}
   .th-wrap{grid-template-columns:1fr}
   .th-wrap:not(.is-reading) .th-page{display:none}
-  .th-wrap.is-reading .th-index{display:none}
-  .th-index{position:static;max-height:none}
+  .th-wrap.is-reading .th-index,.th-wrap.is-reading .th-cbox{display:none}
+  .th-side{position:static;max-height:none}
+  .th-cbox{max-height:none}
   .th-back{display:inline-block;margin:0 0 10px;padding-left:0}
   .th-page{padding:16px 16px 22px;background:#0d101a;min-height:0}
   .md{font-size:15px}
@@ -4792,9 +4811,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var box = $('#view-thesis'); if (!box) return;
     if (!$('#th-list')) {
       box.innerHTML = '<div class="th-head" id="th-head"></div><div class="th-wrap" id="th-wrap">' +
-        '<aside class="th-index" aria-label="Notebook"><div class="th-tools"><button type="button" class="btn btn-sm" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
+        '<div class="th-side" id="th-side"><aside class="th-index" aria-label="Notebook"><div class="th-tools"><button type="button" class="btn btn-sm" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
         '<label for="th-q" class="sr-only">Search the notebook</label><input id="th-q" class="th-search" type="search" placeholder="Search the notebook" autocomplete="off">' +
-        '<nav id="th-list" aria-label="Pages"></nav></aside><article class="th-page" id="th-page"></article></div>';
+        '<nav id="th-list" aria-label="Pages"></nav></aside><section class="th-cbox" id="th-cbox" aria-label="This card’s notes" hidden></section></div><article class="th-page" id="th-page"></article></div>';
     }
     var sp = thSpace();
     if (sp !== thLastSpace) {   // switching between Research and Apply: fresh search, redraw the page
@@ -5709,6 +5728,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     commit(function () { flat.forEach(function (pg, i) { pg.ord = i; }); });
   }
   function renderThList() {
+    renderThCbox();
     if (drag && drag.on && drag.list && drag.list.closest && drag.list.closest('#th-list')) return;   // a note is being dragged; the drop redraws
     if (thSpace() === 'apply') return renderApList();
     if (thSpace() === 'project') return renderPjList();
@@ -5764,6 +5784,38 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     if (size > 3500000) h += '<p class="th-warn">Your notebook is getting big (' + (size / 1048576).toFixed(1) + ' MB). It still syncs, but phones keep less offline. Old chats you no longer need can go.</p>';
     $('#th-list').innerHTML = h;
   }
+  // This card (10 Dec, the owner's request: notes of the card you're reading, without going back to the card and scrolling).
+  // While a reading card is open, or one of its notes, a box under the notebook lists that card's notes: the open one
+  // marked, a tap opens another, the title goes back to the card, + Note adds one. Nothing new is saved.
+  function thCboxKey() {
+    if (thSpace() !== 'research') return null;
+    var cur = thCurrent(), pg = /^(th|pj):/.test(cur) ? null : getThPage(cur), hit = null;
+    if (pg) return pg.card || null;
+    if (cur === 'th:stage' && ui.thCard) Object.keys(state.thesis.lists).forEach(function (k) {
+      var L = thListDef(k); if (!hit && L && L.notes && (state.thesis.lists[k] || []).some(function (x) { return x.id === ui.thCard; })) hit = k + '|' + ui.thCard;
+    });
+    return hit;
+  }
+  function renderThCbox() {
+    var el = $('#th-cbox'); if (!el) return;
+    var key = thCboxKey(), c = key ? thCardOf(key) : null;
+    if (!c || !c.it) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } el.dataset.sig = ''; return; }
+    var cur = thCurrent(), notes = thCardPages(c.k, c.id), adding = ui.thNoteAdd === c.id;
+    var sig = [key, cur, adding, c.it.title, c.it.ref ? thRefShort(c.it.ref) : '', notes.map(function (p) { return p.id + '\u0001' + p.title + (p.pin ? '*' : ''); }).join('\u0002')].join('|');
+    if (el.dataset.sig === sig && !el.hidden) return;   // nothing changed: a half-typed main idea stays
+    var focusAdd = adding && el.dataset.sig.split('|')[2] !== 'true';
+    el.dataset.sig = sig; el.hidden = false;
+    el.innerHTML = '<p class="th-kicker">This card</p>' +
+      '<button type="button" class="th-cbox-card" data-act="th-card-back" data-card="' + esc(key) + '" title="Open the card"><span class="th-cbox-t">' + esc(c.it.title) + '</span>' +
+        '<span class="th-cbox-by">' + (c.it.ref ? esc(thRefShort(c.it.ref)) + ' · ' : '') + (notes.length ? plural(notes.length, 'note') : 'no notes yet') + '</span></button>' +
+      (notes.length ? '<div class="th-cbox-list">' + notes.map(function (pg) {
+        return '<button type="button" class="th-item' + (pg.id === cur ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(pg.id) + '"' + (pg.id === cur ? ' aria-current="page"' : '') + '>' +
+          '<span class="th-iname">' + (pg.pin ? PIN_ICO : '') + esc(pg.title) + '</span></button>';
+      }).join('') + '</div>' : '') +
+      (adding ? '<form class="th-simform" data-form="th-note-new" data-k="' + esc(c.k) + '" data-id="' + esc(c.id) + '" autocomplete="off"><label class="sr-only" for="th-cbox-nn">Main idea</label><input id="th-cbox-nn" maxlength="160" placeholder="Main idea"><button type="submit" class="btn btn-sm primary">Add</button></form>'
+        : '<button type="button" class="link-btn th-secadd th-cbox-add" data-act="th-note-add" data-id="' + esc(c.id) + '" aria-expanded="false">+ Note</button>');
+    if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
+  }
   function thPageKey(id) {
     if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
@@ -5799,6 +5851,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       }
     }
     $$('#th-page textarea[data-grow]').forEach(thGrow);
+    renderThCbox();
   }
   function thGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(600, ta.scrollHeight + 2) + 'px'; }
   function thHeader(kicker, title, sub, acts) {
@@ -5806,12 +5859,13 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   // Files on a note or chat: they go up to the private data repository like a card's; the page keeps a reference.
   function thPageFilesHTML(pg) {
-    var key = 'pg:' + pg.id, F = pg.files || [], up = ui.thUp && ui.thUp.id === key ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === key ? ui.thFileErr.msg : '';
+    var key = 'pg:' + pg.id, F = pg.files || [], up = ui.thUp && ui.thUp.id === key ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === key ? ui.thFileErr.msg : '', inText = thPicsInText(pg);
     var items = F.map(function (x, li) {
       var nm = x.n || x.f.split('/').pop();
+      if (thIsPic(x) && (inText[x.n] || inText[x.f.split('/').pop()])) return '';   // shown in the text, so no chip
       return '<li class="is-file"><button type="button" class="th-file" data-act="th-pfile-open" data-pg="' + esc(pg.id) + '" data-li="' + li + '"' + (gh ? '' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(nm) + '</span>' + (x.s ? '<i>' + thSize(x.s) + '</i>' : '') + '</button>' +
         ('<button type="button" class="th-link-x" data-act="th-pfile-del" data-pg="' + esc(pg.id) + '" data-li="' + li + '" title="Remove" aria-label="Remove ' + esc(nm) + '">×</button>') + '</li>';
-    });
+    }).filter(Boolean);
     if (up) items.push('<li class="is-file is-up"><span class="th-file">' + FILE_ICO + '<span>' + esc(up.name) + '</span><i>uploading…</i></span></li>');
     return '<div class="th-pf" id="th-pf" data-pg="' + esc(pg.id) + '">' + (items.length ? '<ul class="th-links">' + items.join('') + '</ul>' : '') + (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') + '</div>';
   }
@@ -5848,12 +5902,19 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var say = function (t, bad) { if (ph) ph.textContent = t; fg.classList.toggle('is-missing', !!bad); };
       if (!x) return say('No file called “' + src + '” is attached to this page.', true);
       if (!thIsPic(x)) return say('“' + src + '” isn’t a picture (PNG, JPEG, GIF, WebP or SVG).', true);
+      if (gh && !fg.querySelector('.md-fig-box')) {   // the picture sits in a box with its own × (no chip for it above)
+        var box = document.createElement('span'); box.className = 'md-fig-box';
+        if (ph) { ph.replaceWith(box); box.appendChild(ph); } else fg.insertBefore(box, fg.firstChild);
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'md-fig-x'; del.setAttribute('data-act', 'th-pic-del'); del.setAttribute('data-src', src);
+        del.title = 'Delete this picture'; del.setAttribute('aria-label', 'Delete ' + (x.n || src)); del.textContent = '×'; box.appendChild(del);
+      }
       var show = function (url) {
         if (!fg.isConnected || fg.classList.contains('is-done')) return;
         fg.classList.add('is-done'); fg.classList.remove('is-missing');
         var b = document.createElement('button'); b.type = 'button'; b.className = 'md-fig-open'; b.setAttribute('data-act', 'th-pic-open'); b.setAttribute('data-src', src); b.title = 'Open full size';
         var im = document.createElement('img'); im.alt = fg.getAttribute('data-alt') || x.n || 'Picture'; im.src = url; b.appendChild(im);
-        if (ph) ph.replaceWith(b); else fg.insertBefore(b, fg.firstChild);
+        var ph2 = fg.querySelector('.md-fig-ph'), bx = fg.querySelector('.md-fig-box');
+        if (ph2) ph2.replaceWith(b); else if (bx) bx.insertBefore(b, bx.firstChild); else fg.insertBefore(b, fg.firstChild);
       };
       var key = thPicKey(x);
       if (thPicCache[key]) return show(thPicCache[key]);
@@ -5885,7 +5946,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       var at = spot && spot.after && spot.after.isConnected && blk.contains(spot.after) ? spot.after : null;
       if (at) at.parentNode.insertBefore(fig, at.nextSibling); else blk.appendChild(fig);
       if (spot) spot.after = fig;   // the next picture goes after this one
-      thEdMark(blk); thEdFlush(false); thPics(el, pid);
+      thEdMark(blk); thEdFlush(false); thPics(el, pid); thPfRefresh(pid);
       return;
     }
     commit(function (s) { s.thesis.pages.forEach(function (p) {
@@ -5894,6 +5955,24 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (b) b.text = b.text.replace(/\s+$/, '') + '\n\n' + line; else p.blocks.push({ role: 'note', text: line });
       p.updated = Date.now();
     }); });
+  }
+  // Delete a note's file (its chip's ×, or the × on a picture in the text): from the page and from the data repository.
+  // A picture takes its lines out of the text too.
+  function thPageFileDel(dpid, dx) {
+    if (!dx || !dpid) return;
+    var pic = thIsPic(dx);
+    confirmDialog({ title: 'Delete “' + truncate(dx.n || dx.f, 50) + '”?', body: pic ? 'The picture leaves the text, and its file is removed from your data repository too.' : 'It’s removed from your data repository too.', yes: pic ? 'Delete picture' : 'Delete file', danger: true,
+      onYes: function () {
+        commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== dpid || !p.files) return; p.files = p.files.filter(function (y) { return y.f !== dx.f; }); if (!p.files.length) delete p.files; if (pic) { thPicDrop(p, dx); p.updated = Date.now(); } }); });
+        if (pic) Array.prototype.forEach.call(document.querySelectorAll('#th-page .md-fig'), function (fg) { var fs = fg.getAttribute('data-src'); if (fs === dx.n || fs === dx.f.split('/').pop()) fg.remove(); });   // also when the page wasn't redrawn under the caret
+        thPfRefresh(dpid); thDropFiles([dx], 'pg:' + dpid);
+      } });
+  }
+  // the pictures a page's text shows: their files get no chip, since the picture itself is there
+  function thPicsInText(pg) {
+    var o = {};
+    ((pg && pg.blocks) || []).forEach(function (b) { b.text.split('\n').forEach(function (l) { var m = mdPicLine(l); if (m) o[m.src] = 1; }); });
+    return o;
   }
   // a removed picture takes its lines with it
   function thPicDrop(p, x) {
@@ -7497,15 +7576,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       }
       else if (a === 'th-pfile-open') { var opg = getThPage(b.dataset.pg); thOpenRepoFile(opg && opg.files && opg.files[Number(b.dataset.li)], b, 'pg:' + b.dataset.pg); }
       else if (a === 'th-pic-open') { var ppid = ($('#th-page') || {}).dataset ? $('#th-page').dataset.id : ''; thOpenRepoFile(thPicFile(getThPage(ppid), b.dataset.src), b, 'pg:' + ppid); }
-      else if (a === 'th-pfile-del') {
-        var dpid = b.dataset.pg, dpg = getThPage(dpid), dx = dpg && dpg.files && dpg.files[Number(b.dataset.li)]; if (!dx) return;
-        confirmDialog({ title: 'Delete “' + truncate(dx.n || dx.f, 50) + '”?', body: 'It’s removed from your data repository too.', yes: 'Delete file', danger: true,
-          onYes: function () {
-            commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== dpid || !p.files) return; p.files = p.files.filter(function (y) { return y.f !== dx.f; }); if (!p.files.length) delete p.files; if (thIsPic(dx)) { thPicDrop(p, dx); p.updated = Date.now(); } }); });
-            if (thIsPic(dx)) Array.prototype.forEach.call(document.querySelectorAll('#th-page .md-fig'), function (fg) { var fs = fg.getAttribute('data-src'); if (fs === dx.n || fs === dx.f.split('/').pop()) fg.remove(); });   // also when the page wasn't redrawn under the caret
-            thPfRefresh(dpid); thDropFiles([dx], 'pg:' + dpid);
-          } });
-      }
+      else if (a === 'th-pfile-del') { var dpg0 = getThPage(b.dataset.pg); thPageFileDel(b.dataset.pg, dpg0 && dpg0.files && dpg0.files[Number(b.dataset.li)]); }
+      else if (a === 'th-pic-del') { var xpid = ($('#th-page') || { dataset: {} }).dataset.id; thPageFileDel(xpid, thPicFile(getThPage(xpid), b.dataset.src)); }
       else if (a === 'th-card-status' || a === 'th-card-check') {
         var L0 = thListDef(b.dataset.k), nst = a === 'th-card-check' ? (b.checked ? L0.done : L0.st[0][0]) : b.dataset.st; if (!L0) return;
         var was0 = (state.thesis.lists[b.dataset.k] || []).filter(function (it) { return it.id === id; })[0], lit = L0.ref && was0 && nst === L0.done && was0.status !== nst;
@@ -7566,7 +7638,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id !== id) return; if (x.pin) delete x.pin; else x.pin = true; }); });
       }
       else if (a === 'th-file-add') { ui.thFileAdd = ui.thFileAdd === id ? null : id; renderThPage(); var fu = $('#th-lu-' + id); if (fu) fu.focus(); }
-      else if (a === 'th-note-add') { ui.thNoteAdd = ui.thNoteAdd === id ? null : id; renderThPage(); var nn = $('#th-nn-' + id); if (nn) nn.focus(); }
+      else if (a === 'th-note-add') { ui.thNoteAdd = ui.thNoteAdd === id ? null : id; renderThPage(); renderThCbox(); var nn = $('#th-nn-' + id) || $('#th-cbox-nn'); if (nn) nn.focus(); }
       else if (a === 'th-sim-add') { ui.thSimAdd = ui.thSimAdd === id ? null : id; renderThPage(); var sn = $('#th-simname-' + id); if (sn) sn.focus(); }
       else if (a === 'th-sim-more') { ui.thSimOpen = ui.thSimOpen === id ? null : id; renderThPage(); }
       else if (a === 'th-sim-reading' || a === 'th-card-go') thGoCard(id);

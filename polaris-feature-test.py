@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file). Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook). Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -480,6 +480,9 @@ async def pictures(browser, w):   # pictures in a note: shown from attached file
     check('w%d pic: a file that isn’t a picture says so' % w, by.get('notes.pdf', {}).get('bad') and 'isn’t a picture' in by['notes.pdf']['ph'], by.get('notes.pdf'))
     check('w%d pic: a missing file says so' % w, by.get('gone.png', {}).get('bad') and 'No file called' in by['gone.png']['ph'], by.get('gone.png'))
     check('w%d pic: the SVG’s scripts never ran' % w, await p.evaluate("window.__pwned === undefined"))
+    chips = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf .th-file span')).map(s => s.textContent)")
+    check('w%d pic: pictures in the text get no chip; other files keep theirs' % w, chips == ['notes.pdf'], chips)
+    check('w%d pic: each shown picture has its own ×' % w, await p.evaluate("document.querySelectorAll('#th-page .md-fig .md-fig-x').length") == 2)
     if w < 500:
         fit = await p.evaluate("(() => { const i = document.querySelector('#th-page .md-fig img'), b = document.querySelector('#th-page .th-blocks'); return [i.getBoundingClientRect().right, b.getBoundingClientRect().right]; })()")
         check('w%d pic: a picture fits the phone screen' % w, fit[0] <= fit[1] + 1, fit)
@@ -501,18 +504,72 @@ async def pictures(browser, w):   # pictures in a note: shown from attached file
     check('w%d pic: it goes right where you pasted it' % w, line in t2 and t2.index('Intro paragraph') < t2.index(line) < t2.index('![Error cloud]'), t2)
     shown = await p.evaluate("(n) => { const f = Array.from(document.querySelectorAll('#th-page .md-fig')).filter(x => x.dataset.src === n)[0], i = f && f.querySelector('img'); return !!i && i.naturalWidth > 0; }", pn[0] if pn else '')
     check('w%d pic: it shows at once, from this device, without downloading it again' % w, shown and not any('Pasted' in u for u in g['got']), g['got'])
+    chips = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf .th-file span')).map(s => s.textContent)")
+    check('w%d pic: the pasted picture shows in the text, not as a chip' % w, chips == ['notes.pdf'], chips)
     await p.set_input_files('#th-page input[data-page-up]', files=[{'name': 'diagram.png', 'mimeType': 'image/png', 'buffer': PNG43}]); await p.wait_for_timeout(2500)
     t3 = await text()
     check('w%d pic: the paperclip puts a picture at the end of the note' % w, t3.rstrip().endswith('![diagram](diagram.png)'), t3[-120:])
-    li = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf [data-act=\"th-pfile-open\"]')).findIndex(b => b.textContent.indexOf('cloud.svg') >= 0)")
-    await p.evaluate("(li) => document.querySelectorAll('#th-page .th-pf [data-act=\"th-pfile-del\"]')[li].click()", li); await p.wait_for_timeout(300)
+    await p.evaluate("Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'cloud.svg')[0].querySelector('.md-fig-x').click()"); await p.wait_for_timeout(300)
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(1500)
     t4 = await text()
-    check('w%d pic: removing a picture’s file takes its line too' % w, '![Error cloud]' not in t4 and 'Intro paragraph' in t4 and any('-cloud.svg' in u for u in g['deleted']) and not await p.evaluate("!!Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'cloud.svg').length"), t4)
+    check('w%d pic: the × on a picture deletes its file and its line' % w, '![Error cloud]' not in t4 and 'Intro paragraph' in t4 and any('-cloud.svg' in u for u in g['deleted']) and not await p.evaluate("!!Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'cloud.svg').length"), t4)
     await p.wait_for_timeout(2500)
     st = saved(g)['thesis']['pages'][-1]
     check('w%d pic: the note reaches GitHub with its picture lines' % w, st['id'] == 'pgp' and '![diagram](diagram.png)' in st['blocks'][0]['text'] and line in st['blocks'][0]['text'], st['blocks'][0]['text'][:300])
     check('w%d pic: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
+def cbox_board():
+    b = pic_board(); th = b['thesis']
+    th['pages'].append({'id': 'pgq', 'title': 'Second idea', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 4, 'updated': 4, 'parked': None, 'card': 'lit.papers|c1', 'ann': [],
+                        'blocks': [{'role': 'note', 'text': 'Another note on the same paper.'}]})
+    th['lists']['lit.papers'][0]['ref'] = {'key': 'smith2020sample', 'type': 'article', 'authors': ['Smith, Ann', 'Lee, Bo', 'Cho, Di'], 'title': 'Sample paper on observability', 'year': '2020'}
+    return b
+
+async def card_box(browser, w):   # This card: the open card's notes in a box under the notebook, only while that card or one of its notes is open
+    g, route0 = ns['fake_github'](cbox_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route0); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    box = """() => { const b = document.getElementById('th-cbox'); if (!b || b.hidden || !b.offsetParent) return null;
+      return { card: (b.querySelector('.th-cbox-t') || {}).textContent, by: (b.querySelector('.th-cbox-by') || {}).textContent,
+               notes: Array.from(b.querySelectorAll('.th-cbox-list .th-item')).map(x => x.textContent + (x.classList.contains('is-on') ? '*' : '')) }; }"""
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    back = "(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"
+    if w < 500: await p.evaluate(back); await p.wait_for_timeout(300)
+    await p.evaluate("(() => { const s = document.querySelector('[data-act=\"th-sec\"][data-sec=\"lit\"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); })()"); await p.wait_for_timeout(300)
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"pg1\"]').click()"); await p.wait_for_timeout(500)
+    if w < 500: await p.evaluate(back); await p.wait_for_timeout(300)
+    check('w%d box: a note of no card open, no box' % w, await p.evaluate(box) is None)
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
+    await p.evaluate("(() => { const b = document.querySelector('[data-act=\"th-card-toggle\"][data-id=\"c1\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(300)
+    if w > 500:
+        bx = await p.evaluate(box)
+        check('w%d box: an open card shows its notes under the notebook' % w, bx and bx['card'] == 'Sample paper on observability' and bx['by'] == 'Smith et al. 2020 · 2 notes' and bx['notes'] == ['Picture note', 'Second idea'], bx)
+        pos = await p.evaluate("[document.querySelector('.th-index').getBoundingClientRect().bottom, document.getElementById('th-cbox').getBoundingClientRect().top, document.getElementById('th-cbox').getBoundingClientRect().left, document.querySelector('.th-index').getBoundingClientRect().left]")
+        check('w%d box: its own box, right under the notebook' % w, 0 < pos[1] - pos[0] < 30 and abs(pos[2] - pos[3]) < 2, pos)
+    await p.evaluate("document.querySelector('.th-noterow[data-pid=\"pgp\"] [data-act=\"th-open\"]').click()"); await p.wait_for_timeout(700)
+    if w > 500:
+        bx = await p.evaluate(box)
+        check('w%d box: reading a note, its card’s notes are there, this one marked' % w, bx and bx['notes'] == ['Picture note*', 'Second idea'], bx)
+        await p.evaluate("document.querySelector('#th-cbox [data-act=\"th-open\"][data-id=\"pgq\"]').click()"); await p.wait_for_timeout(500)
+        check('w%d box: a tap opens the other note' % w, await p.evaluate("document.getElementById('th-page').dataset.id") == 'pgq' and (await p.evaluate(box))['notes'] == ['Picture note', 'Second idea*'])
+        await p.evaluate("document.querySelector('#th-cbox [data-act=\"th-note-add\"]').click()"); await p.wait_for_timeout(300)
+        check('w%d box: + Note asks for the main idea right there' % w, await p.evaluate("document.activeElement && document.activeElement.id") == 'th-cbox-nn')
+        await p.keyboard.type('Third idea'); await p.keyboard.press('Enter'); await p.wait_for_timeout(600)
+        nw = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.title === 'Third idea')[0] || null")
+        bx = await p.evaluate(box)
+        check('w%d box: the new note belongs to the card, opens, and joins the box' % w, nw and nw['card'] == 'lit.papers|c1' and await p.evaluate("document.getElementById('th-page').dataset.id") == nw['id'] and bx and bx['notes'][-1] == 'Third idea*', [nw, bx])
+        await p.evaluate("document.querySelector('#th-cbox .th-cbox-card').click()"); await p.wait_for_timeout(500)
+        check('w%d box: the title goes back to the card, open' % w, await p.evaluate("document.getElementById('th-page').dataset.id") == 'th:stage' and await p.evaluate("!!document.querySelector('#th-page .th-noterow[data-pid=\"pgq\"]')"))
+        await p.evaluate("(() => { const s = document.querySelector('[data-act=\"th-sec\"][data-sec=\"lit\"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); })()"); await p.wait_for_timeout(300)
+        await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"pg1\"]').click()"); await p.wait_for_timeout(500)
+        check('w%d box: a note of no card, no box' % w, await p.evaluate(box) is None)
+    else:
+        check('w%d box: hidden while reading on a phone' % w, await p.evaluate(box) is None and await p.evaluate("document.getElementById('th-page').dataset.id") == 'pgp')
+        await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(400)
+        bx = await p.evaluate(box)
+        check('w%d box: back on the notebook, the card’s notes are under it' % w, bx and bx['notes'] == ['Picture note*', 'Second idea'], bx)
+    check('w%d box: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 async def main():
     async with async_playwright() as pw:
@@ -528,6 +585,7 @@ async def main():
         for w in (1366, 390): await fold_sections(br, w)
         for w in (1366, 390): await important(br, w)
         for w in (1366, 390): await pictures(br, w)
+        for w in (1366, 390): await card_box(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
