@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook). Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library). Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -573,6 +573,98 @@ async def card_box(browser, w):   # This card: the open card's notes in a box un
         check('w%d box: back on the notebook, the card’s notes are under it' % w, bx and bx['notes'] == ['Picture note*', 'Second idea'], bx)
     check('w%d box: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+SIM_HTML = (b'<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;min-height:100%;background:#123456;color:#fff}</style></head><body>'
+            b'<header data-note-hide id="hd">HEAD</header><div id="box" style="height:300px">sim body</div><p id="r" style="margin:0;height:20px"></p>'
+            b'<script>var r=[];try{parent.document.title="HACKED";r.push("parent:open")}catch(e){r.push("parent:blocked")}'
+            b'try{localStorage.setItem("x","1");r.push("storage:open")}catch(e){r.push("storage:blocked")}'
+            b'try{top.location="about:blank";r.push("nav:tried")}catch(e){r.push("nav:blocked")}'
+            b'try{var w=window.open("about:blank");r.push(w?"popup:open":"popup:blocked")}catch(e){r.push("popup:blocked")}'
+            b'document.getElementById("r").textContent=r.join(" ");</script></body></html>')
+
+def sim_board():
+    b = pic_board(); th = b['thesis']
+    th['lists']['sims.list'].append({'id': 's2', 'title': 'Tilt sim', 'status': 'ok', 'f': {}, 'created': 2, 'p': 'c1',
+        'links': [{'f': 'sims/tilt-sim/abc123-Tilt-Sim.html', 'n': 'Tilt Sim.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h1'}]})
+    th['pages'].append({'id': 'pgs', 'title': 'Sim note', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 5, 'updated': 5, 'parked': None, 'card': 'lit.papers|c1', 'ann': [],
+        'blocks': [{'role': 'note', 'text': 'Before the sims.\n\n![The set-up](<Tilt Sim.html>)\n\nBetween the sims.\n\n![Own sim](own.html)\n\n![Lost sim](lost.html)\n\nAfter the sims.'}],
+        'files': [{'f': 'files/2026-12/ddd444-own.html', 'n': 'own.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h2'}]})
+    return b
+
+async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame, fits its height, no chip, kept when you type, × (library sim stays; own file goes), the paperclip
+    g, route0 = ns['fake_github'](sim_board())
+    g['got'], g['put'], g['deleted'] = [], [], []
+    async def route(r):
+        u, m = r.request.url, r.request.method
+        if '/contents/files/' in u or '/contents/sims/' in u:
+            if m == 'OPTIONS': return await r.fulfill(status=204, headers=ns['H'])
+            if m == 'GET': g['got'].append(u); return await r.fulfill(body=SIM_HTML, headers={'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/octet-stream'})
+            if m == 'PUT': g['put'].append(u); return await r.fulfill(headers=ns['H'], body=json.dumps({'content': {'sha': 'up%d' % len(g['put'])}}))
+            if m == 'DELETE': g['deleted'].append(u); return await r.fulfill(headers=ns['H'], body='{}')
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    pops = []; ctx.on('page', lambda q: pops.append(q))
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    title0 = await p.title()
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
+    await p.evaluate("(() => { const b = document.querySelector('[data-act=\"th-card-toggle\"][data-id=\"c1\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(300)
+    snip = await p.evaluate("(document.querySelector('.th-noterow[data-pid=\"pgs\"] .th-simfile') || {}).textContent || ''")
+    check('w%d sim: the card shows the note without sim code' % w, 'Before the sims' in snip and '![' not in snip and '.html' not in snip, snip)
+    await p.evaluate("document.querySelector('.th-noterow[data-pid=\"pgs\"] [data-act=\"th-open\"]').click()"); await p.wait_for_timeout(2200)
+    figs = await p.evaluate("""() => Array.from(document.querySelectorAll('#th-page .md-fig')).map(f => { const i = f.querySelector('iframe');
+        return { src: f.dataset.src, fr: !!i, sb: i ? i.getAttribute('sandbox') : '', h: i ? Math.round(i.getBoundingClientRect().height) : 0, w: i ? Math.round(i.getBoundingClientRect().width) : 0, t: i ? i.title : '',
+                 ph: (f.querySelector('.md-fig-ph') || {}).textContent || '', cap: (f.querySelector('figcaption') || {}).textContent || '', bad: f.classList.contains('is-missing'),
+                 x: (f.querySelector('.md-fig-x') || {}).title || '', go: !!f.querySelector('.md-fig-go') }; })""")
+    by = {f['src']: f for f in figs}
+    lib, own = by.get('Tilt Sim.html', {}), by.get('own.html', {})
+    check('w%d sim: a sim from the Sims library runs in the note' % w, lib.get('fr') and lib.get('cap') == 'The set-up' and lib.get('t') == 'The set-up', lib)
+    check('w%d sim: an HTML file attached to the note runs in the note' % w, own.get('fr') and own.get('cap') == 'Own sim', own)
+    check('w%d sim: the frame allows scripts and nothing else' % w, lib.get('sb') == 'allow-scripts' and own.get('sb') == 'allow-scripts', [lib.get('sb'), own.get('sb')])
+    check('w%d sim: a sim file that isn’t there says so' % w, by.get('lost.html', {}).get('bad') and 'No sim file called' in by['lost.html']['ph'], by.get('lost.html'))
+    inner = []
+    for fr in p.frames:
+        if fr == p.main_frame: continue
+        try:
+            inner.append(await fr.evaluate("() => ({ r: (document.getElementById('r') || {}).textContent || '', hd: document.getElementById('hd') ? getComputedStyle(document.getElementById('hd')).display : '?', bg: getComputedStyle(document.body).backgroundColor, bgh: getComputedStyle(document.documentElement).backgroundColor })"))
+        except Exception as e: inner.append({'err': str(e)})
+    sims = [x for x in inner if x.get('r')]
+    check('w%d sim: both sims ran their own script' % w, len(sims) == 2, inner)
+    check('w%d sim: a sim can’t reach Polaris, its storage or the tab, and can’t open windows' % w, len(sims) == 2 and all(x['r'] == 'parent:blocked storage:blocked nav:blocked popup:blocked' for x in sims) and await p.title() == title0 and not pops, [sims, await p.title(), len(pops)])
+    check('w%d sim: in a note the sim has no background of its own and hides its own title' % w, len(sims) == 2 and all(x['bg'] == 'rgba(0, 0, 0, 0)' and x['bgh'] == 'rgba(0, 0, 0, 0)' and x['hd'] == 'none' for x in sims), sims)
+    check('w%d sim: the frame fits the sim’s height' % w, 300 <= lib.get('h', 0) <= 360 and 300 <= own.get('h', 0) <= 360, [lib.get('h'), own.get('h')])
+    fit = await p.evaluate("(() => { const i = document.querySelector('#th-page iframe.md-sim').getBoundingClientRect(), b = document.querySelector('#th-page .th-blocks').getBoundingClientRect(), m = document.querySelector('#th-page .md-fig.is-sim').getBoundingClientRect(); return [i.left, i.right, b.left, b.right, i.left + i.width / 2, m.left + m.width / 2]; })()")
+    check('w%d sim: the sim fits the page width and sits centered' % w, fit[0] >= fit[2] - 1 and fit[1] <= fit[3] + 1 and abs(fit[4] - fit[5]) < 2, fit)
+    chips = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf .th-file span')).map(s => s.textContent)")
+    check('w%d sim: a sim shown in the text gets no chip' % w, chips == [], chips)
+    check('w%d sim: each sim has Open and ×, and a library sim’s × says it only leaves the note' % w, lib.get('go') and own.get('go') and 'out of the note' in lib.get('x', '') and own.get('x') == 'Delete this sim', [lib.get('x'), own.get('x')])
+    text = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgs')[0].blocks.map(b => b.text).join('\\n\\n')")
+    caret = """(n) => { const root = document.querySelector('#th-page .th-blocks'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
+      while ((t = w.nextNode())) { const k = t.nodeValue.indexOf(n); if (k >= 0) { t.parentNode.closest('[data-ed]').focus(); const r = document.createRange(); r.setStart(t, k + n.length); r.collapse(true);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } } return false; }"""
+    await p.evaluate(caret, 'Between the sims.'); await p.keyboard.type(' More.'); await p.wait_for_timeout(1500)
+    t1 = await text()
+    check('w%d sim: typing keeps every sim line as it was' % w, 'Between the sims. More.' in t1 and all(x in t1 for x in ('![The set-up](<Tilt Sim.html>)', '![Own sim](own.html)', '![Lost sim](lost.html)')), t1)
+    check('w%d sim: typing leaves the running sims in place' % w, await p.evaluate("document.querySelectorAll('#th-page iframe.md-sim').length") == 2)
+    await p.set_input_files('#th-page input[data-page-up]', files=[{'name': 'Roll demo.html', 'mimeType': 'text/html', 'buffer': SIM_HTML}]); await p.wait_for_timeout(2800)
+    t2 = await text()
+    check('w%d sim: the paperclip uploads an HTML sim and puts it at the end of the note' % w, t2.rstrip().endswith('![Roll demo](<Roll demo.html>)') and any('Roll-demo.html' in u for u in g['put']), [t2[-80:], g['put']])
+    check('w%d sim: it runs at once' % w, await p.evaluate("!!Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'Roll demo.html' && f.querySelector('iframe.md-sim')).length"))
+    await p.evaluate("Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'Tilt Sim.html')[0].querySelector('.md-fig-x').click()"); await p.wait_for_timeout(300)
+    body = await p.evaluate("(document.querySelector('#modal') || {}).textContent || ''")
+    await p.click('#modal .btn.danger'); await p.wait_for_timeout(1500)
+    t3 = await text(); lst = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['sims.list'].filter(x => x.id === 's2')[0].links.length")
+    check('w%d sim: a library sim’s × takes it out of the note only' % w, '![The set-up]' not in t3 and 'Before the sims' in t3 and lst == 1 and not any('/contents/sims/' in u for u in g['deleted']) and 'stays in your Sims' in body, [t3[:120], lst, g['deleted'], body[:80]])
+    await p.evaluate("Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'own.html')[0].querySelector('.md-fig-x').click()"); await p.wait_for_timeout(300)
+    await p.click('#modal .btn.danger'); await p.wait_for_timeout(1500)
+    t4 = await text()
+    check('w%d sim: the × on the note’s own sim deletes its file and its line' % w, '![Own sim]' not in t4 and 'Between the sims' in t4 and any('-own.html' in u for u in g['deleted']), [t4[:160], g['deleted']])
+    await p.wait_for_timeout(2500)
+    st = [x for x in saved(g)['thesis']['pages'] if x['id'] == 'pgs'][0]
+    check('w%d sim: the note reaches GitHub with its sim line' % w, '![Roll demo](<Roll demo.html>)' in st['blocks'][0]['text'] and '![Lost sim](lost.html)' in st['blocks'][0]['text'], st['blocks'][0]['text'][:300])
+    check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -588,6 +680,7 @@ async def main():
         for w in (1366, 390): await important(br, w)
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
+        for w in (1366, 390): await sims_in_notes(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))

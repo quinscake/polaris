@@ -909,6 +909,12 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md .md-fig img{display:block;max-width:100%;height:auto;max-height:560px;border-radius:10px}
 .md .md-fig figcaption{margin-top:6px;font-size:13px;line-height:1.45;color:var(--muted)}
 .md .md-fig-ph{display:block;padding:12px 14px;border:1px dashed var(--rule);border-radius:10px;color:var(--muted);font-size:13px}
+/* a sim in a note (10 Dec): it runs in a sealed frame, as wide as the text, with no background of its own */
+.md .md-fig.is-sim .md-fig-box{display:block;max-width:760px;margin:0 auto}
+.md .md-sim{display:block;width:100%;height:520px;border:0;background:transparent;color-scheme:dark}
+.md .md-fig-go{position:absolute;top:8px;right:44px;width:28px;height:28px;padding:0;border:1px solid var(--rule);border-radius:50%;background:rgba(9,12,26,.82);color:var(--muted);font:500 14px/1 var(--font-body);cursor:pointer}
+.md .md-fig-go:hover{color:var(--ink)}
+@media (hover: hover){.md .md-fig-go{opacity:0;transition:opacity .12s}.md .md-fig-box:hover .md-fig-go,.md .md-fig-box:focus-within .md-fig-go{opacity:1}}
 .md .md-fig.is-missing .md-fig-ph{color:var(--warn)}
 mark.th-hl{background:none;color:inherit;border-radius:0;padding:0;box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),.85)}
 mark.th-ann{background:none;color:inherit;border-radius:3px;padding:.05em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
@@ -4654,7 +4660,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   function mdPicDest(src) { return /[\s()<>]/.test(src) ? '<' + src.replace(/[<>\n]/g, '') + '>' : src; }
   function mdPicHTML(p) {
-    return '<figure class="md-fig" contenteditable="false" data-src="' + esc(p.src) + '" data-alt="' + esc(p.alt) + '"><span class="md-fig-ph">Picture: ' + esc(p.src) + '</span>' +
+    return '<figure class="md-fig" contenteditable="false" data-src="' + esc(p.src) + '" data-alt="' + esc(p.alt) + '"><span class="md-fig-ph">' + (/\.html?$/i.test(p.src) ? 'Sim: ' : 'Picture: ') + esc(p.src) + '</span>' +
       (p.alt ? '<figcaption>' + esc(p.alt) + '</figcaption>' : '') + '</figure>';
   }
   function mdToHtml(src, gaps) {
@@ -5862,7 +5868,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var key = 'pg:' + pg.id, F = pg.files || [], up = ui.thUp && ui.thUp.id === key ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === key ? ui.thFileErr.msg : '', inText = thPicsInText(pg);
     var items = F.map(function (x, li) {
       var nm = x.n || x.f.split('/').pop();
-      if (thIsPic(x) && (inText[x.n] || inText[x.f.split('/').pop()])) return '';   // shown in the text, so no chip
+      if ((thIsPic(x) || thIsSimFile(x)) && (inText[x.n] || inText[x.f.split('/').pop()])) return '';   // shown in the text, so no chip
       return '<li class="is-file"><button type="button" class="th-file" data-act="th-pfile-open" data-pg="' + esc(pg.id) + '" data-li="' + li + '"' + (gh ? '' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(nm) + '</span>' + (x.s ? '<i>' + thSize(x.s) + '</i>' : '') + '</button>' +
         ('<button type="button" class="th-link-x" data-act="th-pfile-del" data-pg="' + esc(pg.id) + '" data-li="' + li + '" title="Remove" aria-label="Remove ' + esc(nm) + '">×</button>') + '</li>';
     }).filter(Boolean);
@@ -5894,14 +5900,70 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var b = /\.svg$/i.test(x.n || x.f) || /svg/i.test(x.t || '') ? new Blob([blob], { type: 'image/svg+xml' }) : blob;   // an <img> needs the SVG type to draw it
     return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result)); }; r.onerror = function () { no(new Error('Couldn’t read that picture.')); }; r.readAsDataURL(b); });
   }
+  // Sims in a note (10 Dec, the owner's request: "instead of a picture it also takes in that simple interactive sim").
+  // The same line, "![caption](file.html)", runs an HTML sim in place. The file is one attached to the page or, failing
+  // that, a sim in the Sims library with a file of that name (so one file serves the library and the note). It runs in a
+  // frame sandboxed with allow-scripts only: a sealed origin, so it can't reach Polaris, its storage, the token or the
+  // page around it, can't open windows and can't navigate. Polaris adds a few lines to the copy it shows: no background,
+  // [data-note-hide] parts hidden, and the page's height sent up so the frame fits it (a number, clamped, nothing else).
+  var SIM_EXT = /\.html?$/i;
+  function thIsSimFile(x) { return !!x && (SIM_EXT.test(x.n || x.f || '') || /^text\/html/i.test(x.t || '')); }
+  function thSimByFile(src) {
+    var s = String(src || '').trim(), hit = null; if (!SIM_EXT.test(s)) return null;
+    ((state.thesis.lists || {})['sims.list'] || []).forEach(function (it) { (it.links || []).forEach(function (x) { if (!hit && x.f && (thFileName(x) === s || x.f.split('/').pop() === s)) hit = { x: x, it: it }; }); });
+    return hit;
+  }
+  var SIM_NOTE = '<style>html,body{background:transparent!important;min-height:0!important}[data-note-hide]{display:none!important}</style>' +
+    '<script>(function(){function p(){try{parent.postMessage({polarisSim:1,h:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}catch(e){}}' +
+    'if(window.ResizeObserver)new ResizeObserver(p).observe(document.documentElement);addEventListener("load",p);p()})()<\/script>';
+  function thSimDoc(html) { var k = html.search(/<\/body\s*>/i); return k >= 0 ? html.slice(0, k) + SIM_NOTE + html.slice(k) : html + SIM_NOTE; }
+  function thSimShow(fg, src, x, lib) {
+    var ph = fg.querySelector('.md-fig-ph'), say = function (t, bad) { var q = fg.querySelector('.md-fig-ph'); if (q) q.textContent = t; fg.classList.toggle('is-missing', !!bad); };
+    fg.classList.add('is-sim');
+    if (!gh) return say('Connect GitHub to run this sim.');
+    if (!fg.querySelector('.md-fig-box')) {
+      var box = document.createElement('span'); box.className = 'md-fig-box';
+      if (ph) { ph.replaceWith(box); box.appendChild(ph); } else fg.insertBefore(box, fg.firstChild);
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'md-fig-go'; go.setAttribute('data-act', 'th-pic-open'); go.setAttribute('data-src', src);
+      go.title = 'Open in its own tab'; go.setAttribute('aria-label', 'Open ' + (x.n || src) + ' in its own tab'); go.textContent = '↗'; box.appendChild(go);
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'md-fig-x'; del.setAttribute('data-act', 'th-pic-del'); del.setAttribute('data-src', src);
+      del.title = lib ? 'Take this sim out of the note' : 'Delete this sim'; del.setAttribute('aria-label', (lib ? 'Take out ' : 'Delete ') + (x.n || src)); del.textContent = '×'; box.appendChild(del);
+    }
+    say('Loading ' + (x.n || src) + '…');
+    thSimFile(x).then(function (f) {
+      if (!fg.isConnected || fg.classList.contains('is-done')) return;
+      fg.classList.add('is-done'); fg.classList.remove('is-missing');
+      var fr = document.createElement('iframe'); fr.className = 'md-sim'; fr.setAttribute('sandbox', 'allow-scripts'); fr.title = fg.getAttribute('data-alt') || (lib && lib.title) || x.n || 'Sim';
+      fr.srcdoc = thSimDoc(new TextDecoder().decode(f.data));
+      var ph2 = fg.querySelector('.md-fig-ph'), bx = fg.querySelector('.md-fig-box');
+      if (ph2) ph2.replaceWith(fr); else if (bx) bx.insertBefore(fr, bx.firstChild); else fg.insertBefore(fr, fg.firstChild);
+    }, function (e) { say('Couldn’t show “' + src + '”. ' + e.message, true); });
+  }
+  // the frame fits its sim: only a number from one of this page's own sim frames is taken, and it is clamped
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.polarisSim !== 1 || typeof d.h !== 'number' || !isFinite(d.h)) return;
+    var frs = document.querySelectorAll('#th-page iframe.md-sim');
+    for (var i = 0; i < frs.length; i++) if (frs[i].contentWindow === e.source) { frs[i].style.height = Math.max(120, Math.min(1400, Math.round(d.h))) + 'px'; return; }
+  });
+  // a library sim's × takes its line out of the note; the sim stays in the Sims library
+  function thSimLineDel(pid, src, it) {
+    confirmDialog({ title: 'Take “' + truncate((it && it.title) || src, 50) + '” out of this note?', body: 'It stays in your Sims.', yes: 'Take out', danger: true,
+      onYes: function () {
+        commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== pid) return; thPicDrop(p, { n: src, f: src }); p.updated = Date.now(); }); });
+        Array.prototype.forEach.call(document.querySelectorAll('#th-page .md-fig'), function (fg) { if (fg.getAttribute('data-src') === src) fg.remove(); });
+      } });
+  }
   function thPics(el, pid) {
     var figs = el.querySelectorAll('.md-fig[data-src]:not(.is-done)'); if (!figs.length) return;
     var pg = getThPage(pid);
     Array.prototype.forEach.call(figs, function (fg) {
       var src = fg.getAttribute('data-src'), x = thPicFile(pg, src), ph = fg.querySelector('.md-fig-ph');
       var say = function (t, bad) { if (ph) ph.textContent = t; fg.classList.toggle('is-missing', !!bad); };
-      if (!x) return say('No file called “' + src + '” is attached to this page.', true);
-      if (!thIsPic(x)) return say('“' + src + '” isn’t a picture (PNG, JPEG, GIF, WebP or SVG).', true);
+      var lib = null;
+      if (!x) { var hs = thSimByFile(src); if (hs) { x = hs.x; lib = hs.it; } }   // a sim kept in the Sims library
+      if (!x) return say(SIM_EXT.test(src) ? 'No sim file called “' + src + '” is attached to this page or in your Sims.' : 'No file called “' + src + '” is attached to this page.', true);
+      if (thIsSimFile(x)) return thSimShow(fg, src, x, lib);
+      if (!thIsPic(x)) return say('“' + src + '” isn’t a picture (PNG, JPEG, GIF, WebP or SVG) or a sim (HTML).', true);
       if (gh && !fg.querySelector('.md-fig-box')) {   // the picture sits in a box with its own × (no chip for it above)
         var box = document.createElement('span'); box.className = 'md-fig-box';
         if (ph) { ph.replaceWith(box); box.appendChild(ph); } else fg.insertBefore(box, fg.firstChild);
@@ -5960,8 +6022,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   // A picture takes its lines out of the text too.
   function thPageFileDel(dpid, dx) {
     if (!dx || !dpid) return;
-    var pic = thIsPic(dx);
-    confirmDialog({ title: 'Delete “' + truncate(dx.n || dx.f, 50) + '”?', body: pic ? 'The picture leaves the text, and its file is removed from your data repository too.' : 'It’s removed from your data repository too.', yes: pic ? 'Delete picture' : 'Delete file', danger: true,
+    var sim = thIsSimFile(dx), pic = thIsPic(dx) || sim;
+    confirmDialog({ title: 'Delete “' + truncate(dx.n || dx.f, 50) + '”?', body: pic ? 'The ' + (sim ? 'sim' : 'picture') + ' leaves the text, and its file is removed from your data repository too.' : 'It’s removed from your data repository too.', yes: sim ? 'Delete sim' : pic ? 'Delete picture' : 'Delete file', danger: true,
       onYes: function () {
         commit(function (s) { s.thesis.pages.forEach(function (p) { if (p.id !== dpid || !p.files) return; p.files = p.files.filter(function (y) { return y.f !== dx.f; }); if (!p.files.length) delete p.files; if (pic) { thPicDrop(p, dx); p.updated = Date.now(); } }); });
         if (pic) Array.prototype.forEach.call(document.querySelectorAll('#th-page .md-fig'), function (fg) { var fs = fg.getAttribute('data-src'); if (fs === dx.n || fs === dx.f.split('/').pop()) fg.remove(); });   // also when the page wasn't redrawn under the caret
@@ -6003,6 +6065,11 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         }); });
         thPfRefresh(pid);
         if (old) thDropFiles([old], key);
+        if (thIsSimFile(ref)) {   // an HTML sim runs in the text, where a picture would show
+          if (!old) thPicPlace(pid, ref, spot);
+          else { var os = $('#th-page'); if (os && os.dataset.id === pid) { delete os.dataset.key; renderThPage(); } }
+          next(i + 1); return;
+        }
         if (!thIsPic(ref)) { next(i + 1); return; }
         // a picture shows in the text: drawn from the copy on this device, no second download; one that replaced
         // a picture of the same name keeps its lines, which now show the new one
@@ -6563,6 +6630,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         if (buf.trim()) out.push('\\[\n' + buf.trim() + '\n\\]');
         continue;
       }
+      if ((m = mdPicLine(l)) && /\.html?$/i.test(m.src)) { flush(); out.push('\\emph{Interactive sim: ' + texInline(m.alt || m.src) + '}'); i++; continue; }
       if ((m = mdPicLine(l))) {   // a picture: upload its file to Overleaf next to the .tex
         flush(); out.push('\\begin{figure}[h]\n\\centering\n\\includegraphics[width=\\linewidth]{' + m.src.replace(/[{}\\%#&$^~]/g, '') + '}' + (m.alt ? '\n\\caption{' + texInline(m.alt) + '}' : '') + '\n\\end{figure}'); i++; continue;
       }
@@ -7575,9 +7643,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
         thOpenRepoFile(fit && fit.links && fit.links[Number(b.dataset.li)], b, id);
       }
       else if (a === 'th-pfile-open') { var opg = getThPage(b.dataset.pg); thOpenRepoFile(opg && opg.files && opg.files[Number(b.dataset.li)], b, 'pg:' + b.dataset.pg); }
-      else if (a === 'th-pic-open') { var ppid = ($('#th-page') || {}).dataset ? $('#th-page').dataset.id : ''; thOpenRepoFile(thPicFile(getThPage(ppid), b.dataset.src), b, 'pg:' + ppid); }
+      else if (a === 'th-pic-open') { var ppid = ($('#th-page') || {}).dataset ? $('#th-page').dataset.id : ''; thOpenRepoFile(thPicFile(getThPage(ppid), b.dataset.src) || (thSimByFile(b.dataset.src) || {}).x, b, 'pg:' + ppid); }
       else if (a === 'th-pfile-del') { var dpg0 = getThPage(b.dataset.pg); thPageFileDel(b.dataset.pg, dpg0 && dpg0.files && dpg0.files[Number(b.dataset.li)]); }
-      else if (a === 'th-pic-del') { var xpid = ($('#th-page') || { dataset: {} }).dataset.id; thPageFileDel(xpid, thPicFile(getThPage(xpid), b.dataset.src)); }
+      else if (a === 'th-pic-del') {
+        var xpid = ($('#th-page') || { dataset: {} }).dataset.id, xown = thPicFile(getThPage(xpid), b.dataset.src), xlib = xown ? null : thSimByFile(b.dataset.src);
+        if (xlib) thSimLineDel(xpid, b.dataset.src, xlib.it); else thPageFileDel(xpid, xown);
+      }
       else if (a === 'th-card-status' || a === 'th-card-check') {
         var L0 = thListDef(b.dataset.k), nst = a === 'th-card-check' ? (b.checked ? L0.done : L0.st[0][0]) : b.dataset.st; if (!L0) return;
         var was0 = (state.thesis.lists[b.dataset.k] || []).filter(function (it) { return it.id === id; })[0], lit = L0.ref && was0 && nst === L0.done && was0.status !== nst;
