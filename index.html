@@ -1721,6 +1721,7 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .bee-by::before{content:"— "}
 .bee.is-up{margin:-4px 0 12px;padding:0 2px;max-width:none;text-align:left;opacity:1;color:#cfc7b9;font-size:13px}
 .bee.is-up .bee-by{color:var(--muted)}
+.bee-n:lang(ja),.bee-n:lang(ko),.bee-n:lang(zh){font-style:normal}   /* no slanted CJK: those scripts have no italics */
 
 /* dialogs */
 .field-label{font-size:13px;font-weight:500;color:var(--muted)}
@@ -3339,7 +3340,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
     fnoteSync(); laterSync(); calSync(); oppxLoad();
-    var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
+    var bee = $('#bee'); if (bee) { var bs = introSlot(); if (bee.dataset.slot !== bs) { bee.innerHTML = beeHTML(false); bee.dataset.slot = bs; } if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
     whenWatch('#td-text', '#td-when'); if (view === 'project') whenWatch('#ta-title', '#ta-when');
   }
@@ -8104,10 +8105,60 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
 
   // The bumblebee line. Always at the end of the page; on a hard day (something overdue, a final deadline within
   // 3 days, or the research project behind) it moves to the top of To-do. No box, no buttons.
+  // Since 11 Dec (the owner's request: one line every day had grown stale) it is one of BEE_Q: the bumblebee, true stories of
+  // missions that kept going when they shouldn't have, and a few sayings. Each is [text, credit, comeback, native, lang]:
+  // comeback (1) marks the pool for the top of To-do on a hard day; native is a saying in its own words and script, shown
+  // before the text. One line per 4-hour block (the intro's blocks), the same on every device; it walks the whole pool
+  // before any line repeats. Different from N's and the intro's quotes (CALM_Q) on purpose. Facts checked 11 Dec 2026.
   var beeUp = false;
-  var BEE_HTML = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
-    '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>' +
-    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><span class="bee-by">in the doors of NASA</span>';
+  var BEE_Q = [
+    ["Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.", "in the doors of NASA", 1],
+    ["Hayabusa lost two of its three reaction wheels, contact for seven weeks and most of its ion engines. Its team wired two half-broken engines into one and brought it home.", "Hayabusa, 2010", 1],
+    ["When Kepler’s second reaction wheel failed, engineers balanced it against the pressure of sunlight, and it kept finding planets for five more years.", "K2, 2014–2018", 1],
+    ["Hubble reached orbit with a mirror ground wrong by about two microns. Three years later, astronauts flew up and fitted it with corrective optics.", "STS-61, 1993", 1],
+    ["Apollo 13’s crew made square carbon dioxide filters fit round sockets with cardboard, plastic bags, hoses and tape. All three came home.", "Apollo 13, 1970", 1],
+    ["During Apollo 11’s landing, the guidance computer flashed 1202 alarms: too much to do. Its software dropped the lesser jobs, kept the vital ones, and they landed.", "Apollo 11, 1969", 1],
+    ["A stuck thruster spun Gemini 8 at about a turn a second. Armstrong and Scott shut that system off and steadied the craft with the reentry thrusters.", "Gemini 8, 1966", 1],
+    ["SOHO tumbled out of contact in 1998. Arecibo found it by radar, the team brought it back, and when its last gyro failed, they taught it to point without one.", "SOHO, 1999", 1],
+    ["Akatsuki’s main engine failed at Venus in 2010. Five years later, its team put it in orbit with the small attitude thrusters alone.", "Akatsuki, 2015", 1],
+    ["Galileo’s main antenna never opened. Engineers rewrote its software to send the science through a small backup antenna, and it explored Jupiter for almost eight years.", "Galileo, 1995–2003", 1],
+    ["Mars Pathfinder kept resetting itself on Mars. Engineers reproduced the bug on a copy on Earth, found it and fixed it by radio.", "Mars Pathfinder, 1997", 1],
+    ["Apollo 12 was struck by lightning twice in its first minute. A flight controller remembered one obscure switch, SCE to AUX, and they went on to the Moon.", "Apollo 12, 1969", 1],
+    ["José Hernández, son of migrant farmworkers, was turned down by NASA eleven times. The twelfth time he was picked, and in 2009 he flew.", "STS-128, 2009", 1],
+    ["India’s Vikram lander crashed on the Moon in 2019. Four years later, its successor landed near the south pole.", "Chandrayaan-3, 2023", 1],
+    ["Falcon 1 failed on its first three launches. The fourth reached orbit.", "Falcon 1, 2008", 1],
+    ["The first liquid-fuel rocket flew for two and a half seconds and landed in a cabbage field. Forty-three years later, Saturn V.", "Robert Goddard, 1926"],
+    ["In 1920 The New York Times scoffed that a rocket couldn’t work in a vacuum. It printed a correction on July 17, 1969, with Apollo 11 on its way to the Moon.", "The New York Times"],
+    ["The first powered airplane flight lasted 12 seconds. Sixty-six years later, people walked on the Moon.", "Wright brothers, 1903"],
+    ["Ingenuity was built to try up to five flights on Mars. It flew 72.", "Ingenuity, 2021–2024"],
+    ["Opportunity was built to last 90 Martian days. It worked for almost 15 years and drove 45 kilometers.", "Opportunity, 2004–2018"],
+    ["Voyager 1 was built to last five years. Thirty-five years after launch, it crossed into interstellar space.", "Voyager 1, 2012"],
+    ["Before John Glenn’s orbital flight, he asked for Katherine Johnson to check the computer’s numbers by hand. If she said they were good, he was ready to go.", "Friendship 7, 1962"],
+    ["Nine young engineers from UP Diliman and DOST built Diwata-1 while studying in Japan. In 2016 it became the first satellite built by Filipinos.", "Diwata-1, 2016"],
+    ["", "Filipino proverb", 0, "Kapag may tiyaga, may nilaga.", "fil"],
+    ["fall seven times, stand up eight.", "Japanese proverb", 1, "七転び八起き", "ja"],
+    ["to keep going is itself a strength.", "Japanese saying", 0, "継続は力なり", "ja"],
+    ["gather specks of dust and you get a mountain.", "Korean proverb", 0, "티끌 모아 태산", "ko"],
+    ["grind an iron rod long enough and it becomes a needle.", "Chinese idiom", 0, "鐵杵磨成針", "zh-Hant"],
+    ["through hardships to the stars.", "Latin motto", 1, "Per aspera ad astra", "la"],
+    ["That which is an obstacle on the road helps us on this road.", "Marcus Aurelius", 1],
+    ["No great thing is produced suddenly, since not even the grape or the fig is.", "Epictetus"],
+    ["Make haste slowly.", "Augustus"],
+    ["For a successful technology, reality must take precedence over public relations, for nature cannot be fooled.", "Richard Feynman"]
+  ];
+  var BEE_ICO = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
+    '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>';
+  function beeQ(hard) {
+    var pool = hard ? BEE_Q.filter(function (q) { return q[2]; }) : BEE_Q, n = pool.length, slot = introSlot(), step = 7;
+    var k = Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * (24 / INTRO_H) + (Number(slot.slice(11)) || 0);
+    var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
+    while (gcd(step, n) !== 1) step++;
+    return pool[((k * step + 3) % n + n) % n];
+  }
+  function beeHTML(hard) {
+    var q = beeQ(hard), nat = q[3] ? '<span class="bee-n" lang="' + q[4] + '">' + esc(q[3]) + '</span>' + (q[0] ? ': ' : '') : '';
+    return BEE_ICO + '<span class="bee-q">' + nat + esc(q[0]) + '</span><span class="bee-by">' + esc(q[1]) + '</span>';
+  }
   function hardDay(L, T) {
     if (L.today.some(function (x) { return x.kind === 'deadline' || (x.kind === 'ms' && x.m.date && x.m.date < T); })) return true;
     return L.week.some(function (x) { return x.kind === 'deadline' && diffDays(T, x.date) <= 3; });
@@ -8258,7 +8309,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     beeUp = hard;
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
-    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
+    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + beeHTML(true) + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
   }
 
   // Waited tasks: two or more days on Today (a quick task counted from the day it was planned for, a project task from
