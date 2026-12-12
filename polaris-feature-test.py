@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library). Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (five scenes in turn, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed. Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -667,6 +667,66 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+INTRO_SCENES = ['deep', 'trails', 'dipper', 'formation', 'galaxy']
+BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
+INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let lit = 0; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
+  const n = e.querySelector('.intro-n');
+  return { scene: e.dataset.scene, lit: lit, q: e.querySelector('.intro-q').textContent, by: e.querySelector('.intro-by').textContent, n: n ? [n.textContent, n.lang] : null }; }"""
+def ns_board(): return dict(board(), mission={'title': 'North Star', 'goals': [{'id': 'g1', 'title': 'Understand one hard thing deeply', 'date': None, 'done': False, 'placeholder': False}]})
+
+async def intro_scenes(browser, w):   # the intro is what changes: a scene per block and the next one on each tap of the name; the bee line stays one line
+    h = 900 if w > 500 else 844
+    for still in (False, True):
+        g, route = ns['fake_github'](ns_board())
+        ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500, reduced_motion='reduce' if still else 'no-preference')
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+        p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+        tag = 'w%d intro%s' % (w, ' (reduced motion)' if still else '')
+        if not still:
+            bee = await p.evaluate("[document.querySelectorAll('#bee .bee-q').length, (document.querySelector('#bee .bee-q') || {}).textContent]")
+            check(tag + ': the bee line is the one bumblebee line again', bee == [1, BEE_LINE], bee)
+        seen = []
+        for i in range(5):
+            await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 4200)
+            a = await p.evaluate(INTRO_NOW)
+            await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
+            if a: a['gone'] = await p.evaluate("!document.getElementById('intro')")
+            seen.append(a)
+        sc = [x and x['scene'] for x in seen]
+        check(tag + ': each tap on the name plays the next scene, all five in turn', None not in sc and sorted(sc) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % 5] == sc[i] for i in range(5)), sc)
+        check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
+        check(tag + ': the same line and credit all through the block', all(x and x['q'] and x['by'] and x['q'] == seen[0]['q'] and x['by'] == seen[0]['by'] for x in seen), [x and x['by'] for x in seen])
+        check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
+        check(tag + ': no page errors', not p.errs, p.errs[:2])
+        await ctx.close()
+    # by itself: once in each 4-hour block, with the block's own scene (tests normally keep it away, so this one pretends not to be a test)
+    g, route = ns['fake_github'](ns_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED); await ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })")
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(2500)
+    a = await p.evaluate(INTRO_NOW); key = await p.evaluate("localStorage.getItem('polaris:intro')")
+    check('w%d intro: shows by itself on the first open in a block, with a scene' % w, a and a['scene'] in INTRO_SCENES and a['lit'] > 60 and key, [a and a['scene'], key])
+    await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
+    await p.reload(); await p.wait_for_timeout(2500)
+    check('w%d intro: not again in the same block' % w, not await p.evaluate("!!document.getElementById('intro')"))
+    await p.click('#btn-intro'); await p.wait_for_timeout(1500)
+    b = await p.evaluate(INTRO_NOW)
+    check('w%d intro: then the name plays the scene after the block’s own' % w, a and b and INTRO_SCENES[(INTRO_SCENES.index(a['scene']) + 1) % 5] == b['scene'], [a and a['scene'], b and b['scene']])
+    await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
+    # a saying shows in its own script above what it means: move the clock to the block whose line is the Japanese proverb
+    # (the pool is the 22 quotes marked for the intro, then INTRO_X; it walks in steps of 7, and the proverb is number 45 from 0)
+    shift = await p.evaluate("""() => { for (let h = 0; h < 24 * 60; h += 4) { const t = new Date(Date.now() + h * 36e5), iso = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+      if ((Math.round(Date.parse(iso) / 864e5) * 6 + Math.floor(t.getHours() / 4)) * 7 % 54 === 45) return h; } return -1; }""")
+    await ctx.add_init_script("(() => { const O = %d * 36e5, RD = Date; class FD extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + O); } static now() { return RD.now() + O; } } window.Date = FD; })()" % shift)
+    await p.reload(); await p.wait_for_timeout(2500)
+    a = await p.evaluate(INTRO_NOW)
+    check('w%d intro: a saying shows in its own script, above what it means' % w, shift >= 0 and a and a['n'] == ['七転び八起き', 'ja'] and a['q'] == '七転び八起きFall seven times, stand up eight.' and a['by'] == 'Japanese proverb', [shift, a and [a['n'], a['q'], a['by']]])
+    check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -683,6 +743,7 @@ async def main():
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await sims_in_notes(br, w)
+        for w in (1366, 390): await intro_scenes(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))

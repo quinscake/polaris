@@ -153,8 +153,9 @@ body.calm-on{overflow:hidden}
 .calm.is-gone{opacity:0;transition:opacity .9s ease}
 @media (prefers-reduced-motion:reduce){.calm,.calm-go,.calm-step{animation:none}.calm-ui,.calm-prog i,.calm-music{transition:none}
   .calm.is-lit .calm-sky,.calm.is-lit .calm-c,.calm.is-lit .calm-prog,.calm.is-lit .calm-row{transition:none}}
-/* the intro (first open in each 4-hour block, or a tap on the name): black, then the stars and a nebula, the star, the North
-   Star line word by word, large, and the quote small under it; a shooting star early, two satellites crossing at an edge; then it fades */
+/* the intro (first open in each 4-hour block, or a tap on the name): black, then one of its night skies (deep space, star
+   trails, the Big Dipper, a formation over the Earth, a galaxy: the sky code), the star, the North Star line word by word,
+   large, and the line small under it; then it fades */
 .intro{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:24px;background:#020307;color:#f1eadc;outline:none;cursor:default;transition:opacity 1.2s ease}
 .intro.is-out{opacity:0;pointer-events:none}
 .intro .intro-sky{opacity:1;animation:calm-in 2.4s ease-in-out .2s both}
@@ -179,6 +180,9 @@ body.calm-on{overflow:hidden}
 .intro.has-ns .intro-fig::before{content:"";position:absolute;top:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(171,182,243,.5),transparent);animation:calm-in 1.6s ease-out 3.2s both}
 .intro.has-ns .intro-q{font-size:clamp(17px,.5vw + 14px,21px);color:rgba(241,234,220,.74);animation-delay:3.4s}
 .intro.has-ns .intro-by{margin-top:14px;animation-delay:4s}
+.intro-n{display:block;margin-bottom:.3em;font-size:1.15em;line-height:1.35;color:rgba(250,244,233,.92)}   /* a saying in its own words and script, above what it means */
+.intro.has-ns .intro-n{font-size:1.3em}
+.intro[data-scene="dipper"] .intro-star,.intro[data-scene="dipper"] .intro-sb::before{animation-delay:3.4s}   /* the star lights up as the Dipper's pointers reach it */
 @media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
@@ -1721,7 +1725,6 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .bee-by::before{content:"— "}
 .bee.is-up{margin:-4px 0 12px;padding:0 2px;max-width:none;text-align:left;opacity:1;color:#cfc7b9;font-size:13px}
 .bee.is-up .bee-by{color:var(--muted)}
-.bee-n:lang(ja),.bee-n:lang(ko),.bee-n:lang(zh){font-style:normal}   /* no slanted CJK: those scripts have no italics */
 
 /* dialogs */
 .field-label{font-size:13px;font-weight:500;color:var(--muted)}
@@ -3340,7 +3343,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     $('#view-table').hidden = view !== 'table';
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
     fnoteSync(); laterSync(); calSync(); oppxLoad();
-    var bee = $('#bee'); if (bee) { var bs = introSlot(); if (bee.dataset.slot !== bs) { bee.innerHTML = beeHTML(false); bee.dataset.slot = bs; } if (view !== 'todo') bee.hidden = false; }
+    var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
     if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
     whenWatch('#td-text', '#td-when'); if (view === 'project') whenWatch('#ta-title', '#ta-when');
   }
@@ -3838,12 +3841,13 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   // not calming (Schiff, Caviness & Gibson 1962). No twinkle (stars in space don't) and nothing blinks. Each visit is a
   // new patch of sky. 25 frames a second is plenty at these speeds. With reduced motion turned on, the stars stand still.
   var SKY_V = [0.8, 1.8, 3.6], SKY_DIR = [-0.92, -0.39];   // px per second for far, middle and near stars; the direction
-  var sky = { stars: null, raf: 0, last: 0, t0: 0, glow: null, cv: null, fx: null };   // cv: the canvas it draws on (N's, or the intro's); fx: the intro's extras
+  var SKY_COL = ['235,240,255', '200,215,255', '255,236,214'];   // starlight: white, blue-white and warm
+  var sky = { stars: null, raf: 0, last: 0, t0: 0, glow: null, cv: null, fx: null };   // cv: the canvas it draws on (N's, or the intro's); fx: the intro's scene
   function skyBuild() {
     var area = Math.max((screen.width || 0) * (screen.height || 0), innerWidth * innerHeight) || 1e6;
     var n = Math.min(700, Math.round(area / 2200)), band = Math.random(), out = [], i, s, z, r;
     for (i = 0; i < n; i++) {
-      r = Math.random(); s = { x: Math.random(), y: Math.random(), d: 0, r: 0, a: 0, g: 0, c: r < 0.7 ? '235,240,255' : r < 0.88 ? '200,215,255' : '255,236,214' };
+      r = Math.random(); s = { x: Math.random(), y: Math.random(), d: 0, r: 0, a: 0, g: 0, c: SKY_COL[r < 0.7 ? 0 : r < 0.88 ? 1 : 2] };
       if (i < n * 0.3) {   // a faint band of the galaxy: more, fainter far stars along a diagonal (slope -1 wraps without a seam)
         s.y = (((band - s.x + (Math.random() + Math.random() + Math.random() - 1.5) * 0.09) % 1) + 1) % 1;
         s.r = 0.3 + Math.random() * 0.3; s.a = 0.15 + Math.random() * 0.3;
@@ -3866,12 +3870,14 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   function skyDraw(t) {
     var cv = sky.cv || $('#calm-sky'), ctx = cv && cv.getContext ? cv.getContext('2d') : null; if (!ctx || !sky.stars) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, m = 8, ww = W + 2 * m, hh = H + 2 * m;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, m = 8, ww = W + 2 * m, hh = H + 2 * m, f = sky.fx;
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr), sec = t / 1000, i, s, k, x, y, dx, dy, q, rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
-    if (sky.fx) skyNebula(ctx, sec, W, H);
-    for (i = 0; i < sky.stars.length; i++) {
+    if (f && f.k === 'deep') skyNebula(ctx, sec, W, H);
+    else if (f && f.k === 'galaxy') skyGalaxy(ctx, f, sec, W, H);
+    if (f && f.turn) skyTurn(ctx, f, sec, W, H, rx, ry);   // trails and dipper: the sky turns round the star instead of drifting
+    else for (i = 0; i < sky.stars.length; i++) {
       s = sky.stars[i]; k = SKY_V[s.d] * sec;
       x = ((s.x * ww + SKY_DIR[0] * k) % ww + ww) % ww - m;
       y = ((s.y * hh + SKY_DIR[1] * k) % hh + hh) % hh - m;
@@ -3879,14 +3885,17 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (s.g && sky.glow) { ctx.globalAlpha = s.a * 0.8 * q; ctx.drawImage(sky.glow, x - 7, y - 7, 14, 14); }
       ctx.globalAlpha = q; ctx.fillStyle = s.f; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.2832); ctx.fill();
     }
-    if (sky.fx && sky.raf) skyMovers(ctx, sec, W, H);
+    if (!f) return;
+    if (f.k === 'deep') { if (sky.raf) skyMovers(ctx, sec, W, H); }
+    else if (f.k === 'dipper') skyDipper(ctx, f, sec, W, H);
+    else if (f.k === 'formation') { skyEarth(ctx, f, sec, W, H); skyForm(ctx, f, sec, W, H); }
   }
-  // The intro's extra sky (7 Dec): a soft nebula in one corner that glows up with the stars and drifts with the farthest
+  // The intro's deep space (7 Dec): a soft nebula in one corner that glows up with the stars and drifts with the farthest
   // ones; one shooting star early, high up, moving away from the middle, before the quote arrives (motion that starts in
   // view pulls the eye: Abrams & Christ 2003); and two satellites crossing together near the top or bottom edge, away from
   // the words. Steady points, no trails, nothing blinks. With reduced motion only the still nebula is drawn.
   var SKY_NEB_M = 24;   // the nebula's margin in px, so its drift never shows an edge
-  function skyFx() {
+  function skyDeepFx() {
     var m = SKY_NEB_M, w = Math.ceil(innerWidth + 2 * m), h = Math.ceil(innerHeight + 2 * m), S = Math.max(w, h);
     var c = document.createElement('canvas'), g, i, u, v, rg;
     c.width = w; c.height = h; g = c.getContext('2d'); if (!g) return null;
@@ -3910,7 +3919,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }
     var top = Math.random() < 0.5, right = Math.random() < 0.5, mx = right ? 0.6 + Math.random() * 0.15 : 0.25 + Math.random() * 0.15;
     return {
-      neb: c,
+      k: 'deep', neb: c,
       sat: { t0: 2.4, dur: 14, dir: Math.random() < 0.5 ? 1 : -1, y0: top ? 0.12 : 0.89, y1: top ? 0.07 : 0.84 },   // fractions of the height
       met: { t0: 1.7, dur: 1.1, x: mx, y: 0.04 + Math.random() * 0.06, a: right ? 0.4 : Math.PI - 0.4 }
     };
@@ -3946,13 +3955,265 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (sky.glow) { ctx.globalAlpha = a; ctx.drawImage(sky.glow, hx - 7, hy - 7, 14, 14); }
     }
   }
+  // The intro's scenes (12 Dec, the owner's request: the intro is what changes now, and the bee line stays fixed). One
+  // scene per 4-hour block, in turn, and each tap on the name plays the next one:
+  //   deep       deep space: the nebula, a shooting star and two satellites (above)
+  //   trails     the sky turns round the star, each star drawing its arc as in a long exposure
+  //   dipper     the Big Dipper draws itself as on a star chart, and its pointers lead to the star, which then lights up
+  //   formation  a few satellites keep formation above the night side of the Earth while dawn comes up on the limb
+  //   galaxy     a spiral galaxy turns slowly in a corner
+  // All calm on purpose: slow sideways or turning motion only (nothing comes at you), nothing blinks, and the words stay on
+  // dark sky. Each scene finds its own room round the words and falls back to deep space when the screen has none.
+  var INTRO_SC = ['deep', 'trails', 'dipper', 'formation', 'galaxy'];
+  function skyFx(k) {
+    var W = innerWidth, H = innerHeight, f = null;
+    try {
+      if (k === 'trails' || k === 'dipper') f = skyTurnFx(k, W, H);
+      else if (k === 'formation') f = skyFormFx(W, H);
+      else if (k === 'galaxy') f = skyGalFx(W, H);
+    } catch (e) { f = null; }   // a scene that fails to build must not stop the intro
+    return f || skyDeepFx();
+  }
+  function skyEase(a) { a = a < 0 ? 0 : a > 1 ? 1 : a; return a * a * (3 - 2 * a); }   // 0 to 1, easing in and out
+  function skyPole(W, H) {   // the intro's star, which the turning scenes turn round
+    var el = sky.cv && sky.cv.parentNode, e = el && el.querySelector ? el.querySelector('.intro-star') : null, r = e ? e.getBoundingClientRect() : null;
+    return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [W / 2, H * 0.4];
+  }
+  function skyBox(sel) {   // the box round the intro's words, so a scene keeps clear of them
+    var el = sky.cv && sky.cv.parentNode, b = null;
+    Array.prototype.forEach.call(el && el.querySelectorAll ? el.querySelectorAll(sel) : [], function (e) {
+      var r = e.getBoundingClientRect(); if (!r.width) return;
+      b = b ? { l: Math.min(b.l, r.left), t: Math.min(b.t, r.top), r: Math.max(b.r, r.right), b: Math.max(b.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    });
+    return b || { l: innerWidth * 0.2, t: innerHeight * 0.3, r: innerWidth * 0.8, b: innerHeight * 0.7 };
+  }
+  function skyGap(b, x, y) { var dx = Math.max(b.l - x, 0, x - b.r), dy = Math.max(b.t - y, 0, y - b.b); return Math.sqrt(dx * dx + dy * dy); }   // from a point to a box; 0 inside
+  // trails and dipper: the whole sky turns round the star, anticlockwise as the northern sky turns round Polaris, so their
+  // stars lie on a disc round the star, wide enough to fill the screen however far it turns
+  function skyTurnFx(k, W, H) {
+    var P = skyPole(W, H), tr = k === 'trails', R = 0, bk = {}, list = [], n, i, z, s, key, f;
+    [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c) { R = Math.max(R, Math.sqrt((c[0] - P[0]) * (c[0] - P[0]) + (c[1] - P[1]) * (c[1] - P[1]))); });
+    R += 16; n = Math.min(tr ? 700 : 1000, Math.round(Math.PI * R * R / (tr ? 3400 : 2200)));
+    for (i = 0; i < n; i++) {
+      z = Math.random(); s = { r: R * Math.sqrt(Math.random()), t: Math.random() * 6.2832, d: z < 0.62 ? 0 : z < 0.9 ? 1 : 2 };
+      z = Math.random(); s.c = z < 0.7 ? 0 : z < 0.88 ? 1 : 2;
+      s.w = [0.35, 0.55, 0.8][s.d] + Math.random() * [0.35, 0.4, 0.6][s.d];
+      s.a = Math.round(([0.3, 0.45, 0.6][s.d] + Math.random() * 0.3) * 10) / 10;
+      s.g = s.d === 2 && Math.random() < 0.12;
+      key = s.d + '|' + s.c + '|' + s.a;   // drawn in batches of one depth, colour and brightness: a few strokes a frame, not one per star
+      if (!bk[key]) list.push(bk[key] = { d: s.d, col: 'rgba(' + SKY_COL[s.c] + ',' + (tr ? s.a * 0.7 : s.a).toFixed(2) + ')', s: [] });
+      bk[key].s.push(s);
+    }
+    f = { k: k, turn: 1, bk: list, w: tr ? -0.022 : -0.0035 };   // radians a second: 1.25° (about 21° in one intro) or 0.2°
+    return tr || skyDipFit(f, W, H) ? f : null;
+  }
+  function skyTurn(ctx, f, sec, W, H, rx, ry) {
+    var P = skyPole(W, H), tr = f.k === 'trails', th = f.w * (sky.raf ? sec : tr ? 9 : 0), sw = Math.min(th, -0.004), b, B, i, s, x, y, c, g, bx, ex, ey;   // still: a frozen exposure
+    ctx.globalAlpha = 1; ctx.lineCap = 'round';
+    for (b = 0; b < f.bk.length; b++) {
+      B = f.bk[b]; ctx.beginPath();
+      for (i = 0; i < B.s.length; i++) {
+        s = B.s[i];
+        if (tr) { ctx.moveTo(P[0] + s.r * Math.cos(s.t), P[1] + s.r * Math.sin(s.t)); ctx.arc(P[0], P[1], s.r, s.t, s.t + sw, true); }   // its arc so far
+        else { x = P[0] + s.r * Math.cos(s.t + th); y = P[1] + s.r * Math.sin(s.t + th); ctx.moveTo(x + s.w, y); ctx.arc(x, y, s.w, 0, 6.2832); }
+      }
+      if (tr) { ctx.strokeStyle = B.col; ctx.lineWidth = [0.6, 0.9, 1.3][B.d]; ctx.stroke(); } else { ctx.fillStyle = B.col; ctx.fill(); }
+    }
+    if (sky.glow) for (b = 0; b < f.bk.length; b++) {   // the few brighter stars glow, at the head of their arc
+      B = f.bk[b]; if (B.d < 2) continue;
+      for (i = 0; i < B.s.length; i++) {
+        s = B.s[i]; if (!s.g) continue;
+        c = s.t + (tr ? sw : th); ctx.globalAlpha = s.a * 0.8; ctx.drawImage(sky.glow, P[0] + s.r * Math.cos(c) - 7, P[1] + s.r * Math.sin(c) - 7, 14, 14);
+      }
+    }
+    bx = skyBox('.intro-ns, .intro-fig'); ex = Math.max(rx, (bx.r - bx.l) * 0.55 + 30); ey = Math.max(ry * 0.8, (bx.b - bx.t) * 0.6 + 40);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out';   // dim the sky behind the words, more than N does, since arcs are more ink than dots
+    ctx.save(); ctx.translate((bx.l + bx.r) / 2, (bx.t + bx.b) / 2 - 10); ctx.scale(ex / ey, 1);
+    g = ctx.createRadialGradient(0, 0, 0, 0, 0, ey);
+    g.addColorStop(0, 'rgba(0,0,0,.88)'); g.addColorStop(0.55, 'rgba(0,0,0,.75)'); g.addColorStop(0.8, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(-ey, -ey, 2 * ey, 2 * ey); ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // The Big Dipper (북두칠성) round Polaris as seen from the ground, in degrees on the sky (x right, y down; J2000 positions
+  // projected about Polaris, which sits at 0,0): Alkaid, Mizar, Alioth, Megrez, Phecda, Merak, Dubhe; their magnitudes;
+  // and its lines, from the end of the handle round the bowl. Merak to Dubhe points at Polaris, about five of their gaps on.
+  var DIP = [[-7.84, -40.66], [-10.27, -34.27], [-14.12, -31.71], [-18.52, -28.01], [-23.14, -28.71], [-26.71, -21.15], [-22.30, -18.08]];
+  var DIP_MAG = [1.86, 2.23, 1.77, 3.31, 2.44, 2.37, 1.79], DIP_LINE = [0, 1, 2, 3, 4, 5, 6, 3];
+  function skyDipAt(d, P, sc, ph) { var c = Math.cos(ph), s = Math.sin(ph); return [P[0] + sc * (d[0] * c - d[1] * s), P[1] + sc * (d[0] * s + d[1] * c)]; }
+  function skyDipFit(f, W, H) {   // the largest Dipper that fits clear of the words, turned so its pointers reach the star from outside them
+    var P = skyPole(W, H), box = skyBox('.intro-ns, .intro-fig'), best = null, sc, ph, pts, i, j, ok, gap, p, q, u, L;
+    for (sc = Math.min(12, Math.min(W, H) * 0.5 / 29); sc >= 4 && !best; sc *= 0.93) {
+      for (ph = 0; ph < 6.2832; ph += 0.06) {
+        pts = []; ok = true; gap = 1e9;
+        for (i = 0; i < 7 && ok; i++) {
+          p = skyDipAt(DIP[i], P, sc, ph); pts.push(p);
+          ok = p[0] > 24 && p[0] < W - 24 && p[1] > 24 && p[1] < H - 24; gap = Math.min(gap, skyGap(box, p[0], p[1]));
+        }
+        ok = ok && gap >= 36;
+        for (i = 0; i < 7 && ok; i++) for (j = 1; j < 4 && ok; j++) { p = pts[DIP_LINE[i]]; q = pts[DIP_LINE[i + 1]]; ok = skyGap(box, p[0] + (q[0] - p[0]) * j / 4, p[1] + (q[1] - p[1]) * j / 4) > 24; }
+        if (!ok) continue;
+        p = pts[6]; L = Math.sqrt((P[0] - p[0]) * (P[0] - p[0]) + (P[1] - p[1]) * (P[1] - p[1]));
+        for (u = 0.05; u < 1 && ok && (1 - u) * L > 30; u += 0.05) ok = skyGap(box, p[0] + (P[0] - p[0]) * u, p[1] + (P[1] - p[1]) * u) > 14;
+        if (ok && (!best || gap > best.gap)) best = { sc: sc, ph: ph, gap: gap };
+      }
+    }
+    if (!best) return false;
+    f.dip = best; f.dipH = box.b - box.t; return true;
+  }
+  function skyDipper(ctx, f, sec, W, H) {
+    var still = !sky.raf, P = skyPole(W, H), bx, pts = [], seg = [], tot = 0, i, k, a, u, p, q, L, g0, g1;
+    if (!still && sec < 1.2) { bx = skyBox('.intro-ns, .intro-fig'); if (Math.abs(bx.b - bx.t - f.dipH) > 6 && !skyDipFit(f, W, H)) f.dipH = bx.b - bx.t; }   // the words moved (a font arrived) before the Dipper shows: lay it out again, or keep it
+    var e = function (a0, a1) { return still ? 1 : skyEase((sec - a0) / (a1 - a0)); };
+    for (i = 0; i < 7; i++) pts.push(skyDipAt(DIP[i], P, f.dip.sc, f.dip.ph + (still ? 0 : f.w * sec)));
+    a = e(0.6, 1.8);   // its seven stars brighten
+    for (i = 0; i < 7; i++) {
+      if (sky.glow) { ctx.globalAlpha = 0.7 * a; ctx.drawImage(sky.glow, pts[i][0] - 9, pts[i][1] - 9, 18, 18); }
+      ctx.globalAlpha = 0.95 * a; ctx.fillStyle = '#f6f1e6'; ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 0.9 + (3.4 - DIP_MAG[i]) * 0.42, 0, 6.2832); ctx.fill();
+    }
+    for (i = 0; i < 7; i++) { p = pts[DIP_LINE[i]]; q = pts[DIP_LINE[i + 1]]; L = Math.sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1])); seg.push(L); tot += L; }
+    u = e(1.4, 3.2) * tot;   // its lines draw themselves from the end of the handle round the bowl, stopping short of each star as on a chart
+    ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(171,182,243,.45)'; ctx.beginPath();
+    for (i = 0; i < 7 && u > 0; i++) {
+      p = pts[DIP_LINE[i]]; q = pts[DIP_LINE[i + 1]]; L = seg[i]; k = Math.min(1, u / L); u -= L;
+      g0 = 5 / L; g1 = Math.min(k, 1 - 5 / L); if (g1 <= g0) continue;
+      ctx.moveTo(p[0] + (q[0] - p[0]) * g0, p[1] + (q[1] - p[1]) * g0); ctx.lineTo(p[0] + (q[0] - p[0]) * g1, p[1] + (q[1] - p[1]) * g1);
+    }
+    ctx.stroke();
+    p = pts[5]; q = pts[6]; L = seg[5]; a = e(2.5, 3);   // the pointers, Merak to Dubhe, turn star gold
+    if (a > 0 && L > 12) {
+      ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(240,196,108,.7)'; ctx.beginPath();
+      ctx.moveTo(p[0] + (q[0] - p[0]) * 5 / L, p[1] + (q[1] - p[1]) * 5 / L); ctx.lineTo(q[0] - (q[0] - p[0]) * 5 / L, q[1] - (q[1] - p[1]) * 5 / L); ctx.stroke();
+    }
+    L = Math.sqrt((P[0] - q[0]) * (P[0] - q[0]) + (P[1] - q[1]) * (P[1] - q[1])); u = e(2.8, 3.6);   // and a dotted gold line runs on to the star, which lights up as it arrives
+    if (u > 0 && L > 60) {
+      k = (6 + (L - 32) * u) / L;
+      ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(240,196,108,.6)'; ctx.lineWidth = 1.1; ctx.setLineDash([1, 5]); ctx.beginPath();
+      ctx.moveTo(q[0] + (P[0] - q[0]) * 6 / L, q[1] + (P[1] - q[1]) * 6 / L); ctx.lineTo(q[0] + (P[0] - q[0]) * k, q[1] + (P[1] - q[1]) * k); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // formation: a leader and five followers above the night side of the Earth. Seen from the leader, each follower circles
+  // it on an ellipse twice as long along the track as up and down, the free motion of satellites flying close together
+  // (Hill, Clohessy and Wiltshire): up = A cos(nt + a), along = -2A sin(nt + a), so a follower above the leader falls back
+  // and one below moves ahead; flying to the right, they go round anticlockwise. Below them the towns' lights pass, a thin
+  // airglow line floats just above the limb, and dawn warms the limb ahead very slowly.
+  function skyFormFx(W, H) {
+    var P = skyPole(W, H), box = skyBox('.intro-c'), hv = Math.max(56, Math.min(120, H * 0.12)), R = Math.max(W, H) * 3.6, ex = W * (0.38 + Math.random() * 0.24);
+    var e = { x: ex, y: H - hv + R, R: R }, lt = H - hv + (W / 2 - ex) * (W / 2 - ex) / (2 * R), top = Math.min(box.t, P[1] - 80) - 14, A, y = null, i, j, c, n, L = [];
+    for (A = Math.min(40, Math.round(Math.min(W, H) * 0.07)); A >= 14; A -= 2) {
+      if (lt - 18 - (box.b + 20) >= 2 * A + 20) { y = (box.b + 20 + lt - 18) / 2; break; }   // below the words, above the Earth
+      if (top - 14 >= 2 * A + 20) { y = (14 + top) / 2; break; }   // or above the star
+    }
+    if (y === null) return null;
+    for (i = 0; i < 15; i++) {   // towns: small clusters of lights, squeezed flatter near the limb
+      c = { p: (Math.random() * (W + 140) - ex) / R, d: 4 + Math.random() * hv * 0.8 }; n = 4 + Math.floor(Math.random() * 11);
+      for (j = 0; j < n; j++) L.push({ p: c.p + (Math.random() - 0.5) * 30 / R, d: Math.max(3, c.d + (Math.random() - 0.5) * 12 * (c.d / hv + 0.25)), a: 0.12 + Math.random() * 0.3, r: 0.45 + Math.random() * 0.55 });
+    }
+    return { k: 'formation', earth: e, lights: L, x: W / 2, y: y, A: A, n: 6.2832 / 22 };   // one turn in 22 s
+  }
+  function skyEarth(ctx, f, sec, W, H) {
+    var e = f.earth, t = sky.raf ? sec : 0, dawn = sky.raf ? 0.75 * skyEase((sec - 2.5) / 13) : 0.5, i, l, p, rr, x, y, qx, qy, g;
+    g = ctx.createRadialGradient(e.x, e.y, e.R - 150, e.x, e.y, e.R); g.addColorStop(0, '#02040a'); g.addColorStop(0.8, '#040814'); g.addColorStop(1, '#0b1428');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, e.R, 0, 6.2832); ctx.fill();   // the night side hides the stars behind it; faintly lighter at its edge
+    ctx.fillStyle = '#ffc580';
+    for (i = 0; i < f.lights.length; i++) {   // the towns drift by below, the other way
+      l = f.lights[i]; p = l.p - 7 * t / e.R; rr = e.R - l.d; x = e.x + rr * Math.sin(p); y = e.y - rr * Math.cos(p);
+      if (x < -3 || x > W + 3 || y > H + 3) continue;
+      ctx.globalAlpha = l.a; ctx.beginPath(); ctx.arc(x, y, l.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.R + 6, 0, 6.2832);   // the airglow: a faint green line just above the limb, dark sky between
+    ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(110,200,180,.045)'; ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(140,215,195,.17)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.R + 0.6, 0, 6.2832); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(120,150,255,.13)'; ctx.stroke();   // the limb, faintly blue
+    if (dawn <= 0) return;
+    qx = W * 0.94; qy = e.y - Math.sqrt(e.R * e.R - (qx - e.x) * (qx - e.x));   // dawn, ahead on the right
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(qx, qy); ctx.rotate(Math.atan2(qx - e.x, e.y - qy)); ctx.translate(0, -3); ctx.scale(4.5, 1);
+    g = ctx.createRadialGradient(0, 0, 0, 0, 0, 70);
+    g.addColorStop(0, 'rgba(255,214,168,' + (0.42 * dawn).toFixed(3) + ')'); g.addColorStop(0.22, 'rgba(255,165,115,' + (0.2 * dawn).toFixed(3) + ')');
+    g.addColorStop(0.55, 'rgba(110,140,255,' + (0.08 * dawn).toFixed(3) + ')'); g.addColorStop(1, 'rgba(110,140,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(-70, -70, 140, 140); ctx.restore();
+    g = ctx.createRadialGradient(qx, qy, 0, qx, qy, W * 0.5);   // and the limb line glows toward it
+    g.addColorStop(0, 'rgba(255,215,170,' + (0.5 * dawn).toFixed(3) + ')'); g.addColorStop(0.35, 'rgba(150,175,255,' + (0.22 * dawn).toFixed(3) + ')'); g.addColorStop(1, 'rgba(150,175,255,0)');
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.R + 0.6, 0, 6.2832); ctx.lineWidth = 1.4; ctx.strokeStyle = g; ctx.stroke();
+  }
+  function skySat(ctx, x, y, a, r) {
+    if (sky.glow) { ctx.globalAlpha = a * 0.75; ctx.drawImage(sky.glow, x - 8, y - 8, 16, 16); }
+    ctx.globalAlpha = a; ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+  function skyForm(ctx, f, sec, W, H) {
+    var still = !sky.raf, t = still ? 3 : sec, a = still ? 1 : skyEase((sec - 0.8) / 2.4), pa = still ? 1 : skyEase((sec - 1.8) / 2.6), X = f.x, Y = f.y;
+    var rings = [f.A, f.A * 0.56], fol = [[0, 0.3], [0, 2.394], [0, 4.489], [1, 1.2], [1, 4.342]], i, j, r, th, p0, p1;   // [ring, phase]
+    var at = function (r, th) { return [X - 2 * r * Math.sin(th), Y - r * Math.cos(th)]; };
+    ctx.globalAlpha = pa; ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(171,182,243,.17)';   // their paths, faint like a chart's lines
+    for (i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(X, Y, 2 * rings[i], rings[i], 0, 0, 6.2832); ctx.stroke(); }
+    ctx.lineCap = 'round'; ctx.lineWidth = 1.1; ctx.strokeStyle = '#fff6e6';
+    for (i = 0; i < fol.length; i++) {
+      r = rings[fol[i][0]]; th = f.n * t + fol[i][1];
+      for (j = 1; j <= 7 && !still; j++) {   // a short fading wake along its path
+        p0 = at(r, th - (j - 1) * 0.07); p1 = at(r, th - j * 0.07);
+        ctx.globalAlpha = a * 0.32 * (1 - j / 8); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      }
+      p0 = at(r, th); skySat(ctx, p0[0], p0[1], a, 1.3);
+    }
+    skySat(ctx, X, Y, a, 1.7);   // the leader
+  }
+  // galaxy: a two-armed spiral drawn once per visit, seen at a slant, turning slowly the way its arms trail. It sits in a
+  // corner, as large as the room beside the words allows, mostly on screen, and drifts with the farthest stars.
+  function skyGalFx(W, H) {
+    var box = skyBox('.intro-c'), us = [-0.04, 0.06, 0.16], cand = [], best = null, dpr = Math.min(2, window.devicePixelRatio || 1), i, j, x, y, D, on, r, u, v, sc, S, cv, g;
+    for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) cand.push([us[i], us[j]], [1 - us[i], us[j]], [us[i], 1 - us[j]], [1 - us[i], 1 - us[j]]);
+    for (i = 0; i < cand.length; i++) {
+      x = cand[i][0] * W; y = cand[i][1] * H; D = Math.min(2 * (skyGap(box, x, y) - 34), 0.62 * Math.max(W, H), 620);
+      if (D < 200) continue;
+      for (on = 0, j = 0; j < 24; j++) {   // how much of it shows: 24 points on three rings round its middle
+        r = D * (0.12 + 0.12 * Math.floor(j / 8)); u = x + Math.cos(j * 0.785) * r; v = y + Math.sin(j * 0.785) * r;
+        if (u >= 0 && u <= W && v >= 0 && v <= H) on++;
+      }
+      sc = D * on / 24;
+      if (!best || sc > best.sc * 1.06 || (sc > best.sc * 0.94 && Math.random() < 0.4)) best = { x: x, y: y, D: D, sc: sc };
+    }
+    if (!best) return null;
+    S = Math.round(Math.min(1200, best.D * dpr)); cv = document.createElement('canvas'); cv.width = cv.height = S; g = cv.getContext('2d'); if (!g) return null;
+    skyGalDraw(g, S);
+    return { k: 'galaxy', img: cv, x: best.x, y: best.y, D: best.D, tilt: 0.45 + Math.random() * 0.2, ang: Math.random() * 3.1416, w: -0.02 };
+  }
+  function skyGalDraw(g, S) {
+    var c = S / 2, r0 = S * 0.05, rmax = S * 0.46, b = 0.3, arm, th, r, k, x, y, ang, j, sp, rg;   // arms r = r0 e^(b th): about 17° pitch, over a turn
+    var gs = function () { return Math.random() + Math.random() + Math.random() - 1.5; };   // roughly normal, -1.5 to 1.5
+    var blob = function (x, y, rr, col, al) {
+      rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, 'rgba(' + col + ',' + al.toFixed(3) + ')'); rg.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = rg; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+    };
+    g.globalCompositeOperation = 'lighter';
+    blob(c, c, S * 0.5, '110,120,225', 0.07); blob(c, c, S * 0.28, '160,150,235', 0.06);   // the faint disc
+    for (arm = 0; arm < 2; arm++) for (th = 0; (r = r0 * Math.exp(b * th)) < rmax; th += 0.04) {
+      k = r / rmax; ang = th + arm * Math.PI; x = c + r * Math.cos(ang); y = c + r * Math.sin(ang); sp = S * (0.012 + 0.028 * k);
+      blob(x + gs() * sp * 0.5, y + gs() * sp * 0.5, S * (0.035 + 0.06 * k), k < 0.3 ? '205,190,235' : '135,160,255', 0.045 * (1 - 0.5 * k));   // the arm's glow
+      for (j = 0; j < 4; j++) {   // its stars
+        g.fillStyle = 'rgba(' + (Math.random() < 0.82 ? '215,225,255' : '255,232,205') + ',' + (0.12 + Math.random() * 0.3 * (1 - 0.4 * k)).toFixed(2) + ')';
+        g.fillRect(x + gs() * sp, y + gs() * sp, S * 0.0018, S * 0.0018);
+      }
+      if (k > 0.25 && Math.random() < 0.06) blob(x + gs() * sp, y + gs() * sp, S * 0.009, '240,130,190', 0.3);   // now and then a pink cloud where stars are born
+    }
+    g.globalCompositeOperation = 'destination-out';   // dark dust along the inner edge of each arm
+    for (arm = 0; arm < 2; arm++) for (th = 0.6; (r = r0 * Math.exp(b * th)) < rmax * 0.9; th += 0.07) {
+      ang = th + arm * Math.PI - 0.22; blob(c + r * Math.cos(ang), c + r * Math.sin(ang), S * (0.01 + 0.012 * r / rmax), '0,0,0', 0.18);
+    }
+    g.globalCompositeOperation = 'lighter';   // the warm core
+    blob(c, c, S * 0.2, '255,205,160', 0.2); blob(c, c, S * 0.08, '255,228,200', 0.3); blob(c, c, S * 0.025, '255,246,232', 0.5);
+    g.globalCompositeOperation = 'source-over';
+  }
+  function skyGalaxy(ctx, f, sec, W, H) {
+    var a = 0.85 * (sky.raf ? skyEase(sec / 3.2) : 1), d = sky.raf ? 0.5 * sec : 0;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(f.x + SKY_DIR[0] * d, f.y + SKY_DIR[1] * d); ctx.rotate(f.ang); ctx.scale(1, f.tilt); ctx.rotate(sky.raf ? f.w * sec : 0);   // turn in its plane, then slant
+    ctx.drawImage(f.img, -f.D / 2, -f.D / 2, f.D, f.D); ctx.restore();
+  }
   function skyFrame(now) {
     sky.raf = requestAnimationFrame(skyFrame);
     if (!sky.fx && now - sky.last < 40) return;   // the intro runs at full frame rate, so the shooting star is smooth
     sky.last = now; skyDraw(now - sky.t0);
   }
-  function skyStart(cv, fx) {
-    skyStop(); sky.cv = cv || $('#calm-sky'); skyBuild(); if (!sky.glow) sky.glow = skyGlow(); sky.fx = fx ? skyFx() : null;
+  function skyStart(cv, fx) {   // fx: the intro's scene (true for deep space); none for N
+    skyStop(); sky.cv = cv || $('#calm-sky'); skyBuild(); if (!sky.glow) sky.glow = skyGlow(); sky.fx = fx ? skyFx(fx === true ? 'deep' : fx) : null;
     sky.t0 = performance.now(); sky.last = 0;
     if (calmStill()) skyDraw(0); else sky.raf = requestAnimationFrame(skyFrame);
   }
@@ -4074,39 +4335,89 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }, still ? 0 : CALM_FADE);
   }
   // ===== the intro ==================================================================================================
-  // The first time Polaris opens in each 4-hour block of the day (midnight, 4, 8, noon, 4 pm, 8 pm): about 15 seconds of the
-  // same deep space as N with a nebula, a shooting star and two satellites (skyFx), the star, the North Star line large and
-  // word by word, and under it one quote about going after a dream (the ones marked 1 in CALM_Q), long enough to read and think. Tap or any key skips it; otherwise it fades by itself. A tap on the
-  // name in the header plays it again. Never by itself under automated tests (navigator.webdriver), so they aren't blocked.
-  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, out: false };
+  // The first time Polaris opens in each 4-hour block of the day (midnight, 4, 8, noon, 4 pm, 8 pm): about 15 seconds of a
+  // night sky, the star, the North Star line large and word by word, and under it one line, long enough to read and think.
+  // The intro is what changes (12 Dec, the owner's request): each block has its own scene (INTRO_SC, in turn, see the sky
+  // code above) and its own line, from the quotes marked 1 in CALM_Q and the stories and sayings in INTRO_X, walking through
+  // all of them before any repeats. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header
+  // plays it again, with this block's line and the next scene each time. Never by itself under automated tests
+  // (navigator.webdriver), so they aren't blocked.
+  // INTRO_X: true stories of missions that kept going when they shouldn't have, and a few sayings. Written on 11 Dec for
+  // the bee line, with the facts checked then against NASA, JAXA, ESA and university sources; keep any new story to what a
+  // source says. Each is [text, credit], or for a saying in its own words and script, [meaning, credit, saying, lang].
+  var INTRO_X = [
+    ["Hayabusa lost two of its three reaction wheels, contact for seven weeks and most of its ion engines. Its team wired two half-broken engines into one and brought it home.", "Hayabusa, 2010"],
+    ["When Kepler’s second reaction wheel failed, engineers balanced it against the pressure of sunlight, and it kept finding planets for five more years.", "K2, 2014–2018"],
+    ["Hubble reached orbit with a mirror ground wrong by about two microns. Three years later, astronauts flew up and fitted it with corrective optics.", "STS-61, 1993"],
+    ["Apollo 13’s crew made square carbon dioxide filters fit round sockets with cardboard, plastic bags, hoses and tape. All three came home.", "Apollo 13, 1970"],
+    ["During Apollo 11’s landing, the guidance computer flashed 1202 alarms: too much to do. Its software dropped the lesser jobs, kept the vital ones, and they landed.", "Apollo 11, 1969"],
+    ["A stuck thruster spun Gemini 8 at about a turn a second. Armstrong and Scott shut that system off and steadied the craft with the reentry thrusters.", "Gemini 8, 1966"],
+    ["SOHO tumbled out of contact in 1998. Arecibo found it by radar, the team brought it back, and when its last gyro failed, they taught it to point without one.", "SOHO, 1999"],
+    ["Akatsuki’s main engine failed at Venus in 2010. Five years later, its team put it in orbit with the small attitude thrusters alone.", "Akatsuki, 2015"],
+    ["Galileo’s main antenna never opened. Engineers rewrote its software to send the science through a small backup antenna, and it explored Jupiter for almost eight years.", "Galileo, 1995–2003"],
+    ["Mars Pathfinder kept resetting itself on Mars. Engineers reproduced the bug on a copy on Earth, found it and fixed it by radio.", "Mars Pathfinder, 1997"],
+    ["Apollo 12 was struck by lightning twice in its first minute. A flight controller remembered one obscure switch, SCE to AUX, and they went on to the Moon.", "Apollo 12, 1969"],
+    ["José Hernández, son of migrant farmworkers, was turned down by NASA eleven times. The twelfth time he was picked, and in 2009 he flew.", "STS-128, 2009"],
+    ["India’s Vikram lander crashed on the Moon in 2019. Four years later, its successor landed near the south pole.", "Chandrayaan-3, 2023"],
+    ["Falcon 1 failed on its first three launches. The fourth reached orbit.", "Falcon 1, 2008"],
+    ["The first liquid-fuel rocket flew for two and a half seconds and landed in a cabbage field. Forty-three years later, Saturn V.", "Robert Goddard, 1926"],
+    ["In 1920 The New York Times scoffed that a rocket couldn’t work in a vacuum. It printed a correction on July 17, 1969, with Apollo 11 on its way to the Moon.", "The New York Times"],
+    ["The first powered airplane flight lasted 12 seconds. Sixty-six years later, people walked on the Moon.", "Wright brothers, 1903"],
+    ["Ingenuity was built to try up to five flights on Mars. It flew 72.", "Ingenuity, 2021–2024"],
+    ["Opportunity was built to last 90 Martian days. It worked for almost 15 years and drove 45 kilometers.", "Opportunity, 2004–2018"],
+    ["Voyager 1 was built to last five years. Thirty-five years after launch, it crossed into interstellar space.", "Voyager 1, 2012"],
+    ["Before John Glenn’s orbital flight, he asked for Katherine Johnson to check the computer’s numbers by hand. If she said they were good, he was ready to go.", "Friendship 7, 1962"],
+    ["Nine young engineers from UP Diliman and DOST built Diwata-1 while studying in Japan. In 2016 it became the first satellite built by Filipinos.", "Diwata-1, 2016"],
+    ["", "Filipino proverb", "Kapag may tiyaga, may nilaga.", "fil"],
+    ["Fall seven times, stand up eight.", "Japanese proverb", "七転び八起き", "ja"],
+    ["To keep going is itself a strength.", "Japanese saying", "継続は力なり", "ja"],
+    ["Gather specks of dust and you get a mountain.", "Korean proverb", "티끌 모아 태산", "ko"],
+    ["Grind an iron rod long enough and it becomes a needle.", "Chinese idiom", "鐵杵磨成針", "zh-Hant"],
+    ["Through hardships to the stars.", "Latin motto", "Per aspera ad astra", "la"],
+    ["That which is an obstacle on the road helps us on this road.", "Marcus Aurelius"],
+    ["No great thing is produced suddenly, since not even the grape or the fig is.", "Epictetus"],
+    ["Make haste slowly.", "Augustus"],
+    ["For a successful technology, reality must take precedence over public relations, for nature cannot be fooled.", "Richard Feynman"]
+  ];
+  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, out: false, n: 0 };   // n: replays in this block, for the next scene
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
+  function introK(slot) { return Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * (24 / INTRO_H) + (Number(slot.slice(11)) || 0); }   // the block's number since 1970
   function introQuote(slot) {
-    var pool = CALM_Q.filter(function (q) { return q[2]; }), n = 24 / INTRO_H, k = Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * n + (Number(slot.slice(11)) || 0);
-    return pool[((k * 7) % pool.length + pool.length) % pool.length];
+    var pool = CALM_Q.filter(function (q) { return q[2]; }).concat(INTRO_X), n = pool.length, step = 7;
+    var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
+    while (gcd(step, n) !== 1) step++;
+    return pool[((introK(slot) * step) % n + n) % n];
   }
+  function introScene(slot, next) { var n = INTRO_SC.length; return INTRO_SC[((introK(slot) + (next || 0)) % n + n) % n]; }
   function introMaybe() {
     if (navigator.webdriver || document.visibilityState === 'hidden' || $('#intro')) return;
     var c = $('#calm'); if (c && !c.hidden) return;   // N is open: no intro on top of it
     var slot = introSlot();
     try { if (localStorage.getItem(INTRO_KEY) === slot) return; localStorage.setItem(INTRO_KEY, slot); } catch (e) { return; }   // no storage: it would show on every load
-    introOpen(introQuote(slot));
+    intro.n = 0; introOpen(introQuote(slot), introScene(slot));
   }
-  function introOpen(q) {
-    var ns = northStar(), el = document.createElement('div');
+  function introAgain() {   // a tap on the name: this block's line again, with the next scene
+    var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return;
+    var slot = introSlot(); intro.n++; introOpen(introQuote(slot), introScene(slot, intro.n));
+  }
+  function introOpen(q, scene) {
+    var ns = northStar(), el = document.createElement('div'), say = typeof q[2] === 'string' ? q[2] : '', len = q[0].length + say.length;
     el.id = 'intro'; el.className = 'intro'; el.tabIndex = -1;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Polaris');
     var ws = ns ? ns.split(' ') : [], st = Math.min(0.12, 1.8 / Math.max(1, ws.length - 1));   // the words rise one after another
     el.innerHTML = '<canvas class="calm-sky intro-sky" aria-hidden="true"></canvas><div class="intro-c">' +
       '<span class="intro-sb" aria-hidden="true"><svg class="intro-star" viewBox="0 0 24 24"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/><circle class="ember" cx="12" cy="12" r="1.7"/></svg></span>' +
       (ns ? '<p class="intro-ns">' + ws.map(function (w, i) { return '<span class="w" style="animation-delay:' + (1.3 + i * st).toFixed(2) + 's">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '') +
-      '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q">' + esc(q[0]) + '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure></div>';
-    el.classList.toggle('is-long', q[0].length > 150); el.classList.toggle('has-ns', !!ns);
+      '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q">' + (say ? '<span class="intro-n" lang="' + esc(q[3] || '') + '">' + esc(say) + '</span>' : '') + esc(q[0]) +
+      '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure></div>';
+    el.classList.toggle('is-long', len > 150); el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;
-    skyStart(el.querySelector('canvas'), true);
+    skyStart(el.querySelector('canvas'), scene || true);
+    el.dataset.scene = sky.fx ? sky.fx.k : 'deep';   // the scene it got: one with no room on this screen falls back to deep space
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work
     try { el.focus({ preventScroll: true }); } catch (e) {}
-    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (q[0].length > 110 ? 2000 : 0));   // all of it on screen together for about 11.5 s
+    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (len > 110 ? 2000 : 0));   // all of it on screen together for about 11.5 s
   }
   function introClose() {
     var el = $('#intro'); if (!el || intro.out) return;
@@ -8104,61 +8415,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
 
   // The bumblebee line. Always at the end of the page; on a hard day (something overdue, a final deadline within
-  // 3 days, or the research project behind) it moves to the top of To-do. No box, no buttons.
-  // Since 11 Dec (the owner's request: one line every day had grown stale) it is one of BEE_Q: the bumblebee, true stories of
-  // missions that kept going when they shouldn't have, and a few sayings. Each is [text, credit, comeback, native, lang]:
-  // comeback (1) marks the pool for the top of To-do on a hard day; native is a saying in its own words and script, shown
-  // before the text. One line per 4-hour block (the intro's blocks), the same on every device; it walks the whole pool
-  // before any line repeats. Different from N's and the intro's quotes (CALM_Q) on purpose. Facts checked 11 Dec 2026.
+  // 3 days, or the research project behind) it moves to the top of To-do. No box, no buttons. One fixed line (12 Dec,
+  // the owner's request: it rotated for a day; the changing now happens in the intro, see INTRO_X and the scenes).
   var beeUp = false;
-  var BEE_Q = [
-    ["Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.", "in the doors of NASA", 1],
-    ["Hayabusa lost two of its three reaction wheels, contact for seven weeks and most of its ion engines. Its team wired two half-broken engines into one and brought it home.", "Hayabusa, 2010", 1],
-    ["When Kepler’s second reaction wheel failed, engineers balanced it against the pressure of sunlight, and it kept finding planets for five more years.", "K2, 2014–2018", 1],
-    ["Hubble reached orbit with a mirror ground wrong by about two microns. Three years later, astronauts flew up and fitted it with corrective optics.", "STS-61, 1993", 1],
-    ["Apollo 13’s crew made square carbon dioxide filters fit round sockets with cardboard, plastic bags, hoses and tape. All three came home.", "Apollo 13, 1970", 1],
-    ["During Apollo 11’s landing, the guidance computer flashed 1202 alarms: too much to do. Its software dropped the lesser jobs, kept the vital ones, and they landed.", "Apollo 11, 1969", 1],
-    ["A stuck thruster spun Gemini 8 at about a turn a second. Armstrong and Scott shut that system off and steadied the craft with the reentry thrusters.", "Gemini 8, 1966", 1],
-    ["SOHO tumbled out of contact in 1998. Arecibo found it by radar, the team brought it back, and when its last gyro failed, they taught it to point without one.", "SOHO, 1999", 1],
-    ["Akatsuki’s main engine failed at Venus in 2010. Five years later, its team put it in orbit with the small attitude thrusters alone.", "Akatsuki, 2015", 1],
-    ["Galileo’s main antenna never opened. Engineers rewrote its software to send the science through a small backup antenna, and it explored Jupiter for almost eight years.", "Galileo, 1995–2003", 1],
-    ["Mars Pathfinder kept resetting itself on Mars. Engineers reproduced the bug on a copy on Earth, found it and fixed it by radio.", "Mars Pathfinder, 1997", 1],
-    ["Apollo 12 was struck by lightning twice in its first minute. A flight controller remembered one obscure switch, SCE to AUX, and they went on to the Moon.", "Apollo 12, 1969", 1],
-    ["José Hernández, son of migrant farmworkers, was turned down by NASA eleven times. The twelfth time he was picked, and in 2009 he flew.", "STS-128, 2009", 1],
-    ["India’s Vikram lander crashed on the Moon in 2019. Four years later, its successor landed near the south pole.", "Chandrayaan-3, 2023", 1],
-    ["Falcon 1 failed on its first three launches. The fourth reached orbit.", "Falcon 1, 2008", 1],
-    ["The first liquid-fuel rocket flew for two and a half seconds and landed in a cabbage field. Forty-three years later, Saturn V.", "Robert Goddard, 1926"],
-    ["In 1920 The New York Times scoffed that a rocket couldn’t work in a vacuum. It printed a correction on July 17, 1969, with Apollo 11 on its way to the Moon.", "The New York Times"],
-    ["The first powered airplane flight lasted 12 seconds. Sixty-six years later, people walked on the Moon.", "Wright brothers, 1903"],
-    ["Ingenuity was built to try up to five flights on Mars. It flew 72.", "Ingenuity, 2021–2024"],
-    ["Opportunity was built to last 90 Martian days. It worked for almost 15 years and drove 45 kilometers.", "Opportunity, 2004–2018"],
-    ["Voyager 1 was built to last five years. Thirty-five years after launch, it crossed into interstellar space.", "Voyager 1, 2012"],
-    ["Before John Glenn’s orbital flight, he asked for Katherine Johnson to check the computer’s numbers by hand. If she said they were good, he was ready to go.", "Friendship 7, 1962"],
-    ["Nine young engineers from UP Diliman and DOST built Diwata-1 while studying in Japan. In 2016 it became the first satellite built by Filipinos.", "Diwata-1, 2016"],
-    ["", "Filipino proverb", 0, "Kapag may tiyaga, may nilaga.", "fil"],
-    ["fall seven times, stand up eight.", "Japanese proverb", 1, "七転び八起き", "ja"],
-    ["to keep going is itself a strength.", "Japanese saying", 0, "継続は力なり", "ja"],
-    ["gather specks of dust and you get a mountain.", "Korean proverb", 0, "티끌 모아 태산", "ko"],
-    ["grind an iron rod long enough and it becomes a needle.", "Chinese idiom", 0, "鐵杵磨成針", "zh-Hant"],
-    ["through hardships to the stars.", "Latin motto", 1, "Per aspera ad astra", "la"],
-    ["That which is an obstacle on the road helps us on this road.", "Marcus Aurelius", 1],
-    ["No great thing is produced suddenly, since not even the grape or the fig is.", "Epictetus"],
-    ["Make haste slowly.", "Augustus"],
-    ["For a successful technology, reality must take precedence over public relations, for nature cannot be fooled.", "Richard Feynman"]
-  ];
-  var BEE_ICO = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
-    '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>';
-  function beeQ(hard) {
-    var pool = hard ? BEE_Q.filter(function (q) { return q[2]; }) : BEE_Q, n = pool.length, slot = introSlot(), step = 7;
-    var k = Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * (24 / INTRO_H) + (Number(slot.slice(11)) || 0);
-    var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
-    while (gcd(step, n) !== 1) step++;
-    return pool[((k * step + 3) % n + n) % n];
-  }
-  function beeHTML(hard) {
-    var q = beeQ(hard), nat = q[3] ? '<span class="bee-n" lang="' + q[4] + '">' + esc(q[3]) + '</span>' + (q[0] ? ': ' : '') : '';
-    return BEE_ICO + '<span class="bee-q">' + nat + esc(q[0]) + '</span><span class="bee-by">' + esc(q[1]) + '</span>';
-  }
+  var BEE_HTML = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
+    '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>' +
+    '<span class="bee-q">Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.</span><span class="bee-by">in the doors of NASA</span>';
   function hardDay(L, T) {
     if (L.today.some(function (x) { return x.kind === 'deadline' || (x.kind === 'ms' && x.m.date && x.m.date < T); })) return true;
     return L.week.some(function (x) { return x.kind === 'deadline' && diffDays(T, x.date) <= 3; });
@@ -8309,7 +8571,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     beeUp = hard;
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
-    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + beeHTML(true) + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
+    $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
   }
 
   // Waited tasks: two or more days on Today (a quick task counted from the day it was planned for, a project task from
@@ -10123,7 +10385,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     initThesis();
     initFnote(); initLater(); initCal(); initResume();
     introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block
-    $('#btn-intro').addEventListener('click', function () { var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return; introOpen(introQuote(introSlot())); });   // the name plays the intro again
+    $('#btn-intro').addEventListener('click', introAgain);   // the name plays the intro again, with the next scene each time
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
