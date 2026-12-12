@@ -311,7 +311,7 @@ async def hard_days(browser, w):   # a hard day starts with one thing, no counts
           len(b['later']) == 300 and len(moved) == 2 and len(left) == 2 and msg == 'Later is full, so 2 stay here.', (len(b['later']), moved, left, msg))
     await ctx.close()
 
-async def priority_star(browser, w):   # a starred calendar entry: a star by its name, first on its day and in To-do's line; ticked and saved in its window
+async def priority_star(browser, w):   # a starred calendar entry: a star by its name, first on its day and in Launchpad's notices; ticked and saved in its window
     T = datetime.date.today(); iso = lambda d: (T + datetime.timedelta(days=d)).isoformat()
     day = iso(20)
     b = day_board(hard=False)
@@ -324,8 +324,11 @@ async def priority_star(browser, w):   # a starred calendar entry: a star by its
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
-    line = await p.locator('#opp-line').inner_text()
-    check('w%d star: To-do line lists the starred one first' % w, 0 <= line.find('Scholarship') < line.find('Grant form'), line)
+    check('w%d notices: no opportunity line on To-do' % w, not await p.locator('#opp-line, .opp-i').count())
+    await p.evaluate("location.hash = '#apply'"); await p.wait_for_timeout(700)
+    cu = await p.locator('.ap-coming .cal-t').all_inner_texts()
+    check('w%d notices: on Launchpad, first in Coming up, the starred one first, then its next ones' % w, len(cu) == 3 and 'Scholarship' in cu[0] and 'Grant form' in cu[1] and 'Zeta' in cu[2], cu)
+    await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(500)
     await p.click('#cbar-h'); await p.wait_for_timeout(300)
     if day[:7] != T.isoformat()[:7]: await p.click('[data-act="cal-next"]'); await p.wait_for_timeout(200)
     await p.click('[data-act="cal-day"][data-d="%s"]' % day); await p.wait_for_timeout(300)
@@ -367,6 +370,25 @@ async def fold_sections(browser, w):   # This week and Next steps fold with a ta
     await p.reload(); await p.wait_for_timeout(1500)
     a = await p.evaluate(st)
     check('w%d fold: open again when Polaris opens' % w, a == [[1, 'true'], [1, 'true']], a)
+    # each place on Today folds with its arrow too (12 Dec); picking a place or Show all opens them again
+    pl = "(() => Array.from(document.querySelectorAll('#todo-body .tdp')).map(d => [d.querySelector('.tdp-n').textContent, d.querySelectorAll('li.task').length, d.querySelector('.tdp-fold').getAttribute('aria-expanded')]))()"
+    a = await p.evaluate(pl)
+    check('w%d fold: each place on Today has its arrow, open at start' % w, len(a) == 2 and all(x[1] > 0 and x[2] == 'true' for x in a), a)
+    await p.click('.tdp-fold[data-k="p:other"]'); await p.wait_for_timeout(200)
+    a = dict((x[0], x[1:]) for x in await p.evaluate(pl))
+    nxt = await p.evaluate("(document.querySelector('.tdp.is-folded .tdp-next') || {}).textContent || ''")
+    check('w%d fold: a place folds to its name and next task, the others stay open' % w, a.get('Other') == [0, 'false'] and a.get('Sample project', [0])[0] > 0 and nxt.startswith('Quick task'), [a, nxt])
+    await p.click('.tdp-fold[data-k="p:other"]'); await p.wait_for_timeout(200)
+    check('w%d fold: a second tap opens the place' % w, dict((x[0], x[1:]) for x in await p.evaluate(pl)).get('Other', [0])[0] > 0)
+    await p.click('.tdp-name[data-place="pj1"]'); await p.wait_for_timeout(200)
+    await p.click('.tdp-fold[data-k="p:other"]'); await p.wait_for_timeout(200)
+    a = dict((x[0], x[1:]) for x in await p.evaluate(pl))
+    check('w%d fold: with a place picked, the arrow opens another without leaving it' % w, a.get('Other', [0])[0] > 0 and a.get('Sample project', [0])[0] > 0 and await p.locator('.tdp.is-here .tdp-name[data-place=""]').count() == 1, a)
+    await p.click('.tdp-fold[data-k="p:pj1"]'); await p.wait_for_timeout(200)
+    check('w%d fold: the picked place folds too' % w, dict((x[0], x[1:]) for x in await p.evaluate(pl)).get('Sample project') == [0, 'false'] and not await p.locator('.tdp.is-here .rs-today').count())
+    await p.click('.tdp-all'); await p.wait_for_timeout(200)
+    a = await p.evaluate(pl)
+    check('w%d fold: Show all opens every place again' % w, len(a) == 2 and all(x[1] > 0 and x[2] == 'true' for x in a), a)
     check('w%d fold: nothing saved to the board' % w, 'fold' not in g['file'].decode() if isinstance(g['file'], bytes) else 'fold' not in g['file'])
     check('w%d fold: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
