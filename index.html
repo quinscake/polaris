@@ -1802,7 +1802,7 @@ td.c-break{display:none}
     grid-template-columns:minmax(0,36%) minmax(0,1fr) auto;gap:6px;
     padding:10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     border-radius:16px 16px 0 0;border-width:1px 0 0;
-    background:rgba(10,13,23,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    background:rgba(10,13,23,.97);   /* no backdrop blur: under a bar this opaque it hardly showed, and phones redo it on every scroll frame */
     box-shadow:0 -10px 30px rgba(0,0,0,.35);
   }
   .quick-add #qa-date{display:none}
@@ -1877,7 +1877,7 @@ td.c-break{display:none}
     grid-template-columns:minmax(0,1fr) minmax(0,32%) auto;gap:6px;
     padding:10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     border-radius:16px 16px 0 0;border-width:1px 0 0;
-    background:rgba(10,13,23,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    background:rgba(10,13,23,.97);   /* no backdrop blur: under a bar this opaque it hardly showed, and phones redo it on every scroll frame */
     box-shadow:0 -10px 30px rgba(0,0,0,.35);
   }
   .todo-grid{grid-template-columns:1fr}
@@ -4209,7 +4209,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   }
   function skyFrame(now) {
     sky.raf = requestAnimationFrame(skyFrame);
-    if (!sky.fx && now - sky.last < 40) return;   // the intro runs at full frame rate, so the shooting star is smooth
+    var f = sky.fx, s = (now - sky.t0) / 1000, fast = f && f.met && s > f.met.t0 && s < f.met.t0 + f.met.dur;
+    if (now - sky.last < (fast ? 0 : f ? 30 : 40)) return;   // slow skies need few frames (the intro 30 a second, N about 20); only the shooting star gets every frame
     sky.last = now; skyDraw(now - sky.t0);
   }
   function skyStart(cv, fx) {   // fx: the intro's scene (true for deep space); none for N
