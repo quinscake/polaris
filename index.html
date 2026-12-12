@@ -5768,7 +5768,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       draw: function () {
         $('#modal-body').innerHTML = '<h2 id="modal-title">' + esc(o.title) + '</h2><p class="modal-sub">' + (o.kind === 'opens' ? 'Opens' : 'Due') + ' ' + esc(fmtLong(o.date)) + ', ' + o.date.slice(0, 4) + (o.exp ? ' · projected' : '') + '</p>' +
           (o.note ? '<p>' + esc(o.note) + '</p>' : '') + (o.next ? '<p><b>Next:</b> ' + esc(o.next) + '</p>' : '') +
-          '<p class="muted" style="font-size:13px">From the grad-school schedule in your data repository (mail/schedule.json). Change it there; the email notices read it too.</p>' +
+          '<p class="muted" style="font-size:13px">From the grad-school schedule in your data repository (mail/schedule.json). Change it there.</p>' +
           '<div class="modal-actions">' + (o.url ? '<a class="btn" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Open the page ↗</a>' : '') + '<button type="button" class="btn primary" data-close>Close</button></div>';
       }
     });
@@ -5792,7 +5792,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
           '<details class="field"' + (w.url ? ' open' : '') + '><summary class="muted" style="cursor:pointer;font-size:13px">Watch a page for it</summary>' +
           '<div class="field"><label for="op-wurl">Page to check every morning</label><input id="op-wurl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="' + esc(w.url) + '"></div>' +
           '<div class="field"><label for="op-wlook">Words that mean it’s out <span class="muted">(use | for “or”)</span></label><input id="op-wlook" type="text" maxlength="200" placeholder="2027 Call for Applicants" value="' + esc(w.look) + '"></div>' +
-          '<p class="muted" style="font-size:12px;margin:4px 0 0">When the words first appear, you get one email and the calendar marks it “out”.</p></details>' +
+          '<p class="muted" style="font-size:12px;margin:4px 0 0">When the words first appear, the calendar marks it “out”.</p></details>' +
           '<p class="form-error" id="op-error" hidden></p>' +
           '<div class="modal-actions">' + (o ? '<button type="button" class="btn btn-quiet" data-act="op-del" style="margin-right:auto">Delete</button>' : '') +
           '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
