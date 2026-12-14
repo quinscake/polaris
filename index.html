@@ -579,6 +579,13 @@ td.c-open{width:44px}
 .pbar{flex:1 1 160px;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .pbar-n{font:500 12px var(--font-mono);color:var(--muted)}
+/* a task's progress in quarters (14 Dec): four short segments, filled celadon */
+.qbar{display:inline-flex;gap:3px;margin-right:9px;vertical-align:1px}
+.qbar i{display:block;width:13px;height:5px;border-radius:2px;background:rgba(255,255,255,.1)}
+.qbar i.on{background:var(--ok)}
+.pj-pct .chip{min-width:48px;justify-content:center;font-variant-numeric:tabular-nums}
+.pj-pct .chip[aria-pressed="true"]{border-color:var(--ok);background:rgba(var(--ok-rgb),.12);color:var(--ink)}
+@media (max-width: 640px){.pj-pct{flex-wrap:nowrap;gap:5px}.pj-pct .chip{flex:1 1 0;min-width:0;padding:6px 0}}
 .pace{font:600 11px var(--font-mono);padding:3px 9px;border-radius:999px;border:1px solid var(--rule)}
 .pace-ok,.pace-done{color:var(--ok);border-color:rgba(var(--ok-rgb),.45);background:rgba(var(--ok-rgb),.08)}
 .pace-behind{color:var(--warn);border-color:rgba(var(--warn-rgb),.45);background:rgba(var(--warn-rgb),.08)}
@@ -1691,6 +1698,8 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .ap-name:hover{text-decoration:underline;text-underline-offset:3px}
 .ap-row{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .ap-row .link-btn{padding:0;font-size:12.5px}
+.ap-adds{display:inline-flex;gap:12px}
+@media (hover:hover){.ap-doc .ap-adds{opacity:0;transition:opacity .15s}.ap-doc:hover .ap-adds,.ap-doc:focus-within .ap-adds{opacity:1}}
 .ap-open{color:var(--accent);text-decoration:none}
 .ap-open:hover{text-decoration:underline}
 .ap-st{padding:2px 9px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--muted);font:500 11.5px var(--font-body);cursor:pointer;white-space:nowrap}
@@ -1704,14 +1713,20 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .ap-app-top{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .ap-when{font-size:12.5px;color:var(--muted)}
 .ap-when.is-soon{color:var(--warn)}
-.ap-count{margin-left:auto;font:500 12px var(--font-mono);color:var(--muted)}
-.ap-checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
-.ap-ck{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 7px;border:1px solid var(--rule);border-radius:999px;background:none;color:#d7cfc0;font:500 12.5px var(--font-body);cursor:pointer}
-.ap-ck i{display:grid;place-items:center;width:13px;height:13px;border:1.5px solid #65697c;border-radius:4px}
-.ap-ck svg{width:9px;height:9px;opacity:0}
-.ap-ck.is-done{color:var(--muted);border-color:rgba(var(--ok-rgb),.35)}
-.ap-ck.is-done i{background:var(--ok);border-color:var(--ok);color:#0f2d23}
-.ap-ck.is-done svg{opacity:1}
+.ap-app-top .ap-when{margin-left:auto}
+.ap-pbar{flex:none;height:5px;margin:11px 0 4px}
+.ap-tasks{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 22px}
+.ap-t{display:flex;align-items:center;gap:6px;min-width:0;min-height:32px}
+.ap-tk{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-left:-7px;padding:0;border:0;background:none;color:#0f2d23;cursor:pointer}
+.ap-tk i{display:grid;place-items:center;width:15px;height:15px;border:1.5px solid #65697c;border-radius:4px}
+.ap-tk svg{width:10px;height:10px;opacity:0}
+.ap-tk:hover i{border-color:var(--ok)}
+.ap-t.is-done .ap-tk i{background:var(--ok);border-color:var(--ok)}
+.ap-t.is-done .ap-tk svg{opacity:1}
+.ap-tn{flex:1;min-width:0;padding:5px 0;border:0;background:none;color:#e3dccd;font:400 13.5px var(--font-body);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-tn:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ap-t.is-done .ap-tn{color:#6f7385}
+.ap-t .qbar{flex:none;margin:0 0 0 6px}
 .ap-fin{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .ap-fin .link-btn{padding:0 2px;font-size:12.5px}
 .ap-rec{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed var(--rule)}
@@ -2290,6 +2305,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   var lastScrollKey = null;
   var DUE_SOON = 3;                       // remind this many days before a deadline
   var TITLE_MAX = 300;                    // longest task or to-do title kept
+  var PCT_STEPS = [0, 25, 50, 75, 100];   // a task's progress, in quarters (14 Dec)
   var NOTE_MAX = 20000;   // the To-do note
   var LATER_MAX = 300;    // the Later list
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
@@ -2579,12 +2595,13 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
           today: !x.done && isISO(x.today) ? x.today : null, time: time, at: time ? at : 0, tz: time && validTz(x.tz) ? x.tz : '',
           doneAt: x.done ? (Number(x.doneAt) || noonOf(x.doneOn)) : 0,
           status: st, rule: typeof x.rule === 'string' ? x.rule.trim().slice(0, 1500) : '', points: numOrNull(x.points),
-          parent: typeof x.parent === 'string' && x.parent ? x.parent : null, waitSince: st === 'waiting' && isISO(x.waitSince) ? x.waitSince : null });
+          parent: typeof x.parent === 'string' && x.parent ? x.parent : null, waitSince: st === 'waiting' && isISO(x.waitSince) ? x.waitSince : null,
+          pct: PCT_STEPS.indexOf(x.pct) >= 0 ? x.pct : null });   // how far along: 0, 25, 50, 75 or 100, or not set
       });
       // steps hang off a top-level piece; anything else becomes a piece of its own
       var tops = {}; ms.forEach(function (m) { if (!m.parent) tops[m.id] = true; });
       ms.forEach(function (m) { if (m.parent && !tops[m.parent]) m.parent = null; });
-      ms.forEach(function (m) { if (m.parent) { m.rule = ''; m.points = null; } });
+      ms.forEach(function (m) { if (m.parent) { m.rule = ''; m.points = null; m.pct = null; } });
       var dAt = Number(p.deadlineAt) || 0, dl = isISO(p.deadline) ? p.deadline : null;
       if (dAt > 0) dl = isoOf(dAt); else dAt = 0;
       out.projects.push({
@@ -2785,6 +2802,14 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   function piecesOf(p) { return p.milestones.filter(function (m) { return !m.parent; }); }
   function stepsOf(p, m) { return p.milestones.filter(function (x) { return x.parent === m.id; }); }
   function taskCounts(p) { var P = piecesOf(p), d = 0; P.forEach(function (m) { if (m.done) d++; }); return { done: d, total: P.length }; }
+  // progress (14 Dec): a done task counts whole, an open one by its quarters; bars use this, counts stay "done of all"
+  function pjFrac(p) { var P = piecesOf(p); return P.length ? P.reduce(function (a, m) { return a + (m.done ? 1 : (m.pct || 0) / 100); }, 0) / P.length : 0; }
+  function pctBar(m) {   // four quiet segments, only once a progress is set
+    if (m.done || m.pct == null) return '';
+    var on = m.pct / 25, h = '';
+    for (var i = 0; i < 4; i++) h += '<i' + (i < on ? ' class="on"' : '') + '></i>';
+    return '<span class="qbar" role="img" title="' + m.pct + '%" aria-label="' + m.pct + '% done">' + h + '</span>';
+  }
   function nextPiece(p) { var P = piecesOf(p); for (var i = 0; i < P.length; i++) if (!P[i].done && P[i].status !== 'waiting') return P[i]; return null; }
   // what to actually do next: the next piece, or its first open step
   function nextAction(p) {
@@ -5549,22 +5574,26 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       return '<div class="ap-doc"><button type="button" class="ap-name" data-act="ap-doc-edit" data-id="' + esc(d.id) + '" title="Rename, link or remove">' + esc(d.name) + '</button>' +
         '<div class="ap-row"><button type="button" class="ap-st is-' + d.status + '" data-act="ap-doc-st" data-id="' + esc(d.id) + '" title="Tap to move it along">' + apStLabel(AP_DOC_ST, d.status) + '</button>' +
           (d.url ? '<a class="ap-open" href="' + esc(d.url) + '" target="_blank" rel="noopener">Open doc ↗</a>' : '<button type="button" class="link-btn" data-act="ap-doc-edit" data-id="' + esc(d.id) + '">+ Link its doc</button>') + '</div>' +
-        '<div class="ap-row">' + (nn ? '<button type="button" class="link-btn" data-act="ap-doc-notes" data-id="' + esc(d.id) + '">' + plural(nn, 'note') + '</button>' : '<span>No notes yet</span>') +
-          ('<button type="button" class="link-btn" data-act="ap-doc-note" data-id="' + esc(d.id) + '">+ Note</button>') +
-          ((d.refs || []).length >= 20 ? '' : '<button type="button" class="link-btn" data-act="ap-ref-new" data-id="' + esc(d.id) + '">+ Reference</button>') + '</div>' + apRefsHTML(d) + '</div>';
+        '<div class="ap-row">' + (nn ? '<button type="button" class="link-btn" data-act="ap-doc-notes" data-id="' + esc(d.id) + '">' + plural(nn, 'note') + '</button>' : '') +
+          '<span class="ap-adds"><button type="button" class="link-btn" data-act="ap-doc-note" data-id="' + esc(d.id) + '">+ Note</button>' +
+          ((d.refs || []).length >= 20 ? '' : '<button type="button" class="link-btn" data-act="ap-ref-new" data-id="' + esc(d.id) + '">+ Reference</button>') + '</span></div>' + apRefsHTML(d) + '</div>';
     }).join('') + '</div>';
     h += '</section>';
     // applications
     var apps = apApps(), live = apps.filter(function (p) { return !p.ended; }).sort(function (a, b) { return (a.parked ? 1 : 0) - (b.parked ? 1 : 0) || ((a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1); }), done = apps.filter(function (p) { return p.ended; });
     h += '<section class="ap-sec" aria-labelledby="ap-apps-h"><div class="ap-sec-h"><h3 id="ap-apps-h">Applications</h3>' + ('<button type="button" class="link-btn" data-act="ap-app-new">+ Application</button>') + '</div>';
+    // each application (14 Dec): name and due date, one progress bar, then its tasks as a quiet list:
+    // the box ticks it, the name opens its card, and a task's own progress shows as four segments; finished ones sit last, faded
     if (live.length) h += '<ul class="ap-apps">' + live.map(function (p) {
       var P = piecesOf(p), nd = P.filter(function (m) { return m.done; }).length, soon = p.deadline && diffDays(T, p.deadline) <= 7;
+      var row = function (m) {
+        return '<li class="ap-t' + (m.done ? ' is-done' : '') + '"><button type="button" class="ap-tk" data-act="ap-task" data-id="' + esc(p.id) + '" data-mid="' + esc(m.id) + '" aria-pressed="' + !!m.done + '" aria-label="' + (m.done ? 'Bring back: ' : 'Mark done: ') + esc(m.title) + '"><i>' + AP_TICK + '</i></button>' +
+          '<button type="button" class="ap-tn" data-act="ap-task-open" data-id="' + esc(p.id) + '" data-mid="' + esc(m.id) + '" title="' + esc(m.title) + '">' + esc(m.title) + '</button>' + pctBar(m) + '</li>';
+      };
       return '<li class="ap-app' + (p.parked ? ' is-parked' : '') + '"><div class="ap-app-top"><button type="button" class="ap-name" data-act="ap-app-open" data-id="' + esc(p.id) + '" title="Open the project">' + esc(p.name) + '</button>' + (p.parked ? '<span class="ap-park">parked</span>' : '') +
-        (p.deadline ? '<span class="ap-when' + (soon ? ' is-soon' : '') + '">' + apWhen(p.deadline, T) + '</span>' : '<span class="ap-when">No deadline yet</span>') +
-        (P.length ? '<span class="ap-count">' + nd + ' of ' + P.length + '</span>' : '') + '</div>' +
-        (P.length ? '<ul class="ap-checks">' + P.map(function (m) {
-          return '<li><button type="button" class="ap-ck' + (m.done ? ' is-done' : '') + '" data-act="ap-task" data-id="' + esc(p.id) + '" data-mid="' + esc(m.id) + '" aria-pressed="' + !!m.done + '"><i>' + AP_TICK + '</i>' + esc(truncate(m.title, 40)) + '</button></li>';
-        }).join('') + '</ul>' : '') + '</li>';
+        (p.deadline ? '<span class="ap-when' + (soon ? ' is-soon' : '') + '">' + apWhen(p.deadline, T) + '</span>' : '<span class="ap-when">No deadline yet</span>') + '</div>' +
+        (P.length ? '<div class="pbar ap-pbar" role="img" title="' + nd + ' of ' + P.length + ' done" aria-label="' + nd + ' of ' + P.length + ' done"><i style="width:' + Math.round(pjFrac(p) * 100) + '%"></i></div>' +
+          '<ul class="ap-tasks">' + P.filter(function (m) { return !m.done; }).concat(P.filter(function (m) { return m.done; })).map(row).join('') + '</ul>' : '') + '</li>';
     }).join('') + '</ul>';
     if (done.length) h += '<p class="ap-fin">Finished: ' + done.map(function (p) { return '<button type="button" class="link-btn" data-act="ap-app-open" data-id="' + esc(p.id) + '">' + esc(truncate(p.name, 40)) + '</button>'; }).join(' · ') + '</p>';
     h += '</section>';
@@ -5638,6 +5667,11 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   function apAct(a, b, T) {
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
+    if (a === 'ap-task-open') {   // a task's name opens its card on the project page
+      openHub(id); ui.pjCard = b.dataset.mid;
+      setTimeout(function () { var c = document.querySelector('#th-page .pj-card.is-open'); if (c) c.scrollIntoView({ block: 'center' }); }, 120);
+      return;
+    }
     if (a === 'ap-todo-fold') { ui.apTdDone = !ui.apTdDone; renderThPage(); return; }
     if (a === 'ap-refs') { ui.apRefs = ui.apRefs || {}; ui.apRefs[id] = !ui.apRefs[id]; renderThPage(); return; }
     if (a === 'ap-sec') { var sk = b.dataset.sec || ''; ui.apSecs = ui.apSecs || {}; ui.apSecs[sk] = !ui.apSecs[sk]; renderThList(); return; }
@@ -8711,7 +8745,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     if (!P.length) return '';
     return '<section class="hsec" aria-labelledby="td-h-trk"><div class="hsec-h"><h3 id="td-h-trk">Projects</h3><span class="count">' + P.length + '</span>' +
       (workOnly ? '' : '<a class="link-btn trk-week" href="#timeline" title="The week view (the old Timeline)">Week view</a>') + '</div><ul class="trk">' + P.map(function (p) {
-        var M = piecesOf(p), nd = M.filter(function (m) { return m.done; }).length, pct = M.length ? Math.round(100 * nd / M.length) : 0, pc = paceOf(p), soon = false, d = '';
+        var M = piecesOf(p), nd = M.filter(function (m) { return m.done; }).length, pct = Math.round(100 * pjFrac(p)), pc = paceOf(p), soon = false, d = '';
         var late = !!pc && pc.key === 'behind';
         if (p.deadline) { var n = diffDays(T, p.deadline); soon = n <= 7 || late; d = fmtShort(p.deadline) + ' · ' + (n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : plural(n, 'day')); }
         else { soon = late; d = 'No deadline'; }
@@ -9837,15 +9871,16 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       if (!m.done && b.txt) meta.push(b.txt);
       if (m.status === 'doing' && !m.done) meta.push('doing');
       if (m.status === 'waiting' && m.waitSince) meta.push('waiting since ' + fmtShort(m.waitSince)); else if (m.status === 'waiting') meta.push('waiting');
-      if (S.length) meta.push(sd + ' of ' + S.length + ' steps');
+      var open = ui.pjCard === m.id;
+      if (open && S.length) meta.push(sd + ' of ' + S.length + ' steps');   // closed, the steps are listed right under it
       if (m.done && b.txt) meta.push(b.txt);
       if (m.points) meta.push(m.points + ' pts');
-      var open = ui.pjCard === m.id;
+      var qb = pctBar(m);
+      // the exact rule shows only in the open card (14 Dec: closed cards were a wall of text)
       return '<li class="task piece pj-card st-' + m.status + (open ? ' is-open' : '') + (m.done ? '' : b.cls) + (m === nx ? ' is-next' : '') + (justStarred === m.id ? ' just-starred' : '') + '"' + sortAttr(m.id) + '>' +
         '<div class="piece-top">' +
         '<button type="button" class="task-main" data-act="pj-card" data-mid="' + esc(m.id) + '" aria-expanded="' + open + '"><span class="task-title"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + esc(m.title) + '</span>' +
-          (m.rule ? '<span class="piece-rule">' + esc(m.rule) + '</span>' : '') +
-          (meta.length || m === nx ? '<span class="task-meta">' + (m === nx ? '<span class="next-tag">Next</span>' : '') + esc(meta.join(' · ')) + '</span>' : '') + '</button>' +
+          (meta.length || m === nx || qb ? '<span class="task-meta">' + (m === nx ? '<span class="next-tag">Next</span>' : '') + qb + esc(meta.join(' · ')) + '</span>' : '') + '</button>' +
         linkA(m) + sunBtn(m) + '</div>' +
         (open ? pjCardBody(p, m) : S.length ? '<ul class="task-list steps" data-sort-list="steps:' + esc(p.id) + '">' + S.map(stepRow).join('') + '</ul>' : '') + '</li>';
     }
@@ -9872,7 +9907,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       var DA = doingAll();
       if (DA.length > DOING_MAX && DA.some(function (x) { return x.p === p; }))
         overview += '<p class="doing-warn">' + DA.length + ' tasks are in Doing across your projects. Finishing one before starting another gets more done (aim for ' + DOING_MAX + ').</p>';
-      overview += '<div class="hub-prog"><div class="pbar" role="img" aria-label="' + nDone + ' of ' + P.length + ' done"><i style="width:' + Math.round(nDone / P.length * 100) + '%"></i></div>' +
+      overview += '<div class="hub-prog"><div class="pbar" role="img" aria-label="' + nDone + ' of ' + P.length + ' done"><i style="width:' + Math.round(pjFrac(p) * 100) + '%"></i></div>' +
         '<span class="pbar-n">' + nDone + ' of ' + P.length + ' done</span>' + (pace ? '<span class="pace pace-' + pace.key + '">' + pace.label + '</span>' : '') +
         (!P.some(function (m) { return m.points; }) ? '<button type="button" class="link-btn pts-add" data-act="scoring">Add scoring</button>' : '') + '</div>';
       var WP = P.filter(function (m) { return m.points; });
@@ -9969,7 +10004,11 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     ui.pj = pid; try { localStorage.setItem(PJ_KEY, pid); } catch (e) {}
     ui.pjPage = focus === 'log' ? 'pj:log' : focus === 'files' ? 'pj:files' : 'pj:tasks';
     ui.thReading = true;   // on a phone, straight to the page; ← goes to the list
-    if (v !== 'project') location.hash = '#project'; else render();
+    if (v !== 'project') {
+      // changing the hash fires popstate, which would close the page layer and leave a phone on the list (14 Dec)
+      var li = layers.lastIndexOf('th'); if (li >= 0) layers.splice(li, 1);
+      location.hash = '#project';
+    } else render();
     if (focus === 'log' && !isPhone()) setTimeout(function () { var l = $('#lg-text'); if (l) l.focus(); }, 0);
   }
   function closeHub() { if (currentView() === 'project') location.hash = ui.pjFrom || '#timeline'; }
@@ -10036,6 +10075,9 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       '<div class="th-card-row"><div class="th-seg" role="group" aria-label="Status">' + ST_ORDER.map(function (k) {
         return '<button type="button" class="chip tone-' + PJ_TONE[k] + '" data-act="pj-status"' + dm + ' data-st="' + k + '" aria-pressed="' + (m.status === k) + '">' + ST_LABEL[k] + '</button>';
       }).join('') + '</div></div>' +
+      (m.done ? '' : '<div class="th-cf"><span class="th-lbl">Progress</span><div class="th-seg pj-pct" role="group" aria-label="Progress">' + PCT_STEPS.map(function (v) {
+        return '<button type="button" class="chip" data-act="pj-pct"' + dm + ' data-pct="' + v + '" aria-pressed="' + (m.pct === v) + '" title="' + (m.pct === v ? 'Tap again to clear' : v + '% done') + '">' + v + '%</button>';
+      }).join('') + '</div></div>') +
       (showRule ? '<div class="th-cf"><label class="th-lbl" for="pj-r-' + mid + '">Exact rule</label><textarea id="pj-r-' + mid + '" data-pf="rule"' + dm + ' data-grow rows="1" maxlength="1500"' + (' placeholder="Limits, format, who signs, where it goes"') + '>' + esc(m.rule || '') + '</textarea></div>' : '') +
       '<div class="pj-row"><div class="th-cf"><label class="th-lbl" for="pj-d-' + mid + '">Due</label><input type="date" id="pj-d-' + mid + '" data-pf="date"' + dm + ' value="' + esc(w.date || '') + '"' + rd + '></div>' +
         '<div class="th-cf"><label class="th-lbl" for="pj-h-' + mid + '">Time</label><input type="time" id="pj-h-' + mid + '" data-pf="time"' + dm + ' value="' + esc(w.time || '') + '"' + rd + '></div>' +
@@ -10463,6 +10505,10 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       else if (a === 'pj-status') {
         var ms = taskById(p, b.dataset.mid), sv = b.dataset.st;
         if (ms && ms.status !== sv) { if (sv === 'done' && !ms.done) starPop(ms.id); commit(function (s) { setStatus2(s, p, ms, sv, todayISO()); }); }
+      }
+      else if (a === 'pj-pct') {   // tap a quarter to set it; tap the one that's on to clear it
+        var mq = taskById(p, b.dataset.mid), pv = Number(b.dataset.pct);
+        if (mq && PCT_STEPS.indexOf(pv) >= 0) commit(function () { mq.pct = mq.pct === pv ? null : pv; });
       }
       else if (a === 'pj-step-done') {
         var sx = taskById(p, b.dataset.mid);
