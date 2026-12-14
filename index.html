@@ -2087,6 +2087,7 @@ html[data-theme="xmas"] .wrap{padding-top:calc(44px + env(safe-area-inset-top));
 html[data-theme="xmas"] .hsec{background:rgba(8,11,19,.88)}   /* the To-do boards: dark glass, so the hangar shows through them and the words still read (the owner's request; darker since 15 Dec, the owner found .74 hard to read) */
 html[data-theme="xmas"] .todo-add{background:var(--panel)}
 html[data-theme="xmas"] main{text-shadow:0 1px 2px rgba(5,7,12,.85)}   /* a dark edge under every word, for the lines that pass over the hangar with no card behind them */
+html[data-theme="xmas"] main :is(.th-page,mark,.btn,.th-now-tag,.th-dot,.ap-st,.thm-on,.chip){text-shadow:none}   /* but none on the note page (solid, so it only blurred) or on dark words over a light fill (the yellow and red highlighter, buttons, tags), where it smudged the letters (the owner's screenshot, 15 Dec) */
 html[data-theme="xmas"] .th-page{background:linear-gradient(90deg,transparent 21px,rgba(var(--accent-rgb),.12) 21px,rgba(var(--accent-rgb),.12) 22px,transparent 22px),#101521}
 html[data-theme="xmas"] :is(h1,h2,h3,.btn,.view-tab,.more-menu button,.thm-name,.th-title,.th-ptitle,.lib-title,.cp-big-title,.empty p){font-family:var(--font-pixel);font-weight:400;font-synthesis:none;letter-spacing:.03em}   /* one weight, never faked bold */
 html[data-theme="xmas"] :is(.btn,.more-menu button){font-size:17px;line-height:1.1}
