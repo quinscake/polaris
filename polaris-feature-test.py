@@ -721,8 +721,8 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
             seen.append(a)
         sc = [x and x['scene'] for x in seen]
         check(tag + ': each tap on the name plays the film again', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
-        if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 2 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
-        else: check(tag + ': the film plays first, then the star and the words', all(x and x['lead'] and x['w0'] >= 4.8 and x['qd'] >= 6.9 for x in seen), [x and [x['lead'], x['w0'], x['qd']] for x in seen])
+        if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 3.5 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
+        else: check(tag + ': the film plays first, then the star, the block\'s line, and the North Star line under it', all(x and x['lead'] and x['qd'] >= 6.9 and x['w0'] > x['qd'] for x in seen), [x and [x['lead'], x['w0'], x['qd']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
         check(tag + ': the same line and credit all through the block', all(x and x['q'] and x['by'] and x['q'] == seen[0]['q'] and x['by'] == seen[0]['by'] for x in seen), [x and x['by'] for x in seen])
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))

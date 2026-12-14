@@ -170,26 +170,28 @@ body.calm-on{overflow:hidden}
 .intro.has-ns .intro-star{width:34px;height:34px}
 @keyframes intro-star{from{opacity:0;transform:scale(.55)}to{opacity:.9;transform:none}}
 .intro-ns{position:relative;margin:0;font:500 clamp(23px,1.5vw + 15px,36px)/1.36 var(--font-display);letter-spacing:-.01em;color:#faf4e9;text-wrap:balance}
-.intro-ns::before{content:"";position:absolute;inset:-30% -12%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(131,144,232,.13),rgba(131,144,232,0));animation:calm-in 2.4s ease-out 1.3s both}   /* one soft light behind the line (a text-shadow drew a box round each word) */
+.intro-ns::before{content:"";position:absolute;inset:-30% -12%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(131,144,232,.13),rgba(131,144,232,0));animation:calm-in 2.4s ease-out 2.9s both}
+.intro.has-ns .intro-ns{font-size:clamp(14px,.45vw + 11.5px,18px);line-height:1.45;letter-spacing:0;color:rgba(250,244,233,.8);max-width:34em}   /* since 14 Dec, the owner's request: the block's line large on top, the North Star line small beneath it */   /* one soft light behind the line (a text-shadow drew a box round each word) */
 .intro-ns .w{display:inline-block;animation:intro-word 1.5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes intro-word{from{opacity:0;transform:translateY(.4em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .intro-q{animation:calm-in 1.8s ease-out 1.5s both}
 .intro.is-long .intro-q{font-size:clamp(19px,.9vw + 14px,27px)}
 .intro-by{animation:calm-in 1.6s ease-out 2.1s both}
-.intro.has-ns .intro-fig{position:relative;max-width:30em;padding-top:28px}
-.intro.has-ns .intro-fig::before{content:"";position:absolute;top:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(171,182,243,.5),transparent);animation:calm-in 1.6s ease-out 3.2s both}
-.intro.has-ns .intro-q{font-size:clamp(17px,.5vw + 14px,21px);color:rgba(241,234,220,.74);animation-delay:3.4s}
-.intro.has-ns .intro-by{margin-top:14px;animation-delay:4s}
+.intro.has-ns .intro-fig{position:relative;max-width:30em;padding-bottom:28px}
+.intro.has-ns .intro-fig::before{content:"";position:absolute;bottom:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(171,182,243,.5),transparent);animation:calm-in 1.6s ease-out 2.6s both}
+.intro.has-ns .intro-q{color:rgba(250,244,233,.94);animation-delay:1.3s}
+.intro.has-ns .intro-by{margin-top:16px;animation-delay:2.1s}
 .intro-n{display:block;margin-bottom:.3em;font-size:1.15em;line-height:1.35;color:rgba(250,244,233,.92)}   /* a saying in its own words and script, above what it means */
-.intro.has-ns .intro-n{font-size:1.3em}
 .intro.is-lead .intro-sky{animation-duration:.35s;animation-delay:0s}   /* the launch film: the film first (--ld: LF_LEAD), then the star and the words */
-.intro.is-lead .intro-sb,.intro.is-lead .intro-star,.intro.is-lead .intro-sb::before{animation-delay:calc(var(--ld,3.6s) + .5s)}
-.intro.is-lead .intro-ns::before{animation-delay:calc(var(--ld,3.6s) + 1.3s)}
+.intro.is-lead .intro-sb,.intro.is-lead .intro-star,.intro.is-lead .intro-sb::before{animation-delay:calc(var(--ld,3.6s) + .35s)}
+.intro.is-lead .intro-star{animation:intro-pop .75s cubic-bezier(.2,1.5,.4,1) calc(var(--ld,3.6s) + .35s) both}   /* the star pops out of the film's black hole, which closes on this spot */
+@keyframes intro-pop{from{opacity:0;transform:scale(.15)}60%{opacity:1;transform:scale(1.3)}to{opacity:.9;transform:none}}
+.intro.is-lead .intro-ns::before{animation-delay:calc(var(--ld,3.6s) + 2.9s)}
 .intro.is-lead .intro-q{animation-delay:calc(var(--ld,3.6s) + 1.5s)}
 .intro.is-lead .intro-by{animation-delay:calc(var(--ld,3.6s) + 2.1s)}
-.intro.is-lead.has-ns .intro-fig::before{animation-delay:calc(var(--ld,3.6s) + 3.2s)}
-.intro.is-lead.has-ns .intro-q{animation-delay:calc(var(--ld,3.6s) + 3.4s)}
-.intro.is-lead.has-ns .intro-by{animation-delay:calc(var(--ld,3.6s) + 4s)}
+.intro.is-lead.has-ns .intro-fig::before{animation-delay:calc(var(--ld,3.6s) + 2.6s)}
+.intro.is-lead.has-ns .intro-q{animation-delay:calc(var(--ld,3.6s) + 1.3s)}
+.intro.is-lead.has-ns .intro-by{animation-delay:calc(var(--ld,3.6s) + 2.1s)}
 @media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
@@ -4169,7 +4171,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   // The intro's one film (14 Dec, the owner's request: flat vector animation in the manner of the best science
   // explainers, one film only, and an owl for a mascot in place of the astronaut). Flat shapes in two tones, a small bold
   // palette on deep navy, soft glows, and one unbroken camera move: it starts close on the rocket's window, where the owl
-  // checks three lamps and salutes; pulls back to the pad at dawn; the engine lights, the smoke rolls out and the rocket
+  // checks three lamps and sets its brow; pulls back to the pad at dawn; the engine lights, the smoke rolls out and the rocket
   // climbs through the clouds as the sky goes dark (upright all the way); back in close, the owl looks up as the rocket
   // goes through a wormhole: hoops and streaks of light rush by, and their colours pass over the hull and the glass; then
   // out wide in deep space, a supernova shining far off, and ahead a black hole opens where the North Star will be,
@@ -4367,7 +4369,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   var LF_SKY = [[[20, 24, 96], [98, 44, 204], [238, 54, 134], [255, 140, 36]], [[10, 14, 54], [26, 30, 112], [64, 46, 178], [136, 70, 208]]], LF_SPACE = [10, 14, 46], LF_STC = ['255,255,255', '190,215,255', '255,232,190', '255,190,220'];
   function lfDraw(ctx, f, sec, W, H) {
     var g = ctx, T = sky.raf ? sec : 99, u = Math.min(W, H) / 100, r = (W > H ? 4.1 : 4.6) * u, PI = Math.PI, wide = W > H, i, k, x, y, a, q, d, e, c, n, te, age;
-    if (f.W !== W || f.H !== H) { f.W = W; f.H = H; f.P = skyPole(W, H); }
+    f.P = skyPole(W, H);   // the intro's star, read every frame, so the black hole opens and closes exactly on it even if the words move
     var TI = 2.75, TL = 3.15, TD = 8.5, TB = 10.2, s = T - TL, h = lfAlt(T), P = f.P, sp = skyEase((h - 150) / 150), k1 = lfC(h / 170), wq = lfC((T - LF_LEAD) / 1.4);
     // the camera: cz is how close it is on the window (1) or wide (0)
     var cz = T < 4 ? 1 - lfIO((T - 1.75) / 0.85) : T < 7.6 ? lfIO((T - 6.05) / 0.5) : 1 - lfIO((T - 8.25) / 0.7), m2 = lfIO((T - 8.25) / 0.75);
@@ -4484,7 +4486,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     var owl = { t: T, awe: 0, bob: 0, look: [0, 0], lid: 0, brow: 0, pup: 1, wing: 0, l: [1, 1, 1], go: 1 }, bl = function (t0) { var v = 1 - Math.abs((T - t0) / 0.075 - 1); return v > 0 ? v : 0; };
     if (T < 4) {
       owl.l = [lfC((T - 0.25) / 0.1), lfC((T - 0.5) / 0.1), lfC((T - 0.75) / 0.1)]; owl.go = lfC((T - 0.95) / 0.12); k = lfIO((T - 0.84) / 0.2);
-      owl.look = [lfL(lfL(-0.75, 0.75, lfIO((T - 0.15) / 0.65)), 0, k), lfL(1, -0.1, k)]; owl.lid = Math.max(bl(0.38), bl(0.88)); owl.brow = lfIO((T - 0.98) / 0.18); owl.wing = lfBack((T - 1.02) / 0.3);
+      owl.look = [lfL(lfL(-0.75, 0.75, lfIO((T - 0.15) / 0.65)), 0, k), lfL(1, -0.1, k)]; owl.lid = Math.max(bl(0.38), bl(0.88)); owl.brow = lfIO((T - 0.98) / 0.18);   // (no salute: the owner wanted only the eyes)
     } else {
       owl.awe = lfIO((T - 6.2) / 0.4); owl.wp = wp; owl.look = [0.5 * owl.awe * (1 - wp), -0.6 * owl.awe]; owl.pup = 1 + 0.28 * owl.awe + 0.1 * wp; owl.brow = -owl.awe; owl.bob = 0.02 * Math.sin(T * 2.2) + 0.012 * wp * Math.sin(T * 47);
     }
@@ -4718,9 +4720,9 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     var ws = ns ? ns.split(' ') : [], st = Math.min(0.12, 1.8 / Math.max(1, ws.length - 1));   // the words rise one after another
     el.innerHTML = '<canvas class="calm-sky intro-sky" aria-hidden="true"></canvas><div class="intro-c">' +
       '<span class="intro-sb" aria-hidden="true"><svg class="intro-star" viewBox="0 0 24 24"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/><circle class="ember" cx="12" cy="12" r="1.7"/></svg></span>' +
-      (ns ? '<p class="intro-ns">' + ws.map(function (w, i) { return '<span class="w" style="animation-delay:' + (1.3 + i * st).toFixed(2) + 's">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '') +
       '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q">' + (say ? '<span class="intro-n" lang="' + esc(q[3] || '') + '">' + esc(say) + '</span>' : '') + esc(q[0]) +
-      '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure></div>';
+      '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure>' +
+      (ns ? '<p class="intro-ns">' + ws.map(function (w, i) { return '<span class="w" style="animation-delay:' + (2.9 + i * st).toFixed(2) + 's">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '') + '</div>';   // the block's line large, then the North Star line small (14 Dec)
     el.classList.toggle('is-long', len > 150); el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;
     skyStart(el.querySelector('canvas'), scene || true); el.dataset.scene = sky.fx ? sky.fx.k : 'deep';   // the scene it got: if the film can't be built, deep space
