@@ -182,7 +182,14 @@ body.calm-on{overflow:hidden}
 .intro.has-ns .intro-by{margin-top:14px;animation-delay:4s}
 .intro-n{display:block;margin-bottom:.3em;font-size:1.15em;line-height:1.35;color:rgba(250,244,233,.92)}   /* a saying in its own words and script, above what it means */
 .intro.has-ns .intro-n{font-size:1.3em}
-.intro[data-scene="dipper"] .intro-star,.intro[data-scene="dipper"] .intro-sb::before{animation-delay:3.4s}   /* the star lights up as the Dipper's pointers reach it */
+.intro.is-lead .intro-sky{animation-duration:1.3s;animation-delay:0s}   /* the astronaut scenes: the scene first (INTRO_LEAD, 3.6 s), then the star and the words */
+.intro.is-lead .intro-sb,.intro.is-lead .intro-star,.intro.is-lead .intro-sb::before{animation-delay:4.1s}
+.intro.is-lead .intro-ns::before{animation-delay:4.9s}
+.intro.is-lead .intro-q{animation-delay:5.1s}
+.intro.is-lead .intro-by{animation-delay:5.7s}
+.intro.is-lead.has-ns .intro-fig::before{animation-delay:6.8s}
+.intro.is-lead.has-ns .intro-q{animation-delay:7s}
+.intro.is-lead.has-ns .intro-by{animation-delay:7.6s}
 @media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
@@ -3871,10 +3878,9 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr), sec = t / 1000, i, s, k, x, y, dx, dy, q, rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
+    if (f && f.own) return (f.k === 'launch' ? skyLaunch : skyDoors)(ctx, f, sec, W, H);   // the astronaut scenes draw their own sky and stars
     if (f && f.k === 'deep') skyNebula(ctx, sec, W, H);
-    else if (f && f.k === 'galaxy') skyGalaxy(ctx, f, sec, W, H);
-    if (f && f.turn) skyTurn(ctx, f, sec, W, H, rx, ry);   // trails and dipper: the sky turns round the star instead of drifting
-    else for (i = 0; i < sky.stars.length; i++) {
+    for (i = 0; i < sky.stars.length; i++) {
       s = sky.stars[i]; k = SKY_V[s.d] * sec;
       x = ((s.x * ww + SKY_DIR[0] * k) % ww + ww) % ww - m;
       y = ((s.y * hh + SKY_DIR[1] * k) % hh + hh) % hh - m;
@@ -3884,8 +3890,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     }
     if (!f) return;
     if (f.k === 'deep') { if (sky.raf) skyMovers(ctx, sec, W, H); }
-    else if (f.k === 'dipper') skyDipper(ctx, f, sec, W, H);
-    else if (f.k === 'formation') { skyEarth(ctx, f, sec, W, H); skyForm(ctx, f, sec, W, H); }
   }
   // The intro's deep space (7 Dec): a soft nebula in one corner that glows up with the stars and drifts with the farthest
   // ones; one shooting star early, high up, moving away from the middle, before the quote arrives (motion that starts in
@@ -3952,22 +3956,17 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
       if (sky.glow) { ctx.globalAlpha = a; ctx.drawImage(sky.glow, hx - 7, hy - 7, 14, 14); }
     }
   }
-  // The intro's scenes (12 Dec, the owner's request: the intro is what changes now, and the bee line stays fixed). One
-  // scene per 4-hour block, in turn, and each tap on the name plays the next one:
-  //   deep       deep space: the nebula, a shooting star and two satellites (above)
-  //   trails     the sky turns round the star, each star drawing its arc as in a long exposure
-  //   dipper     the Big Dipper draws itself as on a star chart, and its pointers lead to the star, which then lights up
-  //   formation  a few satellites keep formation above the night side of the Earth while dawn comes up on the limb
-  //   galaxy     a spiral galaxy turns slowly in a corner
-  // All calm on purpose: slow sideways or turning motion only (nothing comes at you), nothing blinks, and the words stay on
-  // dark sky. Each scene finds its own room round the words and falls back to deep space when the screen has none.
-  var INTRO_SC = ['deep', 'trails', 'dipper', 'formation', 'galaxy'];
+  // The intro's scenes: one per 4-hour block, in turn, and each tap on the name plays the next one. Since 14 Dec (the
+  // owner's request) they are the two astronaut scenes below, launch and doors; the five sky scenes of 12 Dec (deep space,
+  // star trails, the Big Dipper, formation, galaxy) were retired, and all but deep space removed (they are in the app
+  // repo's history before 14 Dec). Deep space stays as the fallback: a scene that can't be built shows it instead.
+  // All calm on purpose: nothing comes at you, nothing blinks, and the words stay on dark sky.
+  var INTRO_SC = ['launch', 'doors'];
   function skyFx(k) {
     var W = innerWidth, H = innerHeight, f = null;
     try {
-      if (k === 'trails' || k === 'dipper') f = skyTurnFx(k, W, H);
-      else if (k === 'formation') f = skyFormFx(W, H);
-      else if (k === 'galaxy') f = skyGalFx(W, H);
+      if (k === 'launch') f = skyLaunchFx(W, H);
+      else if (k === 'doors') f = skyDoorsFx(W, H);
     } catch (e) { f = null; }   // a scene that fails to build must not stop the intro
     return f || skyDeepFx();
   }
@@ -3985,229 +3984,269 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     return b || { l: innerWidth * 0.2, t: innerHeight * 0.3, r: innerWidth * 0.8, b: innerHeight * 0.7 };
   }
   function skyGap(b, x, y) { var dx = Math.max(b.l - x, 0, x - b.r), dy = Math.max(b.t - y, 0, y - b.b); return Math.sqrt(dx * dx + dy * dy); }   // from a point to a box; 0 inside
-  // trails and dipper: the whole sky turns round the star, anticlockwise as the northern sky turns round Polaris, so their
-  // stars lie on a disc round the star, wide enough to fill the screen however far it turns
-  function skyTurnFx(k, W, H) {
-    var P = skyPole(W, H), tr = k === 'trails', R = 0, bk = {}, list = [], n, i, z, s, key, f;
-    [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c) { R = Math.max(R, Math.sqrt((c[0] - P[0]) * (c[0] - P[0]) + (c[1] - P[1]) * (c[1] - P[1]))); });
-    R += 16; n = Math.min(tr ? 700 : 1000, Math.round(Math.PI * R * R / (tr ? 3400 : 2200)));
-    for (i = 0; i < n; i++) {
-      z = Math.random(); s = { r: R * Math.sqrt(Math.random()), t: Math.random() * 6.2832, d: z < 0.62 ? 0 : z < 0.9 ? 1 : 2 };
-      z = Math.random(); s.c = z < 0.7 ? 0 : z < 0.88 ? 1 : 2;
-      s.w = [0.35, 0.55, 0.8][s.d] + Math.random() * [0.35, 0.4, 0.6][s.d];
-      s.a = Math.round(([0.3, 0.45, 0.6][s.d] + Math.random() * 0.3) * 10) / 10;
-      s.g = s.d === 2 && Math.random() < 0.12;
-      key = s.d + '|' + s.c + '|' + s.a;   // drawn in batches of one depth, colour and brightness: a few strokes a frame, not one per star
-      if (!bk[key]) list.push(bk[key] = { d: s.d, col: 'rgba(' + SKY_COL[s.c] + ',' + (tr ? s.a * 0.7 : s.a).toFixed(2) + ')', s: [] });
-      bk[key].s.push(s);
-    }
-    f = { k: k, turn: 1, bk: list, w: tr ? -0.022 : -0.0035 };   // radians a second: 1.25° (about 21° in one intro) or 0.2°
-    return tr || skyDipFit(f, W, H) ? f : null;
+  // The intro's two astronaut scenes (14 Dec, the owner's request, after a clip of a game's flight over a city at sunset):
+  // calm and cinematic, like that clip's last, slow sunset shots. Each plays for about 4 s before the words rise
+  // (INTRO_LEAD), then settles so the words sit on dark sky and the scene stays under them.
+  //   launch  an astronaut lifts off over a city at dusk: the city and a bank of clouds fall away, the stars come out, and
+  //           the horizon sinks and curves into the Earth's limb with the sunset on it; one arm reaches toward the star
+  //   doors   an astronaut walks away from you down a long road to a vast hangar whose tall doors slide open on warm
+  //           light, and stops at the threshold; then the view tilts up to the stars
+  // Only up-and-down, sideways or receding motion, so nothing comes at you (Schiff, Caviness & Gibson 1962); nothing blinks.
+  // No lettering or logo anywhere: the code is public. Both draw their own stars (f.own) and every frame while they move
+  // (f.act seconds), then 30 a second like the rest of the intro.
+  var INTRO_LEAD = 3.6;   // seconds of scene before the star and the words come up
+  function skyRgb(a, b, k, al) {   // a colour between a and b ([r, g, b]), k from 0 to 1, with alpha al
+    k = k < 0 ? 0 : k > 1 ? 1 : k;
+    return 'rgba(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ',' + (al == null ? 1 : al).toFixed(3) + ')';
   }
-  function skyTurn(ctx, f, sec, W, H, rx, ry) {
-    var P = skyPole(W, H), tr = f.k === 'trails', th = f.w * (sky.raf ? sec : tr ? 9 : 0), sw = Math.min(th, -0.004), b, B, i, s, x, y, c, g, bx, ex, ey;   // still: a frozen exposure
-    ctx.globalAlpha = 1; ctx.lineCap = 'round';
-    for (b = 0; b < f.bk.length; b++) {
-      B = f.bk[b]; ctx.beginPath();
-      for (i = 0; i < B.s.length; i++) {
-        s = B.s[i];
-        if (tr) { ctx.moveTo(P[0] + s.r * Math.cos(s.t), P[1] + s.r * Math.sin(s.t)); ctx.arc(P[0], P[1], s.r, s.t, s.t + sw, true); }   // its arc so far
-        else { x = P[0] + s.r * Math.cos(s.t + th); y = P[1] + s.r * Math.sin(s.t + th); ctx.moveTo(x + s.w, y); ctx.arc(x, y, s.w, 0, 6.2832); }
+  function skyRR(g, x, y, w, h, r) { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function skyCanvas(w, h) {   // an offscreen canvas at the screen's pixel density, drawn in px
+    var dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'), g;
+    c.width = Math.max(1, Math.ceil(w * dpr)); c.height = Math.max(1, Math.ceil(h * dpr)); g = c.getContext('2d'); if (!g) return null;
+    g.scale(dpr, dpr); c.w = w; c.h = h; c.g = g; return c;
+  }
+  // the stars for these scenes: faded by a, moved down by oy px (the camera rising or tilting), drifting as N's do, dimmed
+  // behind the words, and fading out toward the horizon at lim
+  function skyStarsAt(ctx, W, H, sec, a, oy, bx, lim) {
+    var m = 8, ww = W + 2 * m, hh = H + 2 * m, i, s, k, x, y, q, d;
+    if (a <= 0.01) return;
+    for (i = 0; i < sky.stars.length; i++) {
+      s = sky.stars[i]; k = SKY_V[s.d] * sec;
+      x = ((s.x * ww + SKY_DIR[0] * k) % ww + ww) % ww - m;
+      y = ((s.y * hh + SKY_DIR[1] * k + oy) % hh + hh) % hh - m;
+      if (y > lim) continue;
+      d = skyGap(bx, x, y); q = a * (d < 50 ? 0.2 + 0.8 * d / 50 : 1) * Math.min(1, (lim - y) / (H * 0.16));
+      if (s.g && sky.glow) { ctx.globalAlpha = s.a * 0.8 * q; ctx.drawImage(sky.glow, x - 7, y - 7, 14, 14); }
+      ctx.globalAlpha = q; ctx.fillStyle = s.f; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // An astronaut seen from behind, as a silhouette with a thin rim of light: helmet, backpack, puffy shoulders, bent arms
+  // with gloves, legs with boots, all round strokes and rounded shapes. x, y: the point between the feet; s: height in px.
+  // o: { l: [lift of the left foot, the right] (0 to 1), hs: hand swing (-1 to 1), up: 0 to 1 the right arm raised,
+  // ua: its angle from straight up (+ to the right), rim: colour, ra: rim alpha, rd: where the light is (-1 left,
+  // 1 right, 0 behind the figure: a rim all round), body: its colour (default near-black) }
+  function skyAstro(ctx, x, y, s, o) {
+    var e = Math.max(0.8, Math.min(1.8, s * 0.012)) / s, l = o.l || [0, 0], hs = o.hs || 0, up = o.up || 0, pass, g, i, sd, ax, ay, kx, ky, au, af, u0, u1, f0, f1, ex, ey;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var seg = function (x0, y0, x1, y1, w) { ctx.lineWidth = w + 2 * g; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+    var dot = function (cx, cy, r) { ctx.beginPath(); ctx.arc(cx, cy, r + g, 0, 6.2832); ctx.fill(); };
+    var box = function (x0, y0, w, h, r) { ctx.beginPath(); skyRR(ctx, x0 - g, y0 - g, w + 2 * g, h + 2 * g, r + g); ctx.fill(); };
+    for (pass = 0; pass < 2; pass++) {
+      g = pass ? 0 : (o.rd ? 0.6 : 1) * e;
+      ctx.save();
+      if (!pass) { ctx.globalAlpha = o.ra; ctx.translate(o.rd * e * 1.3, -e * 0.4); ctx.fillStyle = ctx.strokeStyle = o.rim; }
+      else ctx.fillStyle = ctx.strokeStyle = o.body || '#0b0d1f';
+      for (i = 0; i < 2; i++) {   // legs: a lifted foot bends its knee back, so from behind its boot rises
+        sd = i ? 1 : -1; kx = sd * 0.098; ky = -0.25 - l[i] * 0.02; ax = sd * 0.1; ay = -0.085 - l[i] * 0.11;
+        seg(sd * 0.085, -0.44, kx, ky, 0.14); seg(kx, ky, ax, ay, 0.125); box(ax - 0.075, ay - 0.025, 0.15, 0.1, 0.04);
       }
-      if (tr) { ctx.strokeStyle = B.col; ctx.lineWidth = [0.6, 0.9, 1.3][B.d]; ctx.stroke(); } else { ctx.fillStyle = B.col; ctx.fill(); }
-    }
-    if (sky.glow) for (b = 0; b < f.bk.length; b++) {   // the few brighter stars glow, at the head of their arc
-      B = f.bk[b]; if (B.d < 2) continue;
-      for (i = 0; i < B.s.length; i++) {
-        s = B.s[i]; if (!s.g) continue;
-        c = s.t + (tr ? sw : th); ctx.globalAlpha = s.a * 0.8; ctx.drawImage(sky.glow, P[0] + s.r * Math.cos(c) - 7, P[1] + s.r * Math.sin(c) - 7, 14, 14);
+      for (i = 0; i < 2; i++) {   // arms, bent a little at the elbow; the right one can rise toward the star
+        sd = i ? 1 : -1; u0 = Math.atan2(0.16, sd * 0.05); f0 = Math.atan2(0.15 - sd * hs * 0.04, sd * 0.012);
+        au = u0; af = f0;
+        if (i && up > 0) { u1 = Math.atan2(-Math.cos(o.ua + 0.3), Math.sin(o.ua + 0.3)); f1 = Math.atan2(-Math.cos(o.ua), Math.sin(o.ua)); au = u0 + (u1 - u0) * up; af = f0 + (f1 - f0) * up; }
+        ex = sd * 0.2 + Math.cos(au) * 0.165; ey = -0.68 + Math.sin(au) * 0.165;
+        seg(sd * 0.2, -0.68, ex, ey, 0.1); seg(ex, ey, ex + Math.cos(af) * 0.15, ey + Math.sin(af) * 0.15, 0.092); dot(ex + Math.cos(af) * 0.16, ey + Math.sin(af) * 0.16, 0.05);
       }
+      box(-0.165, -0.5, 0.33, 0.13, 0.05);   // hips
+      box(-0.185, -0.74, 0.37, 0.3, 0.09);   // body
+      dot(-0.18, -0.68, 0.07); dot(0.18, -0.68, 0.07);   // shoulders
+      box(-0.165, -0.81, 0.33, 0.31, 0.045);   // backpack
+      dot(0, -0.865, 0.118);   // helmet
+      ctx.restore();
     }
-    bx = skyBox('.intro-ns, .intro-fig'); ex = Math.max(rx, (bx.r - bx.l) * 0.55 + 30); ey = Math.max(ry * 0.8, (bx.b - bx.t) * 0.6 + 40);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out';   // dim the sky behind the words, more than N does, since arcs are more ink than dots
-    ctx.save(); ctx.translate((bx.l + bx.r) / 2, (bx.t + bx.b) / 2 - 10); ctx.scale(ex / ey, 1);
-    g = ctx.createRadialGradient(0, 0, 0, 0, 0, ey);
-    g.addColorStop(0, 'rgba(0,0,0,.88)'); g.addColorStop(0.55, 'rgba(0,0,0,.75)'); g.addColorStop(0.8, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(-ey, -ey, 2 * ey, 2 * ey); ctx.restore();
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
   }
-  // The Big Dipper (북두칠성) round Polaris as seen from the ground, in degrees on the sky (x right, y down; J2000 positions
-  // projected about Polaris, which sits at 0,0): Alkaid, Mizar, Alioth, Megrez, Phecda, Merak, Dubhe; their magnitudes;
-  // and its lines, from the end of the handle round the bowl. Merak to Dubhe points at Polaris, about five of their gaps on.
-  var DIP = [[-7.84, -40.66], [-10.27, -34.27], [-14.12, -31.71], [-18.52, -28.01], [-23.14, -28.71], [-26.71, -21.15], [-22.30, -18.08]];
-  var DIP_MAG = [1.86, 2.23, 1.77, 3.31, 2.44, 2.37, 1.79], DIP_LINE = [0, 1, 2, 3, 4, 5, 6, 3];
-  function skyDipAt(d, P, sc, ph) { var c = Math.cos(ph), s = Math.sin(ph); return [P[0] + sc * (d[0] * c - d[1] * s), P[1] + sc * (d[0] * s + d[1] * c)]; }
-  function skyDipFit(f, W, H) {   // the largest Dipper that fits clear of the words, turned so its pointers reach the star from outside them
-    var P = skyPole(W, H), box = skyBox('.intro-ns, .intro-fig'), best = null, sc, ph, pts, i, j, ok, gap, p, q, u, L;
-    for (sc = Math.min(12, Math.min(W, H) * 0.5 / 29); sc >= 4 && !best; sc *= 0.93) {
-      for (ph = 0; ph < 6.2832; ph += 0.06) {
-        pts = []; ok = true; gap = 1e9;
-        for (i = 0; i < 7 && ok; i++) {
-          p = skyDipAt(DIP[i], P, sc, ph); pts.push(p);
-          ok = p[0] > 24 && p[0] < W - 24 && p[1] > 24 && p[1] < H - 24; gap = Math.min(gap, skyGap(box, p[0], p[1]));
-        }
-        ok = ok && gap >= 36;
-        for (i = 0; i < 7 && ok; i++) for (j = 1; j < 4 && ok; j++) { p = pts[DIP_LINE[i]]; q = pts[DIP_LINE[i + 1]]; ok = skyGap(box, p[0] + (q[0] - p[0]) * j / 4, p[1] + (q[1] - p[1]) * j / 4) > 24; }
-        if (!ok) continue;
-        p = pts[6]; L = Math.sqrt((P[0] - p[0]) * (P[0] - p[0]) + (P[1] - p[1]) * (P[1] - p[1]));
-        for (u = 0.05; u < 1 && ok && (1 - u) * L > 30; u += 0.05) ok = skyGap(box, p[0] + (P[0] - p[0]) * u, p[1] + (P[1] - p[1]) * u) > 14;
-        if (ok && (!best || gap > best.gap)) best = { sc: sc, ph: ph, gap: gap };
-      }
+  // launch ---------------------------------------------------------------------------------------------------------------
+  function skyCity(w, h, near, roof) {   // a skyline, drawn once: far ones hazy violet, near ones dark with a few warm
+    var c = skyCanvas(w, h), g = c && c.g, x = 0, bw, bh, i, j, hz;   // windows; roof: [x, width, height] of one building
+    if (!g) return null;
+    while (x < w) {
+      bw = near ? 24 + Math.random() * 44 : 9 + Math.random() * 22;
+      bh = h * (near ? 0.55 + Math.random() * 0.4 : 0.18 + Math.random() * 0.62);
+      if (roof && x + bw > roof[0] - 6 && x < roof[0] + roof[1] + 6) { bw = roof[0] + roof[1] - x; bh = Math.min(bh, roof[2] * 0.9); if (bw < 8) bw += 20; }   // nothing taller just behind the astronaut's roof
+      if (!near && Math.random() < 0.08) bh = h * (0.85 + Math.random() * 0.12);   // a few tall towers on the far line
+      g.fillStyle = near ? '#14162f' : '#3b3266';
+      g.fillRect(x, h - bh, bw - (near ? 1.5 : 0.8), bh + 1);
+      if (Math.random() < (near ? 0.18 : 0.1)) g.fillRect(x + bw * 0.45, h - bh - h * 0.06, 1.4, h * 0.06);   // a mast
+      for (j = h - bh + (near ? 6 : 4); j < h - 3; j += near ? 7 : 5) for (i = x + 3; i < x + bw - 4; i += near ? 6 : 5)   // windows, steady
+        if (Math.random() < (near ? 0.13 : 0.045)) { g.fillStyle = 'rgba(232,184,114,' + (near ? 0.35 + Math.random() * 0.5 : 0.25 + Math.random() * 0.3).toFixed(2) + ')'; g.fillRect(i, j, near ? 1.8 : 1.1, near ? 2.2 : 1.2); }
+      x += bw;
     }
-    if (!best) return false;
-    f.dip = best; f.dipH = box.b - box.t; return true;
+    if (roof) {   // the rooftop the astronaut lifts off from, with a low parapet and a mast
+      g.fillStyle = '#121429'; g.fillRect(roof[0], h - roof[2], roof[1], roof[2] + 1);
+      g.fillStyle = 'rgba(214,166,170,.3)'; g.fillRect(roof[0], h - roof[2], roof[1], 1.2);
+      g.fillStyle = '#121429'; g.fillRect(roof[0] + roof[1] * 0.85, h - roof[2] - h * 0.09, 1.6, h * 0.09);
+    }
+    if (!near) {   // haze: the far line lightens toward its foot, as air does
+      hz = g.createLinearGradient(0, 0, 0, h); hz.addColorStop(0, 'rgba(196,138,150,0)'); hz.addColorStop(1, 'rgba(206,150,150,.42)');
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = hz; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    }
+    return c;
   }
-  function skyDipper(ctx, f, sec, W, H) {
-    var still = !sky.raf, P = skyPole(W, H), bx, pts = [], seg = [], tot = 0, i, k, a, u, p, q, L, g0, g1;
-    if (!still && sec < 1.2) { bx = skyBox('.intro-ns, .intro-fig'); if (Math.abs(bx.b - bx.t - f.dipH) > 6 && !skyDipFit(f, W, H)) f.dipH = bx.b - bx.t; }   // the words moved (a font arrived) before the Dipper shows: lay it out again, or keep it
-    var e = function (a0, a1) { return still ? 1 : skyEase((sec - a0) / (a1 - a0)); };
-    for (i = 0; i < 7; i++) pts.push(skyDipAt(DIP[i], P, f.dip.sc, f.dip.ph + (still ? 0 : f.w * sec)));
-    a = e(0.6, 1.8);   // its seven stars brighten
-    for (i = 0; i < 7; i++) {
-      if (sky.glow) { ctx.globalAlpha = 0.7 * a; ctx.drawImage(sky.glow, pts[i][0] - 9, pts[i][1] - 9, 18, 18); }
-      ctx.globalAlpha = 0.95 * a; ctx.fillStyle = '#f6f1e6'; ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 0.9 + (3.4 - DIP_MAG[i]) * 0.42, 0, 6.2832); ctx.fill();
-    }
-    for (i = 0; i < 7; i++) { p = pts[DIP_LINE[i]]; q = pts[DIP_LINE[i + 1]]; L = Math.sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1])); seg.push(L); tot += L; }
-    u = e(1.4, 3.2) * tot;   // its lines draw themselves from the end of the handle round the bowl, stopping short of each star as on a chart
-    ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(171,182,243,.45)'; ctx.beginPath();
-    for (i = 0; i < 7 && u > 0; i++) {
-      p = pts[DIP_LINE[i]]; q = pts[DIP_LINE[i + 1]]; L = seg[i]; k = Math.min(1, u / L); u -= L;
-      g0 = 5 / L; g1 = Math.min(k, 1 - 5 / L); if (g1 <= g0) continue;
-      ctx.moveTo(p[0] + (q[0] - p[0]) * g0, p[1] + (q[1] - p[1]) * g0); ctx.lineTo(p[0] + (q[0] - p[0]) * g1, p[1] + (q[1] - p[1]) * g1);
-    }
-    ctx.stroke();
-    p = pts[5]; q = pts[6]; L = seg[5]; a = e(2.5, 3);   // the pointers, Merak to Dubhe, turn star gold
-    if (a > 0 && L > 12) {
-      ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(240,196,108,.7)'; ctx.beginPath();
-      ctx.moveTo(p[0] + (q[0] - p[0]) * 5 / L, p[1] + (q[1] - p[1]) * 5 / L); ctx.lineTo(q[0] - (q[0] - p[0]) * 5 / L, q[1] - (q[1] - p[1]) * 5 / L); ctx.stroke();
-    }
-    L = Math.sqrt((P[0] - q[0]) * (P[0] - q[0]) + (P[1] - q[1]) * (P[1] - q[1])); u = e(2.8, 3.6);   // and a dotted gold line runs on to the star, which lights up as it arrives
-    if (u > 0 && L > 60) {
-      k = (6 + (L - 32) * u) / L;
-      ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(240,196,108,.6)'; ctx.lineWidth = 1.1; ctx.setLineDash([1, 5]); ctx.beginPath();
-      ctx.moveTo(q[0] + (P[0] - q[0]) * 6 / L, q[1] + (P[1] - q[1]) * 6 / L); ctx.lineTo(q[0] + (P[0] - q[0]) * k, q[1] + (P[1] - q[1]) * k); ctx.stroke(); ctx.setLineDash([]);
-    }
-  }
-  // formation: a leader and five followers above the night side of the Earth. Seen from the leader, each follower circles
-  // it on an ellipse twice as long along the track as up and down, the free motion of satellites flying close together
-  // (Hill, Clohessy and Wiltshire): up = A cos(nt + a), along = -2A sin(nt + a), so a follower above the leader falls back
-  // and one below moves ahead; flying to the right, they go round anticlockwise. Below them the towns' lights pass, a thin
-  // airglow line floats just above the limb, and dawn warms the limb ahead very slowly.
-  function skyFormFx(W, H) {
-    var P = skyPole(W, H), box = skyBox('.intro-c'), hv = Math.max(56, Math.min(120, H * 0.12)), R = Math.max(W, H) * 3.6, ex = W * (0.38 + Math.random() * 0.24);
-    var e = { x: ex, y: H - hv + R, R: R }, lt = H - hv + (W / 2 - ex) * (W / 2 - ex) / (2 * R), top = Math.min(box.t, P[1] - 80) - 14, A, y = null, i, j, c, n, L = [];
-    for (A = Math.min(40, Math.round(Math.min(W, H) * 0.07)); A >= 14; A -= 2) {
-      if (lt - 18 - (box.b + 20) >= 2 * A + 20) { y = (box.b + 20 + lt - 18) / 2; break; }   // below the words, above the Earth
-      if (top - 14 >= 2 * A + 20) { y = (14 + top) / 2; break; }   // or above the star
-    }
-    if (y === null) return null;
-    for (i = 0; i < 15; i++) {   // towns: small clusters of lights, squeezed flatter near the limb
-      c = { p: (Math.random() * (W + 140) - ex) / R, d: 4 + Math.random() * hv * 0.8 }; n = 4 + Math.floor(Math.random() * 11);
-      for (j = 0; j < n; j++) L.push({ p: c.p + (Math.random() - 0.5) * 30 / R, d: Math.max(3, c.d + (Math.random() - 0.5) * 12 * (c.d / hv + 0.25)), a: 0.12 + Math.random() * 0.3, r: 0.45 + Math.random() * 0.55 });
-    }
-    return { k: 'formation', earth: e, lights: L, x: W / 2, y: y, A: A, n: 6.2832 / 22 };   // one turn in 22 s
-  }
-  function skyEarth(ctx, f, sec, W, H) {
-    var e = f.earth, t = sky.raf ? sec : 0, dawn = sky.raf ? 0.75 * skyEase((sec - 2.5) / 13) : 0.5, i, l, p, rr, x, y, qx, qy, g;
-    g = ctx.createRadialGradient(e.x, e.y, e.R - 150, e.x, e.y, e.R); g.addColorStop(0, '#02040a'); g.addColorStop(0.8, '#040814'); g.addColorStop(1, '#0b1428');
-    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, e.R, 0, 6.2832); ctx.fill();   // the night side hides the stars behind it; faintly lighter at its edge
-    ctx.fillStyle = '#ffc580';
-    for (i = 0; i < f.lights.length; i++) {   // the towns drift by below, the other way
-      l = f.lights[i]; p = l.p - 7 * t / e.R; rr = e.R - l.d; x = e.x + rr * Math.sin(p); y = e.y - rr * Math.cos(p);
-      if (x < -3 || x > W + 3 || y > H + 3) continue;
-      ctx.globalAlpha = l.a; ctx.beginPath(); ctx.arc(x, y, l.r, 0, 6.2832); ctx.fill();
-    }
-    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.R + 6, 0, 6.2832);   // the airglow: a faint green line just above the limb, dark sky between
-    ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(110,200,180,.045)'; ctx.stroke();
-    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(140,215,195,.17)'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.R + 0.6, 0, 6.2832); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(120,150,255,.13)'; ctx.stroke();   // the limb, faintly blue
-    if (dawn <= 0) return;
-    qx = W * 0.94; qy = e.y - Math.sqrt(e.R * e.R - (qx - e.x) * (qx - e.x));   // dawn, ahead on the right
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(qx, qy); ctx.rotate(Math.atan2(qx - e.x, e.y - qy)); ctx.translate(0, -3); ctx.scale(4.5, 1);
-    g = ctx.createRadialGradient(0, 0, 0, 0, 0, 70);
-    g.addColorStop(0, 'rgba(255,214,168,' + (0.42 * dawn).toFixed(3) + ')'); g.addColorStop(0.22, 'rgba(255,165,115,' + (0.2 * dawn).toFixed(3) + ')');
-    g.addColorStop(0.55, 'rgba(110,140,255,' + (0.08 * dawn).toFixed(3) + ')'); g.addColorStop(1, 'rgba(110,140,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(-70, -70, 140, 140); ctx.restore();
-    g = ctx.createRadialGradient(qx, qy, 0, qx, qy, W * 0.5);   // and the limb line glows toward it
-    g.addColorStop(0, 'rgba(255,215,170,' + (0.5 * dawn).toFixed(3) + ')'); g.addColorStop(0.35, 'rgba(150,175,255,' + (0.22 * dawn).toFixed(3) + ')'); g.addColorStop(1, 'rgba(150,175,255,0)');
-    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(e.x, e.y, e.R + 0.6, 0, 6.2832); ctx.lineWidth = 1.4; ctx.strokeStyle = g; ctx.stroke();
-  }
-  function skySat(ctx, x, y, a, r) {
-    if (sky.glow) { ctx.globalAlpha = a * 0.75; ctx.drawImage(sky.glow, x - 8, y - 8, 16, 16); }
-    ctx.globalAlpha = a; ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
-  }
-  function skyForm(ctx, f, sec, W, H) {
-    var still = !sky.raf, t = still ? 3 : sec, a = still ? 1 : skyEase((sec - 0.8) / 2.4), pa = still ? 1 : skyEase((sec - 1.8) / 2.6), X = f.x, Y = f.y;
-    var rings = [f.A, f.A * 0.56], fol = [[0, 0.3], [0, 2.394], [0, 4.489], [1, 1.2], [1, 4.342]], i, j, r, th, p0, p1;   // [ring, phase]
-    var at = function (r, th) { return [X - 2 * r * Math.sin(th), Y - r * Math.cos(th)]; };
-    ctx.globalAlpha = pa; ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(171,182,243,.17)';   // their paths, faint like a chart's lines
-    for (i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(X, Y, 2 * rings[i], rings[i], 0, 0, 6.2832); ctx.stroke(); }
-    ctx.lineCap = 'round'; ctx.lineWidth = 1.1; ctx.strokeStyle = '#fff6e6';
-    for (i = 0; i < fol.length; i++) {
-      r = rings[fol[i][0]]; th = f.n * t + fol[i][1];
-      for (j = 1; j <= 7 && !still; j++) {   // a short fading wake along its path
-        p0 = at(r, th - (j - 1) * 0.07); p1 = at(r, th - j * 0.07);
-        ctx.globalAlpha = a * 0.32 * (1 - j / 8); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
-      }
-      p0 = at(r, th); skySat(ctx, p0[0], p0[1], a, 1.3);
-    }
-    skySat(ctx, X, Y, a, 1.7);   // the leader
-  }
-  // galaxy: a two-armed spiral drawn once per visit, seen at a slant, turning slowly the way its arms trail. It sits in a
-  // corner, as large as the room beside the words allows, mostly on screen, and drifts with the farthest stars.
-  function skyGalFx(W, H) {
-    var box = skyBox('.intro-c'), us = [-0.04, 0.06, 0.16], cand = [], best = null, dpr = Math.min(2, window.devicePixelRatio || 1), i, j, x, y, D, on, r, u, v, sc, S, cv, g;
-    for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) cand.push([us[i], us[j]], [1 - us[i], us[j]], [us[i], 1 - us[j]], [1 - us[i], 1 - us[j]]);
-    for (i = 0; i < cand.length; i++) {
-      x = cand[i][0] * W; y = cand[i][1] * H; D = Math.min(2 * (skyGap(box, x, y) - 34), 0.62 * Math.max(W, H), 620);
-      if (D < 200) continue;
-      for (on = 0, j = 0; j < 24; j++) {   // how much of it shows: 24 points on three rings round its middle
-        r = D * (0.12 + 0.12 * Math.floor(j / 8)); u = x + Math.cos(j * 0.785) * r; v = y + Math.sin(j * 0.785) * r;
-        if (u >= 0 && u <= W && v >= 0 && v <= H) on++;
-      }
-      sc = D * on / 24;
-      if (!best || sc > best.sc * 1.06 || (sc > best.sc * 0.94 && Math.random() < 0.4)) best = { x: x, y: y, D: D, sc: sc };
-    }
-    if (!best) return null;
-    S = Math.round(Math.min(1200, best.D * dpr)); cv = document.createElement('canvas'); cv.width = cv.height = S; g = cv.getContext('2d'); if (!g) return null;
-    skyGalDraw(g, S);
-    return { k: 'galaxy', img: cv, x: best.x, y: best.y, D: best.D, tilt: 0.45 + Math.random() * 0.2, ang: Math.random() * 3.1416, w: -0.02 };
-  }
-  function skyGalDraw(g, S) {
-    var c = S / 2, r0 = S * 0.05, rmax = S * 0.46, b = 0.3, arm, th, r, k, x, y, ang, j, sp, rg;   // arms r = r0 e^(b th): about 17° pitch, over a turn
-    var gs = function () { return Math.random() + Math.random() + Math.random() - 1.5; };   // roughly normal, -1.5 to 1.5
-    var blob = function (x, y, rr, col, al) {
-      rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, 'rgba(' + col + ',' + al.toFixed(3) + ')'); rg.addColorStop(1, 'rgba(' + col + ',0)');
-      g.fillStyle = rg; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+  function skyCloud(w, h) {   // a few soft clouds lit from below by the low sun: violet tops, rose undersides, gaps between
+    var c = skyCanvas(w, h), g = c && c.g, i, j, t, n, x, y, r, rg, cx, cy, cw;
+    if (!g) return null;
+    var puff = function (x, y, r, rgb, a) {
+      rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); rg.addColorStop(0.6, 'rgba(' + rgb + ',' + a / 2 + ')'); rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.save(); g.translate(x, y); g.scale(1.7, 1); g.fillStyle = rg; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore();
     };
-    g.globalCompositeOperation = 'lighter';
-    blob(c, c, S * 0.5, '110,120,225', 0.07); blob(c, c, S * 0.28, '160,150,235', 0.06);   // the faint disc
-    for (arm = 0; arm < 2; arm++) for (th = 0; (r = r0 * Math.exp(b * th)) < rmax; th += 0.04) {
-      k = r / rmax; ang = th + arm * Math.PI; x = c + r * Math.cos(ang); y = c + r * Math.sin(ang); sp = S * (0.012 + 0.028 * k);
-      blob(x + gs() * sp * 0.5, y + gs() * sp * 0.5, S * (0.035 + 0.06 * k), k < 0.3 ? '205,190,235' : '135,160,255', 0.045 * (1 - 0.5 * k));   // the arm's glow
-      for (j = 0; j < 4; j++) {   // its stars
-        g.fillStyle = 'rgba(' + (Math.random() < 0.82 ? '215,225,255' : '255,232,205') + ',' + (0.12 + Math.random() * 0.3 * (1 - 0.4 * k)).toFixed(2) + ')';
-        g.fillRect(x + gs() * sp, y + gs() * sp, S * 0.0018, S * 0.0018);
+    for (i = 0, cx = Math.random() * w * 0.15; cx < w; i++, cx += cw * (0.75 + Math.random() * 0.6)) {
+      cw = w * (0.16 + Math.random() * 0.16); cy = h * (0.35 + Math.random() * 0.3); n = 7 + Math.floor(Math.random() * 6);
+      for (t = 0; t < 2; t++) for (j = 0; j < n; j++) {
+        x = cx + (Math.random() - 0.5) * cw; y = cy - Math.sin(Math.PI * (x - cx + cw / 2) / cw) * h * 0.12 * Math.random(); r = h * (0.08 + Math.random() * 0.12);
+        if (t) puff(x, y + r * 0.45, r * 0.8, '222,156,160', 0.34); else puff(x, y, r, '82,70,132', 0.62);
       }
-      if (k > 0.25 && Math.random() < 0.06) blob(x + gs() * sp, y + gs() * sp, S * 0.009, '240,130,190', 0.3);   // now and then a pink cloud where stars are born
     }
-    g.globalCompositeOperation = 'destination-out';   // dark dust along the inner edge of each arm
-    for (arm = 0; arm < 2; arm++) for (th = 0.6; (r = r0 * Math.exp(b * th)) < rmax * 0.9; th += 0.07) {
-      ang = th + arm * Math.PI - 0.22; blob(c + r * Math.cos(ang), c + r * Math.sin(ang), S * (0.01 + 0.012 * r / rmax), '0,0,0', 0.18);
-    }
-    g.globalCompositeOperation = 'lighter';   // the warm core
-    blob(c, c, S * 0.2, '255,205,160', 0.2); blob(c, c, S * 0.08, '255,228,200', 0.3); blob(c, c, S * 0.025, '255,246,232', 0.5);
-    g.globalCompositeOperation = 'source-over';
+    return c;
   }
-  function skyGalaxy(ctx, f, sec, W, H) {
-    var a = 0.85 * (sky.raf ? skyEase(sec / 3.2) : 1), d = sky.raf ? 0.5 * sec : 0;
-    ctx.save(); ctx.globalAlpha = a; ctx.translate(f.x + SKY_DIR[0] * d, f.y + SKY_DIR[1] * d); ctx.rotate(f.ang); ctx.scale(1, f.tilt); ctx.rotate(sky.raf ? f.w * sec : 0);   // turn in its plane, then slant
-    ctx.drawImage(f.img, -f.D / 2, -f.D / 2, f.D, f.D); ctx.restore();
+  function skyLaunchFx(W, H) {
+    var f = { k: 'launch', own: 1, act: 6.4, mn: Math.min(W, H), lights: [] }, i, j, u, d;
+    f.sx = W * (W > 700 ? 0.7 : 0.76); f.y0 = H * 0.6;
+    f.s0 = Math.max(70, Math.min(170, f.mn * 0.22)); f.nh = Math.round(H * 0.46);   // the astronaut's first size; the near city's height
+    f.far = skyCity(W + 40, Math.round(H * 0.15), 0); f.near = skyCity(W + 40, f.nh, 1, [W / 2 + 20 - f.s0 * 0.55, f.s0 * 1.1, H * 0.38]); f.cl = skyCloud(Math.round(W * 1.4), Math.round(H * 0.34));
+    if (!f.far || !f.near || !f.cl) return null;
+    for (i = 0; i < 16; i++) { u = Math.random() * 2 - 1; d = Math.random(); for (j = 0; j < 8; j++) f.lights.push([u + (Math.random() - 0.5) * 0.08, d + (Math.random() - 0.5) * 0.12, 0.4 + Math.random() * 0.6]); }   // towns on the night side
+    skyLaunchLay(f, W, H); return f.sF ? f : null;
+  }
+  function skyLaunchLay(f, W, H) {   // where it ends: the limb low, the astronaut in the room under the words (or beside them)
+    var b = skyBox('.intro-c'), P = skyPole(W, H), yl = H - Math.max(44, Math.min(H * 0.1, 92)), s = Math.max(40, Math.min(110, f.mn * 0.17)), room = yl - 12 - (b.b + 14), x = W / 2, fy;
+    if (room >= 30) { s = Math.min(s, room); fy = b.b + 14 + s + (room - s) * 0.4; }
+    else if ((W - b.r) > 90) { s = Math.min(s, (W - b.r) * 0.6, yl * 0.3); x = (b.r + W) / 2; fy = yl - 12; }
+    else { s = 0; fy = yl; }   // no room: skyLaunchFx gives up and the intro shows deep space
+    f.yl = yl; f.sF = s; f.xF = x; f.fyF = fy; f.bx = skyBox('.intro-ns, .intro-fig');
+    f.ua = Math.max(-0.15, Math.min(0.75, Math.atan2(P[0] - (x + 0.19 * s), (fy - 0.69 * s) - P[1])));   // the raised arm points at the star
+  }
+  function skyLaunch(ctx, f, sec, W, H) {
+    var T = sky.raf ? sec : 99, c = skyEase((T - 0.4) / 4.6), k = skyEase((T - 2.8) / 2.8), mn = f.mn, i, L, x, y, R, cx, cy, an, lg, rg, gh, yh, s, fy, r, sk;
+    if (sky.raf && !f.re && T > 2.5) { f.re = 1; skyLaunchLay(f, W, H); f.sF = f.sF || 30; }   // the words' fonts may have arrived since
+    yh = f.y0 + (f.yl - f.y0) * c;   // the horizon sinks and becomes the limb
+    gh = H * (0.5 - 0.4 * c);   // the dusk glow above it narrows as the sky turns to night
+    lg = ctx.createLinearGradient(0, yh - gh * 2, 0, yh);
+    lg.addColorStop(0, skyRgb([18, 22, 54], [7, 9, 22], c)); lg.addColorStop(0.5, skyRgb([46, 40, 92], [12, 15, 38], c));
+    lg.addColorStop(0.75, skyRgb([104, 78, 134], [34, 36, 84], c)); lg.addColorStop(0.92, skyRgb([198, 138, 148], [13, 16, 40], c)); lg.addColorStop(1, skyRgb([236, 186, 140], [13, 16, 40], c));
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+    skyStarsAt(ctx, W, H, sec, skyEase((c - 0.3) / 0.5), c * H * 0.3, f.bx, yh - H * 0.03);
+    r = mn * 0.065; x = f.sx; y = yh - r * 0.3;   // the sun, setting; at the end it sits on the limb
+    rg = ctx.createRadialGradient(x, y, 0, x, y, r * (8 - 4 * c)); rg.addColorStop(0, 'rgba(244,206,150,' + (0.42 - 0.12 * c).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(244,206,150,0)');
+    ctx.fillStyle = rg; ctx.fillRect(x - r * 8, y - r * 8, r * 16, r * 16);
+    ctx.globalAlpha = 0.95; ctx.fillStyle = '#f7e2bd'; ctx.beginPath(); ctx.arc(x, y, r * (1 - 0.45 * c), 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
+    if (c < 0.5) { ctx.globalAlpha = 1 - c / 0.5; ctx.drawImage(f.far, -20, yh - f.far.h + c * H * 0.4, f.far.w, f.far.h); ctx.globalAlpha = 1; }
+    R = W * Math.exp(Math.log(60) + (Math.log(2.1) - Math.log(60)) * Math.pow(c, 1.4)); cx = W / 2; cy = yh + R;   // the ground, curving into the Earth
+    an = Math.asin(Math.min(1, (W / 2 + 40) / R));
+    if (c > 0.05) {   // the air over the limb, following its curve
+      rg = ctx.createRadialGradient(cx, cy, R - 2, cx, cy, R + H * 0.1);
+      rg.addColorStop(0, 'rgba(190,168,214,' + (0.5 * c).toFixed(3) + ')'); rg.addColorStop(0.18, 'rgba(132,126,206,' + (0.3 * c).toFixed(3) + ')'); rg.addColorStop(0.55, 'rgba(84,88,170,' + (0.1 * c).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(60,64,150,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, yh - H * 0.12, W, H - yh + H * 0.12);
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2 - an, -Math.PI / 2 + an); ctx.lineTo(W + 40, H + 40); ctx.lineTo(-40, H + 40); ctx.closePath();
+    lg = ctx.createLinearGradient(0, yh, 0, yh + H * 0.25); lg.addColorStop(0, skyRgb([30, 26, 54], [16, 18, 40], c)); lg.addColorStop(1, '#06070f');
+    ctx.fillStyle = lg; ctx.fill();
+    if (c > 0.05) {   // the air on the limb: warm by the sun, cool away from it
+      lg = ctx.createLinearGradient(0, 0, W, 0); sk = f.sx / W;
+      lg.addColorStop(0, 'rgba(150,165,240,.55)'); lg.addColorStop(Math.max(0, sk - 0.3), 'rgba(171,182,243,.7)'); lg.addColorStop(sk, 'rgba(250,214,160,1)'); lg.addColorStop(1, 'rgba(222,170,170,.75)');
+      ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2 - an, -Math.PI / 2 + an); ctx.strokeStyle = lg;
+      ctx.globalAlpha = 0.16 * c; ctx.lineWidth = 6 + 10 * c; ctx.stroke();
+      ctx.globalAlpha = 0.8 * c; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1;
+    }
+    if (c > 0.15) for (i = 0; i < f.lights.length; i++) {   // towns below, steady: spread out at first, drawn in toward the limb as you climb
+      L = f.lights[i]; x = cx + L[0] * W * 0.6; y = cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx))) + 5 + Math.max(0, L[1]) * H * (0.4 - 0.35 * c);
+      ctx.globalAlpha = 0.6 * L[2] * skyEase((c - 0.15) / 0.3); ctx.fillStyle = '#f0c88a'; ctx.fillRect(x, y, 1.3, 1.3);
+    }
+    ctx.globalAlpha = 1;
+    y = H - f.near.h + c * H * 1.2; if (y < H) ctx.drawImage(f.near, -20, y, f.near.w, f.near.h);   // the near rooftops drop away first
+    for (i = 0; i < 2; i++) {   // the clouds pass by on the way up, drifting a little sideways
+      y = (i ? -0.62 : -0.3) * H + c * (i ? 1.75 : 1.5) * H - f.cl.h / 2;
+      if (y < H && y + f.cl.h > 0) { ctx.globalAlpha = 0.85; ctx.drawImage(f.cl, (i ? -0.32 : -0.06) * W + (i ? -4 : 5) * sec, y, f.cl.w, f.cl.h); }
+    }
+    ctx.globalAlpha = 1;
+    s = f.s0 + (f.sF - f.s0) * k;   // the astronaut: close at first, then the camera draws back
+    fy = H * 0.62 - H * 0.05 * skyEase(T / 2.8); fy += (f.fyF - fy) * k;
+    if (T > 5.6) fy += Math.sin((T - 5.6) * 1.05) * 0.012 * s;   // then floats, very slowly
+    skyAstro(ctx, W / 2 + (f.xF - W / 2) * k, fy, s, { l: [0.35, 0.05], up: skyEase((T - 0.8) / 2.4), ua: f.ua, rim: skyRgb([250, 212, 160], [246, 206, 168], c), ra: 0.95, rd: 1, body: skyRgb([11, 13, 31], [30, 32, 58], c) });
+  }
+  // doors ----------------------------------------------------------------------------------------------------------------
+  // The hangar, drawn once at a fixed size (U px tall) and scaled: a tall main block with the doors' frame in the middle
+  // and a low wing on the right, faint ribs, a few steady windows, and the dusk on its top edge. No lettering or logo.
+  var SKY_HU = 320;
+  function skyHangar() {
+    var U = SKY_HU, c = skyCanvas(U * 1.68, U + 4), g = c && c.g, i, j, x;
+    if (!g) return null;
+    g.fillStyle = '#121430'; g.fillRect(U * 1.0, U * 0.58 + 4, U * 0.66, U * 0.42);   // the low wing
+    g.fillStyle = '#151735'; g.fillRect(0, 4, U, U);   // the main block
+    g.fillStyle = 'rgba(171,182,243,.05)'; for (x = U / 14; x < U - 2; x += U / 14) g.fillRect(x, 6, 1.2, U * 0.98);   // ribs
+    g.fillStyle = '#0f1129'; g.fillRect(U * 0.33, U * 0.16 + 4, U * 0.34, U * 0.84);   // the doors' frame
+    for (j = U * 0.12; j < U * 0.9; j += U * 0.075) for (i = 0; i < 3; i++)   // windows on the wing and the block's sides
+      if (Math.random() < 0.3) { g.fillStyle = 'rgba(232,184,114,' + (0.25 + Math.random() * 0.35).toFixed(2) + ')'; g.fillRect(i < 2 ? U * (0.08 + i * 0.12) : U * 0.86, j + 4, 3, 2.4); }
+    for (i = 0; i < 9; i++) if (Math.random() < 0.5) { g.fillStyle = 'rgba(232,184,114,.4)'; g.fillRect(U * (1.06 + i * 0.065), U * 0.7 + 4, 3, 2.4); }
+    g.fillStyle = 'rgba(214,166,170,.38)'; g.fillRect(0, 3, U, 1.6); g.fillRect(U, U * 0.58 + 3, U * 0.66, 1.4);   // dusk on the top edges
+    g.fillStyle = '#151735'; g.fillRect(U * 0.12, 0, U * 0.1, 4); g.fillRect(U * 0.7, 0.5, U * 0.14, 3.5);   // roof units
+    return c;
+  }
+  function skyDoorsFx(W, H) {
+    var f = { k: 'doors', own: 1, act: 6.4, mn: Math.min(W, H), kk: 1.05 };
+    f.img = skyHangar(); if (!f.img) return null;
+    skyDoorsLay(f, W, H); if (f.room < 40) return null;   // no room under the words on this screen: deep space instead
+    f.U = f.tg[0]; f.sF = f.tg[1]; f.yhF = f.tg[2]; return f;
+  }
+  function skyDoorsLay(f, W, H) {   // where it ends: the hangar's roof just under the words, the ground a band at the bottom
+    var b = skyBox('.intro-c'), yh = H - Math.max(48, Math.min(H * 0.1, 110)), dh = (yh - b.b - 12) / (1.25 - 0.22 * f.kk);   // the roof is 1.25 door heights above the doors' foot, which is 0.22 kk below the horizon
+    f.room = dh; dh = Math.max(H * 0.06, Math.min(H * 0.26, W * 0.42, dh));
+    f.tg = [dh / 0.8, dh * 0.22, yh]; f.bx = skyBox('.intro-ns, .intro-fig');
+  }
+  function skyDoors(ctx, f, sec, W, H) {
+    var T = sky.raf ? sec : 99, i, x, y, lg, rg, U, dh, dw, ow, op, yh, db, cx = W / 2, s, s0, p, u, Z, ph, sh;
+    if (sky.raf && T < 3.6 && T - (f.lt || 0) > 0.4) { f.lt = T; skyDoorsLay(f, W, H); }   // the words' fonts may still arrive
+    if (sky.raf) { f.U += (f.tg[0] - f.U) * 0.2; f.sF += (f.tg[1] - f.sF) * 0.2; f.yhF += (f.tg[2] - f.yhF) * 0.2; } else { f.U = f.tg[0]; f.sF = f.tg[1]; f.yhF = f.tg[2]; }
+    U = f.U; dh = U * 0.8; dw = U * 0.3;
+    yh = f.yhF - (f.yhF - H * 0.6) * (1 - skyEase((T - 3.3) / 2.4));   // at first the horizon is higher; then the view tilts up to the stars
+    db = yh + f.kk * f.sF;   // the doors' foot: where the astronaut stops
+    lg = ctx.createLinearGradient(0, yh - H * 0.7, 0, yh);
+    lg.addColorStop(0, '#090c1a'); lg.addColorStop(0.4, '#16183a'); lg.addColorStop(0.71, '#2e2a5a'); lg.addColorStop(0.9, '#6e5480'); lg.addColorStop(1, '#cf9a80');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+    skyStarsAt(ctx, W, H, sec, 0.9, yh - f.yhF, f.bx, yh - H * 0.12);
+    x = cx - U * 1.25; y = yh + 1;   // far off on the left, a launch tower with its rocket, small on the horizon
+    if (x - U * 0.12 > 0) {
+      ctx.fillStyle = '#1a1838'; ctx.fillRect(x - U * 0.05, y - U * 0.62, U * 0.07, U * 0.62);
+      ctx.beginPath(); ctx.moveTo(x + U * 0.04, y); ctx.lineTo(x + U * 0.04, y - U * 0.5); ctx.quadraticCurveTo(x + U * 0.065, y - U * 0.62, x + U * 0.09, y - U * 0.5); ctx.lineTo(x + U * 0.09, y); ctx.closePath(); ctx.fill();
+    }
+    lg = ctx.createLinearGradient(0, yh, 0, H); lg.addColorStop(0, '#1d1a3a'); lg.addColorStop(0.25, '#0f1025'); lg.addColorStop(1, '#07080f');
+    ctx.fillStyle = lg; ctx.fillRect(0, yh, W, H - yh);
+    ctx.fillStyle = 'rgba(214,160,128,.22)'; ctx.fillRect(0, yh - 1, W, 2);   // the haze on the horizon
+    op = skyEase((T - 0.9) / 2.9); ow = dw * 0.9 * op;
+    ctx.beginPath(); ctx.moveTo(cx - dw * 0.5, db); ctx.lineTo(cx + dw * 0.5, db); ctx.lineTo(cx + W * 0.9, H + 2); ctx.lineTo(cx - W * 0.9, H + 2); ctx.closePath();   // the long road
+    ctx.fillStyle = '#14162e'; ctx.fill();
+    ctx.drawImage(f.img, cx - U * 0.5, db - U - 4 * U / SKY_HU, f.img.w * U / SKY_HU, f.img.h * U / SKY_HU);
+    ctx.fillStyle = '#1b1e3c'; ctx.fillRect(cx - dw / 2, db - dh, dw, dh);   // the doors, closed
+    ctx.fillStyle = 'rgba(171,182,243,.08)'; for (i = 1; i < 6; i++) ctx.fillRect(cx - dw / 2 + i * dw / 6, db - dh, 1, dh);
+    if (op > 0) {   // they part on warm light
+      lg = ctx.createLinearGradient(cx - ow / 2, 0, cx + ow / 2, 0); lg.addColorStop(0, '#e8b872'); lg.addColorStop(0.5, '#fff5e2'); lg.addColorStop(1, '#e8b872');
+      ctx.fillStyle = lg; ctx.fillRect(cx - ow / 2, db - dh, ow, dh);
+      ctx.fillStyle = '#1b1e3c'; ctx.fillRect(cx - dw / 2, db - dh, (dw - ow) / 2, dh); ctx.fillRect(cx + ow / 2, db - dh, (dw - ow) / 2, dh);   // what's left of the two doors
+      ctx.fillStyle = 'rgba(255,230,190,.7)'; ctx.fillRect(cx - ow / 2 - 1, db - dh, 1, dh); ctx.fillRect(cx + ow / 2, db - dh, 1, dh);   // their lit edges
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.save(); ctx.translate(cx, db - dh * 0.45); ctx.scale(1, 0.75);
+      rg = ctx.createRadialGradient(0, 0, 0, 0, 0, dh * 0.95); rg.addColorStop(0, 'rgba(240,196,108,' + (0.24 * op).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(240,196,108,0)');
+      ctx.fillStyle = rg; ctx.fillRect(-dh, -dh, 2 * dh, 2 * dh); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(cx - ow / 2, db); ctx.lineTo(cx + ow / 2, db); ctx.lineTo(cx + ow / 2 + (H - db) * 1.1, H + 2); ctx.lineTo(cx - ow / 2 - (H - db) * 1.1, H + 2); ctx.closePath();   // the light along the road
+      lg = ctx.createLinearGradient(0, db, 0, H); lg.addColorStop(0, 'rgba(255,226,180,' + (0.42 * op).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,226,180,0)');
+      ctx.fillStyle = lg; ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    }
+    s0 = Math.max(80, Math.min(H * 0.27, W * 0.46, (H * 0.98 - H * 0.6) / f.kk));   // the astronaut walks away from you, toward the doors
+    Z = s0 / f.sF - 1; p = Math.max(0, Math.min(1, (T - 0.2) / 4.7)); u = skyEase(p); s = s0 / (1 + Z * u);
+    ph = Math.PI * 10 * u; y = yh + f.kk * s;   // ten steps; feet together when it stops
+    if (op > 0) {   // its long shadow comes back toward you
+      sh = s * (0.8 + 1.4 * op);
+      lg = ctx.createLinearGradient(0, y, 0, y + sh); lg.addColorStop(0, 'rgba(5,6,14,' + (0.55 * op).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(5,6,14,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(cx - s * 0.16, y); ctx.lineTo(cx + s * 0.16, y); ctx.lineTo(cx + s * 0.34, y + sh); ctx.lineTo(cx - s * 0.34, y + sh); ctx.closePath(); ctx.fill();
+    }
+    skyAstro(ctx, cx + Math.sin(ph) * 0.012 * s, y - Math.abs(Math.sin(ph)) * 0.018 * s, s, { l: [Math.max(0, Math.sin(ph)), Math.max(0, -Math.sin(ph))], hs: Math.sin(ph), rim: skyRgb([171, 182, 243], [255, 226, 180], op), ra: 0.22 + 0.7 * op, rd: 0 });
   }
   function skyFrame(now) {
     sky.raf = requestAnimationFrame(skyFrame);
-    var f = sky.fx, s = (now - sky.t0) / 1000, fast = f && f.met && s > f.met.t0 && s < f.met.t0 + f.met.dur;
-    if (now - sky.last < (fast ? 0 : f ? 30 : 40)) return;   // slow skies need few frames (the intro 30 a second, N about 20); only the shooting star gets every frame
+    var f = sky.fx, s = (now - sky.t0) / 1000, fast = f && ((f.met && s > f.met.t0 && s < f.met.t0 + f.met.dur) || (f.act && s < f.act));
+    if (now - sky.last < (fast ? 14 : f ? 30 : 40)) return;   // slow skies need few frames (the intro 30 a second, N about 20); the shooting star and the astronaut's first seconds get up to 60
     sky.last = now; skyDraw(now - sky.t0);
   }
   function skyStart(cv, fx) {   // fx: the intro's scene (true for deep space); none for N
@@ -4386,7 +4425,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     while (gcd(step, n) !== 1) step++;
     return pool[((introK(slot) * step) % n + n) % n];
   }
-  function introScene(slot, next) { var n = INTRO_SC.length; return INTRO_SC[((introK(slot) + (next || 0)) % n + n) % n]; }
+  function introScene(slot, next) { var n = INTRO_SC.length, k = introK(slot) + Math.round(Date.parse(slot.slice(0, 10)) / 864e5); return INTRO_SC[((k + (next || 0)) % n + n) % n]; }   // + the day: six blocks a day would otherwise give each hour the same scene every day
   function introMaybe() {
     if (navigator.webdriver || document.visibilityState === 'hidden' || $('#intro')) return;
     var c = $('#calm'); if (c && !c.hidden) return;   // N is open: no intro on top of it
@@ -4412,10 +4451,12 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
     document.body.appendChild(el); intro.out = false;
     skyStart(el.querySelector('canvas'), scene || true);
     el.dataset.scene = sky.fx ? sky.fx.k : 'deep';   // the scene it got: one with no room on this screen falls back to deep space
+    var lead = sky.fx && sky.fx.own && !calmStill() ? INTRO_LEAD : 0;   // an astronaut scene plays first, then the star and the words (.intro.is-lead)
+    if (lead) { el.classList.add('is-lead'); Array.prototype.forEach.call(el.querySelectorAll('.intro-ns .w'), function (w) { w.style.animationDelay = (parseFloat(w.style.animationDelay) + lead).toFixed(2) + 's'; }); }
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work
     try { el.focus({ preventScroll: true }); } catch (e) {}
-    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (len > 110 ? 2000 : 0));   // all of it on screen together for about 11.5 s
+    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (len > 110 ? 2000 : 0) + lead * 1000);   // all of it on screen together for about 11.5 s
   }
   function introClose() {
     var el = $('#intro'); if (!el || intro.out) return;
