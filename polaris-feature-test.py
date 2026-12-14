@@ -754,17 +754,17 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
     check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
-async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pixel Christmas and back, saved on the board, taps still reach the page
+async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pixel Christmas, Vector Space and back, saved on the board, taps still reach the page
     h = 900 if w > 500 else 844
     g, route = ns['fake_github'](board())
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
-    check('w%d themes: Star Chart by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('xfx')"))
+    check('w%d themes: Star Chart by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('xfx') && !document.getElementById('vfx')"))
     await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     cards = await p.evaluate("Array.from(document.querySelectorAll('.thm-card')).map(b => [b.dataset.k, b.getAttribute('aria-pressed')])")
-    check('w%d themes: the library lists both, Star Chart in use' % w, cards == [['star', 'true'], ['xmas', 'false']], cards)
+    check('w%d themes: the library lists all three, Star Chart in use' % w, cards == [['star', 'true'], ['xmas', 'false'], ['vector', 'false']], cards)
     await p.click('.thm-card[data-k="xmas"]'); await p.wait_for_timeout(2500)
     st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.querySelector('#xfx .x-tree'), !!document.querySelector('#xfx-front .x-lights'),
       getComputedStyle(document.getElementById('xfx-front')).pointerEvents, document.querySelector('.thm-card[data-k="xmas"]').getAttribute('aria-pressed'), document.querySelector('meta[name="theme-color"]').content]""")
@@ -773,9 +773,15 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300)
     await p.click('#btn-more'); await p.wait_for_timeout(200)
     check('w%d themes: taps reach the page through the decorations' % w, await p.evaluate("!document.getElementById('more-menu').hidden"))
-    await p.click('#mm-themes'); await p.wait_for_timeout(300); await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front')]")
-    check('w%d themes: back to Star Chart, the decorations gone' % w, st == [False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
+    await p.click('#mm-themes'); await p.wait_for_timeout(300); await p.click('.thm-card[data-k="vector"]'); await p.wait_for_timeout(2500)
+    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front'), !!document.querySelector('#vfx .v-owl'), !!document.querySelector('#vfx .v-earth'),
+      getComputedStyle(document.getElementById('vfx')).pointerEvents, getComputedStyle(document.getElementById('vfx')).zIndex, getComputedStyle(document.querySelector('#vfx .v-owl')).backgroundImage.indexOf('data:image/svg') > -1,
+      getComputedStyle(document.querySelector('#vfx .v-owl')).animationName, document.querySelector('meta[name="theme-color"]').content]""")
+    check('w%d themes: Vector Space goes on: the Christmas decorations go, its still art comes in behind the page, and its bar colour' % w, st == ['vector', False, False, True, True, 'none', '-1', True, 'none', '#0b1030'], st)
+    check('w%d themes: that choice is saved on the board too' % w, saved(g).get('theme') == 'vector', saved(g).get('theme'))
+    await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front'), !!document.getElementById('vfx')]")
+    check('w%d themes: back to Star Chart, the decorations gone' % w, st == [False, False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
     check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
