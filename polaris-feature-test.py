@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed. Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -756,6 +756,31 @@ async def intro_scenes(browser, w):   # the intro is what changes: a scene per b
     check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
+async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pixel Christmas and back, saved on the board, taps still reach the page
+    h = 900 if w > 500 else 844
+    g, route = ns['fake_github'](board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    check('w%d themes: Star Chart by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('xfx')"))
+    await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-themes'); await p.wait_for_timeout(300)
+    cards = await p.evaluate("Array.from(document.querySelectorAll('.thm-card')).map(b => [b.dataset.k, b.getAttribute('aria-pressed')])")
+    check('w%d themes: the library lists both, Star Chart in use' % w, cards == [['star', 'true'], ['xmas', 'false']], cards)
+    await p.click('.thm-card[data-k="xmas"]'); await p.wait_for_timeout(2500)
+    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.querySelector('#xfx .x-tree'), !!document.querySelector('#xfx-front .x-lights'),
+      getComputedStyle(document.getElementById('xfx-front')).pointerEvents, document.querySelector('.thm-card[data-k="xmas"]').getAttribute('aria-pressed'), document.querySelector('meta[name="theme-color"]').content]""")
+    check('w%d themes: Pixel Christmas goes on, with its snow, lights and tree, and its bar colour' % w, st == ['xmas', True, True, 'none', 'true', '#06130e'], st)
+    check('w%d themes: the choice is saved on the board' % w, saved(g).get('theme') == 'xmas', saved(g).get('theme'))
+    await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300)
+    await p.click('#btn-more'); await p.wait_for_timeout(200)
+    check('w%d themes: taps reach the page through the decorations' % w, await p.evaluate("!document.getElementById('more-menu').hidden"))
+    await p.click('#mm-themes'); await p.wait_for_timeout(300); await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front')]")
+    check('w%d themes: back to Star Chart, the decorations gone' % w, st == [False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
+    check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -773,6 +798,7 @@ async def main():
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await sims_in_notes(br, w)
         for w in (1366, 390): await intro_scenes(br, w)
+        for w in (1366, 390): await themes(br, w)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
