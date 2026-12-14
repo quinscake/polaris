@@ -4331,27 +4331,12 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     lfDisc(g, x, y, R * 0.98, '#FF8A2A'); lfDisc(g, x, y, R * 0.7, '#FFD23F'); lfDisc(g, x, y, R * 0.44, '#FFFFFF');
     lfStar(g, x, y, R * 2.7 * p, 'rgba(255,255,255,.94)');
   }
-  function lfHole(g, x, y, R, t, front) {   // a black hole in flat shapes: its glow, a bright ring, the dark disc, and a tilted ring of fire, half behind it and (front) half before it
-    var PI = Math.PI, i, a;
-    if (R <= 0) return;
-    g.save(); g.translate(x, y); g.lineCap = 'butt';
-    if (!front) {
-      lfDisc(g, 0, 0, R * 3.4, 'rgba(255,100,40,.1)'); lfDisc(g, 0, 0, R * 2.3, 'rgba(255,160,40,.17)');
-      for (i = 0; i < 3; i++) { a = 1 - ((t * 1.5 + i / 3) % 1); g.beginPath(); g.arc(0, 0, R * (1.5 + 3.6 * a), 0, 2 * PI); g.lineWidth = R * 0.07; g.strokeStyle = 'rgba(255,200,120,' + (0.3 * (1 - a)).toFixed(3) + ')'; g.stroke(); }   // light falling in
-      g.save(); g.rotate(0.14);
-      g.beginPath(); g.ellipse(0, 0, R * 2.7, R * 0.66, 0, PI, 2 * PI); g.lineWidth = R * 0.5; g.strokeStyle = '#F2541F'; g.stroke();
-      g.beginPath(); g.ellipse(0, 0, R * 2.4, R * 0.54, 0, PI, 2 * PI); g.lineWidth = R * 0.18; g.strokeStyle = '#FFB02E'; g.stroke();
-      g.restore();
-      g.beginPath(); g.arc(0, 0, R * 1.36, 0, 2 * PI); g.lineWidth = R * 0.28; g.strokeStyle = '#FF8A2A'; g.stroke();
-      g.beginPath(); g.arc(0, 0, R * 1.15, 0, 2 * PI); g.lineWidth = R * 0.14; g.strokeStyle = '#FFE27A'; g.stroke();
-      lfDisc(g, 0, 0, R * 1.09, '#04050E');
-    } else {
-      g.rotate(0.14);
-      g.beginPath(); g.ellipse(0, 0, R * 2.7, R * 0.66, 0, 0, PI); g.lineWidth = R * 0.5; g.strokeStyle = '#FF8A2A'; g.stroke();
-      g.beginPath(); g.ellipse(0, 0, R * 2.4, R * 0.54, 0, 0, PI); g.lineWidth = R * 0.18; g.strokeStyle = '#FFD23F'; g.stroke();
-      for (i = 0; i < 7; i++) { a = (t * 2.4 + i * 0.9) % (2 * PI); if (a < PI) lfDisc(g, Math.cos(a) * R * 2.7, Math.sin(a) * R * 0.66, R * 0.11, '#FFF3C4'); }   // bright grains going round
-    }
-    g.restore();
+  function lfHole(g, x, y, R, t, front) {   // the black hole: just a dark ball in a soft glow, no rings (the owner's request); nothing in front
+    var e;
+    if (R <= 0 || front) return;
+    e = g.createRadialGradient(x, y, R * 0.9, x, y, R * 3.2); e.addColorStop(0, 'rgba(255,150,60,.42)'); e.addColorStop(0.35, 'rgba(240,84,120,.16)'); e.addColorStop(1, 'rgba(150,70,255,0)');
+    g.fillStyle = e; g.fillRect(x - R * 3.2, y - R * 3.2, R * 6.4, R * 6.4);
+    lfDisc(g, x, y, R * 1.09, '#04050E');
   }
   function lfFx(W, H) {   // what's made once: where the stars and the clouds are
     var f = { k: 'launch', own: 1, act: LF_LEAD + 1.4, st: [], cl: [], W: 0, H: 0, P: null }, i;
@@ -4391,9 +4376,10 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       a = lfL(0.75 * lfC(1 - e[1] / 0.4), 1, sp) * (1 - 0.95 * wp); if (a < 0.02) continue;
       if (wq > 0) { q = Math.pow((x - W / 2) / rx, 2) + Math.pow((y - H / 2) / ry, 2); a *= lfL(1, q < 1 ? 0.2 + 0.8 * q : 1, wq); }   // dimmer behind the words
       c = 'rgba(' + LF_STC[e[3]] + ','; d = bh > 0.02 ? Math.sqrt((x - P[0]) * (x - P[0]) + (y - P[1]) * (y - P[1])) : 1e9;
-      if (d < 38 * u) {   // near the black hole, starlight is bent round it
+      if (d < 38 * u) {   // near the black hole, stars are drawn toward it
         q = Math.min(1, bh) * Math.pow(1 - d / (38 * u), 1.4); n = Math.atan2(y - P[1], x - P[0]);
-        g.beginPath(); g.arc(P[0], P[1], Math.max(d * (1 - 0.45 * q), 0.5), n - 1.7 * q, n + 0.25 * q); g.lineWidth = Math.max(e[2] * 1.7, i < 9 ? 0.5 : 0) * u; g.lineCap = 'round'; g.strokeStyle = c + (a * 0.9).toFixed(3) + ')'; g.stroke(); g.lineCap = 'butt';
+        k = Math.max(d * (1 - 0.5 * q), 1.3 * hb); g.beginPath(); g.moveTo(P[0] + Math.cos(n) * k, P[1] + Math.sin(n) * k); g.lineTo(P[0] + Math.cos(n) * (k + 7 * u * q), P[1] + Math.sin(n) * (k + 7 * u * q));   // pulled straight in, as a short streak
+        g.lineWidth = Math.max(e[2] * 1.7, i < 9 ? 0.5 : 0) * u; g.lineCap = 'round'; g.strokeStyle = c + (a * 0.9).toFixed(3) + ')'; g.stroke(); g.lineCap = 'butt';
       } else if (vd > 6) { g.fillStyle = c + (a * 0.85).toFixed(3) + ')'; q = Math.max(e[2] * 0.8, i < 9 ? 0.3 : 0) * u; g.fillRect(x - q, y - vd * 0.032 * k * u, 2 * q, vd * 0.032 * k * u + q); }   // at speed, the stars streak
       else if (i < 9) lfStar(g, x, y, (0.8 + 1.0 * e[4]) * u * (1 + 0.14 * (1 - wq) * Math.sin(T * 1.6 + i * 2.1)), c + (a * 0.9).toFixed(3) + ')');
       else lfDisc(g, x, y, e[2] * u * (wide ? 1 : 1.25), c + (a * (0.55 + 0.45 * e[4])).toFixed(3) + ')');
