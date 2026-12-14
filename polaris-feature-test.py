@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed. Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed. Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -692,12 +692,13 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
 INTRO_SCENES = ['launch', 'doors']
 N_SC = len(INTRO_SCENES)
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
-INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-  let lit = 0; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
+INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; const c3 = e.querySelector('.intro-3d'); let lit = 0;
+  if (c3) lit = c3.dataset.drawn ? 999 : 0;   // the 3D film: it marks its canvas once a frame is drawn
+  else { const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++; }
   const n = e.querySelector('.intro-n');
   const w = e.querySelector('.intro-ns .w');
   return { scene: e.dataset.scene, lit: lit, q: e.querySelector('.intro-q').textContent, by: e.querySelector('.intro-by').textContent, n: n ? [n.textContent, n.lang] : null,
-    lead: e.classList.contains('is-lead'), w0: w ? parseFloat(w.style.animationDelay) : null, qd: parseFloat(getComputedStyle(e.querySelector('.intro-q')).animationDelay) }; }"""
+    lead: e.classList.contains('is-lead'), w0: w ? parseFloat(w.style.animationDelay) : null, qd: parseFloat(getComputedStyle(e.querySelector('.intro-q')).animationDelay), r3d: !!c3 }; }"""
 def ns_board(): return dict(board(), mission={'title': 'North Star', 'goals': [{'id': 'g1', 'title': 'Understand one hard thing deeply', 'date': None, 'done': False, 'placeholder': False}]})
 
 async def intro_scenes(browser, w):   # the intro is what changes: a scene per block and the next one on each tap of the name; the bee line stays one line
@@ -724,6 +725,7 @@ async def intro_scenes(browser, w):   # the intro is what changes: a scene per b
         if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 2 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
         else: check(tag + ': the astronaut plays first, then the star and the words', all(x and x['lead'] and x['w0'] >= 4.8 and x['qd'] >= 6.9 for x in seen), [x and [x['lead'], x['w0'], x['qd']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
+        check(tag + ': with WebGL, they play as 3D films', all(x and x['r3d'] for x in seen), [x and x['r3d'] for x in seen])
         check(tag + ': the same line and credit all through the block', all(x and x['q'] and x['by'] and x['q'] == seen[0]['q'] and x['by'] == seen[0]['by'] for x in seen), [x and x['by'] for x in seen])
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
         check(tag + ': no page errors', not p.errs, p.errs[:2])
