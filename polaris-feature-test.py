@@ -1,4 +1,4 @@
-# Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Esc, Today <-> Later drag, sealed Python sims,
+# Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Ctrl+Shift+F / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
@@ -139,6 +139,22 @@ async def keys(browser):
     await p.evaluate("document.activeElement && document.activeElement.blur(); document.body.focus()")
     await p.keyboard.press('Escape'); await p.wait_for_timeout(2500)
     check('Esc leaves N even when focus is outside it', await p.evaluate("document.getElementById('calm').hidden"))
+    star = "document.body.getAttribute('data-focus') || ''"
+    await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(400)
+    await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
+    check('Ctrl+Shift+F turns the star’s focus on', await p.evaluate(star) == 'todo' and await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).focus") == 'todo')
+    await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
+    check('Ctrl+Shift+F again turns it off', await p.evaluate(star) == '')
+    await p.keyboard.press('Meta+Shift+KeyF'); await p.wait_for_timeout(400)
+    check('Cmd+Shift+F works too (Mac)', await p.evaluate(star) == 'todo')
+    await p.click('#nbar-h'); await p.wait_for_timeout(300); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    check('Esc with the Note open folds the Note only', await p.evaluate("document.getElementById('nbar-body').hidden") and await p.evaluate(star) == 'todo')
+    await p.click('#td-text'); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    check('Esc in the add bar only steps out of it', await p.evaluate(star) == 'todo' and await p.evaluate("document.activeElement.id") != 'td-text')
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(400)
+    check('the next Esc ends the star’s focus', await p.evaluate(star) == '' and await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).focus") == '')
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    check('Esc with no focus on changes nothing', await p.evaluate(star) == '' and await p.evaluate('location.hash') == '#todo')
     check('keys: no page errors', not p.errs, p.errs[:2])
     await ctx.close()
 
@@ -649,6 +665,14 @@ async def card_focus(browser, w):   # card focus: the viewfinder shows one readi
         check('w%d focus: going to another card while in focus focuses that card' % w, (await p.evaluate(look))['cards'] == ['c3*'])
         await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
         check('w%d focus: the Reading cards pin shows the whole list, Next to read again' % w, (await p.evaluate(look))['bar'] == 0 and await p.evaluate("!!document.querySelector('.th-nowread')"))
+        star = "document.body.getAttribute('data-focus') || ''"   # nested: card focus inside the star's focus; Esc leaves the card first, then the star
+        await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
+        await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+        check('w%d focus: inside the star’s focus, the first Esc leaves only the card' % w, (await p.evaluate(look))['bar'] == 0 and await p.evaluate(star) == 'thesis')
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(400)
+        check('w%d focus: the next Esc ends the star’s focus' % w, await p.evaluate(star) == '')
+        r0 = await p.evaluate(rev)   # the star's focus is saved on the board; the card's isn't
     check('w%d focus: nothing saved by focusing' % w, await p.evaluate(rev) == r0)
     check('w%d focus: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 

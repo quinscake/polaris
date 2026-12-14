@@ -3922,7 +3922,11 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     ['#mm-library', '#mm-review', '#mm-parking'].forEach(function (id) { var e = $(id); if (e) e.hidden = !!f; });
     if (f) document.body.setAttribute('data-focus', f); else document.body.removeAttribute('data-focus');
     var b = $('#btn-focus');
-    if (b) { b.setAttribute('aria-pressed', String(!!f)); var t = f ? 'End focus' : 'Focus on ' + FOCUS_NAME[focusTarget()] + ': hide the other tabs'; b.title = t; b.setAttribute('aria-label', t); }
+    if (b) {
+      var kf = (/Mac|iP(hone|ad|od)/.test(navigator.platform || '') ? '⌘' : 'Ctrl') + '+Shift+F';
+      b.setAttribute('aria-pressed', String(!!f)); var t = f ? 'End focus' : 'Focus on ' + FOCUS_NAME[focusTarget()] + ': hide the other tabs';
+      b.title = t + (f ? ' (Esc or ' + kf + ')' : ' (' + kf + ')'); b.setAttribute('aria-label', t); b.setAttribute('aria-keyshortcuts', 'Control+Shift+F Meta+Shift+F');
+    }
     var dl = $('#focus-dl'); if (!dl) return;
     var D = !f ? [] : state.projects.filter(function (p) { return !p.ended && p.deadline === T && tabOf(p) !== f; });
     dl.hidden = !D.length;
@@ -8612,7 +8616,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
         e.preventDefault();
         var first = $('#th-page [data-ed="b"]');
         if (first) { first.focus(); try { var r = document.createRange(); r.selectNodeContents(first); r.collapse(true); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch (er) {} } else t.blur();
-      } else if (t.dataset && t.dataset.ed === 't' && e.key === 'Escape') t.blur();
+      } else if (t.dataset && t.dataset.ed === 't' && e.key === 'Escape') { e.preventDefault(); t.blur(); }
     });
     // ---- rearrange cards and groups ----
     // the ⋯ menu on a page closes when you pick something, tap elsewhere or press Esc
@@ -10507,7 +10511,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
         if (e.key === 'Escape') { e.preventDefault(); finishRename(false); }
       }
       if (e.target.id === 'ue-text' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveTableUpdate(ui.editingUpdate); }
-      if ((e.target.id === 'ue-text' || e.target.id === 'ue-date' || e.target.id === 'ue-project') && e.key === 'Escape') { ui.editingUpdate = null; render(); }
+      if ((e.target.id === 'ue-text' || e.target.id === 'ue-date' || e.target.id === 'ue-project') && e.key === 'Escape') { e.preventDefault(); ui.editingUpdate = null; render(); }
     });
     tv.addEventListener('focusout', function (e) { if (e.target.id === 'pn-input') setTimeout(function () { finishRename(true); }, 0); });
     function finishRename(save) {
@@ -10702,20 +10706,24 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     document.addEventListener('keydown', function (e) {
       var calmOn = $('#calm') && !$('#calm').hidden;
       if (e.key === 'Escape' && calmOn) { if (!e.defaultPrevented && !calm.leaving) { e.preventDefault(); calmClose(); } return; }
-      // Ctrl+Shift+N: N (settle in). Ctrl+Shift+C: Compass. Cmd on a Mac. By key position, so other keyboard layouts work too.
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.code === 'KeyN' || e.code === 'KeyC')) {
+      // Ctrl+Shift+N: N (settle in). Ctrl+Shift+C: Compass. Ctrl+Shift+F: the star's focus, on or off. Cmd on a Mac. By key position, so other keyboard layouts work too.
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.code === 'KeyN' || e.code === 'KeyC' || e.code === 'KeyF')) {
         e.preventDefault();
         if (e.code === 'KeyN') { if (!calmOn) calmOpen(); }
+        else if (e.code === 'KeyF') { if (!calmOn && $('#modal').hidden) { if (focusId()) focusEnd(); else focusStart(focusTarget()); } }   // as a tap on the star; not under N or a dialog
         else { if (calmOn) calmClose(); if (!$('#modal').hidden) closeModal(); location.hash = '#compass'; }
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM' && thCmtFromSel()) { e.preventDefault(); return; }   // comment, as in Google Docs
       if (e.key === 'Escape' && !$('#modal').hidden) { closeModal(); return; }
-      // Esc leaves card focus. In a box you're typing in, the first Esc only steps out of the box; the next one leaves.
-      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open], .th-htmlsim.is-max') && thSoloCard()) {
+      // Esc steps out one layer at a time: the box you're typing in, then card focus, then the star's focus.
+      // An Esc that something else used (a menu, a fold, a dialog) is marked used or stopped before it gets here.
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open], .th-htmlsim.is-max') && (thSoloCard() || focusId())) {
         var sae = document.activeElement;
-        if (sae && $('#th-page').contains(sae) && (/^(INPUT|TEXTAREA|SELECT)$/.test(sae.tagName) || sae.isContentEditable)) { sae.blur(); return; }
-        e.preventDefault(); thSoloEnd(); return;
+        if (sae && sae !== document.body && (sae.isContentEditable || /^(TEXTAREA|SELECT)$/.test(sae.tagName) || (sae.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file)$/.test(sae.type)))) { sae.blur(); return; }
+        e.preventDefault();
+        if (thSoloCard()) thSoloEnd(); else focusEnd();
+        return;
       }
       // "/" jumps to the add bar, but only when you aren't writing anywhere (a note, a card, a field)
       var ae = document.activeElement, tag = (ae && ae.tagName) || '', cv = currentView();
