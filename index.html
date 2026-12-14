@@ -1115,6 +1115,17 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-card-hd .th-grip + .th-topic-h{padding-left:6px}
 .th-grp-h .th-grip{width:22px;height:28px;margin:0 0 0 -24px}
 @media (hover:none){.th-grip{opacity:.8}.th-grp-h .th-grip{margin-left:0}}
+/* card focus (14 Dec): the viewfinder on a reading card, and the page with that card alone */
+.th-solo-btn{flex:none;display:grid;place-items:center;width:34px;margin-right:4px;padding:0;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;opacity:0;transition:opacity .12s,color .12s}
+.th-solo-btn svg{width:15px;height:15px}
+.th-card-hd:hover .th-solo-btn,.th-card.is-open .th-solo-btn,.th-solo-btn:focus-visible{opacity:.75}
+.th-solo-btn:hover{opacity:1;color:var(--ink)}
+.th-solo-btn[aria-pressed="true"]{opacity:1;color:var(--accent)}
+@media (hover:none){.th-solo-btn{opacity:.75}}
+.th-list.is-solo .th-card-hd .th-grip{display:none}
+.th-list.is-solo .th-card-hd .th-topic-h{padding-left:14px}
+.th-solo-bar{display:flex;align-items:center;gap:8px;margin:2px 0 14px}
+.th-solo-bar .link-btn{padding:4px 0}
 .th-list.is-sorting{user-select:none;-webkit-user-select:none}
 .th-list.is-sorting .th-grip{cursor:grabbing}
 .th-card.is-dragging,.th-grp.is-dragging{position:relative;z-index:3;border-color:rgba(var(--accent-rgb),.55);box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(var(--accent-rgb),.35);background:#181c2e}
@@ -4891,6 +4902,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   var CHART_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5"/></svg>';
   var GRIP_ICO = '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="7" cy="13" r="1.2"/></svg>';
   var PIN_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M5.75 2.25h4.5l-.6 4.1 2.6 2.65H3.75l2.6-2.65z"/><path d="M8 9v4.75"/></svg>';
+  var SOLO_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5v-2a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>';   // card focus: a viewfinder
   var FILE_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 1.75h5.25L12.5 5v9.25H4z"/><path d="M9 1.75V5.25h3.5"/></svg>';
   var PCLIP_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7.6 8.2 12.4a3.2 3.2 0 0 1-4.5-4.5l5.1-5.1a2.1 2.1 0 0 1 3 3L6.7 10.9a1 1 0 0 1-1.5-1.5L9.9 4.7"/></svg>';
   var CLIP_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1A2.5 2.5 0 014 9l1-1"/></svg>';
@@ -6264,7 +6276,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     var g = TH_STAGES[vi], isNow = vs === th.stage, last = vi === TH_STAGES.length - 1;
     var act = isNow ? (last ? '' : '<button type="button" class="link-btn th-plan-act" data-act="th-next">Next stage →</button>')
       : '<button type="button" class="link-btn th-plan-act" data-act="th-make-now" data-stage="' + vs + '">Make this the current stage</button>';
-    var rl = isNow ? thReadLine() : '';
+    var rl = isNow && !thSoloCard() ? thReadLine() : '';   // in card focus, no other paper waits up here
     // th-plan-sn: the stage's name, shown only on phones (the dots there carry no names); is-bare: nothing else to show on a laptop
     var planH = isNow ? '<div class="th-plan-h"><p class="th-plan-sn">' + esc(g.name) + '</p>' + rl + act + '</div>' : '<div class="th-plan-h"><p class="th-plan-k">' + esc(g.name) + '</p>' + act + '</div>';
     var panel = '<section class="th-plan' + (isNow ? ' is-now' : '') + (isNow && !rl && !act ? ' is-bare' : '') + '" aria-label="' + esc(g.name) + '">' + planH + '</section>';
@@ -6453,7 +6465,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -7138,7 +7150,26 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     var low = key.toLowerCase(), own = 'lit.papers|' + cid;
     return state.thesis.pages.filter(function (pg) { return pg.card !== own && pg.blocks.some(function (b) { return thCiteKeys(b.text).indexOf(low) >= 0; }); });
   }
+  // ---- card focus (14 Dec, the owner's request: "hides all other reading cards and groups so I can only focus on one and be chill"):
+  // the viewfinder on a card shows that card alone; Esc or ← All cards brings the list back. Not saved: it lives in ui.
+  function thSoloCard() {
+    if (!ui.thSolo || currentView() !== 'thesis' || thCurrent() !== 'th:stage' || thViewStage() !== 'lit') return null;
+    return (state.thesis.lists['lit.papers'] || []).filter(function (it) { return it.id === ui.thSolo; })[0] || null;
+  }
+  function thSoloStart(id) {
+    ui.thSolo = id; ui.thCard = id; ui.thTakeAsk = null; ui.thRefMsg = null;
+    renderThHead(todayISO()); renderThPage();
+    var bar = document.querySelector('#th-page .th-solo-bar'); if (bar) bar.scrollIntoView({ block: 'nearest' });
+  }
+  function thSoloEnd() {
+    var it = thSoloCard(); ui.thSolo = null;
+    if (it) { ui.thGOpen = ui.thGOpen || {}; ui.thGOpen[it.g || '_none'] = true; }   // its group open, so you land back on the same card
+    renderThHead(todayISO()); renderThPage();
+    var c = it && document.querySelector('#th-page [data-cid="' + it.id + '"]');
+    if (c) { c.scrollIntoView({ block: 'nearest' }); var hb = c.querySelector('.th-topic-h'); if (hb) hb.focus({ preventScroll: true }); }
+  }
   function thGoCard(id) {
+    if (ui.thSolo) ui.thSolo = id;   // in card focus, the card you go to becomes the one in focus
     ui.thView = 'lit'; ui.thCard = id; ui.thGOpen = {};
     if (currentView() !== 'thesis') location.hash = '#research';
     thOpen('th:stage', true);
@@ -7362,7 +7393,10 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
         : L.focus && it.focus && it.status !== L.done ? '<span class="th-take th-focus">' + esc(it.focus) + '</span>'   // until it's read: how to read it
         : L.take && it.take ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
       (L.have && it.have ? '<span class="th-st-w"><span class="th-have" role="img" aria-label="You have the article" title="You have the article"></span>' : '') +
-      '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span>' + (L.have && it.have ? '</span>' : '') + '</button></div>' + body + '</article>';
+      '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span>' + (L.have && it.have ? '</span>' : '') + '</button>' +
+      (L.archive ? (ui.thSolo === it.id ? '<button type="button" class="th-solo-btn" data-act="th-solo-end" aria-pressed="true" aria-label="Show all cards" title="Show all cards (Esc)">'
+        : '<button type="button" class="th-solo-btn" data-act="th-solo" data-id="' + id + '" aria-pressed="false" aria-label="Focus on ' + esc(it.title) + '" title="Focus on this card">') + SOLO_ICO + '</button>' : '') +
+      '</div>' + body + '</article>';
   }
   // files from your computer go up to the private data repository, one after another; the card keeps only a reference
   function thUploadFiles(k, cid, files) {
@@ -7711,6 +7745,12 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     var h = thHeader('', esc(tool.name), '');
     tool.lists.forEach(function (L) {
       var key = stg + '.' + L.key, items = state.thesis.lists[key] || [], full = L.cap && items.length >= L.cap, prog = thProgress(L, items), kid = 'th-add-' + stg + '-' + L.key;
+      var one = L.archive ? thSoloCard() : null;
+      if (one) {   // card focus: this card alone, with no groups, counts or add box around it
+        h += '<section class="th-list is-solo" data-k="' + key + '"><div class="th-solo-bar"><button type="button" class="link-btn th-solo-back" data-act="th-solo-end" title="Show all cards (Esc)">← All cards</button><span class="kbd kbd-hint" aria-hidden="true">Esc</span></div>' +
+          '<div class="th-topics" data-gid="' + esc(one.g || '') + '">' + thCardHTML(L, key, one, 0) + '</div></section>';
+        return;
+      }
       var solo = tool.lists.length === 1;
       var G = L.groups ? thGroupsFor(key) : [], gAdd = L.groups && !L.groupsFrom && ui.thGAdd === key;
       h += '<section class="th-list" data-k="' + key + '">' + (solo && !prog && !L.groups ? '' : '<div class="th-list-h">' + (solo ? '' : '<h3>' + esc(L.title) + '</h3>') + (prog ? '<span class="th-prog">' + prog + '</span>' : '') +
@@ -8228,7 +8268,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
       if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
-      if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
+      if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
       else if (a === 'th-note') {
@@ -8239,7 +8279,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
         if (tt) { tt.focus(); try { var rr = document.createRange(); rr.selectNodeContents(tt); var ss = getSelection(); ss.removeAllRanges(); ss.addRange(rr); } catch (er) {} }
       }
       else if (a === 'th-edit') openThesisEdit();
-      else if (a === 'th-stage') { ui.thView = b.dataset.stage; ui.thCard = null; ui.thGOpen = {}; ui.thSecs = {}; ui.thPast = null; renderThesis(T); }
+      else if (a === 'th-stage') { ui.thView = b.dataset.stage; ui.thCard = null; ui.thSolo = null; ui.thGOpen = {}; ui.thSecs = {}; ui.thPast = null; renderThesis(T); }
       else if (a === 'th-make-now') { var mk0 = b.dataset.stage; commit(function (s) { s.thesis.stage = mk0; }); }
       else if (a === 'th-next') { var nx = TH_STAGES[thStageIndex() + 1]; if (!nx) return; ui.thView = nx.id; ui.thSecs = {}; commit(function (s) { s.thesis.stage = nx.id; }); }
       else if (a === 'th-sec') { var sk = b.dataset.sec, exp = b.getAttribute('aria-expanded') === 'true'; ui.thSecs = ui.thSecs || {}; ui.thSecs[sk] = !exp; renderThList(); }
@@ -8251,6 +8291,8 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
           onYes: function () { commit(function (s) { s.thesis.umbrellas = s.thesis.umbrellas.filter(function (u) { return u.id !== id; }); s.thesis.topics.forEach(function (t) { if (t.umb === id) t.umb = null; }); }); } });
       }
       else if (a === 'th-card-toggle') { ui.thCard = ui.thCard === id ? null : id; ui.thTakeAsk = null; ui.thRefMsg = null; renderThPage(); }
+      else if (a === 'th-solo') thSoloStart(id);
+      else if (a === 'th-solo-end') thSoloEnd();
       else if (a === 'th-grp-fold') { var gf = b.dataset.gid; ui.thGOpen = ui.thGOpen || {}; ui.thGOpen[gf] = b.getAttribute('aria-expanded') !== 'true'; renderThPage(); }
       else if (a === 'th-grp-add') { ui.thGAdd = ui.thGAdd === b.dataset.k ? null : b.dataset.k; renderThPage(); var gni = $('#th-gn-' + b.dataset.k.replace('.', '\\.')); if (gni) gni.focus(); }
       else if (a === 'th-grp-ren') { ui.thGRen = b.dataset.gid; renderThPage(); var gri = $('#th-gr-' + b.dataset.gid); if (gri) { gri.focus(); gri.select(); } }
@@ -8293,6 +8335,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
         var k0 = b.dataset.k, it0 = (state.thesis.lists[k0] || []).filter(function (it) { return it.id === id; })[0]; if (!it0) return;
         var nps0 = thCardPages(k0, id), np0 = nps0.length ? nps0[0] : null, npIds = {}; nps0.forEach(function (x) { npIds[x.id] = true; });
         var gone = function () {
+          if (ui.thSolo === id) ui.thSolo = null;
           commit(function (s) {
             s.thesis.lists[k0] = s.thesis.lists[k0].filter(function (it) { return it.id !== id; });
             if (np0) { s.thesis.pages = s.thesis.pages.filter(function (x) { return !npIds[x.id]; }); s.thesis.marks.forEach(function (m) { if (npIds[m.page]) m.page = null; }); }
@@ -9173,7 +9216,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) dragStop(false); });
     document.addEventListener('touchmove', function (e) { if (drag && drag.on && e.cancelable) e.preventDefault(); }, { passive: false });
     document.addEventListener('contextmenu', function (e) { if (drag) e.preventDefault(); });
-    document.addEventListener('keydown', function (e) { if (drag && e.key === 'Escape') dragStop(false); }, true);
+    document.addEventListener('keydown', function (e) { if (drag && e.key === 'Escape') { e.preventDefault(); dragStop(false); } }, true);
     document.addEventListener('click', function (e) { if (Date.now() - dragEndedAt < 120) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
 
@@ -10251,7 +10294,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       moreMenu.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open));
     });
     document.addEventListener('click', function (e) { if (!moreMenu.hidden && !e.target.closest('#more-menu')) closeMenu(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !moreMenu.hidden) closeMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !moreMenu.hidden) { e.preventDefault(); closeMenu(); } });   // used up: card focus stays
     $('#mm-library').addEventListener('click', function () { closeMenu(); location.hash = '#library'; });
     $('#mm-review').addEventListener('click', function () { closeMenu(); openReview(); });
     $('#mm-parking').addEventListener('click', function () { closeMenu(); openParking(); });
@@ -10668,6 +10711,12 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       }
       if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM' && thCmtFromSel()) { e.preventDefault(); return; }   // comment, as in Google Docs
       if (e.key === 'Escape' && !$('#modal').hidden) { closeModal(); return; }
+      // Esc leaves card focus. In a box you're typing in, the first Esc only steps out of the box; the next one leaves.
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open], .th-htmlsim.is-max') && thSoloCard()) {
+        var sae = document.activeElement;
+        if (sae && $('#th-page').contains(sae) && (/^(INPUT|TEXTAREA|SELECT)$/.test(sae.tagName) || sae.isContentEditable)) { sae.blur(); return; }
+        e.preventDefault(); thSoloEnd(); return;
+      }
       // "/" jumps to the add bar, but only when you aren't writing anywhere (a note, a card, a field)
       var ae = document.activeElement, tag = (ae && ae.tagName) || '', cv = currentView();
       var go = cv === 'todo' ? $('#td-text') : cv === 'timeline' ? $('#qa-text') : null;

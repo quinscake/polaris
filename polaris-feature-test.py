@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -595,6 +595,63 @@ async def card_box(browser, w):   # This card: the open card's notes in a box un
         check('w%d box: back on the notebook, the card’s notes are under it' % w, bx and bx['notes'] == ['Picture note*', 'Second idea'], bx)
     check('w%d box: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+def solo_board():
+    b = board(); th = b['thesis']; th['stage'] = 'lit'
+    th['groups'] = {'lit.papers': [{'id': 'g1', 'name': 'Start here'}, {'id': 'g2', 'name': 'Later on'}]}
+    th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'Sample paper on observability', 'status': 'toread', 'f': {}, 'created': 1, 'links': [], 'g': 'g1'},
+                                 {'id': 'c2', 'title': 'A chapter on linear algebra', 'status': 'toread', 'f': {}, 'created': 2, 'links': [], 'g': 'g1', 'focus': 'Skim sections 1 and 2'},
+                                 {'id': 'c3', 'title': 'A survey of sleep and memory', 'status': 'carded', 'f': {}, 'created': 3, 'links': [], 'g': 'g2', 'take': 'Sleep helps memory stick.'},
+                                 {'id': 'c4', 'title': 'A loose paper', 'status': 'toread', 'f': {}, 'created': 4, 'links': []}]
+    return b
+
+async def card_focus(browser, w):   # card focus: the viewfinder shows one reading card alone; Esc (after leaving a box) or ← All cards brings the list back; nothing saved
+    g, route0 = ns['fake_github'](solo_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route0); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    look = """() => { const pg = document.getElementById('th-page'), q = s => Array.from(pg.querySelectorAll(s));
+      return { cards: q('.th-card').map(c => c.dataset.cid + (c.classList.contains('is-open') ? '*' : '')), groups: q('.th-grp').length, add: q('.th-add').length, head: q('.th-list-h').length,
+               bar: q('.th-solo-bar').length, on: q('.th-solo-btn[aria-pressed="true"]').length }; }"""
+    rev = "JSON.parse(localStorage.getItem('kepler:v1')).rev"
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(500)
+    r0 = await p.evaluate(rev); a = await p.evaluate(look)
+    check('w%d focus: the list shows its groups, cards and add box first' % w, a['groups'] == 3 and a['add'] == 1 and a['bar'] == 0 and 'c2' in a['cards'], a)
+    await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
+    a = await p.evaluate(look)
+    check('w%d focus: the viewfinder shows that card alone, open, with no groups, counts or add box' % w, a == {'cards': ['c2*'], 'groups': 0, 'add': 0, 'head': 0, 'bar': 1, 'on': 1}, a)
+    check('w%d focus: the Esc hint shows only with a keyboard' % w, await p.evaluate("getComputedStyle(document.querySelector('.th-solo-bar .kbd')).display === 'none'") == (w < 500))
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    a = await p.evaluate(look)
+    check('w%d focus: Esc brings the list back, the same card open and focused' % w, a['groups'] == 3 and a['bar'] == 0 and 'c2*' in a['cards'] and await p.evaluate("document.activeElement && document.activeElement.dataset.id") == 'c2', a)
+    await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
+    await p.click('#th-ct-c2'); await p.keyboard.press('Escape'); await p.wait_for_timeout(250)
+    a = await p.evaluate(look)
+    check('w%d focus: Esc in a box only steps out of the box' % w, a['bar'] == 1 and await p.evaluate("document.activeElement.id") != 'th-ct-c2', a)
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(250)
+    check('w%d focus: the next Esc leaves' % w, (await p.evaluate(look))['bar'] == 0)
+    await p.click('#th-page [data-act="th-grp-fold"][data-gid="_none"]'); await p.wait_for_timeout(250)
+    await p.click('#th-page [data-act="th-solo"][data-id="c4"]'); await p.wait_for_timeout(300)
+    check('w%d focus: a card with no group works too' % w, (await p.evaluate(look))['cards'] == ['c4*'])
+    await p.click('#btn-more'); await p.wait_for_timeout(200); await p.keyboard.press('Escape'); await p.wait_for_timeout(250)
+    check('w%d focus: Esc with the ⋯ menu open only closes the menu' % w, await p.evaluate("document.getElementById('more-menu').hidden") and (await p.evaluate(look))['bar'] == 1)
+    await p.click('#th-page .th-solo-back'); await p.wait_for_timeout(300)
+    a = await p.evaluate(look)
+    check('w%d focus: ← All cards brings the list back' % w, a['bar'] == 0 and a['groups'] == 3 and 'c4*' in a['cards'], a)
+    await p.click('#th-page [data-act="th-grp-fold"][data-gid="g2"]'); await p.wait_for_timeout(250)
+    await p.click('#th-page [data-act="th-solo"][data-id="c3"]'); await p.wait_for_timeout(300)
+    await p.click('#th-page .th-solo-btn[aria-pressed="true"]'); await p.wait_for_timeout(300)
+    check('w%d focus: the lit viewfinder on the card leaves too' % w, (await p.evaluate(look))['bar'] == 0)
+    if w > 500:   # no other paper waits in the header; going to another card (a star, a citation, search) focuses that card
+        await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
+        check('w%d focus: Next to read hides while in focus, and comes back after' % w, not await p.evaluate("!!document.querySelector('.th-nowread')"))
+        await p.focus('.sky-star[data-id="c3"]'); await p.keyboard.press('Enter'); await p.wait_for_timeout(400)
+        check('w%d focus: going to another card while in focus focuses that card' % w, (await p.evaluate(look))['cards'] == ['c3*'])
+        await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
+        check('w%d focus: the Reading cards pin shows the whole list, Next to read again' % w, (await p.evaluate(look))['bar'] == 0 and await p.evaluate("!!document.querySelector('.th-nowread')"))
+    check('w%d focus: nothing saved by focusing' % w, await p.evaluate(rev) == r0)
+    check('w%d focus: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
 SIM_HTML = (b'<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;min-height:100%;background:#123456;color:#fff}</style></head><body>'
             b'<header data-note-hide id="hd">HEAD</header><div id="box" style="height:300px">sim body</div><p id="r" style="margin:0;height:20px"></p>'
             b'<script>var r=[];try{parent.document.title="HACKED";r.push("parent:open")}catch(e){r.push("parent:blocked")}'
@@ -802,6 +859,7 @@ async def main():
         for w in (1366, 390): await important(br, w)
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
+        for w in (1366, 390): await card_focus(br, w)
         for w in (1366, 390): await sims_in_notes(br, w)
         for w in (1366, 390): await intro_scenes(br, w)
         for w in (1366, 390): await themes(br, w)
