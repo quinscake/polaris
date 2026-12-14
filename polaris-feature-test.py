@@ -689,19 +689,18 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
-INTRO_SCENES = ['launch', 'doors']
+INTRO_SCENES = ['launch']   # one scene since 14 Dec: the launch film
 N_SC = len(INTRO_SCENES)
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
-INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; const c3 = e.querySelector('.intro-3d'); let lit = 0;
-  if (c3) lit = c3.dataset.drawn ? 999 : 0;   // the 3D film: it marks its canvas once a frame is drawn
-  else { const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++; }
+INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; let lit = 0;
+  const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
   const n = e.querySelector('.intro-n');
   const w = e.querySelector('.intro-ns .w');
   return { scene: e.dataset.scene, lit: lit, q: e.querySelector('.intro-q').textContent, by: e.querySelector('.intro-by').textContent, n: n ? [n.textContent, n.lang] : null,
-    lead: e.classList.contains('is-lead'), w0: w ? parseFloat(w.style.animationDelay) : null, qd: parseFloat(getComputedStyle(e.querySelector('.intro-q')).animationDelay), r3d: !!c3 }; }"""
+    lead: e.classList.contains('is-lead'), w0: w ? parseFloat(w.style.animationDelay) : null, qd: parseFloat(getComputedStyle(e.querySelector('.intro-q')).animationDelay) }; }"""
 def ns_board(): return dict(board(), mission={'title': 'North Star', 'goals': [{'id': 'g1', 'title': 'Understand one hard thing deeply', 'date': None, 'done': False, 'placeholder': False}]})
 
-async def intro_scenes(browser, w):   # the intro is what changes: a scene per block and the next one on each tap of the name; the bee line stays one line
+async def intro_scenes(browser, w):   # the intro: the launch film, again on each tap of the name; the bee line stays one line
     h = 900 if w > 500 else 844
     for still in (False, True):
         g, route = ns['fake_github'](ns_board())
@@ -721,11 +720,10 @@ async def intro_scenes(browser, w):   # the intro is what changes: a scene per b
             if a: a['gone'] = await p.evaluate("!document.getElementById('intro')")
             seen.append(a)
         sc = [x and x['scene'] for x in seen]
-        check(tag + ': each tap on the name plays the next scene, both in turn', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
+        check(tag + ': each tap on the name plays the film again', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
         if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 2 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
-        else: check(tag + ': the astronaut plays first, then the star and the words', all(x and x['lead'] and x['w0'] >= 4.8 and x['qd'] >= 6.9 for x in seen), [x and [x['lead'], x['w0'], x['qd']] for x in seen])
+        else: check(tag + ': the film plays first, then the star and the words', all(x and x['lead'] and x['w0'] >= 4.8 and x['qd'] >= 6.9 for x in seen), [x and [x['lead'], x['w0'], x['qd']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
-        check(tag + ': with WebGL, they play as 3D films', all(x and x['r3d'] for x in seen), [x and x['r3d'] for x in seen])
         check(tag + ': the same line and credit all through the block', all(x and x['q'] and x['by'] and x['q'] == seen[0]['q'] and x['by'] == seen[0]['by'] for x in seen), [x and x['by'] for x in seen])
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
         check(tag + ': no page errors', not p.errs, p.errs[:2])
@@ -743,7 +741,7 @@ async def intro_scenes(browser, w):   # the intro is what changes: a scene per b
     check('w%d intro: not again in the same block' % w, not await p.evaluate("!!document.getElementById('intro')"))
     await p.click('#btn-intro'); await p.wait_for_timeout(1500)
     b = await p.evaluate(INTRO_NOW)
-    check('w%d intro: then the name plays the scene after the block’s own' % w, a and b and INTRO_SCENES[(INTRO_SCENES.index(a['scene']) + 1) % N_SC] == b['scene'], [a and a['scene'], b and b['scene']])
+    check('w%d intro: then the name plays it again' % w, a and b and INTRO_SCENES[(INTRO_SCENES.index(a['scene']) + 1) % N_SC] == b['scene'], [a and a['scene'], b and b['scene']])
     await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
     # a saying shows in its own script above what it means: move the clock to the block whose line is the Japanese proverb
     # (the pool is the 22 quotes marked for the intro, then INTRO_X; it walks in steps of 7, and the proverb is number 45 from 0)

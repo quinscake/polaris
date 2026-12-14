@@ -182,7 +182,7 @@ body.calm-on{overflow:hidden}
 .intro.has-ns .intro-by{margin-top:14px;animation-delay:4s}
 .intro-n{display:block;margin-bottom:.3em;font-size:1.15em;line-height:1.35;color:rgba(250,244,233,.92)}   /* a saying in its own words and script, above what it means */
 .intro.has-ns .intro-n{font-size:1.3em}
-.intro.is-lead .intro-sky{animation-duration:1.3s;animation-delay:0s}   /* the astronaut scenes: the scene first (--ld: INTRO_LEAD for the 2D scenes, I3_LEAD for the 3D films), then the star and the words */
+.intro.is-lead .intro-sky{animation-duration:.35s;animation-delay:0s}   /* the launch film: the film first (--ld: LF_LEAD), then the star and the words */
 .intro.is-lead .intro-sb,.intro.is-lead .intro-star,.intro.is-lead .intro-sb::before{animation-delay:calc(var(--ld,3.6s) + .5s)}
 .intro.is-lead .intro-ns::before{animation-delay:calc(var(--ld,3.6s) + 1.3s)}
 .intro.is-lead .intro-q{animation-delay:calc(var(--ld,3.6s) + 1.5s)}
@@ -190,9 +190,7 @@ body.calm-on{overflow:hidden}
 .intro.is-lead.has-ns .intro-fig::before{animation-delay:calc(var(--ld,3.6s) + 3.2s)}
 .intro.is-lead.has-ns .intro-q{animation-delay:calc(var(--ld,3.6s) + 3.4s)}
 .intro.is-lead.has-ns .intro-by{animation-delay:calc(var(--ld,3.6s) + 4s)}
-.intro-3d{position:absolute;inset:0;width:100%;height:100%;display:block;animation:calm-in .45s ease-out both}   /* the 3D film's canvas (14 Dec) */
-.intro[data-r3d] .intro-c::before{content:"";position:absolute;inset:-14% -22%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(2,3,9,.5),rgba(2,3,9,0));animation:calm-in 1.6s ease-out calc(var(--ld,0s) + .6s) both}   /* a soft dark behind the words over the film */
-@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before,.intro-3d,.intro[data-r3d] .intro-c::before{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
 
@@ -3997,7 +3995,7 @@ html[data-theme="xmas"] .logo-btn::after{content:"";position:absolute;left:10px;
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr), sec = t / 1000, i, s, k, x, y, dx, dy, q, rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
-    if (f && f.own) return (f.k === 'launch' ? skyLaunch : skyDoors)(ctx, f, sec, W, H);   // the astronaut scenes draw their own sky and stars
+    if (f && f.own) return lfDraw(ctx, f, sec, W, H);   // the launch film draws its own sky and stars
     if (f && f.k === 'deep') skyNebula(ctx, sec, W, H);
     for (i = 0; i < sky.stars.length; i++) {
       s = sky.stars[i]; k = SKY_V[s.d] * sec;
@@ -4075,297 +4073,345 @@ html[data-theme="xmas"] .logo-btn::after{content:"";position:absolute;left:10px;
       if (sky.glow) { ctx.globalAlpha = a; ctx.drawImage(sky.glow, hx - 7, hy - 7, 14, 14); }
     }
   }
-  // The intro's scenes: one per 4-hour block, in turn, and each tap on the name plays the next one. Since 14 Dec (the
-  // owner's request) they are the two astronaut scenes below, launch and doors; the five sky scenes of 12 Dec (deep space,
-  // star trails, the Big Dipper, formation, galaxy) were retired, and all but deep space removed (they are in the app
-  // repo's history before 14 Dec). Deep space stays as the fallback: a scene that can't be built shows it instead.
-  // All calm on purpose: nothing comes at you, nothing blinks, and the words stay on dark sky.
-  var INTRO_SC = ['launch', 'doors'];
+  // The intro's scene. Since 14 Dec (the owner's request) there is one: the launch film below. Earlier ones (the five sky
+  // scenes of 12 Dec, then two astronaut scenes, as 2D drawings and then as 3D films) are in the app repo's history.
+  // Deep space stays as the fallback: if the film can't be built, the intro shows it instead.
+  var INTRO_SC = ['launch'];   // the intro's scenes: one now, the launch film (below)
   function skyFx(k) {
     var W = innerWidth, H = innerHeight, f = null;
     try {
-      if (k === 'launch') f = skyLaunchFx(W, H);
-      else if (k === 'doors') f = skyDoorsFx(W, H);
+      if (k === 'launch') f = lfFx(W, H);
     } catch (e) { f = null; }   // a scene that fails to build must not stop the intro
     return f || skyDeepFx();
   }
   function skyEase(a) { a = a < 0 ? 0 : a > 1 ? 1 : a; return a * a * (3 - 2 * a); }   // 0 to 1, easing in and out
-  function skyPole(W, H) {   // the intro's star, which the turning scenes turn round
+  function skyPole(W, H) {   // where the intro's star is, which the film's rocket flies to
     var el = sky.cv && sky.cv.parentNode, e = el && el.querySelector ? el.querySelector('.intro-star') : null, r = e ? e.getBoundingClientRect() : null;
     return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [W / 2, H * 0.4];
   }
-  function skyBox(sel) {   // the box round the intro's words, so a scene keeps clear of them
-    var el = sky.cv && sky.cv.parentNode, b = null;
-    Array.prototype.forEach.call(el && el.querySelectorAll ? el.querySelectorAll(sel) : [], function (e) {
-      var r = e.getBoundingClientRect(); if (!r.width) return;
-      b = b ? { l: Math.min(b.l, r.left), t: Math.min(b.t, r.top), r: Math.max(b.r, r.right), b: Math.max(b.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
-    });
-    return b || { l: innerWidth * 0.2, t: innerHeight * 0.3, r: innerWidth * 0.8, b: innerHeight * 0.7 };
+  function skyRR(g, x, y, w, h, r) { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }   // a rounded box, for a path
+  // ===== the launch film ============================================================================================
+  // The intro's one film (14 Dec, the owner's request: flat vector animation in the manner of the best science
+  // explainers, one film only, and an owl for a mascot in place of the astronaut). Flat shapes in two tones, a small bold
+  // palette on deep navy, soft glows, and one unbroken camera move: it starts close on the rocket's window, where the owl
+  // checks three lamps and salutes; pulls back to the pad at dawn; the engine lights, the smoke rolls out and the rocket
+  // climbs through the clouds as the sky goes dark; back in close, the owl looks up at the stars; then out wide over the
+  // Earth, and the rocket flies off toward the North Star, which lights as it gets there. The words come after
+  // (LF_LEAD). Everything is drawn from the time alone, so any moment can be drawn by itself; the camera only pulls back,
+  // follows or watches things recede. No lettering or logo anywhere: the code is public.
+  var LF_LEAD = 9.4;   // seconds of film before the star and the words come up
+  function lfC(a) { return a < 0 ? 0 : a > 1 ? 1 : a; }
+  function lfIO(a) { a = lfC(a); return a < 0.5 ? 4 * a * a * a : 1 - Math.pow(2 - 2 * a, 3) / 2; }   // ease in and out
+  function lfOut(a) { a = lfC(a); return 1 - Math.pow(1 - a, 3); }
+  function lfBack(a) { a = lfC(a); return 1 + 2.70158 * Math.pow(a - 1, 3) + 1.70158 * Math.pow(a - 1, 2); }   // out, a little past, and back
+  function lfL(a, b, k) { return a + (b - a) * k; }
+  function lfH(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }   // the same "random" number every time
+  function lfM(a, b, k) { k = lfC(k); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function lfS(c, al) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (al == null ? 1 : al) + ')'; }
+  function lfDisc(g, x, y, r, c) { if (r <= 0) return; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = c; g.fill(); }
+  function lfStar(g, x, y, r, c, rot) {   // a four-point star, like the intro's own
+    var i, a, q; g.beginPath();
+    for (i = 0; i < 8; i++) { a = i * 0.7854 - 1.5708 + (rot || 0); q = r * (i & 1 ? 0.23 : 1); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    g.closePath(); g.fillStyle = c; g.fill();
   }
-  function skyGap(b, x, y) { var dx = Math.max(b.l - x, 0, x - b.r), dy = Math.max(b.t - y, 0, y - b.b); return Math.sqrt(dx * dx + dy * dy); }   // from a point to a box; 0 inside
-  // The intro's two astronaut scenes (14 Dec, the owner's request, after a clip of a game's flight over a city at sunset):
-  // calm and cinematic, like that clip's last, slow sunset shots. Each plays for about 4 s before the words rise
-  // (INTRO_LEAD), then settles so the words sit on dark sky and the scene stays under them.
-  //   launch  an astronaut lifts off over a city at dusk: the city and a bank of clouds fall away, the stars come out, and
-  //           the horizon sinks and curves into the Earth's limb with the sunset on it; one arm reaches toward the star
-  //   doors   an astronaut walks away from you down a long road to a vast hangar whose tall doors slide open on warm
-  //           light, and stops at the threshold; then the view tilts up to the stars
-  // Only up-and-down, sideways or receding motion, so nothing comes at you (Schiff, Caviness & Gibson 1962); nothing blinks.
-  // No lettering or logo anywhere: the code is public. Both draw their own stars (f.own) and every frame while they move
-  // (f.act seconds), then 30 a second like the rest of the intro.
-  var INTRO_LEAD = 3.6;   // seconds of scene before the star and the words come up
-  function skyRgb(a, b, k, al) {   // a colour between a and b ([r, g, b]), k from 0 to 1, with alpha al
-    k = k < 0 ? 0 : k > 1 ? 1 : k;
-    return 'rgba(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ',' + (al == null ? 1 : al).toFixed(3) + ')';
-  }
-  function skyRR(g, x, y, w, h, r) { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  function skyCanvas(w, h) {   // an offscreen canvas at the screen's pixel density, drawn in px
-    var dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'), g;
-    c.width = Math.max(1, Math.ceil(w * dpr)); c.height = Math.max(1, Math.ceil(h * dpr)); g = c.getContext('2d'); if (!g) return null;
-    g.scale(dpr, dpr); c.w = w; c.h = h; c.g = g; return c;
-  }
-  // the stars for these scenes: faded by a, moved down by oy px (the camera rising or tilting), drifting as N's do, dimmed
-  // behind the words, and fading out toward the horizon at lim
-  function skyStarsAt(ctx, W, H, sec, a, oy, bx, lim) {
-    var m = 8, ww = W + 2 * m, hh = H + 2 * m, i, s, k, x, y, q, d;
-    if (a <= 0.01) return;
-    for (i = 0; i < sky.stars.length; i++) {
-      s = sky.stars[i]; k = SKY_V[s.d] * sec;
-      x = ((s.x * ww + SKY_DIR[0] * k) % ww + ww) % ww - m;
-      y = ((s.y * hh + SKY_DIR[1] * k + oy) % hh + hh) % hh - m;
-      if (y > lim) continue;
-      d = skyGap(bx, x, y); q = a * (d < 50 ? 0.2 + 0.8 * d / 50 : 1) * Math.min(1, (lim - y) / (H * 0.16));
-      if (s.g && sky.glow) { ctx.globalAlpha = s.a * 0.8 * q; ctx.drawImage(sky.glow, x - 7, y - 7, 14, 14); }
-      ctx.globalAlpha = q; ctx.fillStyle = s.f; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.2832); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-  // An astronaut seen from behind, as a silhouette with a thin rim of light: helmet, backpack, puffy shoulders, bent arms
-  // with gloves, legs with boots, all round strokes and rounded shapes. x, y: the point between the feet; s: height in px.
-  // o: { l: [lift of the left foot, the right] (0 to 1), hs: hand swing (-1 to 1), up: 0 to 1 the right arm raised,
-  // ua: its angle from straight up (+ to the right), rim: colour, ra: rim alpha, rd: where the light is (-1 left,
-  // 1 right, 0 behind the figure: a rim all round), body: its colour (default near-black) }
-  function skyAstro(ctx, x, y, s, o) {
-    var e = Math.max(0.8, Math.min(1.8, s * 0.012)) / s, l = o.l || [0, 0], hs = o.hs || 0, up = o.up || 0, pass, g, i, sd, ax, ay, kx, ky, au, af, u0, u1, f0, f1, ex, ey;
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    var seg = function (x0, y0, x1, y1, w) { ctx.lineWidth = w + 2 * g; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
-    var dot = function (cx, cy, r) { ctx.beginPath(); ctx.arc(cx, cy, r + g, 0, 6.2832); ctx.fill(); };
-    var box = function (x0, y0, w, h, r) { ctx.beginPath(); skyRR(ctx, x0 - g, y0 - g, w + 2 * g, h + 2 * g, r + g); ctx.fill(); };
-    for (pass = 0; pass < 2; pass++) {
-      g = pass ? 0 : (o.rd ? 0.6 : 1) * e;
-      ctx.save();
-      if (!pass) { ctx.globalAlpha = o.ra; ctx.translate(o.rd * e * 1.3, -e * 0.4); ctx.fillStyle = ctx.strokeStyle = o.rim; }
-      else ctx.fillStyle = ctx.strokeStyle = o.body || '#0b0d1f';
-      for (i = 0; i < 2; i++) {   // legs: a lifted foot bends its knee back, so from behind its boot rises
-        sd = i ? 1 : -1; kx = sd * 0.098; ky = -0.25 - l[i] * 0.02; ax = sd * 0.1; ay = -0.085 - l[i] * 0.11;
-        seg(sd * 0.085, -0.44, kx, ky, 0.14); seg(kx, ky, ax, ay, 0.125); box(ax - 0.075, ay - 0.025, 0.15, 0.1, 0.04);
-      }
-      for (i = 0; i < 2; i++) {   // arms, bent a little at the elbow; the right one can rise toward the star
-        sd = i ? 1 : -1; u0 = Math.atan2(0.16, sd * 0.05); f0 = Math.atan2(0.15 - sd * hs * 0.04, sd * 0.012);
-        au = u0; af = f0;
-        if (i && up > 0) { u1 = Math.atan2(-Math.cos(o.ua + 0.3), Math.sin(o.ua + 0.3)); f1 = Math.atan2(-Math.cos(o.ua), Math.sin(o.ua)); au = u0 + (u1 - u0) * up; af = f0 + (f1 - f0) * up; }
-        ex = sd * 0.2 + Math.cos(au) * 0.165; ey = -0.68 + Math.sin(au) * 0.165;
-        seg(sd * 0.2, -0.68, ex, ey, 0.1); seg(ex, ey, ex + Math.cos(af) * 0.15, ey + Math.sin(af) * 0.15, 0.092); dot(ex + Math.cos(af) * 0.16, ey + Math.sin(af) * 0.16, 0.05);
-      }
-      box(-0.165, -0.5, 0.33, 0.13, 0.05);   // hips
-      box(-0.185, -0.74, 0.37, 0.3, 0.09);   // body
-      dot(-0.18, -0.68, 0.07); dot(0.18, -0.68, 0.07);   // shoulders
-      box(-0.165, -0.81, 0.33, 0.31, 0.045);   // backpack
-      dot(0, -0.865, 0.118);   // helmet
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  // launch ---------------------------------------------------------------------------------------------------------------
-  function skyCity(w, h, near, roof) {   // a skyline, drawn once: far ones hazy violet, near ones dark with a few warm
-    var c = skyCanvas(w, h), g = c && c.g, x = 0, bw, bh, i, j, hz;   // windows; roof: [x, width, height] of one building
-    if (!g) return null;
-    while (x < w) {
-      bw = near ? 24 + Math.random() * 44 : 9 + Math.random() * 22;
-      bh = h * (near ? 0.55 + Math.random() * 0.4 : 0.18 + Math.random() * 0.62);
-      if (roof && x + bw > roof[0] - 6 && x < roof[0] + roof[1] + 6) { bw = roof[0] + roof[1] - x; bh = Math.min(bh, roof[2] * 0.9); if (bw < 8) bw += 20; }   // nothing taller just behind the astronaut's roof
-      if (!near && Math.random() < 0.08) bh = h * (0.85 + Math.random() * 0.12);   // a few tall towers on the far line
-      g.fillStyle = near ? '#14162f' : '#3b3266';
-      g.fillRect(x, h - bh, bw - (near ? 1.5 : 0.8), bh + 1);
-      if (Math.random() < (near ? 0.18 : 0.1)) g.fillRect(x + bw * 0.45, h - bh - h * 0.06, 1.4, h * 0.06);   // a mast
-      for (j = h - bh + (near ? 6 : 4); j < h - 3; j += near ? 7 : 5) for (i = x + 3; i < x + bw - 4; i += near ? 6 : 5)   // windows, steady
-        if (Math.random() < (near ? 0.13 : 0.045)) { g.fillStyle = 'rgba(232,184,114,' + (near ? 0.35 + Math.random() * 0.5 : 0.25 + Math.random() * 0.3).toFixed(2) + ')'; g.fillRect(i, j, near ? 1.8 : 1.1, near ? 2.2 : 1.2); }
-      x += bw;
-    }
-    if (roof) {   // the rooftop the astronaut lifts off from, with a low parapet and a mast
-      g.fillStyle = '#121429'; g.fillRect(roof[0], h - roof[2], roof[1], roof[2] + 1);
-      g.fillStyle = 'rgba(214,166,170,.3)'; g.fillRect(roof[0], h - roof[2], roof[1], 1.2);
-      g.fillStyle = '#121429'; g.fillRect(roof[0] + roof[1] * 0.85, h - roof[2] - h * 0.09, 1.6, h * 0.09);
-    }
-    if (!near) {   // haze: the far line lightens toward its foot, as air does
-      hz = g.createLinearGradient(0, 0, 0, h); hz.addColorStop(0, 'rgba(196,138,150,0)'); hz.addColorStop(1, 'rgba(206,150,150,.42)');
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = hz; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
-    }
-    return c;
-  }
-  function skyCloud(w, h) {   // a few soft clouds lit from below by the low sun: violet tops, rose undersides, gaps between
-    var c = skyCanvas(w, h), g = c && c.g, i, j, t, n, x, y, r, rg, cx, cy, cw;
-    if (!g) return null;
-    var puff = function (x, y, r, rgb, a) {
-      rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); rg.addColorStop(0.6, 'rgba(' + rgb + ',' + a / 2 + ')'); rg.addColorStop(1, 'rgba(' + rgb + ',0)');
-      g.save(); g.translate(x, y); g.scale(1.7, 1); g.fillStyle = rg; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore();
+  function lfAltInv(h) { return 3.15 + (h <= 0 ? 0 : h < 58.8 ? Math.sqrt(h / 30) : 1.4 + (Math.sqrt(7056 - 160 * (58.8 - h)) - 84) / 80); }   // when it passes a height
+  function lfAlt(t) { var s = t - 3.15; return s < 0 ? 0 : s < 1.4 ? 30 * s * s : 58.8 + 84 * (s - 1.4) + 40 * (s - 1.4) * (s - 1.4); }   // how high the rocket is
+  function lfPuff(g, x, y, r, lt, sh) { if (r <= 0) return; lfDisc(g, x, y, r, sh); lfDisc(g, x - r * 0.13, y - r * 0.17, r * 0.8, lt); }   // one ball of smoke, lit from the upper left
+  function lfCloud(g, x, y, w, lt, sh) {   // a flat cloud: a long rounded base and three bumps, its underside in shade
+    var b = function (c, dy) {
+      g.fillStyle = c; g.beginPath(); skyRR(g, x - w / 2, y - w * 0.07 + dy, w, w * 0.2, w * 0.1); g.fill();
+      lfDisc(g, x - w * 0.2, y - w * 0.08 + dy, w * 0.13, c); lfDisc(g, x + w * 0.03, y - w * 0.13 + dy, w * 0.19, c); lfDisc(g, x + w * 0.26, y - w * 0.06 + dy, w * 0.12, c);
     };
-    for (i = 0, cx = Math.random() * w * 0.15; cx < w; i++, cx += cw * (0.75 + Math.random() * 0.6)) {
-      cw = w * (0.16 + Math.random() * 0.16); cy = h * (0.35 + Math.random() * 0.3); n = 7 + Math.floor(Math.random() * 6);
-      for (t = 0; t < 2; t++) for (j = 0; j < n; j++) {
-        x = cx + (Math.random() - 0.5) * cw; y = cy - Math.sin(Math.PI * (x - cx + cw / 2) / cw) * h * 0.12 * Math.random(); r = h * (0.08 + Math.random() * 0.12);
-        if (t) puff(x, y + r * 0.45, r * 0.8, '222,156,160', 0.34); else puff(x, y, r, '82,70,132', 0.62);
+    b(sh, w * 0.04); b(lt, 0);
+  }
+  function lfHill(g, W, H, u, y0, amp, fr, ph, c) {   // a line of hills across the screen
+    var x; g.beginPath(); g.moveTo(-40, H + 400);
+    for (x = -40; x <= W + 52; x += 12) g.lineTo(x, y0 - amp * (0.55 * Math.sin(x / u * fr + ph) + 0.3 * Math.sin(x / u * fr * 2.3 + ph * 1.7) + 0.15 * Math.sin(x / u * fr * 5.1 + ph * 3)));
+    g.lineTo(W + 52, H + 400); g.closePath(); g.fillStyle = c; g.fill();
+  }
+  function lfFlame(g, x, y, w, len, t, bl) {   // three nested tongues of flame: orange, yellow, white (blues in space)
+    var k = [[1, 1], [0.66, 0.7], [0.36, 0.42]], c = [lfM([255, 78, 32], [60, 110, 255], bl), lfM([255, 170, 26], [90, 210, 255], bl), lfM([255, 244, 160], [236, 250, 255], bl)], i, L, ww, wob;
+    for (i = 0; i < 3; i++) {
+      L = len * k[i][1] * (1 + 0.1 * Math.sin(t * 43 + i) + 0.07 * Math.sin(t * 71 + 2.3)); ww = w * k[i][0]; wob = ww * 0.3 * Math.sin(t * 29 + i * 0.7);
+      g.beginPath(); g.moveTo(x - ww, y); g.bezierCurveTo(x - ww * 1.35, y + L * 0.42, x - ww * 0.25 + wob, y + L * 0.82, x + wob, y + L);
+      g.bezierCurveTo(x + ww * 0.25 + wob, y + L * 0.82, x + ww * 1.35, y + L * 0.42, x + ww, y); g.closePath(); g.fillStyle = lfS(c[i]); g.fill();
+    }
+  }
+  function lfPoly(g, p, rad) {   // a shape through corner points, each corner rounded only a little
+    var n = p.length, i, a = p[n - 1], b = p[0]; g.beginPath(); g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    for (i = 0; i < n; i++) { a = p[i]; b = p[(i + 1) % n]; g.arcTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, rad); }
+    g.closePath();
+  }
+  // the pilot, seen through the window (whose radius is 1 here): the cabin, the seat, the console with its three lamps, and
+  // Polaris's mascot, a snowy owl in an orange suit and a glass helmet, drawn in flat, angular shapes (white with dark
+  // flecks, yellow eyes, a brow that sets or lifts). o: look [x, y] where the eyes point, lid (1 shut), brow (1 set,
+  // -1 raised), pup the pupils' size, wing (1 a salute), l the three lamps (0 to 1 each), go (1 all green), awe (1 in space), bob
+  function lfOwl(g, o) {
+    var PI = Math.PI, i, cx, px, py, e, bw = o.brow, yo = -0.27 + 0.04 * Math.max(bw, 0) - 0.1 * Math.max(-bw, 0), vy = -0.15 + 0.14 * Math.max(bw, 0) - 0.1 * Math.max(-bw, 0), aw = o.awe || 0;
+    var white = '#FFFFFF', base = '#E7ECFF', fleck = '#4A5296', ink = '#14173A';
+    g.fillStyle = lfS(lfM([24, 26, 92], [16, 34, 116], aw)); g.fillRect(-1.1, -1.1, 2.2, 2.2);
+    g.fillStyle = '#2A2F9A'; g.beginPath(); skyRR(g, -0.74, -0.5, 1.48, 1.8, 0.14); g.fill();   // the seat and its headrest
+    g.fillStyle = '#3A43C4'; g.beginPath(); skyRR(g, -0.5, -0.74, 1.0, 0.56, 0.1); g.fill();
+    for (i = 0; i < 4; i++) lfDisc(g, (i < 2 ? -0.88 : 0.88), -0.3 + (i % 2) * 0.24, 0.035, i % 2 ? '#3DDC84' : '#FFD23F');   // small lamps on the cabin wall
+    g.save(); g.translate(0, 0.14); g.scale(1.09, 1.09); g.translate(0, -0.1);   // the owl
+    lfPoly(g, [[-0.46, 0.44], [0.46, 0.44], [0.7, 1.3], [-0.7, 1.3]], 0.08); g.fillStyle = '#FF8A2A'; g.fill(); g.save(); g.clip(); g.fillStyle = '#E8641B'; g.fillRect(0.2, 0.3, 0.7, 1.1); g.restore();   // the suit
+    lfStar(g, -0.28, 0.72, 0.085, '#FFFFFF');
+    g.save(); g.translate(0, -0.1 + (o.bob || 0)); g.rotate(-0.07 * aw); g.scale(0.86, 0.86);   // the head: a wide block with cut corners
+    lfPoly(g, [[-0.44, -0.62], [0.44, -0.62], [0.73, -0.28], [0.67, -0.02], [0.76, 0.05], [0.6, 0.2], [0.66, 0.27], [0.3, 0.47], [-0.3, 0.47], [-0.66, 0.27], [-0.6, 0.2], [-0.76, 0.05], [-0.67, -0.02], [-0.73, -0.28]], 0.035); g.fillStyle = base; g.fill();   // wide at the brow, narrow at the chin, feather points at the cheeks
+    g.save(); g.clip();
+    lfPoly(g, [[-0.58, -0.3], [0.58, -0.3], [0.6, 0.1], [0.22, 0.4], [-0.22, 0.4], [-0.6, 0.1]], 0.06); g.fillStyle = white; g.fill();   // the face
+    for (i = -1; i <= 1; i += 2) {   // the eyes: yellow, rimmed in dark
+      cx = i * 0.28; px = cx + o.look[0] * 0.05; py = 0.02 + o.look[1] * 0.045;
+      lfDisc(g, cx, 0.02, 0.222, ink); lfDisc(g, cx, 0.02, 0.185, '#FFB01F'); lfDisc(g, cx, 0.02, 0.155, '#FFD23F'); lfDisc(g, px, py, 0.1 * o.pup, ink);
+      lfDisc(g, px - 0.038, py - 0.044, 0.038 + 0.018 * aw, '#FFFFFF'); lfDisc(g, px + 0.044, py + 0.04, 0.016, 'rgba(255,255,255,.8)');
+      if (aw > 0.5) lfStar(g, px + 0.034, py - 0.01, 0.05 * (aw - 0.5) * 2, '#BFF3FF');   // starlight in the eye
+      if (o.lid > 0.01) { g.save(); g.beginPath(); g.arc(cx, 0.02, 0.226, 0, 2 * PI); g.clip(); g.fillStyle = base; g.fillRect(cx - 0.24, -0.22, 0.48, 0.46 * o.lid); g.fillStyle = ink; g.fillRect(cx - 0.24, -0.22 + 0.46 * o.lid - 0.035, 0.48, 0.035); g.restore(); }
+    }
+    lfPoly(g, [[-0.8, -0.8], [0.8, -0.8], [0.8, yo], [0, vy], [-0.8, yo]], 0.02); g.fillStyle = base; g.fill();   // the brow: the feathers come down over the eyes in a shallow V
+    lfPoly(g, [[-0.74, yo], [0, vy], [0.74, yo], [0.74, yo - 0.085], [0, vy - 0.1], [-0.74, yo - 0.085]], 0.02); g.fillStyle = '#B3BEEE'; g.fill();
+    g.fillStyle = fleck;   // dark flecks on the crown and the cheeks
+    e = [[-0.4, -0.5], [-0.14, -0.53], [0.14, -0.53], [0.4, -0.5], [-0.27, -0.41], [0, -0.43], [0.27, -0.41]];
+    for (i = 0; i < e.length; i++) { g.beginPath(); skyRR(g, e[i][0] - 0.05, e[i][1] - 0.016, 0.1, 0.032, 0.016); g.fill(); }
+    g.fillStyle = 'rgba(60,84,200,.17)'; g.fillRect(0.38, -0.7, 0.4, 1.3);   // the shaded side
+    g.restore();
+    lfPoly(g, [[0, 0.1], [0.095, 0.19], [0, 0.37], [-0.095, 0.19]], 0.02); g.fillStyle = '#2C3160'; g.fill(); g.save(); g.clip(); g.fillStyle = ink; g.fillRect(0, 0, 0.12, 0.45); g.restore();   // the beak
+    g.restore();
+    g.fillStyle = '#1E2A8A'; g.beginPath(); skyRR(g, -0.36, 0.4, 0.72, 0.14, 0.05); g.fill(); g.fillStyle = '#3D4FD6'; g.beginPath(); skyRR(g, -0.31, 0.42, 0.62, 0.045, 0.02); g.fill();   // the neck ring
+    g.beginPath(); g.arc(0, -0.14, 0.83, 0, 2 * PI); g.fillStyle = lfS(lfM([170, 215, 255], [110, 225, 255], aw), 0.1 + 0.05 * aw); g.fill();   // the helmet's glass
+    g.lineWidth = 0.03; g.strokeStyle = 'rgba(225,240,255,.6)'; g.stroke();
+    g.beginPath(); g.arc(0, -0.14, 0.73, 3.45, 4.25); g.lineWidth = 0.055; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
+    lfDisc(g, -0.66, 0.12, 0.03, 'rgba(255,255,255,.8)');
+    if (aw > 0) { g.beginPath(); g.arc(0, -0.14, 0.76, 0.5, 2.1); g.lineWidth = 0.06; g.strokeStyle = 'rgba(90,220,255,' + (0.65 * aw).toFixed(3) + ')'; g.stroke(); }   // the Earth's light, from below
+    g.lineCap = 'butt';
+    if (o.wing > 0.01) {   // a wing comes up to the helmet in salute
+      g.save(); g.translate(0.52, 0.78); g.rotate(-PI * 0.93 * o.wing);
+      for (i = -1; i <= 1; i++) { cx = i * 0.085; py = i ? 0.84 : 0.92; lfPoly(g, [[cx - 0.045, 0.56], [cx + 0.045, 0.56], [cx + 0.04, py - 0.08], [cx, py], [cx - 0.04, py - 0.08]], 0.012); g.fillStyle = i ? base : white; g.fill(); g.fillStyle = fleck; g.fillRect(cx - 0.028, py - 0.13, 0.056, 0.022); }
+      lfPoly(g, [[-0.13, -0.05], [0.13, -0.05], [0.13, 0.62], [-0.13, 0.62]], 0.045); g.fillStyle = '#FF8A2A'; g.fill(); g.fillStyle = '#1E2A8A'; g.fillRect(-0.13, 0.5, 0.26, 0.08);
+      g.restore();
+    }
+    g.restore();
+    g.beginPath(); g.moveTo(-1.1, 0.8); g.quadraticCurveTo(0, 0.62, 1.1, 0.8); g.lineTo(1.1, 1.1); g.lineTo(-1.1, 1.1); g.closePath(); g.fillStyle = '#10123F'; g.fill();   // the console
+    g.beginPath(); g.moveTo(-1.1, 0.8); g.quadraticCurveTo(0, 0.62, 1.1, 0.8); g.lineWidth = 0.025; g.strokeStyle = '#3D4FD6'; g.stroke();
+    for (i = 0; i < 3; i++) {
+      var on = o.l[i], lc = lfM(lfM([44, 50, 110], [255, 176, 30], on), [61, 220, 132], o.go), lx = (i - 1) * 0.2, ly = 0.86 - (i === 1 ? 0.025 : 0);
+      if (on > 0) lfDisc(g, lx, ly, 0.11, lfS(lc, 0.25 * on)); lfDisc(g, lx, ly, 0.052, lfS(lc)); lfDisc(g, lx - 0.015, ly - 0.015, 0.016, 'rgba(255,255,255,' + (0.7 * on).toFixed(2) + ')');
+    }
+    if (aw > 0) {   // stars sliding over the glass
+      for (i = 0; i < 5; i++) { px = ((lfH(i * 3.3) * 2.4 + o.t * (0.05 + 0.04 * lfH(i))) % 2.4) - 1.2; lfDisc(g, px, -0.85 + lfH(i * 5.1) * 0.9, 0.012 + 0.012 * lfH(i * 7), 'rgba(255,255,255,' + (0.7 * aw).toFixed(2) + ')'); }
+    }
+  }
+  // the rocket, its foot at 0,0 and 8.7 tall (its body 2 wide). o: fl the flame (0 to 1), bl how blue it burns, det draw
+  // the small things (seen close), t the time, owl what the pilot is doing
+  function lfRocket(g, o) {
+    var i, PI = Math.PI;
+    if (o.fl > 0) lfFlame(g, 0, 0.5, 0.52, 3.7 * o.fl, o.t, o.bl);
+    for (i = -1; i <= 1; i += 2) {   // the two side fins
+      g.beginPath(); g.moveTo(i * 0.9, -2.1); g.quadraticCurveTo(i * 2.25, -0.95, i * 2.3, 0.85); g.lineTo(i * 1.62, 0.42); g.quadraticCurveTo(i * 1.3, -0.05, i * 0.96, -0.2); g.closePath();
+      g.fillStyle = i < 0 ? '#FF4D2E' : '#D8331F'; g.fill();
+    }
+    g.fillStyle = '#262B6E'; g.beginPath(); g.moveTo(-0.52, -0.05); g.lineTo(0.52, -0.05); g.lineTo(0.7, 0.6); g.lineTo(-0.7, 0.6); g.closePath(); g.fill();   // the engine's bell
+    g.fillStyle = '#4C5596'; g.fillRect(-0.57, 0.08, 1.14, 0.12);
+    g.beginPath(); g.moveTo(-1, 0); g.bezierCurveTo(-1.17, -2.0, -1.15, -4.6, -0.96, -6.3); g.bezierCurveTo(-0.8, -7.6, -0.3, -8.4, 0, -8.7);
+    g.bezierCurveTo(0.3, -8.4, 0.8, -7.6, 0.96, -6.3); g.bezierCurveTo(1.15, -4.6, 1.17, -2.0, 1, 0); g.closePath(); g.fillStyle = '#F7F9FF'; g.fill();
+    g.save(); g.clip();
+    g.fillStyle = '#FF4D2E'; g.fillRect(-1.3, -9, 2.6, 2.25); g.fillStyle = '#D8331F'; g.fillRect(-1.3, -6.9, 2.6, 0.15);   // the nose
+    g.fillStyle = '#1E2A8A'; g.fillRect(-1.3, -2.85, 2.6, 0.55); g.fillStyle = '#FFD23F'; g.fillRect(-1.3, -2.14, 2.6, 0.14);   // the bands
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); skyRR(g, -0.86, -6.3, 0.13, 3.1, 0.065); g.fill(); g.beginPath(); skyRR(g, -0.88, -1.9, 0.13, 1.3, 0.065); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); skyRR(g, -0.6, -8.0, 0.11, 1.0, 0.055); g.fill();
+    g.beginPath(); g.moveTo(0.4, -9.2); g.bezierCurveTo(0.68, -6, 0.68, -2, 0.46, 0.2); g.lineTo(1.5, 0.2); g.lineTo(1.5, -9.2); g.closePath(); g.fillStyle = 'rgba(46,60,190,.22)'; g.fill();   // the shaded side
+    if (o.det) { g.strokeStyle = 'rgba(58,48,140,.2)'; g.lineWidth = 0.022; g.beginPath(); g.moveTo(-1.3, -1.4); g.lineTo(1.3, -1.4); g.moveTo(-0.5, -1.4); g.lineTo(-0.5, 0); g.moveTo(-1.3, -5.95); g.lineTo(1.3, -5.95); g.stroke(); }
+    g.restore();
+    lfStar(g, 0, -3.62, 0.37, '#FFD23F');
+    lfDisc(g, 0, -4.9, 0.83, '#3D4FD6');   // the window: its rim, the cabin through it, and the light on the glass
+    g.beginPath(); g.arc(0, -4.9, 0.77, 3.3, 5.0); g.lineWidth = 0.09; g.lineCap = 'round'; g.strokeStyle = '#8C9BFF'; g.stroke(); g.lineCap = 'butt';
+    lfDisc(g, 0, -4.9, 0.67, '#1A2270');
+    if (o.det) for (i = 0; i < 12; i++) lfDisc(g, Math.cos(i * PI / 6 + 0.26) * 0.75, -4.9 + Math.sin(i * PI / 6 + 0.26) * 0.75, 0.028, '#D2DAFF');
+    g.save(); g.beginPath(); g.arc(0, -4.9, 0.62, 0, 2 * PI); g.clip(); g.translate(0, -4.9); g.scale(0.62, 0.62);
+    lfOwl(g, o.owl);
+    g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(-1.2, -0.25); g.lineTo(0.25, -1.2); g.lineTo(0.72, -1.2); g.lineTo(-1.2, 0.3); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.moveTo(-1.2, 0.56); g.lineTo(0.98, -1.2); g.lineTo(1.14, -1.2); g.lineTo(-1.2, 0.72); g.closePath(); g.fill();
+    g.beginPath(); g.arc(0, 0.08, 1.04, 0, 2 * PI); g.lineWidth = 0.12; g.strokeStyle = 'rgba(8,10,40,.35)'; g.stroke();   // the rim's shadow on the glass
+    g.restore();
+    g.beginPath(); g.moveTo(0, -1.8); g.quadraticCurveTo(0.2, -0.6, 0.15, 0.42); g.lineTo(-0.15, 0.42); g.quadraticCurveTo(-0.2, -0.6, 0, -1.8); g.closePath(); g.fillStyle = '#B5261A'; g.fill();   // the middle fin
+  }
+  function lfFx(W, H) {   // what's made once: where the stars and the clouds are
+    var f = { k: 'launch', own: 1, act: LF_LEAD + 1.4, st: [], cl: [], W: 0, H: 0, P: null }, i;
+    for (i = 0; i < 120; i++) f.st.push([lfH(i * 3.1), lfH(i * 7.3 + 1), 0.1 + 0.32 * Math.pow(lfH(i * 5.7 + 2), 2.4), Math.floor(lfH(i * 9.1) * 4), lfH(i * 1.7 + 4)]);
+    for (i = 0; i < 11; i++) f.cl.push({ x: lfH(i * 4.3 + 5), h: 22 + 17 * i + 10 * lfH(i * 2.9), d: 0.42 + 1.2 * lfH(i * 6.1 + 3), w: 18 + 24 * lfH(i * 8.7) });
+    return f;
+  }
+  var LF_SKY = [[[20, 24, 96], [98, 44, 204], [238, 54, 134], [255, 140, 36]], [[10, 14, 54], [26, 30, 112], [64, 46, 178], [136, 70, 208]]], LF_SPACE = [10, 14, 46], LF_STC = ['255,255,255', '190,215,255', '255,232,190', '255,190,220'];
+  function lfDraw(ctx, f, sec, W, H) {
+    var g = ctx, T = sky.raf ? sec : 99, u = Math.min(W, H) / 100, r = (W > H ? 4.5 : 5) * u, PI = Math.PI, wide = W > H, i, k, x, y, a, q, d, e, c, n, te, age;
+    if (f.W !== W || f.H !== H) { f.W = W; f.H = H; f.P = skyPole(W, H); }
+    var TI = 2.75, TL = 3.15, TF = 8.1, FD = 1.75, s = T - TL, h = lfAlt(T), P = f.P, sp = skyEase((h - 150) / 150), k1 = lfC(h / 170), wq = lfC((T - LF_LEAD) / 1.4);
+    // the camera: cz is how close it is on the window (1) or wide (0)
+    var cz = T < 4 ? 1 - lfIO((T - 1.75) / 0.85) : T < 7 ? lfIO((T - 6.05) / 0.5) : 1 - lfIO((T - 7.3) / 0.7), m2 = lfIO((T - 7.3) / 0.75);
+    var zw = lfL(1, 0.72, m2), zc = (wide ? 39 : 43) * u / (0.83 * r) * (T < 4 ? 1.07 - 0.04 * T : 1 + 0.045 * (T - 6.5)), z = Math.exp(lfL(Math.log(zw), Math.log(zc), cz));
+    var yPad = H - 16 * u - 1.68 * r, bx = lfL(W / 2, W * (wide ? 0.3 : 0.27), m2), by = lfL(lfL(yPad, H * (wide ? 0.7 : 0.62), lfIO(s / 1.7)), H * (wide ? 0.76 : 0.7), m2), gy = by + 1.68 * r + h * u;   // the rocket's foot in the wide view, and the ground
+    var th = lfL(0.3 * lfIO((T - 4.7) / 1.3), 0.62, m2), cr = gy - (H - 16 * u);   // its lean; how far the camera has risen
+    var fs = lfIO((T - TF) / FD), R0 = [bx + Math.sin(th) * 4.9 * r * zw, by - Math.cos(th) * 4.9 * r * zw], Aw = R0, pos, tx, ty, bz, cp;
+    if (fs > 0) {   // the flight to the star: along a curve, shrinking into the distance
+      d = Math.sqrt(Math.pow(P[0] - R0[0], 2) + Math.pow(P[1] - R0[1], 2)); cp = [R0[0] + Math.sin(th) * d * 0.55, R0[1] - Math.cos(th) * d * 0.55];
+      bz = function (p) { return [(1 - p) * (1 - p) * R0[0] + 2 * p * (1 - p) * cp[0] + p * p * P[0], (1 - p) * (1 - p) * R0[1] + 2 * p * (1 - p) * cp[1] + p * p * P[1]]; };
+      pos = bz(fs); tx = 2 * (1 - fs) * (cp[0] - R0[0]) + 2 * fs * (P[0] - cp[0]); ty = 2 * (1 - fs) * (cp[1] - R0[1]) + 2 * fs * (P[1] - cp[1]);
+      th = Math.atan2(tx, -ty); zw = 0.72 * Math.pow(1 - fs, 1.25); Aw = pos; bx = pos[0] - Math.sin(th) * 4.9 * r * zw; by = pos[1] + Math.cos(th) * 4.9 * r * zw;
+    }
+    var A = [lfL(Aw[0], W / 2, cz), lfL(Aw[1], H * 0.47, cz)], zr = z / zw, bgS = Math.pow(Math.max(zr, 1), 0.2);
+    var env = lfC((T - TI) / 0.15) * (1 - lfC((T - TL - 0.3) / 1.0)), shk = (0.9 * env + (T > 1.45 && T < 2.2 ? 0.12 : 0)) * u;   // the ground shakes at ignition
+    // the sky
+    var sk = g.createLinearGradient(0, 0, 0, H);
+    for (i = 0; i < 4; i++) sk.addColorStop([0, 0.42, 0.76, 1][i], lfS(lfM(lfM(LF_SKY[0][i], LF_SKY[1][i], k1), LF_SPACE, sp)));
+    g.fillStyle = sk; g.fillRect(0, 0, W, H);
+    g.save(); if (shk) g.translate((Math.sin(T * 91) * 0.6 + Math.sin(T * 57 + 1) * 0.4) * shk, (Math.sin(T * 83 + 2) * 0.6 + Math.sin(T * 49) * 0.4) * shk);
+    // the stars, and a ringed planet far off
+    var rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260), dr = T > LF_LEAD ? (T - LF_LEAD) : 0;
+    for (i = 0; i < f.st.length; i++) {
+      e = f.st[i]; x = ((e[0] * (W + 16) - dr * (0.6 + 2.4 * e[2])) % (W + 16) + W + 16) % (W + 16) - 8; y = ((e[1] * (H + 16) - dr * 0.4 * (0.6 + 2.4 * e[2])) % (H + 16) + H + 16) % (H + 16) - 8;
+      a = lfL(0.75 * lfC(1 - e[1] / 0.4), 1, sp); if (a < 0.02) continue;
+      if (wq > 0) { q = Math.pow((x - W / 2) / rx, 2) + Math.pow((y - H / 2) / ry, 2); a *= lfL(1, q < 1 ? 0.2 + 0.8 * q : 1, wq); }   // dimmer behind the words
+      if (i < 9) lfStar(g, x, y, (0.8 + 1.0 * e[4]) * u * (1 + 0.14 * (1 - wq) * Math.sin(T * 1.6 + i * 2.1)), 'rgba(' + LF_STC[e[3]] + ',' + (a * 0.9).toFixed(3) + ')');
+      else lfDisc(g, x, y, e[2] * u * (wide ? 1 : 1.25), 'rgba(' + LF_STC[e[3]] + ',' + (a * (0.55 + 0.45 * e[4])).toFixed(3) + ')');
+    }
+    if (sp > 0.02) {
+      g.save(); g.globalAlpha = sp; g.translate(W * (wide ? 0.13 : 0.2), H * (wide ? 0.21 : 0.11)); g.rotate(-0.38); k = 4.4 * u * (0.7 + 0.3 * sp);
+      g.lineWidth = k * 0.2; g.strokeStyle = '#A98BFF'; g.beginPath(); g.ellipse(0, 0, k * 1.95, k * 0.52, 0, PI, 2 * PI); g.stroke();   // the ring's far half
+      lfDisc(g, 0, 0, k, '#FF8A2A'); g.save(); g.beginPath(); g.arc(0, 0, k, 0, 2 * PI); g.clip();
+      g.fillStyle = '#FFD23F'; g.fillRect(-k, -k * 0.55, 2 * k, k * 0.22); g.fillStyle = '#F0601C'; g.fillRect(-k, -k * 0.08, 2 * k, k * 0.3); g.fillRect(-k, k * 0.5, 2 * k, k * 0.14);
+      lfDisc(g, k * 0.55, k * 0.25, k * 1.05, 'rgba(150,30,70,.32)'); g.restore();
+      g.strokeStyle = '#A98BFF'; g.beginPath(); g.ellipse(0, 0, k * 1.95, k * 0.52, 0, 0, PI); g.stroke();
+      g.lineWidth = k * 0.07; g.strokeStyle = '#E3D6FF'; g.beginPath(); g.ellipse(0, 0, k * 1.6, k * 0.42, 0, 0, PI); g.stroke();
+      g.restore();
+    }
+    // far things, which grow only a little when the camera comes close: the sun and its rays, the hills, the clouds
+    g.save(); g.translate(A[0], A[1]); g.scale(bgS, bgS); g.translate(-R0[0], -R0[1]);
+    var hz = H - 24 * u + cr * 0.16, sunA = 1 - lfC((h - 60) / 120);
+    if (sunA > 0 && hz < H + 40 * u) {
+      g.save(); g.beginPath(); g.rect(-W, -H, 3 * W, H + hz + 3 * u); g.clip(); g.globalAlpha = sunA;
+      for (i = 0; i < 14; i++) { a = i * PI / 7 + T * 0.05; g.beginPath(); g.moveTo(W / 2, hz); g.lineTo(W / 2 + Math.cos(a) * 240 * u, hz + Math.sin(a) * 240 * u); g.lineTo(W / 2 + Math.cos(a + 0.2) * 240 * u, hz + Math.sin(a + 0.2) * 240 * u); g.closePath(); g.fillStyle = 'rgba(255,226,120,.1)'; g.fill(); }
+      lfDisc(g, W / 2, hz, 58 * u, 'rgba(238,54,134,.2)'); lfDisc(g, W / 2, hz, 42 * u, 'rgba(255,96,50,.28)'); lfDisc(g, W / 2, hz, 30 * u, 'rgba(255,160,30,.42)'); lfDisc(g, W / 2, hz, 20 * u, '#FFD23F'); lfDisc(g, W / 2, hz, 14 * u, '#FFF1A6');
+      for (i = 0; i < 5; i++) { x = W * (0.12 + 0.2 * i + 0.07 * lfH(i * 3)); y = hz - (5 + 9 * lfH(i * 5 + 1)) * u; k = (16 + 14 * lfH(i * 7)) * u; g.fillStyle = i % 2 ? 'rgba(255,200,80,.75)' : 'rgba(255,96,130,.7)'; g.beginPath(); skyRR(g, x - k / 2, y, k, 1.3 * u, 0.65 * u); g.fill(); }   // long thin clouds in the dawn
+      g.restore();
+    }
+    if (cr < 150 * u) {
+      lfHill(g, W, H, u, H - 22 * u + cr * 0.2, 5 * u, 0.045, 1.3, lfS(lfM([128, 50, 208], [54, 42, 150], k1)));
+      for (i = 0; i < 9; i++) lfDisc(g, W * (0.08 + 0.1 * i + 0.05 * lfH(i)), H - 21.4 * u + cr * 0.2 + lfH(i * 3) * u, 0.22 * u, 'rgba(255,214,140,.85)');   // a far town's lights
+      lfHill(g, W, H, u, H - 19.5 * u + cr * 0.42, 4 * u, 0.07, 4.1, lfS(lfM([80, 34, 168], [38, 30, 118], k1)));
+    }
+    var cl1 = lfM([255, 246, 230], [220, 222, 255], k1), cl2 = lfM([255, 140, 170], [124, 126, 236], k1), yc;
+    for (i = 0; i < f.cl.length; i++) { e = f.cl[i]; if (e.d >= 1) continue; yc = (h - e.h) * u * e.d - 20 * u; if (yc < -20 * u || yc > H + 40 * u) continue; g.globalAlpha = 0.55 + 0.45 * e.d; lfCloud(g, e.x * W, yc, e.w * u * e.d, lfS(cl1), lfS(cl2)); }
+    g.globalAlpha = 1; g.restore();
+    // the Earth below, once it's in space
+    var lt = lfOut((T - 7.0) / 1.2);
+    if (lt > 0) {
+      var LR = 1.25 * W, ly = lfL(H + 9 * u, H - (wide ? 21 : 30) * u, lt), lx = W / 2, lcy = ly + LR;
+      for (i = 2; i >= 0; i--) { g.beginPath(); g.arc(lx, lcy, LR + [0.9, 2.9, 5.6][i] * u, 0, 2 * PI); g.lineWidth = [1.8, 2.3, 3][i] * u; g.strokeStyle = 'rgba(96,216,255,' + [0.36, 0.17, 0.07][i] + ')'; g.stroke(); }   // the air, in three thin bands
+      g.save(); g.beginPath(); g.arc(lx, lcy, LR, 0, 2 * PI); g.clip();
+      g.fillStyle = '#45A0FF'; g.fillRect(0, ly - 2, W, H - ly + 4); lfDisc(g, lx, lcy + 2.2 * u, LR, '#1F62EE'); lfDisc(g, lx, lcy + 9 * u, LR, '#1742B4');
+      for (i = 0; i < 7; i++) {   // land, and a few clouds
+        a = -0.4 + 0.13 * i + 0.05 * lfH(i * 3) + T * 0.0015; d = LR - (3.5 + 9 * lfH(i * 5 + 2)) * u; x = lx + Math.sin(a) * d; y = lcy - Math.cos(a) * d; k = (2.2 + 3.4 * lfH(i * 7 + 1)) * u;
+        lfDisc(g, x, y, k, '#3DDC84'); lfDisc(g, x + k * 0.9, y + k * 0.25, k * 0.7, '#3DDC84'); lfDisc(g, x - k * 0.7, y + k * 0.5, k * 0.6, '#1FAE66'); lfDisc(g, x + k * 0.2, y + k * 0.8, k * 0.75, '#1FAE66');
+      }
+      for (i = 0; i < 6; i++) { a = -0.36 + 0.14 * i + 0.04 * lfH(i * 11) - T * 0.002; d = LR - (2 + 12 * lfH(i * 13 + 2)) * u; x = lx + Math.sin(a) * d; y = lcy - Math.cos(a) * d; k = (7 + 8 * lfH(i * 17)) * u; g.fillStyle = 'rgba(255,255,255,.82)'; g.beginPath(); skyRR(g, x - k / 2, y, k, 1.1 * u, 0.55 * u); g.fill(); g.beginPath(); skyRR(g, x - k * 0.2, y + 1.5 * u, k * 0.6, 0.9 * u, 0.45 * u); g.fill(); }
+      a = wide ? 0.28 : 0.2; x = lx + Math.sin(a) * LR; y = lcy - Math.cos(a) * LR;   // the sunrise on its edge
+      lfDisc(g, x, y, 16 * u, 'rgba(255,196,120,.16)'); lfDisc(g, x, y, 9 * u, 'rgba(255,214,150,.3)');
+      g.restore();
+      lfDisc(g, x, y - 0.6 * u, 12 * u, 'rgba(255,190,60,.12)'); lfDisc(g, x, y - 0.6 * u, 6 * u, 'rgba(255,210,63,.26)'); lfDisc(g, x, y - 0.6 * u, 2.6 * u, '#FFE27A'); lfDisc(g, x, y - 0.6 * u, 1.7 * u, '#FFFFFF');
+      g.save(); g.beginPath(); g.arc(lx, lcy, LR, 0, 2 * PI); g.clip(); lfDisc(g, x, y, 3.4 * u, 'rgba(255,236,190,.6)'); g.restore();
+    }
+    // near things: the ground, the pad and its tower, the smoke, the rocket
+    g.save(); g.translate(A[0], A[1]); g.scale(zr, zr); g.translate(-Aw[0], -Aw[1]);
+    var X0 = W / 2, tx0 = X0 + 2.75 * r, tw = 1.05 * r, pt = gy - 0.8 * r, sg = 1.18 * r;   // the tower's left edge and width, the pad's top, a tower section
+    if (cr < 140 * u && fs <= 0) {
+      lfHill(g, W, H, u, gy - 1.2 * u, 1.6 * u, 0.11, 2.2, '#2B1576');
+      for (i = 0; i < 22; i++) {   // a few pines along the near hills
+        x = (lfH(i * 3.7 + 1) * 1.1 - 0.05) * W; if (Math.abs(x - X0 - r) < 5.6 * r) continue; k = (2.2 + 2.6 * lfH(i * 5.3)) * u; y = gy - 0.6 * u - 1.6 * u * (0.55 * Math.sin(x / u * 0.11 + 2.2) + 0.3 * Math.sin(x / u * 0.253 + 3.74));
+        g.fillStyle = '#2B1576'; g.beginPath(); g.moveTo(x, y - k); g.lineTo(x + k * 0.36, y - k * 0.38); g.lineTo(x + k * 0.2, y - k * 0.38); g.lineTo(x + k * 0.46, y + 0.2 * u); g.lineTo(x - k * 0.46, y + 0.2 * u); g.lineTo(x - k * 0.2, y - k * 0.38); g.lineTo(x - k * 0.36, y - k * 0.38); g.closePath(); g.fill();
+      }
+      g.fillStyle = '#1C0F52'; g.fillRect(-W, gy, 3 * W, H + 400);
+      g.fillStyle = '#241C74'; g.fillRect(tx0, pt - 9 * sg, tw, 9 * sg);   // the tower
+      g.strokeStyle = '#5446E0'; g.lineWidth = 0.075 * r; g.beginPath();
+      for (i = 0; i < 9; i++) { y = pt - (i + 1) * sg; g.moveTo(tx0, y); g.lineTo(tx0 + tw, y + sg); g.moveTo(tx0 + tw, y); g.lineTo(tx0, y + sg); }
+      g.stroke(); g.fillStyle = '#3B30B8';
+      for (i = 0; i < 5; i++) g.fillRect(tx0 - 0.16 * r, pt - (i + 1) * 1.8 * sg, tw + 0.32 * r, 0.17 * r);
+      g.fillRect(tx0 + tw / 2 - 0.08 * r, pt - 9 * sg - 1.5 * r, 0.16 * r, 1.5 * r);
+      lfDisc(g, tx0 + tw / 2, pt - 9 * sg - 1.6 * r, 0.36 * r, 'rgba(255,77,46,' + (0.25 + 0.15 * Math.sin(T * 3)).toFixed(3) + ')'); lfDisc(g, tx0 + tw / 2, pt - 9 * sg - 1.6 * r, 0.15 * r, '#FF4D2E');
+      k = 1 - lfIO((T - 1.2) / 0.45); d = tx0 - (X0 + 1.08 * r); y = by - 4.9 * r;   // the arm to the window swings away before the engine lights; the lower one lets go at lift-off
+      if (k > 0.01) { g.fillStyle = '#3B30B8'; g.fillRect(tx0 - d * k, y - 0.22 * r, d * k, 0.44 * r); g.fillStyle = '#6E60F2'; g.fillRect(tx0 - d * k, y - 0.22 * r, d * k, 0.11 * r); g.fillStyle = '#DCE2FF'; g.beginPath(); skyRR(g, tx0 - d * k - 0.08 * r, y - 0.36 * r, 0.25 * r, 0.72 * r, 0.08 * r); g.fill(); }
+      k = 1 - lfIO((T - TL + 0.3) / 0.35); d = tx0 - (X0 + 1.1 * r);
+      if (k > 0.01) { g.fillStyle = '#3B30B8'; g.fillRect(tx0 - d * k, pt - 2.6 * r, d * k, 0.28 * r); }
+      g.fillStyle = '#221A70'; g.beginPath(); skyRR(g, X0 - 3.3 * r, pt, 7.6 * r, 0.95 * r, 0.12 * r); g.fill(); g.fillStyle = '#5446E0'; g.fillRect(X0 - 3.15 * r, pt, 7.3 * r, 0.14 * r);   // the pad
+      for (i = 0; i < 7; i++) {   // birds, off the hills as the engine lights
+        age = T - TI - 0.1 - 0.5 * lfH(i * 2.3); if (age < 0) continue; x = X0 - (7 + 9 * lfH(i * 4.1)) * r - age * (7 + 4 * lfH(i * 6.7)) * u; y = gy - (1.5 + 2.5 * lfH(i * 3.3)) * r - age * (6 + 3 * lfH(i * 8.9)) * u - 4 * u * lfOut(age / 1.5); k = (0.9 + 0.5 * lfH(i * 9.7)) * u; a = 0.5 * Math.sin(age * 13 + i);
+        g.strokeStyle = '#1C0F52'; g.lineWidth = 0.28 * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - k, y - k * a); g.quadraticCurveTo(x - k * 0.4, y - k * 0.5 * (1 + a), x, y); g.quadraticCurveTo(x + k * 0.4, y - k * 0.5 * (1 + a), x + k, y - k * a); g.stroke(); g.lineCap = 'butt';
       }
     }
-    return c;
-  }
-  function skyLaunchFx(W, H) {
-    var f = { k: 'launch', own: 1, act: 6.4, mn: Math.min(W, H), lights: [] }, i, j, u, d;
-    f.sx = W * (W > 700 ? 0.7 : 0.76); f.y0 = H * 0.6;
-    f.s0 = Math.max(70, Math.min(170, f.mn * 0.22)); f.nh = Math.round(H * 0.46);   // the astronaut's first size; the near city's height
-    f.far = skyCity(W + 40, Math.round(H * 0.15), 0); f.near = skyCity(W + 40, f.nh, 1, [W / 2 + 20 - f.s0 * 0.55, f.s0 * 1.1, H * 0.38]); f.cl = skyCloud(Math.round(W * 1.4), Math.round(H * 0.34));
-    if (!f.far || !f.near || !f.cl) return null;
-    for (i = 0; i < 16; i++) { u = Math.random() * 2 - 1; d = Math.random(); for (j = 0; j < 8; j++) f.lights.push([u + (Math.random() - 0.5) * 0.08, d + (Math.random() - 0.5) * 0.12, 0.4 + Math.random() * 0.6]); }   // towns on the night side
-    skyLaunchLay(f, W, H); return f.sF ? f : null;
-  }
-  function skyLaunchLay(f, W, H) {   // where it ends: the limb low, the astronaut in the room under the words (or beside them)
-    var b = skyBox('.intro-c'), P = skyPole(W, H), yl = H - Math.max(44, Math.min(H * 0.1, 92)), s = Math.max(40, Math.min(110, f.mn * 0.17)), room = yl - 12 - (b.b + 14), x = W / 2, fy;
-    if (room >= 30) { s = Math.min(s, room); fy = b.b + 14 + s + (room - s) * 0.4; }
-    else if ((W - b.r) > 90) { s = Math.min(s, (W - b.r) * 0.6, yl * 0.3); x = (b.r + W) / 2; fy = yl - 12; }
-    else { s = 0; fy = yl; }   // no room: skyLaunchFx gives up and the intro shows deep space
-    f.yl = yl; f.sF = s; f.xF = x; f.fyF = fy; f.bx = skyBox('.intro-ns, .intro-fig');
-    f.ua = Math.max(-0.15, Math.min(0.75, Math.atan2(P[0] - (x + 0.19 * s), (fy - 0.69 * s) - P[1])));   // the raised arm points at the star
-  }
-  function skyLaunch(ctx, f, sec, W, H) {
-    var T = sky.raf ? sec : 99, c = skyEase((T - 0.4) / 4.6), k = skyEase((T - 2.8) / 2.8), mn = f.mn, i, L, x, y, R, cx, cy, an, lg, rg, gh, yh, s, fy, r, sk;
-    if (sky.raf && !f.re && T > 2.5) { f.re = 1; skyLaunchLay(f, W, H); f.sF = f.sF || 30; }   // the words' fonts may have arrived since
-    yh = f.y0 + (f.yl - f.y0) * c;   // the horizon sinks and becomes the limb
-    gh = H * (0.5 - 0.4 * c);   // the dusk glow above it narrows as the sky turns to night
-    lg = ctx.createLinearGradient(0, yh - gh * 2, 0, yh);
-    lg.addColorStop(0, skyRgb([18, 22, 54], [7, 9, 22], c)); lg.addColorStop(0.5, skyRgb([46, 40, 92], [12, 15, 38], c));
-    lg.addColorStop(0.75, skyRgb([104, 78, 134], [34, 36, 84], c)); lg.addColorStop(0.92, skyRgb([198, 138, 148], [13, 16, 40], c)); lg.addColorStop(1, skyRgb([236, 186, 140], [13, 16, 40], c));
-    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
-    skyStarsAt(ctx, W, H, sec, skyEase((c - 0.3) / 0.5), c * H * 0.3, f.bx, yh - H * 0.03);
-    r = mn * 0.065; x = f.sx; y = yh - r * 0.3;   // the sun, setting; at the end it sits on the limb
-    rg = ctx.createRadialGradient(x, y, 0, x, y, r * (8 - 4 * c)); rg.addColorStop(0, 'rgba(244,206,150,' + (0.42 - 0.12 * c).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(244,206,150,0)');
-    ctx.fillStyle = rg; ctx.fillRect(x - r * 8, y - r * 8, r * 16, r * 16);
-    ctx.globalAlpha = 0.95; ctx.fillStyle = '#f7e2bd'; ctx.beginPath(); ctx.arc(x, y, r * (1 - 0.45 * c), 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
-    if (c < 0.5) { ctx.globalAlpha = 1 - c / 0.5; ctx.drawImage(f.far, -20, yh - f.far.h + c * H * 0.4, f.far.w, f.far.h); ctx.globalAlpha = 1; }
-    R = W * Math.exp(Math.log(60) + (Math.log(2.1) - Math.log(60)) * Math.pow(c, 1.4)); cx = W / 2; cy = yh + R;   // the ground, curving into the Earth
-    an = Math.asin(Math.min(1, (W / 2 + 40) / R));
-    if (c > 0.05) {   // the air over the limb, following its curve
-      rg = ctx.createRadialGradient(cx, cy, R - 2, cx, cy, R + H * 0.1);
-      rg.addColorStop(0, 'rgba(190,168,214,' + (0.5 * c).toFixed(3) + ')'); rg.addColorStop(0.18, 'rgba(132,126,206,' + (0.3 * c).toFixed(3) + ')'); rg.addColorStop(0.55, 'rgba(84,88,170,' + (0.1 * c).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(60,64,150,0)');
-      ctx.fillStyle = rg; ctx.fillRect(0, yh - H * 0.12, W, H - yh + H * 0.12);
+    // smoke along the ground (the half that's behind the rocket), then the smoke it trails as it climbs
+    var smoke = function (front) {
+      var i, te, age, sd, hh, dd, xx, yy, rr, kk;
+      if (T < TI || cr > 150 * u) return;
+      for (i = front ? 1 : 0; i < 76; i += 2) {
+        te = TI + 1.9 * lfH(i * 1.9 + 3) * lfH(i * 0.7 + 1); age = T - te; if (age < 0) continue; sd = (i >> 1) % 2 ? 1 : -1; hh = lfH(i * 4.7 + 2);
+        dd = (5 + 44 * hh) * u * lfOut(age / (1.5 + hh)); xx = X0 + sd * (0.7 * r + dd); rr = (3 + 7 * lfH(i * 8.3 + 5)) * u * (0.25 + 0.75 * lfBack(age / 0.9)) * (1 - 0.5 * lfC((age - 2.6) / 2));
+        yy = gy - rr * 0.55 - (0.5 + 7 * lfH(i * 6.1)) * u * lfOut(age / 2.4); kk = Math.exp(-dd / (11 * u)) * (1 - lfC((age - 0.9) / 1.6));
+        lfPuff(g, xx, yy, rr, lfS(lfM([255, 250, 240], [255, 228, 110], kk)), lfS(lfM([190, 170, 250], [255, 128, 50], kk)));
+      }
+    };
+    smoke(0);
+    if (s > 0 && fs <= 0 && sp < 1) {
+      n = Math.floor(h / 2.4);
+      for (i = Math.max(0, n - 80); i <= n; i++) {
+        te = lfAltInv(i * 2.4); age = T - te; if (age > 3) continue; a = 0.3 * lfIO((te - 4.7) / 1.3); d = (h - i * 2.4) * u;
+        y = by + 0.7 * r + Math.cos(a) * d + age * 3 * u; if (y > H + 30 * u) continue;
+        x = X0 - Math.sin(a) * d * 0.9 + Math.sin(i * 2.4) * (0.3 + 1.3 * age) * u; k = (1.5 + 4 * lfOut(age / 1.2)) * u * (0.8 + 0.4 * lfH(i * 3.1)) * (1 - lfC((age - 2.2) / 0.8)) * (1 - sp); q = Math.exp(-age * 5);
+        lfPuff(g, x, y, k, lfS(lfM(lfM([255, 250, 240], [222, 224, 255], k1), [255, 228, 110], q)), lfS(lfM(lfM([190, 170, 250], [130, 130, 236], k1), [255, 128, 50], q)));
+      }
     }
-    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2 - an, -Math.PI / 2 + an); ctx.lineTo(W + 40, H + 40); ctx.lineTo(-40, H + 40); ctx.closePath();
-    lg = ctx.createLinearGradient(0, yh, 0, yh + H * 0.25); lg.addColorStop(0, skyRgb([30, 26, 54], [16, 18, 40], c)); lg.addColorStop(1, '#06070f');
-    ctx.fillStyle = lg; ctx.fill();
-    if (c > 0.05) {   // the air on the limb: warm by the sun, cool away from it
-      lg = ctx.createLinearGradient(0, 0, W, 0); sk = f.sx / W;
-      lg.addColorStop(0, 'rgba(150,165,240,.55)'); lg.addColorStop(Math.max(0, sk - 0.3), 'rgba(171,182,243,.7)'); lg.addColorStop(sk, 'rgba(250,214,160,1)'); lg.addColorStop(1, 'rgba(222,170,170,.75)');
-      ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2 - an, -Math.PI / 2 + an); ctx.strokeStyle = lg;
-      ctx.globalAlpha = 0.16 * c; ctx.lineWidth = 6 + 10 * c; ctx.stroke();
-      ctx.globalAlpha = 0.8 * c; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.globalAlpha = 1;
+    // the rocket and its pilot
+    var owl = { t: T, awe: 0, bob: 0, look: [0, 0], lid: 0, brow: 0, pup: 1, wing: 0, l: [1, 1, 1], go: 1 }, bl = function (t0) { var v = 1 - Math.abs((T - t0) / 0.075 - 1); return v > 0 ? v : 0; };
+    if (T < 4) {
+      owl.l = [lfC((T - 0.25) / 0.1), lfC((T - 0.5) / 0.1), lfC((T - 0.75) / 0.1)]; owl.go = lfC((T - 0.95) / 0.12); k = lfIO((T - 0.84) / 0.2);
+      owl.look = [lfL(lfL(-0.75, 0.75, lfIO((T - 0.15) / 0.65)), 0, k), lfL(1, -0.1, k)]; owl.lid = Math.max(bl(0.38), bl(0.88)); owl.brow = lfIO((T - 0.98) / 0.18); owl.wing = lfBack((T - 1.02) / 0.3);
+    } else {
+      owl.awe = lfIO((T - 6.2) / 0.4); owl.look = [0.5 * owl.awe, -0.6 * owl.awe]; owl.pup = 1 + 0.28 * owl.awe; owl.brow = -owl.awe; owl.bob = 0.02 * Math.sin(T * 2.2);
     }
-    if (c > 0.15) for (i = 0; i < f.lights.length; i++) {   // towns below, steady: spread out at first, drawn in toward the limb as you climb
-      L = f.lights[i]; x = cx + L[0] * W * 0.6; y = cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx))) + 5 + Math.max(0, L[1]) * H * (0.4 - 0.35 * c);
-      ctx.globalAlpha = 0.6 * L[2] * skyEase((c - 0.15) / 0.3); ctx.fillStyle = '#f0c88a'; ctx.fillRect(x, y, 1.3, 1.3);
+    if (zw > 0.015) {
+      g.save(); g.translate(bx, by); g.rotate(th); g.scale(zw * r, zw * r);
+      k = lfC((s + 0.05) / 0.3) * (1 - lfC((s - 0.25) / 0.6)); g.scale(1 - 0.035 * k, 1 + 0.07 * k);   // it stretches a little as it leaves
+      a = T < TI ? 0 : lfL(0.3, 1, lfC((T - TI) / 0.4)) * (fs > 0 ? 1.25 : 1);
+      if (a > 0) {   // the flame's glow, and the flash as it lights
+        g.globalCompositeOperation = 'lighter'; k = lfC((T - TI) / 0.5); d = 3.4 * a + (k < 1 ? 5 * lfOut(k) * (1 - k) : 0);
+        e = g.createRadialGradient(0, 1.2, 0, 0, 1.2, d); c = lfM([255, 150, 60], [70, 150, 255], sp); e.addColorStop(0, lfS(c, 0.55 + (k < 1 ? 0.4 * (1 - k) : 0))); e.addColorStop(0.45, lfS(c, 0.16)); e.addColorStop(1, lfS(c, 0));
+        g.fillStyle = e; g.fillRect(-d, 1.2 - d, 2 * d, 2 * d); g.globalCompositeOperation = 'source-over';
+      }
+      lfRocket(g, { fl: a, bl: sp, det: z > 2.5, t: T, owl: owl });
+      g.restore();
     }
-    ctx.globalAlpha = 1;
-    y = H - f.near.h + c * H * 1.2; if (y < H) ctx.drawImage(f.near, -20, y, f.near.w, f.near.h);   // the near rooftops drop away first
-    for (i = 0; i < 2; i++) {   // the clouds pass by on the way up, drifting a little sideways
-      y = (i ? -0.62 : -0.3) * H + c * (i ? 1.75 : 1.5) * H - f.cl.h / 2;
-      if (y < H && y + f.cl.h > 0) { ctx.globalAlpha = 0.85; ctx.drawImage(f.cl, (i ? -0.32 : -0.06) * W + (i ? -4 : 5) * sec, y, f.cl.w, f.cl.h); }
+    smoke(1);
+    g.restore();
+    // clouds that pass in front, and lines of speed
+    for (i = 0; i < f.cl.length; i++) { e = f.cl[i]; if (e.d < 1) continue; yc = (h - e.h) * u * e.d - 20 * u; if (yc < -20 * u || yc > H + 40 * u) continue; lfCloud(g, e.x * W, yc, e.w * u * e.d, lfS(cl1), lfS(cl2)); }
+    k = lfC((T - 3.7) / 0.6) * (1 - lfC((T - 5.9) / 0.5)) * (1 - cz);
+    if (k > 0) { g.fillStyle = 'rgba(255,255,255,' + (0.2 * k).toFixed(3) + ')'; for (i = 0; i < 16; i++) { d = (9 + 20 * lfH(i * 3 + 1)) * u; x = lfH(i * 7 + 2) * W; if (Math.abs(x - W / 2) < 7 * u) continue; y = ((lfH(i * 5) * (H + d) + T * (130 + 150 * lfH(i * 9)) * u) % (H + d)) - d; g.fillRect(x, y, 0.28 * u, d); } }
+    // the way to the star, dotted; and the star lighting as the rocket reaches it
+    if (fs > 0 && T < TF + FD + 1.2) {
+      a = 0.55 * (1 - lfC((T - TF - FD + 0.1) / 0.9));
+      for (i = 1; i < 34; i++) { k = i / 34; if (k > fs - 0.035) break; e = bz(k); lfDisc(g, e[0], e[1], 0.3 * u * (1 - 0.5 * k), 'rgba(255,236,200,' + a.toFixed(3) + ')'); }
+      if (fs < 0.2) { k = fs / 0.2; g.beginPath(); g.arc(R0[0], R0[1] + 2 * u, 9 * u * lfOut(k), 0, 2 * PI); g.lineWidth = 0.5 * u * (1 - k); g.strokeStyle = 'rgba(150,225,255,' + (0.8 * (1 - k)).toFixed(3) + ')'; g.stroke(); }   // a ring where it kicks off
+      d = T - TF - FD + 0.08;
+      if (d > 0 && d < 1) {
+        lfStar(g, P[0], P[1], 5 * u * lfBack(d / 0.28) * (1 - lfC((d - 0.3) / 0.6)), '#FFFFFF');
+        g.beginPath(); g.arc(P[0], P[1], 9 * u * lfOut(d / 0.7), 0, 2 * PI); g.lineWidth = 0.45 * u * (1 - lfC(d / 0.7)); g.strokeStyle = 'rgba(255,236,200,' + (0.9 * (1 - lfC(d / 0.7))).toFixed(3) + ')'; g.stroke();
+        for (i = 0; i < 8; i++) { a = i * PI / 4 + 0.39; k = (3.5 + 7 * lfOut(d / 0.6)) * u; lfDisc(g, P[0] + Math.cos(a) * k, P[1] + Math.sin(a) * k, 0.38 * u * (1 - lfC(d / 0.75)), '#FFE9B8'); }
+      }
     }
-    ctx.globalAlpha = 1;
-    s = f.s0 + (f.sF - f.s0) * k;   // the astronaut: close at first, then the camera draws back
-    fy = H * 0.62 - H * 0.05 * skyEase(T / 2.8); fy += (f.fyF - fy) * k;
-    if (T > 5.6) fy += Math.sin((T - 5.6) * 1.05) * 0.012 * s;   // then floats, very slowly
-    skyAstro(ctx, W / 2 + (f.xF - W / 2) * k, fy, s, { l: [0.35, 0.05], up: skyEase((T - 0.8) / 2.4), ua: f.ua, rim: skyRgb([250, 212, 160], [246, 206, 168], c), ra: 0.95, rd: 1, body: skyRgb([11, 13, 31], [30, 32, 58], c) });
-  }
-  // doors ----------------------------------------------------------------------------------------------------------------
-  // The hangar, drawn once at a fixed size (U px tall) and scaled: a tall main block with the doors' frame in the middle
-  // and a low wing on the right, faint ribs, a few steady windows, and the dusk on its top edge. No lettering or logo.
-  var SKY_HU = 320;
-  function skyHangar() {
-    var U = SKY_HU, c = skyCanvas(U * 1.68, U + 4), g = c && c.g, i, j, x;
-    if (!g) return null;
-    g.fillStyle = '#121430'; g.fillRect(U * 1.0, U * 0.58 + 4, U * 0.66, U * 0.42);   // the low wing
-    g.fillStyle = '#151735'; g.fillRect(0, 4, U, U);   // the main block
-    g.fillStyle = 'rgba(171,182,243,.05)'; for (x = U / 14; x < U - 2; x += U / 14) g.fillRect(x, 6, 1.2, U * 0.98);   // ribs
-    g.fillStyle = '#0f1129'; g.fillRect(U * 0.33, U * 0.16 + 4, U * 0.34, U * 0.84);   // the doors' frame
-    for (j = U * 0.12; j < U * 0.9; j += U * 0.075) for (i = 0; i < 3; i++)   // windows on the wing and the block's sides
-      if (Math.random() < 0.3) { g.fillStyle = 'rgba(232,184,114,' + (0.25 + Math.random() * 0.35).toFixed(2) + ')'; g.fillRect(i < 2 ? U * (0.08 + i * 0.12) : U * 0.86, j + 4, 3, 2.4); }
-    for (i = 0; i < 9; i++) if (Math.random() < 0.5) { g.fillStyle = 'rgba(232,184,114,.4)'; g.fillRect(U * (1.06 + i * 0.065), U * 0.7 + 4, 3, 2.4); }
-    g.fillStyle = 'rgba(214,166,170,.38)'; g.fillRect(0, 3, U, 1.6); g.fillRect(U, U * 0.58 + 3, U * 0.66, 1.4);   // dusk on the top edges
-    g.fillStyle = '#151735'; g.fillRect(U * 0.12, 0, U * 0.1, 4); g.fillRect(U * 0.7, 0.5, U * 0.14, 3.5);   // roof units
-    return c;
-  }
-  function skyDoorsFx(W, H) {
-    var f = { k: 'doors', own: 1, act: 6.4, mn: Math.min(W, H), kk: 1.05 };
-    f.img = skyHangar(); if (!f.img) return null;
-    skyDoorsLay(f, W, H); if (f.room < 40) return null;   // no room under the words on this screen: deep space instead
-    f.U = f.tg[0]; f.sF = f.tg[1]; f.yhF = f.tg[2]; return f;
-  }
-  function skyDoorsLay(f, W, H) {   // where it ends: the hangar's roof just under the words, the ground a band at the bottom
-    var b = skyBox('.intro-c'), yh = H - Math.max(48, Math.min(H * 0.1, 110)), dh = (yh - b.b - 12) / (1.25 - 0.22 * f.kk);   // the roof is 1.25 door heights above the doors' foot, which is 0.22 kk below the horizon
-    f.room = dh; dh = Math.max(H * 0.06, Math.min(H * 0.26, W * 0.42, dh));
-    f.tg = [dh / 0.8, dh * 0.22, yh]; f.bx = skyBox('.intro-ns, .intro-fig');
-  }
-  function skyDoors(ctx, f, sec, W, H) {
-    var T = sky.raf ? sec : 99, i, x, y, lg, rg, U, dh, dw, ow, op, yh, db, cx = W / 2, s, s0, p, u, Z, ph, sh;
-    if (sky.raf && T < 3.6 && T - (f.lt || 0) > 0.4) { f.lt = T; skyDoorsLay(f, W, H); }   // the words' fonts may still arrive
-    if (sky.raf) { f.U += (f.tg[0] - f.U) * 0.2; f.sF += (f.tg[1] - f.sF) * 0.2; f.yhF += (f.tg[2] - f.yhF) * 0.2; } else { f.U = f.tg[0]; f.sF = f.tg[1]; f.yhF = f.tg[2]; }
-    U = f.U; dh = U * 0.8; dw = U * 0.3;
-    yh = f.yhF - (f.yhF - H * 0.6) * (1 - skyEase((T - 3.3) / 2.4));   // at first the horizon is higher; then the view tilts up to the stars
-    db = yh + f.kk * f.sF;   // the doors' foot: where the astronaut stops
-    lg = ctx.createLinearGradient(0, yh - H * 0.7, 0, yh);
-    lg.addColorStop(0, '#090c1a'); lg.addColorStop(0.4, '#16183a'); lg.addColorStop(0.71, '#2e2a5a'); lg.addColorStop(0.9, '#6e5480'); lg.addColorStop(1, '#cf9a80');
-    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
-    skyStarsAt(ctx, W, H, sec, 0.9, yh - f.yhF, f.bx, yh - H * 0.12);
-    x = cx - U * 1.25; y = yh + 1;   // far off on the left, a launch tower with its rocket, small on the horizon
-    if (x - U * 0.12 > 0) {
-      ctx.fillStyle = '#1a1838'; ctx.fillRect(x - U * 0.05, y - U * 0.62, U * 0.07, U * 0.62);
-      ctx.beginPath(); ctx.moveTo(x + U * 0.04, y); ctx.lineTo(x + U * 0.04, y - U * 0.5); ctx.quadraticCurveTo(x + U * 0.065, y - U * 0.62, x + U * 0.09, y - U * 0.5); ctx.lineTo(x + U * 0.09, y); ctx.closePath(); ctx.fill();
-    }
-    lg = ctx.createLinearGradient(0, yh, 0, H); lg.addColorStop(0, '#1d1a3a'); lg.addColorStop(0.25, '#0f1025'); lg.addColorStop(1, '#07080f');
-    ctx.fillStyle = lg; ctx.fillRect(0, yh, W, H - yh);
-    ctx.fillStyle = 'rgba(214,160,128,.22)'; ctx.fillRect(0, yh - 1, W, 2);   // the haze on the horizon
-    op = skyEase((T - 0.9) / 2.9); ow = dw * 0.9 * op;
-    ctx.beginPath(); ctx.moveTo(cx - dw * 0.5, db); ctx.lineTo(cx + dw * 0.5, db); ctx.lineTo(cx + W * 0.9, H + 2); ctx.lineTo(cx - W * 0.9, H + 2); ctx.closePath();   // the long road
-    ctx.fillStyle = '#14162e'; ctx.fill();
-    ctx.drawImage(f.img, cx - U * 0.5, db - U - 4 * U / SKY_HU, f.img.w * U / SKY_HU, f.img.h * U / SKY_HU);
-    ctx.fillStyle = '#1b1e3c'; ctx.fillRect(cx - dw / 2, db - dh, dw, dh);   // the doors, closed
-    ctx.fillStyle = 'rgba(171,182,243,.08)'; for (i = 1; i < 6; i++) ctx.fillRect(cx - dw / 2 + i * dw / 6, db - dh, 1, dh);
-    if (op > 0) {   // they part on warm light
-      lg = ctx.createLinearGradient(cx - ow / 2, 0, cx + ow / 2, 0); lg.addColorStop(0, '#e8b872'); lg.addColorStop(0.5, '#fff5e2'); lg.addColorStop(1, '#e8b872');
-      ctx.fillStyle = lg; ctx.fillRect(cx - ow / 2, db - dh, ow, dh);
-      ctx.fillStyle = '#1b1e3c'; ctx.fillRect(cx - dw / 2, db - dh, (dw - ow) / 2, dh); ctx.fillRect(cx + ow / 2, db - dh, (dw - ow) / 2, dh);   // what's left of the two doors
-      ctx.fillStyle = 'rgba(255,230,190,.7)'; ctx.fillRect(cx - ow / 2 - 1, db - dh, 1, dh); ctx.fillRect(cx + ow / 2, db - dh, 1, dh);   // their lit edges
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.save(); ctx.translate(cx, db - dh * 0.45); ctx.scale(1, 0.75);
-      rg = ctx.createRadialGradient(0, 0, 0, 0, 0, dh * 0.95); rg.addColorStop(0, 'rgba(240,196,108,' + (0.24 * op).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(240,196,108,0)');
-      ctx.fillStyle = rg; ctx.fillRect(-dh, -dh, 2 * dh, 2 * dh); ctx.restore();
-      ctx.beginPath(); ctx.moveTo(cx - ow / 2, db); ctx.lineTo(cx + ow / 2, db); ctx.lineTo(cx + ow / 2 + (H - db) * 1.1, H + 2); ctx.lineTo(cx - ow / 2 - (H - db) * 1.1, H + 2); ctx.closePath();   // the light along the road
-      lg = ctx.createLinearGradient(0, db, 0, H); lg.addColorStop(0, 'rgba(255,226,180,' + (0.42 * op).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,226,180,0)');
-      ctx.fillStyle = lg; ctx.fill(); ctx.globalCompositeOperation = 'source-over';
-    }
-    s0 = Math.max(80, Math.min(H * 0.27, W * 0.46, (H * 0.98 - H * 0.6) / f.kk));   // the astronaut walks away from you, toward the doors
-    Z = s0 / f.sF - 1; p = Math.max(0, Math.min(1, (T - 0.2) / 4.7)); u = skyEase(p); s = s0 / (1 + Z * u);
-    ph = Math.PI * 10 * u; y = yh + f.kk * s;   // ten steps; feet together when it stops
-    if (op > 0) {   // its long shadow comes back toward you
-      sh = s * (0.8 + 1.4 * op);
-      lg = ctx.createLinearGradient(0, y, 0, y + sh); lg.addColorStop(0, 'rgba(5,6,14,' + (0.55 * op).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(5,6,14,0)');
-      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(cx - s * 0.16, y); ctx.lineTo(cx + s * 0.16, y); ctx.lineTo(cx + s * 0.34, y + sh); ctx.lineTo(cx - s * 0.34, y + sh); ctx.closePath(); ctx.fill();
-    }
-    skyAstro(ctx, cx + Math.sin(ph) * 0.012 * s, y - Math.abs(Math.sin(ph)) * 0.018 * s, s, { l: [Math.max(0, Math.sin(ph)), Math.max(0, -Math.sin(ph))], hs: Math.sin(ph), rim: skyRgb([171, 182, 243], [255, 226, 180], op), ra: 0.22 + 0.7 * op, rd: 0 });
+    g.restore();
+    if (wq > 0 && lt > 0) { g.fillStyle = lfS(LF_SPACE, 0.32 * wq); g.fillRect(0, H - 60 * u, W, 60 * u); }   // the Earth settles a little darker under the words
   }
   function skyFrame(now) {
     sky.raf = requestAnimationFrame(skyFrame);
     var f = sky.fx, s = (now - sky.t0) / 1000, fast = f && ((f.met && s > f.met.t0 && s < f.met.t0 + f.met.dur) || (f.act && s < f.act));
-    if (now - sky.last < (fast ? 14 : f ? 30 : 40)) return;   // slow skies need few frames (the intro 30 a second, N about 20); the shooting star and the astronaut's first seconds get up to 60
+    if (now - sky.last < (fast ? 14 : f ? 30 : 40)) return;   // slow skies need few frames (the intro 30 a second, N about 20); the shooting star and the launch film get up to 60
     sky.last = now; skyDraw(now - sky.t0);
   }
   function skyStart(cv, fx) {   // fx: the intro's scene (true for deep space); none for N
@@ -4490,1069 +4536,12 @@ html[data-theme="xmas"] .logo-btn::after{content:"";position:absolute;left:10px;
       else lift();
     }, still ? 0 : CALM_FADE);
   }
-  // ===== the 3D intros ==================================================================================================
-  // The owner's requests (14 Dec): the two astronaut intros as real 3D, then "video game quality", dramatic and inspiring,
-  // to see every morning. The calm rule is set aside for them (reduced motion still gets one still frame). WebGL 2 and no
-  // library, since Polaris loads no scripts from elsewhere. Each frame is made in HDR and finished like film: a physically
-  // based sunrise sky and haze (after Hillaire 2020, "A Scalable and Production Ready Sky and Atmosphere Rendering
-  // Technique"), sun shadows, materials lit the GGX way, steam and smoke as soft lit particles, flames with shock diamonds,
-  // a sea of cloud tops, light shafts, bloom, glare, depth of field and an ACES tone curve. Models are built in code from
-  // lathe, box, sphere and rounded-box shapes.
-  //   launch  in the capsule (the countdown in the gold visor), the rocket black against the rising sun, the engines
-  //           lighting in slow motion, lift-off, the long lens on the climb, out of the cloud tops, and orbital sunrise
-  //   doors   the blue hour from the air, the walk as the sun comes up, the long lens into the sun, and the great doors
-  //           opening on the rocket inside as the first light pours in
-  // Every frame is a function of time alone, so any moment can be drawn by itself. No lettering or logo anywhere: the code
-  // is public. Without WebGL 2 and float targets (or if a shader fails) the intro falls back to the 2D scenes above.
-  var I3 = null;
-  function i3C(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function i3E(x) { x = i3C(x); return x * x * (3 - 2 * x); }
-  function i3Eo(x) { x = i3C(x); return 1 - (1 - x) * (1 - x) * (1 - x); }
-  function i3L(a, b, k) { return a + (b - a) * k; }
-  function i3a(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
-  function i3s(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
-  function i3k(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
-  function i3d(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
-  function i3x(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
-  function i3n(a) { var l = Math.sqrt(i3d(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
-  function i3l(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
-  function i3Bz(p0, p1, p2, p3, t) { var u = 1 - t; return i3a(i3a(i3k(p0, u * u * u), i3k(p1, 3 * u * u * t)), i3a(i3k(p2, 3 * u * t * t), i3k(p3, t * t * t))); }
-  function i3h(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }   // a fixed random number per n
-  // 4x4 matrices, column-major as WebGL wants them
-  function i3Mul(a, b) { var r = new Float32Array(16), i, j, k, s; for (j = 0; j < 4; j++) for (i = 0; i < 4; i++) { s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + i] * b[j * 4 + k]; r[j * 4 + i] = s; } return r; }
-  function i3M(tx, ty, tz, ry, rx, rz, sx, sy, sz) {   // translate, then rotate (y, then x, then z), then scale
-    var cy = Math.cos(ry || 0), ny = Math.sin(ry || 0), cx = Math.cos(rx || 0), nx = Math.sin(rx || 0), cz = Math.cos(rz || 0), nz = Math.sin(rz || 0), m = new Float32Array(16);
-    sx = sx == null ? 1 : sx; sy = sy == null ? sx : sy; sz = sz == null ? sx : sz;
-    m[0] = (cy * cz + ny * nx * nz) * sx; m[1] = cx * nz * sx; m[2] = (-ny * cz + cy * nx * nz) * sx;
-    m[4] = (-cy * nz + ny * nx * cz) * sy; m[5] = cx * cz * sy; m[6] = (ny * nz + cy * nx * cz) * sy;
-    m[8] = ny * cx * sz; m[9] = -nx * sz; m[10] = cy * cx * sz;
-    m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1; return m;
-  }
-  function i3Look(e, c, u) {
-    var z = i3n(i3s(e, c)), x = i3n(i3x(u, z)), y = i3x(z, x), m = new Float32Array(16);
-    m[0] = x[0]; m[4] = x[1]; m[8] = x[2]; m[1] = y[0]; m[5] = y[1]; m[9] = y[2]; m[2] = z[0]; m[6] = z[1]; m[10] = z[2];
-    m[12] = -i3d(x, e); m[13] = -i3d(y, e); m[14] = -i3d(z, e); m[15] = 1; return m;
-  }
-  function i3Per(fy, a, n, f) { var t = 1 / Math.tan(fy / 2), m = new Float32Array(16); m[0] = t / a; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; }
-  function i3NM(m) {   // the normal matrix: cofactors of the 3x3 part (the inverse transpose up to scale; the shader normalizes)
-    var a = m[0], b = m[1], c = m[2], d = m[4], e = m[5], f = m[6], g = m[8], h = m[9], i = m[10];
-    return new Float32Array([e * i - h * f, g * f - d * i, d * h - g * e, h * c - b * i, a * i - g * c, g * b - a * h, b * f - e * c, d * c - a * f, a * e - d * b]);
-  }
-  function i3P(m, p) { return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; }
-  // ---- shapes: each is { p: positions, n: normals, i: triangle indices }
-  function i3G() { return { p: [], n: [], i: [] }; }
-  function i3Vt(g, x, y, z, nx, ny, nz) { g.p.push(x, y, z); g.n.push(nx, ny, nz); return g.p.length / 3 - 1; }
-  function i3Lathe(pr, nu, cap) {   // a profile [[r, y], ...] from top to bottom, turned round the y axis; gentle bends are smoothed
-    var g = i3G(), nb = [], k, j, a, n0, n1, th, sm, base, r, y, c;
-    for (k = 0; k + 1 < pr.length; k++) nb.push(i3n([pr[k][1] - pr[k + 1][1], pr[k + 1][0] - pr[k][0], 0]));
-    for (k = 0; k + 1 < pr.length; k++) {
-      n0 = nb[k]; n1 = nb[k];
-      if (k > 0 && i3d(nb[k - 1], nb[k]) > 0.9) n0 = i3n(i3a(nb[k - 1], nb[k]));
-      if (k + 2 < pr.length && i3d(nb[k + 1], nb[k]) > 0.9) n1 = i3n(i3a(nb[k + 1], nb[k]));
-      base = g.p.length / 3;
-      for (a = 0; a < 2; a++) for (j = 0; j <= nu; j++) {
-        th = j / nu * 6.2832; r = pr[k + a][0]; y = pr[k + a][1]; sm = a ? n1 : n0;
-        i3Vt(g, r * Math.cos(th), y, r * Math.sin(th), sm[0] * Math.cos(th), sm[1], sm[0] * Math.sin(th));
-      }
-      for (j = 0; j < nu; j++) g.i.push(base + j, base + nu + 1 + j, base + j + 1, base + j + 1, base + nu + 1 + j, base + nu + 2 + j);
-    }
-    if (cap) [0, pr.length - 1].forEach(function (e, w) {
-      r = pr[e][0]; y = pr[e][1]; if (r <= 0) return;
-      c = i3Vt(g, 0, y, 0, 0, w ? -1 : 1, 0);
-      for (j = 0; j <= nu; j++) { th = j / nu * 6.2832; i3Vt(g, r * Math.cos(th), y, r * Math.sin(th), 0, w ? -1 : 1, 0); }
-      for (j = 0; j < nu; j++) g.i.push(c, c + 1 + j, c + 2 + j);
-    });
-    return g;
-  }
-  function i3Sph(r, nu, nv) {
-    var g = i3G(), i, j, f, th, s;
-    for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
-      f = j / nv * Math.PI; th = i / nu * 6.2832; s = Math.sin(f);
-      i3Vt(g, r * s * Math.cos(th), r * Math.cos(f), r * s * Math.sin(th), s * Math.cos(th), Math.cos(f), s * Math.sin(th));
-    }
-    for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) { f = j * (nu + 1) + i; g.i.push(f, f + nu + 1, f + 1, f + 1, f + nu + 1, f + nu + 2); }
-    return g;
-  }
-  function i3Rb(a, b, c, e, nu, nv) {   // a rounded box (a superellipsoid) with half sizes a, b, c; e near 0 is boxier, 1 an ellipsoid
-    var g = i3G(), i, j, f, th, sp = function (x, p) { return (x < 0 ? -1 : 1) * Math.pow(Math.abs(x), p); }, cf, sf, ct, st, q = 2 - e;
-    nu = nu || 20; nv = nv || 14;
-    for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
-      f = -Math.PI / 2 + j / nv * Math.PI; th = -Math.PI + i / nu * 6.2832; cf = Math.cos(f); sf = Math.sin(f); ct = Math.cos(th); st = Math.sin(th);
-      var n = i3n([sp(cf, q) * sp(ct, q) / a, sp(sf, q) / b, sp(cf, q) * sp(st, q) / c]);
-      i3Vt(g, a * sp(cf, e) * sp(ct, e), b * sp(sf, e), c * sp(cf, e) * sp(st, e), n[0], n[1], n[2]);
-    }
-    for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) { f = j * (nu + 1) + i; g.i.push(f, f + 1, f + nu + 1, f + 1, f + nu + 2, f + nu + 1); }
-    return g;
-  }
-  function i3Cap(r, len, nu) {   // a capsule along y, len long in all, centred
-    var pr = [], k, a, h = Math.max(0, len / 2 - r);
-    for (k = 0; k <= 5; k++) { a = k / 5 * Math.PI / 2; pr.push([r * Math.sin(a), h + r * Math.cos(a)]); }
-    for (k = 0; k <= 5; k++) { a = Math.PI / 2 + k / 5 * Math.PI / 2; pr.push([r * Math.sin(a), -h + r * Math.cos(a)]); }
-    return i3Lathe(pr, nu || 14);
-  }
-  function i3Box(w, h, d) {
-    var g = i3G(), F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], s = [w / 2, h / 2, d / 2], f, k, u, v, n, b;
-    for (f = 0; f < 6; f++) {
-      n = F[f]; u = [n[1], n[2], n[0]]; v = i3x(n, u); b = g.p.length / 3;
-      for (k = 0; k < 4; k++) { var a = (k & 1 ? 1 : -1), c = (k & 2 ? 1 : -1), p = i3a(n, i3a(i3k(u, a), i3k(v, c))); i3Vt(g, p[0] * s[0], p[1] * s[1], p[2] * s[2], n[0], n[1], n[2]); }
-      g.i.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-    }
-    return g;
-  }
-  function i3Mg(list) {   // merge shapes, each moved by its matrix
-    var g = i3G(), k, j, s, m, nm, b, p, n;
-    for (k = 0; k < list.length; k++) {
-      s = list[k][0]; m = list[k][1]; nm = i3NM(m); b = g.p.length / 3;
-      for (j = 0; j < s.p.length; j += 3) {
-        p = i3P(m, [s.p[j], s.p[j + 1], s.p[j + 2]]);
-        n = i3n([nm[0] * s.n[j] + nm[3] * s.n[j + 1] + nm[6] * s.n[j + 2], nm[1] * s.n[j] + nm[4] * s.n[j + 1] + nm[7] * s.n[j + 2], nm[2] * s.n[j] + nm[5] * s.n[j + 1] + nm[8] * s.n[j + 2]]);
-        i3Vt(g, p[0], p[1], p[2], n[0], n[1], n[2]);
-      }
-      for (j = 0; j < s.i.length; j++) g.i.push(s.i[j] + b);
-    }
-    return g;
-  }
-  function i3Quad() { var g = i3G(); i3Vt(g, -0.5, -0.5, 0, 0, 0, 1); i3Vt(g, 0.5, -0.5, 0, 0, 0, 1); i3Vt(g, -0.5, 0.5, 0, 0, 0, 1); i3Vt(g, 0.5, 0.5, 0, 0, 0, 1); g.i.push(0, 1, 2, 1, 3, 2); return g; }
-  // ---- more shapes: a ring, a tube along a path (for wires), a tapered limb
-  function i4Tor(R, r, nu, nv) {
-    var g = i3G(), i, j, u, v, f;
-    for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
-      u = i / nu * 6.2832; v = j / nv * 6.2832;
-      var cx = Math.cos(u), sx = Math.sin(u), cv = Math.cos(v), sv = Math.sin(v);
-      i3Vt(g, (R + r * cv) * cx, r * sv, (R + r * cv) * sx, cv * cx, sv, cv * sx);
-    }
-    for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) { f = j * (nu + 1) + i; g.i.push(f, f + nu + 1, f + 1, f + 1, f + nu + 1, f + nu + 2); }
-    return g;
-  }
-  function i4Tube(pts, r, sides) {   // a thin tube through a list of points
-    var g = i3G(), k, j, b;
-    for (k = 0; k < pts.length; k++) {
-      var t = i3n(i3s(pts[Math.min(k + 1, pts.length - 1)], pts[Math.max(k - 1, 0)])), a = Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u = i3n(i3x(t, a)), v = i3x(t, u);
-      for (j = 0; j <= sides; j++) { var an = j / sides * 6.2832, n = i3a(i3k(u, Math.cos(an)), i3k(v, Math.sin(an))), p = i3a(pts[k], i3k(n, r)); i3Vt(g, p[0], p[1], p[2], n[0], n[1], n[2]); }
-    }
-    for (k = 0; k + 1 < pts.length; k++) for (j = 0; j < sides; j++) { b = k * (sides + 1) + j; g.i.push(b, b + sides + 1, b + 1, b + 1, b + sides + 1, b + sides + 2); }
-    return g;
-  }
-  function i4Limb(r0, r1, len) {   // a limb hanging down from its joint: rounded at both ends, r0 at the top, r1 at the bottom
-    var pr = [], k, a;
-    for (k = 0; k <= 4; k++) { a = k / 4 * Math.PI / 2; pr.push([r0 * Math.sin(a), -r0 + r0 * Math.cos(a)]); }
-    for (k = 0; k <= 4; k++) { a = Math.PI / 2 + k / 4 * Math.PI / 2; pr.push([r1 * Math.sin(a), -len + r1 + r1 * Math.cos(a)]); }
-    return i3Lathe(pr, 18);
-  }
-  function i4Frust(wt, dt, wb, db, h) {   // a mound: a flat top wt by dt at height h, sloping to wb by db on the ground (flat faces)
-    var g = i3G(), T = [[-wt / 2, h, -dt / 2], [wt / 2, h, -dt / 2], [wt / 2, h, dt / 2], [-wt / 2, h, dt / 2]], B = [[-wb / 2, 0, -db / 2], [wb / 2, 0, -db / 2], [wb / 2, 0, db / 2], [-wb / 2, 0, db / 2]], k, b;
-    b = g.p.length / 3; T.forEach(function (p) { i3Vt(g, p[0], p[1], p[2], 0, 1, 0); }); g.i.push(b, b + 2, b + 1, b, b + 3, b + 2);
-    for (k = 0; k < 4; k++) {
-      var a = T[k], c = T[(k + 1) % 4], d = B[(k + 1) % 4], e = B[k], nn = i3n(i3x(i3s(c, a), i3s(e, a)));
-      if (nn[1] < 0) nn = i3k(nn, -1);
-      b = g.p.length / 3; [a, c, d, e].forEach(function (p) { i3Vt(g, p[0], p[1], p[2], nn[0], nn[1], nn[2]); }); g.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
-    }
-    return g;
-  }
-  function i4Lattice(L, x0, z0, w, d, y0, y1, step, col, brace, xb) {   // a square steel lattice: corner columns, girders, cross braces
-    var y, s, k, hz;
-    for (k = 0; k < 4; k++) L.push([i3Box(col, y1 - y0, col), i3M(x0 + (k & 1 ? w / 2 : -w / 2), (y0 + y1) / 2, z0 + (k & 2 ? d / 2 : -d / 2))]);
-    for (y = y0 + step; y <= y1; y += step) for (s = 0; s < 4; s++) {
-      hz = s < 2; var sd = s & 1 ? 1 : -1, len = hz ? w : d, bl = Math.sqrt(len * len + step * step);
-      L.push([i3Box(hz ? w : brace, brace * 1.4, hz ? brace : d), i3M(x0 + (hz ? 0 : sd * w / 2), y, z0 + (hz ? sd * d / 2 : 0))]);
-      L.push([i3Box(brace * 0.7, bl, brace * 0.7), i3M(x0 + (hz ? 0 : sd * w / 2), y - step / 2, z0 + (hz ? sd * d / 2 : 0), hz ? 0 : Math.PI / 2, 0, Math.atan2(len, step))]);
-      if (xb) L.push([i3Box(brace * 0.6, bl, brace * 0.6), i3M(x0 + (hz ? 0 : sd * w / 2), y - step / 2, z0 + (hz ? sd * d / 2 : 0), hz ? 0 : Math.PI / 2, 0, -Math.atan2(len, step))]);
-    }
-  }
-  // ---- the models, built once per film
-  function i4Models() {
-    var M = {}, L, k, s, y, pr, a;
-    // the rocket, 98 m: a core stage of orange foam with its capsule, fairing and escape tower above; two five-segment boosters
-    pr = [[0, 98.2], [0.16, 98], [0.2, 96.4], [0.42, 95.8], [0.42, 93.4], [0.62, 92.9], [0.95, 91.6], [1.45, 90.2], [1.95, 88.4], [2.3, 86.4], [2.52, 84.4], [2.55, 82.7],
-      [2.55, 79.1], [2.75, 78.6], [4.2, 71.6], [4.2, 4.0], [4.35, 3.5], [4.35, 0]];
-    M.core = i3Lathe(pr, 48, true);
-    pr = [[0, 56.2], [0.38, 55.9], [0.95, 54.9], [1.45, 53.2], [1.8, 51.0], [1.86, 49.5], [1.86, 4.0], [2.25, 2.2], [2.35, 0.6], [2.2, 0]];
-    M.srb1 = i3Lathe(pr, 36, true);   // one booster; each is placed by itself so they can separate
-    L = []; [6, 50].forEach(function (yy) { [-1, 1].forEach(function (sd) { L.push([i3Box(0.9, 0.5, 0.5), i3M(sd * 4.65, yy, 0)], [i3Box(0.9, 0.4, 0.4), i3M(sd * 4.65, yy + 1.2, 1.2, 0, 0, sd * 0.4)]); }); });
-    M.strut = i3Mg(L);
-    var bell = i3Lathe([[0.5, 0], [0.62, -0.5], [0.85, -1.4], [1.08, -2.5], [1.16, -3.1]], 28);
-    M.rs25 = i3Mg([[bell, i3M(1.35, 0, 1.35)], [bell, i3M(-1.35, 0, 1.35)], [bell, i3M(1.35, 0, -1.35)], [bell, i3M(-1.35, 0, -1.35)]]);
-    var nz = i3Lathe([[0.9, 0], [1.0, -0.5], [1.35, -1.6], [1.68, -2.6], [1.74, -2.8]], 28);
-    M.srbn1 = nz;
-    M.plume = i3Lathe([[1.0, 0], [1.18, -3], [1.3, -8], [1.2, -16], [0.75, -26], [0.2, -33], [0, -34]], 24);   // one engine's flame, 34 m
-    M.plumeS = i3Lathe([[1.6, 0], [2.4, -4], [3.3, -12], [3.8, -26], [3.4, -46], [2.2, -66], [0, -82]], 24);   // a booster's, 82 m
-    // the mobile launcher: a deck on legs over the flame hole, its tower beside the rocket, swing arms; the raised pad round it
-    L = [[i3Box(50, 6.6, 15.5), i3M(0, 21.7, -12.75)], [i3Box(50, 6.6, 15.5), i3M(0, 21.7, 12.75)], [i3Box(15, 6.6, 10), i3M(-17.5, 21.7, 0)], [i3Box(15, 6.6, 10), i3M(17.5, 21.7, 0)]];
-    [[-20, -15], [0, -15], [20, -15], [-20, 15], [0, 15], [20, 15]].forEach(function (q) { L.push([i3Box(3, 6.6, 3), i3M(q[0], 15.1, q[1])]); });
-    [[-6.45, 0], [6.45, 0]].forEach(function (q) { L.push([i3Box(2.2, 1.6, 2.2), i3M(q[0] + 2.6, 25.8, q[1] + 2.6)], [i3Box(2.2, 1.6, 2.2), i3M(q[0] - 2.6, 25.8, q[1] - 2.6)]); });   // hold-down posts
-    M.mldeck = i3Mg(L);
-    L = []; i4Lattice(L, 0, -17, 12, 12, 25, 135, 7.5, 0.9, 0.42, 1);
-    for (y = 32.5; y < 135; y += 7.5) L.push([i3Box(11.4, 0.35, 0.5), i3M(0, y, -17)], [i3Box(0.5, 0.35, 11.4), i3M(0, y, -17)]);
-    for (y = 40; y < 135; y += 22.5) L.push([i3Box(12.6, 0.25, 12.6), i3M(0, y, -17)]);
-    [[-4.2, -10.6, 0.35], [-3.2, -10.6, 0.25], [4.4, -10.7, 0.4], [5.6, -23.4, 0.3], [-5.5, -23.4, 0.45]].forEach(function (q) { L.push([i3Lathe([[q[2], 134], [q[2], 25]], 8), i3M(q[0], 0, q[1])]); });
-    L.push([i3Box(1.2, 108, 0.6), i3M(2.2, 79, -10.8)]);
-    L.push([i3Box(0.5, 18, 0.5), i3M(0, 144, -17)], [i3Box(3, 3, 3), i3M(0, 136.5, -17)]);
-    M.tower = i3Mg(L);
-    L = []; i4Lattice(L, 0, 4.5, 2.4, 9, 0, 2.4, 2.4, 0.35, 0.18); M.arm = i3Mg(L);   // a swing arm, hinged at z 0, reaching 9 m toward the rocket
-    M.room = i3Box(3.2, 3, 3.2);   // the white room at the end of the crew arm
-    M.mound = i4Frust(184, 184, 300, 300, 11.9);   // the raised pad: a flat concrete top on an earth mound
-    M.pad = i3Mg([[i3Box(180, 0.3, 180), i3M(0, 11.95, 0)], [i3Box(150, 0.4, 18), i3M(0, 12.2, 0)]]);
-    M.trench = i3Box(150, 0.5, 18);
-    L = []; [[-150, -120], [160, -110], [-120, 150]].forEach(function (q) { L.push([i3Lathe([[0.4, 180], [1.2, 176], [1.6, 120], [2.2, 0]], 12, true), i3M(q[0], 0, q[1])]); });
-    M.masts = i3Mg(L);
-    var tops = [[-150, 180, -120], [160, 180, -110], [-120, 180, 150]], W = [];
-    var wire = function (a, b, sag) { var p = [], k; for (k = 0; k <= 24; k++) { var f = k / 24, q = i3l(a, b, f); q[1] -= sag * 4 * f * (1 - f); p.push(q); } W.push([i4Tube(p, 0.18, 4), i3M(0, 0, 0)]); };
-    wire(tops[0], tops[1], 22); wire(tops[1], tops[2], 24); wire(tops[2], tops[0], 24);
-    tops.forEach(function (tp, i) { wire(tp, [tp[0] * 1.9, 0, tp[2] * 1.9], 10); });
-    M.wires = i3Mg(W);
-    L = [[i3Sph(14, 24, 14), i3M(-380, 84, 250)]]; for (k = 0; k < 4; k++) { a = k * Math.PI / 2 + 0.785; L.push([i3Box(1.2, 80, 1.2), i3M(-380 + Math.cos(a) * 9, 40, 250 + Math.sin(a) * 9, 0, 0, 0)]); }
-    L.push([i3Box(1.4, 80, 1.4), i3M(-380, 40, 250)]); M.wtower = i3Mg(L);
-    L = []; var LMP = []; for (k = 0; k < 6; k++) { a = k / 6 * 6.2832 + 0.3; var px = Math.cos(a) * 170, pz = Math.sin(a) * 170; L.push([i3Box(1, 36, 1), i3M(px, 18, pz)]); LMP.push([i3Box(4, 2.4, 0.8), i3M(px, 36.5, pz, -a + Math.PI / 2)]); }
-    M.poles = i3Mg(L); M.lamps = i3Mg(LMP);
-    M.beam = i3Lathe([[0.01, 0.5], [0.45, -0.5]], 20);   // a cone of lamplight, unit sized, scaled and aimed
-    // the assembly building, its east face at x 0 with the high bay door at z -23..23; the bay inside with its lit back wall
-    L = [[i3Box(218, 160, 56), i3M(-109, 80, -51)], [i3Box(218, 160, 56), i3M(-109, 80, 51)], [i3Box(218, 21, 46), i3M(-109, 149.5, 0)], [i3Box(68, 139, 46), i3M(-184, 69.5, 0)],
-      [i3Box(160, 64, 80), i3M(-120, 32, 119)], [i3Box(40, 10, 30), i3M(-60, 165, -40)]];
-    M.hall = i3Mg(L);
-    M.bayback = i3Box(46, 139, 1);
-    M.shaft = i3Box(1, 1, 1);
-    M.panel = i3Box(46, 15.1, 2.2);   // one of the door's lifting panels
-    M.leaf = i3Box(23.2, 34, 2.4);    // one of the two sliding leaves at the bottom
-    L = [[i3Box(1400, 0.35, 12.5), i3M(700, 0.17, -14.75)], [i3Box(1400, 0.35, 12.5), i3M(700, 0.17, 14.75)], [i3Box(46, 0.3, 150), i3M(-75, 0.15, 0)], [i3Box(120, 0.3, 120), i3M(-60, 0.15, 0)]];
-    M.crawlerway = i3Mg(L);
-    M.apron = i3Mg([[i3Box(150, 0.3, 46), i3M(-75, 0.15, 0)], [i3Box(70, 0.3, 150), i3M(35, 0.15, 0)]]);   // the bay's floor and the concrete in front of the door
-    L = [[i3Box(40, 4, 35), i3M(0, 8, 0)], [i3Box(36, 2, 31), i3M(0, 11, 0)]];   // the crawler-transporter: a deck on four tracked trucks
-    [[-14, -12], [14, -12], [-14, 12], [14, 12]].forEach(function (q) { L.push([i3Box(12, 5, 7), i3M(q[0], 2.8, q[1])], [i3Box(3, 3, 3), i3M(q[0] * 1.2, 11.5, q[1] * 1.2)]); });
-    for (k = 0; k < 8; k++) L.push([i3Lathe([[0.7, 0], [0.7, -6]], 10, true), i3M(-15 + k * 4.3, 6.3, (k & 1 ? 1 : -1) * 15)]);
-    M.crawler = i3Mg(L);
-    L = []; var LB = []; for (k = 0; k < 9; k++) for (s = -1; s <= 1; s += 2) { L.push([i3Box(0.6, 26, 0.6), i3M(170 + k * 130, 13, s * 32)]); LB.push([i3Box(3.2, 1.4, 0.6), i3M(170 + k * 130, 26, s * 31.4, Math.PI / 2)]); }
-    M.posts = i3Mg(L); M.bulbs = i3Mg(LB);
-    // the capsule's cabin round the seated astronaut, who faces +z
-    M.cabin = i3Lathe([[0.8, 2.6], [1.3, 2.5], [2.3, 0.6], [2.4, 0.1], [2.4, -0.4]], 40, true);
-    M.seat = i3Mg([[i3Rb(0.32, 0.06, 0.3, 0.3), i3M(0, 0.42, 0.02)], [i3Rb(0.32, 0.45, 0.06, 0.3), i3M(0, 0.9, -0.3, 0, -0.2)], [i3Rb(0.18, 0.12, 0.06, 0.4), i3M(0, 1.5, -0.38, 0, -0.2)]]);
-    M.cpanel = i3Mg([[i3Box(1.6, 0.7, 0.12), i3M(0, 0, 0)], [i3Box(1.6, 0.08, 0.5), i3M(0, -0.38, -0.2)]]);
-    M.quad = i3Quad();
-    // the astronaut: a hard upper torso with its chest controls, backpack, helmet with gold visor and lights, limbs with joint rings, gloves, boots
-    M.a_hut = i3Rb(0.23, 0.26, 0.165, 0.34, 24, 16); M.a_hip = i3Rb(0.2, 0.12, 0.15, 0.42); M.a_pls = i3Rb(0.26, 0.32, 0.12, 0.22, 24, 16);
-    M.a_safer = i3Rb(0.24, 0.07, 0.11, 0.3); M.a_dcm = i3Mg([[i3Rb(0.13, 0.065, 0.055, 0.28), i3M(0, 0, 0)], [i3Rb(0.035, 0.035, 0.03, 0.5), i3M(-0.07, 0.03, 0.055)], [i3Rb(0.035, 0.035, 0.03, 0.5), i3M(0.07, 0.03, 0.055)]]);
-    M.a_helm = i3Sph(0.17, 32, 22); M.a_visor = i3Sph(0.164, 32, 22);
-    M.a_lights = i3Mg([[i3Lathe([[0.028, 0.06], [0.028, -0.06]], 12, true), i3M(0.175, 0.03, 0.02, 0, Math.PI / 2, 0)], [i3Lathe([[0.028, 0.06], [0.028, -0.06]], 12, true), i3M(-0.175, 0.03, 0.02, 0, Math.PI / 2, 0)], [i3Box(0.05, 0.04, 0.09), i3M(0, 0.175, 0.03)]]);
-    M.a_ring = i4Tor(0.16, 0.022, 28, 8); M.a_jr = i4Tor(0.085, 0.022, 20, 8); M.a_wr = i4Tor(0.068, 0.016, 18, 6);
-    M.a_uarm = i4Limb(0.085, 0.07, 0.3); M.a_farm = i4Limb(0.072, 0.058, 0.27); M.a_thigh = i4Limb(0.11, 0.088, 0.44); M.a_shin = i4Limb(0.09, 0.072, 0.43);
-    M.a_bel = i3Mg([[i4Tor(0.078, 0.02, 18, 6), i3M(0, 0, 0)], [i4Tor(0.08, 0.02, 18, 6), i3M(0, -0.035, 0)], [i4Tor(0.078, 0.02, 18, 6), i3M(0, -0.07, 0)]]);
-    M.a_glove = i3Mg([[i3Rb(0.05, 0.06, 0.03, 0.45), i3M(0, -0.05, 0)], [i3Cap(0.018, 0.07), i3M(0.045, -0.04, 0.02, 0, 0.3, -0.6)]]);
-    M.a_boot = i3Mg([[i3Rb(0.078, 0.065, 0.145, 0.35), i3M(0, 0, 0.03)], [i3Box(0.16, 0.025, 0.3), i3M(0, -0.06, 0.03)]]);
-    return M;
-  }
-  // ---- materials: c colour (linear), m metal, r roughness, p pattern, par its numbers, e glow, cast a shadow, add (light added on)
-  function i4Mat(c, m, r, p, o) { o = o || {}; return { c: c, m: m, r: r, p: p || 0, par: o.par || [0, 0, 0, 0], e: o.e || [0, 0, 0], a: o.a == null ? 1 : o.a, cast: o.cast !== false && !o.add, add: !!o.add }; }
-  var I4_MAT = null;
-  function i4Mats() {
-    if (I4_MAT) return I4_MAT;
-    I4_MAT = {
-      core: i4Mat([0.62, 0.17, 0.035], 0, 0.62, 1), srb: i4Mat([0.78, 0.77, 0.74], 0, 0.45, 2), strut: i4Mat([0.3, 0.3, 0.32], 0.8, 0.4, 6),
-      bell: i4Mat([0.42, 0.36, 0.33], 1, 0.35, 15), nozzle: i4Mat([0.05, 0.045, 0.04], 0, 0.7, 0),
-      plume: i4Mat([0, 0, 0], 0, 1, 10, { add: true, par: [34, 0, 1.6, 1] }), plumeS: i4Mat([0, 0, 0], 0, 1, 10, { add: true, par: [82, 1, 0.55, 1] }),
-      deck: i4Mat([0.11, 0.115, 0.12], 0.4, 0.6, 6), tower: i4Mat([0.16, 0.17, 0.19], 0.6, 0.5, 6), arm: i4Mat([0.2, 0.21, 0.23], 0.6, 0.5, 6), room: i4Mat([0.75, 0.75, 0.73], 0, 0.5, 0),
-      pad: i4Mat([0.36, 0.35, 0.33], 0, 0.85, 5), mound: i4Mat([0.07, 0.075, 0.04], 0, 0.95, 6), trench: i4Mat([0.01, 0.01, 0.01], 0, 1, 0, { cast: false }),
-      mast: i4Mat([0.55, 0.55, 0.55], 0.3, 0.5, 6), wire: i4Mat([0.3, 0.3, 0.32], 1, 0.3, 0, { cast: false }), wtower: i4Mat([0.75, 0.76, 0.78], 0, 0.45, 6),
-      pole: i4Mat([0.3, 0.3, 0.32], 0.5, 0.5, 6), lamp: i4Mat([0, 0, 0], 0, 1, 0, { e: [22, 19, 15], cast: false }),
-      beam: i4Mat([0, 0, 0], 0, 1, 11, { add: true, e: [0.5, 0.45, 0.36] }),
-      hall: i4Mat([0.42, 0.43, 0.46], 0.1, 0.7, 3, { par: [1, 0, 0, 0] }), bayback: i4Mat([0, 0, 0], 0, 1, 12, { par: [1, 0, 0, 0], cast: false }),
-      dpanel: i4Mat([0.38, 0.39, 0.42], 0.2, 0.6, 3, { par: [0, 0, 0, 0] }), road: i4Mat([0.32, 0.3, 0.27], 0, 0.95, 4), crawler: i4Mat([0.42, 0.43, 0.44], 0.5, 0.55, 6),
-      inrocket: i4Mat([0.05, 0.05, 0.055], 0.2, 0.6, 0),
-      cabin: i4Mat([0.16, 0.17, 0.2], 0.2, 0.6, 14), seat: i4Mat([0.05, 0.055, 0.06], 0.3, 0.5, 0), cpanel: i4Mat([0.04, 0.045, 0.05], 0.4, 0.4, 0),
-      screen: i4Mat([0, 0, 0], 0, 0.3, 9, { par: [2.2, 0, 0, 0], cast: false }), window: i4Mat([0, 0, 0], 0, 0.3, 13, { par: [1, 0, 0, 0], cast: false }),
-      suit: i4Mat([0.8, 0.79, 0.76], 0, 0.85, 8), suitD: i4Mat([0.62, 0.62, 0.63], 0, 0.8, 8), metal: i4Mat([0.7, 0.7, 0.72], 1, 0.3, 0), shell: i4Mat([0.86, 0.86, 0.84], 0, 0.35, 0),
-      visor: i4Mat([1.0, 0.71, 0.29], 1, 0.08, 7, { par: [0, 0, 0, 1] }), dcm: i4Mat([0.35, 0.36, 0.38], 0.2, 0.5, 0), dark: i4Mat([0.04, 0.04, 0.045], 0.2, 0.5, 0), red: i4Mat([0.5, 0.04, 0.03], 0, 0.7, 0),
-      glow: i4Mat([0, 0, 0], 0, 1, 0, { e: [30, 30, 28], cast: false }), shaft: i4Mat([0, 0, 0], 0, 1, 16, { add: true, e: [0.5, 0.36, 0.2] })
-    };
-    return I4_MAT;
-  }
-  // the astronaut from its parts, posed by angles: hips (hL, hR), knees (kL, kR), ankles (aL, aR), shoulders forward and out
-  // (sL, sR, oL, oR), elbows (eL, eR), the body's lean (tp) and twist (tw), the head (hp), a bob and a sway; at is the root
-  function i4Astro(it, at, ps, MT, lit) {
-    var add = function (m, M, mat) { it.push({ m: m, M: M, mat: mat }); };
-    var pel = i3Mul(at, i3M(ps.sw || 0, 0.98 + (ps.bob || 0), 0, ps.tw || 0, ps.tp || 0)), tor = i3Mul(pel, i3M(0, 0.37, 0, -(ps.tw || 0) * 1.6)), hd = i3Mul(tor, i3M(0, 0.44, 0.015, 0, ps.hp || 0));
-    add('a_hip', pel, MT.suit); add('a_hut', tor, MT.suit);
-    if (!ps.noPack) add('a_pls', i3Mul(tor, i3M(0, 0.06, -0.27)), MT.shell), add('a_safer', i3Mul(tor, i3M(0, -0.31, -0.26)), MT.dcm);
-    add('a_dcm', i3Mul(tor, i3M(0, 0.06, 0.175)), MT.dcm); add('a_ring', i3Mul(tor, i3M(0, 0.27, 0.01)), MT.metal); add('a_ring', i3Mul(pel, i3M(0, 0.12, 0, 0, 0, 0, 1.22, 1, 1)), MT.metal);
-    add('a_helm', hd, MT.shell); add('a_visor', i3Mul(hd, i3M(0, -0.012, 0.035, 0, 0, 0, 1.02, 0.94, 1)), MT.visor); if (ps.vpar) it[it.length - 1].par = ps.vpar; add('a_lights', hd, MT.dcm);
-    if (lit) add('quad', i3Mul(hd, i3M(0.175, 0.03, 0.085, 0, 0, 0, 0.04, 0.04, 1)), MT.glow), add('quad', i3Mul(hd, i3M(-0.175, 0.03, 0.085, 0, 0, 0, 0.04, 0.04, 1)), MT.glow);
-    [-1, 1].forEach(function (sd) {
-      var L = sd < 0, sh = i3Mul(tor, i3M(sd * 0.265, 0.19, 0, 0, L ? ps.sL : ps.sR, sd * (L ? ps.oL : ps.oR))), el = i3Mul(sh, i3M(0, -0.3, 0, 0, L ? ps.eL : ps.eR));
-      add('a_jr', i3Mul(sh, i3M(0, 0.01, 0, 0, 0, sd * 1.3)), MT.metal); add('a_uarm', sh, MT.suit); add('a_bel', i3Mul(sh, i3M(0, -0.28, 0)), MT.suitD);
-      add('a_farm', el, MT.suit); add('a_wr', i3Mul(el, i3M(0, -0.27, 0)), MT.metal); add('a_glove', i3Mul(el, i3M(0, -0.29, 0.005)), MT.suitD);
-      var hp = i3Mul(pel, i3M(sd * 0.11, -0.04, 0, 0, L ? ps.hL : ps.hR)), kn = i3Mul(hp, i3M(0, -0.44, 0, 0, L ? ps.kL : ps.kR)), an = i3Mul(kn, i3M(0, -0.43, 0, 0, L ? ps.aL : ps.aR));
-      add('a_thigh', hp, MT.suit); add('a_bel', i3Mul(hp, i3M(0, -0.41, 0, 0, 0, 0, 1.12, 1, 1.12)), MT.suitD); add('a_shin', kn, MT.suit); add('a_boot', i3Mul(an, i3M(0, -0.03, 0)), MT.suitD);
-    });
-  }
-  function i4Walk(ph, amt) {   // a walk at phase ph (2 pi a stride): legs and arms swing in turn, knees bend, the body bobs, sways and twists a little
-    var s = Math.sin(ph), c = Math.cos(ph), k = amt;
-    return { hL: -0.46 * s * k, hR: 0.46 * s * k, kL: (0.12 + 0.62 * Math.max(0, -c) + 0.1 * Math.max(0, s)) * k, kR: (0.12 + 0.62 * Math.max(0, c) + 0.1 * Math.max(0, -s)) * k,
-      aL: (0.28 * s - 0.08) * k, aR: (-0.28 * s - 0.08) * k, sL: 0.42 * s * k, sR: -0.42 * s * k, oL: 0.14, oR: 0.14, eL: -0.38 - 0.28 * k * Math.max(0, -s), eR: -0.38 - 0.28 * k * Math.max(0, s),
-      tp: 0.07 * k, tw: 0.07 * s * k, hp: 0.03, bob: -0.035 * k * Math.abs(c), sw: 0.025 * s * k };
-  }
-  // ---- shaders (GLSL ES 3.00). The air follows Hillaire's 2020 sky model, reduced: a transmittance table made once, a
-  // sky-view table made each frame from single scattering (with a little extra for light scattered more than once),
-  // looked up per pixel for the sky, the haze in front of things and their reflections.
-  var I4_HEAD = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DShadow;\n';
-  var I4_ATM = [
-    'const float PI=3.14159265,RG=6360e3,RT=6460e3;',
-    'const vec3 BR=vec3(5.802e-6,13.558e-6,33.1e-6);const float BMS=3.996e-6,BME=4.4e-6;const vec3 BO=vec3(0.65e-6,1.881e-6,0.085e-6);',
-    'vec3 extAt(float h){return BR*exp(-h/8000.0)+vec3(BME*exp(-h/1200.0))+BO*max(0.0,1.0-abs(h-25000.0)/15000.0);}',
-    'float phR(float c){return 0.0596831*(1.0+c*c);}',
-    'float phM(float c){float g=0.8,g2=g*g;return 0.1193662*(1.0-g2)*(1.0+c*c)/((2.0+g2)*pow(max(1.0+g2-2.0*g*c,1e-4),1.5));}',
-    'float hg(float c,float g){float g2=g*g;return (1.0-g2)/(12.566371*pow(max(1.0+g2-2.0*g*c,1e-4),1.5));}',
-    'uniform sampler2D uTr;',
-    'vec3 trLUT(float h,float mu){float x=sign(mu)*sqrt(abs(mu));return texture(uTr,vec2(x*0.5+0.5,sqrt(clamp(h/100000.0,0.0,1.0)))).rgb;}',
-    'vec3 trRay(vec3 o,vec3 d){float r=length(o);if(r>RT){float b=dot(o,d),c=r*r-RT*RT,D=b*b-c;if(D<0.0||b>0.0)return vec3(1.0);o+=d*(-b-sqrt(D));r=RT;}',
-    ' return trLUT(r-RG,dot(o,d)/r);}',
-    'uniform sampler2D uSky;uniform float uBeta;uniform vec3 uSunW;',
-    'vec3 skyL(vec3 d){float e=asin(clamp(d.y,-1.0,1.0))+uBeta;float v=e>=0.0?sqrt(min(e/(PI*0.5+uBeta),1.0)):-sqrt(min(-e/(PI*0.5-uBeta),1.0));',
-    ' vec2 sh=normalize(uSunW.xz+vec2(1e-5,0.0)),dh=normalize(d.xz+vec2(1e-5,0.0));float az=acos(clamp(dot(sh,dh),-1.0,1.0));',
-    ' float y=v*0.5+0.5;y=v>=0.0?max(y,0.5+0.5/72.0):min(y,0.5-0.5/72.0);return texture(uSky,vec2(az/PI,y)).rgb;}',
-    'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
-    'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}',
-    'float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,3.7);a*=0.5;}return s;}'
-  ].join('\n') + '\n';
-  var I4_FSQ = I4_HEAD + 'layout(location=0) in vec2 aQ;out vec2 vT;out vec2 vQ;void main(){vT=aQ*0.5+0.5;vQ=aQ;gl_Position=vec4(aQ,0.0,1.0);}';
-  var I4_TRANS = I4_HEAD + I4_ATM + [   // the transmittance table: x is the cosine of the angle from straight up (squeezed round the horizon), y the height
-    'in vec2 vT;out vec4 o;',
-    'void main(){float x=vT.x*2.0-1.0,mu=sign(x)*x*x,h=vT.y*vT.y*100000.0;',
-    ' vec3 p=vec3(0.0,RG+h,0.0),d=vec3(sqrt(max(0.0,1.0-mu*mu)),mu,0.0);float b=dot(p,d),cg=h*(2.0*RG+h),D=b*b-cg;',
-    ' if(D>0.0&&b<0.0){o=vec4(0.0,0.0,0.0,1.0);return;}',
-    ' float ca=(h-(RT-RG))*(RG+h+RT),L=-b+sqrt(max(b*b-ca,0.0));vec3 od=vec3(0.0);float dt=L/40.0;',
-    ' for(int i=0;i<40;i++){vec3 q=p+d*(dt*(float(i)+0.5));od+=extAt(length(q)-RG)*dt;}',
-    ' o=vec4(exp(-od),1.0);}'].join('\n');
-  var I4_SKYV = I4_HEAD + I4_ATM + [   // the sky-view table for this frame's height: x the angle from the sun round the horizon, y the elevation (dense near the horizon)
-    'in vec2 vT;out vec4 o;uniform float uH;uniform vec3 uSunL,uSunE;',
-    'void main(){float v=vT.y*2.0-1.0,e=v>=0.0?-uBeta+v*v*(PI*0.5+uBeta):-uBeta-v*v*(PI*0.5-uBeta);',
-    ' float az=vT.x*PI;vec3 d=vec3(cos(e)*cos(az),sin(e),cos(e)*sin(az));',
-    ' vec3 p0=vec3(0.0,RG+uH,0.0);float b=dot(p0,d),cg=uH*(2.0*RG+uH),D=b*b-cg,ca=(uH-(RT-RG))*(RG+uH+RT),Da=b*b-ca;',
-    ' if(Da<0.0){o=vec4(0.0,0.0,0.0,1.0);return;}',
-    ' float sa=sqrt(Da),t0=ca<0.0?0.0:max(0.0,-b-sa),t1=-b+sa;if(D>0.0&&b<0.0)t1=min(t1,cg/(-b+sqrt(D)));',
-    ' if(t1<=t0){o=vec4(0.0,0.0,0.0,1.0);return;}',
-    ' float mu=dot(d,uSunL),pr=phR(mu),pm=phM(mu);vec3 T=vec3(1.0),L=vec3(0.0);float tp=t0;',
-    ' for(int i=1;i<=30;i++){float f=float(i)/30.0,tt=t0+(t1-t0)*f*f,dt=tt-tp,tm=(tt+tp)*0.5;tp=tt;',
-    '  vec3 q=p0+d*tm;float r=length(q),h=max(r-RG,0.0);float muS=dot(q/r,uSunL);vec3 ts=trLUT(h,muS);',
-    '  vec3 sR=BR*exp(-h/8000.0),sM=vec3(BMS*exp(-h/1200.0)),ex=extAt(h),dT=exp(-ex*dt);',
-    '  vec3 sA=mix(sR,vec3(dot(sR,vec3(0.3333)))*vec3(0.7,0.85,1.3),0.6);vec3 S=(sR*pr+sM*pm)*ts+(sA+sM*0.5)*0.07*(ts+vec3(0.006));',
-    '  L+=T*S*(1.0-dT)/max(ex,vec3(1e-12));T*=dT;}',
-    ' o=vec4(L*uSunE,1.0);}'].join('\n');
-  var I4_NOISE = I4_HEAD + [   // a tileable 3D noise, made once: r Perlin-Worley (for billows), g, b, a Worley at three sizes (for edges)
-    'in vec2 vT;out vec4 o;uniform float uZ;',
-    'vec3 h33(vec3 p){p=fract(p*vec3(0.1031,0.1030,0.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}',
-    'float wor(vec3 p,float per){vec3 id=floor(p),f=fract(p);float md=1.0;',
-    ' for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 c=vec3(x,y,z);vec3 q=c+h33(mod(id+c,per))-f;md=min(md,dot(q,q));}',
-    ' return 1.0-sqrt(md);}',
-    'float grad(vec3 id,vec3 f,float per){vec3 g=h33(mod(id,per)+0.17)*2.0-1.0;return dot(normalize(g+1e-4),f);}',
-    'float per3(vec3 p,float per){vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.0-15.0)+10.0);',
-    ' return mix(mix(mix(grad(i,f,per),grad(i+vec3(1,0,0),f-vec3(1,0,0),per),u.x),mix(grad(i+vec3(0,1,0),f-vec3(0,1,0),per),grad(i+vec3(1,1,0),f-vec3(1,1,0),per),u.x),u.y),',
-    '  mix(mix(grad(i+vec3(0,0,1),f-vec3(0,0,1),per),grad(i+vec3(1,0,1),f-vec3(1,0,1),per),u.x),mix(grad(i+vec3(0,1,1),f-vec3(0,1,1),per),grad(i+vec3(1,1,1),f-vec3(1,1,1),per),u.x),u.y),u.z);}',
-    'void main(){vec3 p=vec3(vT,uZ);',
-    ' float pf=per3(p*4.0,4.0)*0.55+per3(p*8.0,8.0)*0.28+per3(p*16.0,16.0)*0.17;pf=clamp(pf*0.9+0.5,0.0,1.0);',
-    ' float w1=wor(p*4.0,4.0),w2=wor(p*8.0,8.0),w3=wor(p*16.0,16.0),wf=w1*0.625+w2*0.25+w3*0.125;',
-    ' float pw=clamp((pf-(wf-1.0))/(2.0-wf),0.0,1.0);',
-    ' o=vec4(pw,w1,w2,w3);}'].join('\n');
-  var I4_BG = I4_HEAD + I4_ATM + [   // the sky, the sun and stars, and the planet below with marsh, water and sea, in its own haze
-    'in vec2 vQ;out vec4 o;uniform vec3 uCR,uCU,uCF,uSunE;uniform vec2 uXZ;uniform float uH,uStar,uT,uSunR,uCoast,uMist,uMistH,uNear,uFar,uDisk,uCity,uWet;uniform vec4 uCld;',
-    'float zdep(float t,vec3 d){float zv=t*dot(d,normalize(uCF));return zv<uFar?clamp(0.5*((uFar+uNear)/(uFar-uNear)-2.0*uFar*uNear/((uFar-uNear)*max(zv,uNear)))+0.5,0.0,1.0):1.0;}',
-    'float cf(vec2 g){return fbm(g*0.00042+vec2(uT*0.004,0.0))*0.72+fbm(g*0.0017+3.7)*0.28;}',
-    'float h31(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
-    'vec3 waterN(vec2 g,float t,float lod){float e=0.6;vec2 q=g*0.35;float a=vn(q+vec2(t*0.4,t*0.2))+0.5*vn(q*2.1-vec2(t*0.3,0.0));',
-    ' float bx=vn(q+vec2(e,0.0)+vec2(t*0.4,t*0.2))+0.5*vn((q+vec2(e,0.0))*2.1-vec2(t*0.3,0.0)),by=vn(q+vec2(0.0,e)+vec2(t*0.4,t*0.2))+0.5*vn((q+vec2(0.0,e))*2.1-vec2(t*0.3,0.0));',
-    ' return normalize(vec3((a-bx)*0.18*lod,1.0,(a-by)*0.18*lod));}',
-    'void main(){vec3 d=normalize(uCF+vQ.x*uCR+vQ.y*uCU);vec3 col=skyL(d);gl_FragDepth=1.0;',
-    ' vec3 oc=vec3(uXZ.x,RG+uH,uXZ.y);float b=dot(d,oc),c=dot(uXZ,uXZ)+uH*(2.0*RG+uH),D=b*b-c;',
-    ' if(D>0.0&&b<0.0){',
-    '  float t=c/(-b+sqrt(D));vec3 n=normalize(oc+d*t);vec2 g=uXZ+d.xz*t;float lod=clamp(3000.0/(t+1.0),0.0,1.0);',
-    '  gl_FragDepth=zdep(t,d);',
-    '  float muS=dot(n,uSunW);vec3 Es=uSunE*trLUT(0.0,muS)*max(muS,0.0),Ek=skyL(vec3(0.0,1.0,0.0))*PI*0.85;',
-    '  float cst=g.x-uCoast+900.0*(fbm(g*0.00025)-0.5);',
-    '  float ch=fbm(g*0.0021+3.1)+0.18*(fbm(g*0.011)-0.5)*lod;float wet=smoothstep(uWet,uWet+0.015,ch);',   // marsh channels and pools
-    '  vec3 gc;',
-    '  if(cst>0.0||wet>0.0){',
-    '   vec3 nw=cst>0.0?waterN(g,uT,lod):normalize(mix(vec3(0.0,1.0,0.0),waterN(g*2.0,uT*0.3,lod),0.4));vec3 r=reflect(d,nw);r.y=abs(r.y);',
-    '   float fr=0.02+0.98*pow(clamp(1.0-dot(-d,nw),0.0,1.0),5.0);vec3 deep=cst>0.0?vec3(0.004,0.012,0.02):vec3(0.006,0.01,0.008);',
-    '   vec3 wc=mix(deep*(Es+Ek)/PI,skyL(r)*(cst>0.0?1.0:0.45),fr)+uSunE*trLUT(0.0,muS)*pow(max(dot(r,uSunW),0.0),cst>0.0?900.0:400.0)*(cst>0.0?60.0:4.0);',
-    '   vec3 lc=mix(vec3(0.03,0.045,0.018),vec3(0.07,0.06,0.03),fbm(g*0.004))/PI*(Es+Ek);',
-    '   gc=cst>0.0?wc:mix(lc,wc,wet);',
-    '   if(cst>0.0&&cst<70.0)gc=mix(vec3(0.25,0.21,0.15)/PI*(Es+Ek),gc,smoothstep(20.0,70.0,cst));}',   // the beach
-    '  else{float m=fbm(g*0.004)*0.7+fbm(g*0.03)*0.3*lod;vec3 al=mix(vec3(0.025,0.04,0.015),vec3(0.075,0.065,0.032),m);gc=al/PI*(Es+Ek);}',
-    '  if(uCity>0.0&&cst<0.0){float nt=smoothstep(0.02,-0.08,muS),cl=smoothstep(0.55,0.8,fbm(g*0.00004+9.0));vec2 cg=floor(g/2500.0);gc+=vec3(1.0,0.55,0.2)*0.02*uCity*nt*cl*step(0.93,h21(cg))*(0.5+h21(cg+3.0));}',
-    '  vec3 Tg=clamp(trLUT(0.0,dot(n,-d))/max(trLUT(uH,dot(normalize(oc),-d)),vec3(1e-4)),0.0,1.0);',
-    '  col+=gc*Tg;',
-    '  if(uMist>0.0){float H=uMistH,he=uH,dy=-d.y;float od=dy>1e-3?uMist*H*(exp(-0.0/H)-exp(-he/H))/dy*1.0:uMist*exp(-he/H)*t;',   // the morning mist lying on the ground
-    '   od=uMist*H*(1.0-exp(-he/H))/max(dy,1e-3);od=min(od,uMist*t);float tm=exp(-od);',
-    '   vec3 mc=skyL(vec3(0.0,1.0,0.0))*0.9+uSunE*trLUT(0.0,max(uSunW.y,0.0))*hg(dot(d,uSunW),0.45)*0.3;col=col*tm+mc*(1.0-tm);}',
-    ' }else{',
-    '  float sc=dot(d,uSunW),a=acos(clamp(sc,-1.0,1.0));',
-    '  if(a<uSunR){float k=a/uSunR;col+=uSunE*trRay(oc,d)*(1.0-0.55*(1.0-sqrt(max(1.0-k*k,0.0))))*uDisk;}',
-    '  vec3 q=d*420.0,id=floor(q);float hh=h31(id);',
-    '  if(hh>0.982){vec3 of=vec3(h31(id+1.3),h31(id+2.1),h31(id+3.7))*0.6+0.2;float s=smoothstep(0.1,0.0,length(fract(q)-of));',
-    '   float lum=dot(col,vec3(0.3,0.6,0.1));col+=vec3(0.9,0.95,1.0)*s*(hh-0.982)*300.0*uStar*exp(-lum*14.0);}',
-    ' }',
-    ' if(uCld.y>0.0&&abs(d.y)>1e-4){float tc=(uCld.x-uH)/d.y;float tg=(D>0.0&&b<0.0)?c/(-b+sqrt(D)):1e12;',
-    '  if(tc>0.0&&tc<tg&&tc<250000.0){vec2 g=uXZ+d.xz*tc;float f=cf(g),cv=smoothstep(1.0-uCld.y,1.0-uCld.y+0.16,f);',
-    '   if(cv>0.001){float e=90.0,fx=cf(g+vec2(e,0.0)),fz=cf(g+vec2(0.0,e));vec3 nr=normalize(vec3(-(fx-f)*260.0,1.0,-(fz-f)*260.0));',
-    '    vec3 Es=uSunE*trLUT(uCld.x,uSunW.y);vec3 amb=skyL(vec3(0.0,1.0,0.0))*PI*0.5;float th=smoothstep(1.0-uCld.y,1.0-uCld.y+0.5,f);',
-    '    vec3 cc;if(uH>uCld.x){float ndl=clamp(dot(nr,uSunW)*1.4+0.35,0.0,1.6);cc=(Es*ndl*0.28*(0.55+0.45*th)+amb*(0.45+0.4*nr.y)*(0.5+0.5*th))*0.9;}',
-    '    else{cc=Es*0.06*(1.2-th)*(1.0+3.0*hg(dot(d,uSunW),0.7))+amb*0.35*(1.0-0.5*th);}',
-    '    vec3 Tc=trLUT(min(uH,uCld.x),abs(d.y));float fa=1.0-exp(-tc/60000.0);cc=mix(cc,skyL(d),fa);',
-    '    float al=cv*uCld.z;col=mix(col,cc,al);if(al>0.6)gl_FragDepth=zdep(tc,d);}}}',
-    ' o=vec4(col,1.0);}'].join('\n');
-  var I4_MVS = I4_HEAD + 'layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP,uM,uShM;uniform mat3 uNM;out vec3 vP,vN,vL;out vec4 vS;' +
-    'void main(){vec4 w=uM*vec4(aP,1.0);vP=w.xyz;vN=uNM*aN;vL=aP;vS=uShM*vec4(w.xyz+normalize(uNM*aN)*0.06,1.0);gl_Position=uVP*w;}';
-  var I4_SVS = I4_HEAD + 'layout(location=0) in vec3 aP;uniform mat4 uVP,uM;void main(){gl_Position=uVP*(uM*vec4(aP,1.0));}';
-  var I4_SFS = I4_HEAD + 'out vec4 o;void main(){o=vec4(1.0);}';
-  var I4_MFS = I4_HEAD + I4_ATM + [   // everything solid: physically based light from the sun (with shadows), the sky, the lamps; patterns for detail; the haze and the mist
-    'in vec3 vP,vN,vL;in vec4 vS;out vec4 o;',
-    'uniform vec3 uSunC,uCol,uEmi,uGndA;uniform vec4 uMat,uPar;uniform vec3 uLp[4],uLc[4];uniform float uLr[4];',
-    'uniform sampler2DShadow uShd;uniform float uShOn,uShTx,uShB;uniform sampler2D uScr,uDep;uniform sampler3D uNoise;',
-    'uniform vec2 uRes;uniform float uNear,uFar,uManZ,uOY,uT,uFogK,uMist,uMistH,uCabin,uAmb,uInK;uniform vec3 uOrg;uniform vec4 uInB;',
-    'float lin(float z){z=z*2.0-1.0;return 2.0*uNear*uFar/(uFar+uNear-z*(uFar-uNear));}',
-    'vec3 brdf(vec3 N,vec3 V,vec3 L,vec3 col,float met,float rou){float NL=max(dot(N,L),0.0);if(NL<=0.0)return vec3(0.0);vec3 H=normalize(L+V);',
-    ' float NV=max(dot(N,V),1e-3),NH=max(dot(N,H),0.0),VH=max(dot(V,H),0.0),a=max(rou*rou,0.002),a2=a*a,dd=NH*NH*(a2-1.0)+1.0,D=a2/(PI*dd*dd),k=(rou+1.0)*(rou+1.0)/8.0;',
-    ' float G=(NL/(NL*(1.0-k)+k))*(NV/(NV*(1.0-k)+k));vec3 F0=mix(vec3(0.04),col,met),F=F0+(1.0-F0)*pow(max(1.0-VH,0.0),5.0);',
-    ' return ((1.0-F)*(1.0-met)*col/PI+D*G*F/(4.0*NL*NV+1e-4))*NL;}',
-    'float n3(vec3 p){return texture(uNoise,p).r;}',
-    'vec3 cabinEnv(vec3 R){vec3 c=vec3(0.006,0.007,0.01);',   // what the visor sees inside the capsule: the window's dawn, the screens, a dim cabin
-    ' c+=vec3(0.02,0.05,0.06)*smoothstep(0.2,-0.6,R.y)+vec3(0.08,0.04,0.015)*smoothstep(-0.2,0.8,R.y);',
-    ' if(R.z>0.05){vec2 q=R.xy/R.z;vec2 wq=(q-vec2(0.95,0.62))*vec2(1.0,1.3);float w=smoothstep(0.62,0.5,max(abs(wq.x),abs(wq.y)))*(1.0-0.85*smoothstep(0.035,0.0,abs(wq.x))*smoothstep(0.62,0.5,max(abs(wq.x),abs(wq.y))));',
-    '  c+=mix(vec3(4.2,1.1,0.25),vec3(5.0,3.4,1.7),smoothstep(0.1,1.0,q.y))*w*uPar.w;',
-    '  if(abs(q.x)<0.6&&q.y<-0.06&&q.y>-0.62)c+=texture(uScr,vec2((q.x+0.6)/1.2,(-0.06-q.y)/0.56)).rgb*1.6;}',
-    ' return c;}',
-    'void main(){',
-    ' vec3 N=normalize(vN);float dist=length(vP);vec3 V=-vP/max(dist,1e-4);N=faceforward(N,-V,N);',
-    ' float zf=lin(gl_FragCoord.z);if(uManZ>0.5){float zs=lin(texture(uDep,gl_FragCoord.xy/uRes).r);if(zf>zs+0.05)discard;}',
-    ' vec3 col=uCol,emi=uEmi;float met=uMat.x,rou=uMat.y,p=uMat.z,al=uMat.w,ao=1.0;',
-    ' if(p>0.5&&p<1.5){',   // 1 the core stage's orange foam: blotches, faint rings, soot low down
-    '  float f=n3(vL*vec3(0.11,0.05,0.11))*0.6+n3(vL*0.6)*0.4;col*=0.78+0.4*f;col*=1.0-0.07*smoothstep(0.4,0.5,abs(fract(vL.y*1.6)-0.5));',
-    '  float y=vL.y;if(y>71.5){col=vec3(0.78,0.78,0.76);rou=0.35;if(y>91.4){col=vec3(0.62,0.63,0.66);met=0.6;rou=0.3;}if(abs(y-82.6)<0.12||abs(y-79.0)<0.12)col*=0.3;}',
-    '  else{if(abs(y-48.5)<4.5&&fract(atan(vL.z,vL.x)*12.0)<0.08)col*=0.82;if(y<4.0){col*=0.55;}col*=mix(0.55,1.0,smoothstep(2.0,16.0,y));if(y<0.05){col=vec3(0.03);rou=0.8;}}}',
-    ' else if(p>1.5&&p<2.5){float y=vL.y;col*=0.92+0.1*n3(vL*0.4);',   // 2 the boosters: white, dark rings at the segment joints, grey skirts
-    '  if(abs(y-9.3)<0.25||abs(y-18.6)<0.25||abs(y-27.9)<0.25||abs(y-37.2)<0.25||abs(y-46.0)<0.35)col=vec3(0.06);if(y<4.0)col*=0.7;col*=mix(0.6,1.0,smoothstep(1.0,10.0,y));}',
-    ' else if(p>2.5&&p<3.5){',   // 3 the assembly building: tall panels, girts, a few lit windows, grime toward the ground
-    '  vec2 q=vec2(vL.z+vL.x,vL.y);vec2 c=floor(q/vec2(3.0,31.0));float s=step(0.9,fract(q.x/3.0))*0.6+step(0.985,fract(q.y/6.2))*0.5;',
-    '  col*=(0.86+0.2*h21(c))*(1.0-0.35*min(s,1.0));col*=0.82+0.32*n3(vec3(q.x*0.01,q.y*0.003,0.7));col*=mix(0.55,1.0,smoothstep(0.0,30.0,vL.y));',
-    '  vec2 w=floor(q/vec2(3.0,3.4));emi+=vec3(1.0,0.78,0.5)*1.6*step(0.997,h21(w+7.0))*step(fract(q.x/3.0),0.55)*step(fract(q.y/3.4),0.45)*step(10.0,vL.y)*uPar.x;}',
-    ' else if(p>3.5&&p<4.5){float g=h21(floor(vL.xz*7.0));col*=0.7+0.5*g;col*=0.85+0.3*n3(vec3(vL.xz*0.05,0.3));rou=0.95;}',   // 4 crawlerway river rock
-    ' else if(p>4.5&&p<5.5){col*=0.82+0.3*n3(vL*0.07);vec2 q=fract(vL.xz/6.0);col*=1.0-0.25*(step(0.97,q.x)+step(0.97,q.y));col*=mix(0.7,1.0,smoothstep(0.0,3.0,vL.y));}',   // 5 concrete
-    ' else if(p>5.5&&p<6.5){col*=0.85+0.3*n3(vL*0.15);}',   // 6 painted steel
-    ' else if(p>6.5&&p<7.5){',   // 7 the gold visor: a mirror of the sky (or the cabin) with a gold tint
-    '  vec3 R=reflect(-V,N);vec3 env=uCabin>0.5?cabinEnv(R):(R.y>-0.02?skyL(R):uGndA*0.8)*uAmb;',
-    '  vec3 F=col+(1.0-col)*pow(clamp(1.0-dot(N,V),0.0,1.0),5.0);emi+=env*F*1.15;col*=0.03;met=0.0;rou=0.08;}',
-    ' else if(p>7.5&&p<8.5){col*=0.9+0.12*n3(vL*3.0);}',   // 8 suit fabric
-    ' else if(p>8.5&&p<9.5){emi+=texture(uScr,vec2(vL.x+0.5,0.5-vL.y)).rgb*uPar.x;}',   // 9 a screen
-    ' else if(p>9.5&&p<10.5){',   // 10 flame, added on: white-hot at the nozzle, Mach diamonds, then fading to orange; soft edges
-    '  float k=clamp(-vL.y/uPar.x,0.0,1.0),e=pow(abs(dot(N,V)),1.3);float r=length(vL.xz);',
-    '  float dia=0.55+2.2*pow(abs(sin(vL.y*uPar.z)),14.0)*(1.0-k)*(1.0-k)*smoothstep(0.02,0.08,k)+3.0*smoothstep(0.06,0.0,k);float tur=0.75+0.5*n3(vec3(vL.xz*0.25,vL.y*0.05+uT*1.6));',
-    '  vec3 f=mix(uPar.y>0.5?vec3(2.2,1.6,1.0):vec3(0.9,1.0,1.9),vec3(2.0,0.75,0.2),smoothstep(0.03,0.35,k));f=mix(f,vec3(0.6,0.12,0.03),smoothstep(0.35,1.0,k));',
-    '  float soft=1.0;if(uManZ>0.5){float zs=lin(texture(uDep,gl_FragCoord.xy/uRes).r);soft=clamp((zs-zf)/3.0,0.0,1.0);}',
-    '  o=vec4(f*e*(1.0-k)*(1.0-k*0.3)*dia*tur*uPar.w*al*soft,0.0);return;}',
-    ' else if(p>10.5&&p<11.5){',   // 11 a beam of light through the haze, added on
-    '  float k=clamp(vL.y+0.5,0.0,1.0),e=pow(abs(dot(N,V)),0.8);float soft=1.0;if(uManZ>0.5){float zs=lin(texture(uDep,gl_FragCoord.xy/uRes).r);soft=clamp((zs-zf)/6.0,0.0,1.0);}',
-    '  o=vec4(uEmi*e*pow(max(k,0.0),1.6)*al*soft,0.0);return;}',
-    ' else if(p>11.5&&p<12.5){float k=vL.y+0.5;emi=mix(vec3(3.6,2.6,1.6),vec3(2.4,1.5,0.9),k)*uPar.x;}',   // 12 the lit bay's back wall
-    ' else if(p>12.5&&p<13.5){float k=vL.y+0.5;emi=mix(vec3(5.0,2.0,0.6),vec3(0.5,0.35,0.7),k)*uPar.x;}',   // 13 the capsule window: dawn outside
-    ' else if(p>13.5&&p<14.5){vec2 q=vL.xy*vec2(4.5,4.5);float s=smoothstep(0.9,0.97,fract(q.x))+smoothstep(0.9,0.97,fract(q.y));col*=1.0-0.45*min(s,1.0);',   // 14 cabin panelling with small lights
-    '  col*=0.8+0.3*h21(floor(vL.xy*4.5));}',
-    ' else if(p>15.5&&p<16.5){float k=clamp(vL.y+0.5,0.0,1.0);float ed=smoothstep(0.5,0.3,abs(vL.x))*smoothstep(0.5,0.38,abs(vL.z));',
-    '  float du=0.6+0.8*n3(vec3(vL.x*6.0,vL.y*0.6+uT*0.01,vL.z*3.0));float soft=1.0;if(uManZ>0.5){float zs=lin(texture(uDep,gl_FragCoord.xy/uRes).r);soft=clamp((zs-zf)/8.0,0.0,1.0);}',
-    '  o=vec4(uEmi*pow(k,1.6)*ed*du*al*soft*0.5,0.0);return;}',
-    ' else if(p>14.5&&p<15.5){float r=length(vL.xz);col*=0.75+0.25*step(0.5,fract(atan(vL.z,vL.x)*28.0/6.2832));col=mix(col,vec3(0.45,0.3,0.22),smoothstep(0.0,-2.5,vL.y)*0.6);}',   // 15 an engine bell: its cooling tubes, heat tint
-    ' if(p<9.5||p>11.5)ao*=mix(0.45,1.0,smoothstep(0.0,6.0,vP.y+uOY));',
-    ' vec3 L=uSunW;float sh=1.0;',
-    ' if(uShOn>0.5){vec3 s=vS.xyz/vS.w*0.5+0.5;if(all(greaterThan(s,vec3(0.0)))&&all(lessThan(s,vec3(1.0)))){float bias=uShB*(1.0+3.0*(1.0-max(dot(N,L),0.0)));',
-    '  float tx=1.0/uShTx;sh=0.0;sh+=texture(uShd,vec3(s.xy,s.z-bias));sh+=texture(uShd,vec3(s.xy+vec2(tx,tx)*1.2,s.z-bias));sh+=texture(uShd,vec3(s.xy+vec2(-tx,tx)*1.2,s.z-bias));',
-    '  sh+=texture(uShd,vec3(s.xy+vec2(tx,-tx)*1.2,s.z-bias));sh+=texture(uShd,vec3(s.xy-vec2(tx,tx)*1.2,s.z-bias));sh*=0.2;}}',
-    ' vec3 c=brdf(N,V,L,col,met,rou)*uSunC*sh;',
-    ' for(int i=0;i<4;i++){vec3 lv=uLp[i]-vP;float d2=dot(lv,lv),dl=sqrt(d2);float at=clamp(1.0-pow(min(dl/max(uLr[i],1e-3),2.0),4.0),0.0,1.0)/(d2+1.0);if(at>0.0)c+=brdf(N,V,lv/dl,col,met,rou)*uLc[i]*at;}',
-    ' vec3 F0=mix(vec3(0.04),col,met);float NV=max(dot(N,V),1e-3);vec3 Fr=F0+(max(vec3(1.0-rou),F0)-F0)*pow(max(1.0-NV,0.0),5.0);',
-    ' vec3 irr=skyL(normalize(N+vec3(0.0,0.35,0.0)))*PI*0.75*clamp(N.y*0.5+0.6,0.2,1.0)+uGndA*PI*clamp(-N.y*0.5+0.5,0.0,1.0);',
-    ' vec3 R=reflect(-V,N);vec3 env=R.y>-0.03?skyL(R):uGndA;env=mix(env,irr/PI,rou*rou);',
-    ' vec3 wp=vP+uOrg;float inn=(wp.x>uInB.x&&wp.x<uInB.y&&wp.z>uInB.z&&wp.z<uInB.w)?uInK:1.0;\n c+=((1.0-Fr)*(1.0-met)*col*irr/PI+Fr*env*(1.0-rou*0.5))*ao*mix(0.35,1.0,sh)*uAmb*inn;',
-    ' c+=emi;',
-    ' vec3 vd=vP/max(dist,1e-4);float hW=vP.y+uOY;vec3 ex=extAt(max(min(hW,uOY),0.0))*uFogK;vec3 Ta=exp(-ex*dist);',
-    ' c=c*Ta+skyL(normalize(vec3(vd.x,max(vd.y,0.01),vd.z)))*(1.0-Ta);',
-    ' if(uMist>0.0){float H=uMistH,dy=vd.y;float od=abs(dy)>1e-3?uMist*H*(exp(-max(uOY,0.0)/H)-exp(-max(hW,0.0)/H))/dy:uMist*exp(-max(uOY,0.0)/H)*dist;od=max(od,0.0);',
-    '  float tm=exp(-od);vec3 mc=skyL(vec3(0.0,1.0,0.0))*0.9+uSunC*hg(dot(vd,uSunW),0.45)*0.3;c=c*tm+mc*(1.0-tm);}',
-    ' o=vec4(c*al,al);}'].join('\n');
-  var I4_PVS = I4_HEAD + [   // particles, drawn as camera-facing cards, one instance each
-    'layout(location=0) in vec2 aQ;layout(location=1) in vec4 iP;layout(location=2) in vec4 iC;layout(location=3) in vec4 iX;layout(location=4) in vec3 iV;',
-    'uniform mat4 uVP;uniform vec3 uCR,uCU,uCF;out vec2 vU;out vec4 vC,vX;out float vZ,vR;',
-    'void main(){vec3 r=uCR,u=uCU;float sx=iP.w,sy=iP.w;',
-    ' if(iX.z>1.5&&iX.z<2.5){vec3 vv=iV-uCF*dot(iV,uCF);float vl=length(vv);vec3 a=vl>1e-4?vv/vl:uCU;r=normalize(cross(uCF,a));u=a;sy=iP.w+vl;}',
-    ' else{float cr=cos(iX.w),sr=sin(iX.w);vec3 r2=r*cr+u*sr;u=-r*sr+u*cr;r=r2;}',
-    ' vec4 cp=uVP*vec4(iP.xyz+r*aQ.x*sx+u*aQ.y*sy,1.0);vZ=cp.w;vR=iP.w;gl_Position=cp;vU=aQ;vC=iC;vX=iX;}'].join('\n');
-  var I4_PFS = I4_HEAD + I4_ATM + [
-    'in vec2 vU;in vec4 vC,vX;in float vZ,vR;out vec4 o;uniform sampler3D uNoise;uniform sampler2D uDep;uniform vec2 uRes;uniform float uNear,uFar,uT;',
-    'uniform vec3 uSunC,uCR,uCU,uCF;',
-    'float lin(float z){z=z*2.0-1.0;return 2.0*uNear*uFar/(uFar+uNear-z*(uFar-uNear));}',
-    'void main(){float r2=dot(vU,vU);if(r2>1.0)discard;float k=vX.z;',
-    ' float zs=lin(texture(uDep,gl_FragCoord.xy/uRes).r);float soft=clamp((zs-vZ)/max(vR*0.6,0.05),0.0,1.0);',
-    ' if(k<0.5){',   // a billow of smoke or steam: noisy, lit by the sun on one side, glowing where the flame is near, the light coming through its thin edges
-    '  vec3 nq=vec3(vU*0.33+vX.y*7.31,uT*0.05+vX.y*3.17);float n=texture(uNoise,nq).r*0.62+texture(uNoise,nq*2.7+0.4).g*0.38;',
-    '  float sp=1.0-r2;float dd=n*1.25+0.22-r2*1.2;float a=smoothstep(0.0,0.32,dd)*vC.a*soft;if(a<0.004)discard;',
-    '  vec3 nn=normalize(vec3(vU,sqrt(max(1.0-r2,0.0))*0.9));vec3 nw=normalize(uCR*nn.x+uCU*nn.y-uCF*nn.z);',
-    '  float ndl=smoothstep(-0.25,0.75,dot(nw,uSunW)+(n-0.5)*0.7)*(0.55+0.6*n),thru=hg(dot(uCF,uSunW),0.6)*(1.0-a)*1.2;',
-    '  float up=nw.y*0.5+0.5;vec3 amb=(skyL(vec3(0.0,1.0,0.0))*PI*0.3*(0.35+0.65*up)+uSunC*0.012)*(0.55+0.45*n);',
-    '  vec3 c=vC.rgb*(uSunC*(ndl+thru)*0.75+amb*1.6)+vec3(1.0,0.42,0.12)*vX.x*(0.4+0.6*(1.0-up))*(0.4+n);',
-    '  o=vec4(c*a,a);}',
-    ' else if(k<1.5){float a=pow(max(1.0-r2,0.0),2.2)*soft;o=vec4(vC.rgb*vC.a*a,0.0);}',   // a glow, added
-    ' else if(k<2.5){float a=(1.0-abs(vU.x))*smoothstep(1.0,0.2,abs(vU.y))*soft;o=vec4(vC.rgb*vC.a*a,0.0);}',   // a spark streak, added
-    ' else{float fl=sin(uT*14.0+vX.y*40.0);vec2 q=vU;q.x=abs(q.x);float w=abs(q.y-(0.15+fl*0.25)*q.x-0.05*q.x*q.x*4.0);',   // a bird, its wings beating
-    '  float a=smoothstep(0.12,0.04,w)*step(q.x,0.95)+smoothstep(0.16,0.0,length(vU));o=vec4(vec3(0.0),clamp(a,0.0,1.0)*vC.a*soft);}',
-    '}'].join('\n');
-  var I4_RAYM = I4_HEAD + [   // light shafts: what of the bright sky round the sun is not hidden
-    'in vec2 vT;out vec4 o;uniform sampler2D uS,uDep;uniform vec2 uSun;uniform float uAsp;',
-    'void main(){float z=texture(uDep,vT).r;vec3 c=texture(uS,vT).rgb;float l=dot(c,vec3(0.3,0.6,0.1));',
-    ' vec2 q=(vT-uSun)*vec2(uAsp,1.0);float f=exp(-dot(q,q)*9.0);o=vec4(vec3(step(0.99999,z)*min(l,40.0)*f),1.0);}'].join('\n');
-  var I4_RAYB = I4_HEAD + [
-    'in vec2 vT;out vec4 o;uniform sampler2D uS;uniform vec2 uSun;uniform float uLen;',
-    'void main(){vec2 d=(uSun-vT)*uLen/48.0;vec2 p=vT;float w=1.0,s=0.0,ws=0.0;',
-    ' for(int i=0;i<48;i++){s+=texture(uS,p).r*w;ws+=w;w*=0.965;p+=d;}o=vec4(vec3(s/ws),1.0);}'].join('\n');
-  var I4_BPRE = I4_HEAD + [   // bloom: the bright part, at half size (a soft knee, and no single blazing pixel)
-    'in vec2 vT;out vec4 o;uniform sampler2D uS;uniform vec2 uPx;uniform float uThr;',
-    'vec3 cap(vec3 c){if(any(isnan(c))||any(isinf(c)))return vec3(0.0);float m=max(c.r,max(c.g,c.b));return c*min(1.0,60.0/max(m,1e-4));}',
-    'void main(){vec3 c=cap(texture(uS,vT+uPx*vec2(-1.0,-1.0)).rgb)+cap(texture(uS,vT+uPx*vec2(1.0,-1.0)).rgb)+cap(texture(uS,vT+uPx*vec2(-1.0,1.0)).rgb)+cap(texture(uS,vT+uPx).rgb);c*=0.25;',
-    ' float l=max(c.r,max(c.g,c.b));float k=clamp(l-uThr*0.5,0.0,uThr);k=k*k/(4.0*uThr+1e-4);o=vec4(c*max(k,l-uThr)/max(l,1e-4),1.0);}'].join('\n');
-  var I4_BDN = I4_HEAD + 'in vec2 vT;out vec4 o;uniform sampler2D uS;uniform vec2 uPx;void main(){vec3 c=texture(uS,vT).rgb*4.0;c+=texture(uS,vT-uPx).rgb+texture(uS,vT+uPx).rgb+texture(uS,vT+vec2(uPx.x,-uPx.y)).rgb+texture(uS,vT-vec2(uPx.x,-uPx.y)).rgb;o=vec4(c/8.0,1.0);}';
-  var I4_BUP = I4_HEAD + [
-    'in vec2 vT;out vec4 o;uniform sampler2D uS;uniform vec2 uPx;',
-    'void main(){vec3 c=texture(uS,vT).rgb*4.0;',
-    ' c+=(texture(uS,vT+vec2(uPx.x,0.0)).rgb+texture(uS,vT-vec2(uPx.x,0.0)).rgb+texture(uS,vT+vec2(0.0,uPx.y)).rgb+texture(uS,vT-vec2(0.0,uPx.y)).rgb)*2.0;',
-    ' c+=texture(uS,vT+uPx).rgb+texture(uS,vT-uPx).rgb+texture(uS,vT+vec2(uPx.x,-uPx.y)).rgb+texture(uS,vT+vec2(-uPx.x,uPx.y)).rgb;o=vec4(c/16.0,1.0);}'].join('\n');
-  var I4_DOF = I4_HEAD + [   // depth of field for the close shots: a gather of 16 taps, wider where things are out of focus
-    'in vec2 vT;out vec4 o;uniform sampler2D uS,uDep;uniform float uNear,uFar,uFoc,uAp;uniform vec2 uPx;',
-    'float lin(float z){z=z*2.0-1.0;return 2.0*uNear*uFar/(uFar+uNear-z*(uFar-uNear));}',
-    'float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
-    'void main(){float z=lin(texture(uDep,vT).r);float coc=clamp(abs(z-uFoc)/max(z,1e-3)*uAp,0.0,14.0);vec3 s=texture(uS,vT).rgb;float ws=1.0,rot=hh(gl_FragCoord.xy)*6.2832;',
-    ' for(int i=0;i<28;i++){float a=float(i)*2.3999632+rot,r=sqrt(float(i)+0.5)/5.3;vec2 off=vec2(cos(a),sin(a))*r*coc*uPx;',
-    '  vec3 c=texture(uS,vT+off).rgb;float w=1.0+dot(c,vec3(0.3,0.6,0.1))*0.15;s+=c*w;ws+=w;}',
-    ' o=vec4(s/ws,clamp(coc/3.0,0.0,1.0));}'].join('\n');
-  var I4_COMP = I4_HEAD + [   // the final picture: clouds over the scene, bloom, shafts, the lens's flare, then film tone and grade
-    'in vec2 vT;out vec4 o;uniform sampler2D uS,uBl,uRy,uDf;uniform vec2 uSun,uPx;uniform float uSunVis,uExp,uBlK,uRyK,uFlK,uVig,uGr,uCA,uT,uAsp,uDfOn,uSat,uGlo;uniform vec3 uSunCol,uTint;',
-    'vec3 aces(vec3 x){x*=0.6;return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}',
-    'float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
-    'void main(){vec2 uv=vT;vec2 cd=(uv-0.5);float ca=uCA*dot(cd,cd);',
-    ' vec3 c=vec3(texture(uS,uv-cd*ca).r,texture(uS,uv).g,texture(uS,uv+cd*ca).b);',
-    ' if(uDfOn>0.5){vec4 df=texture(uDf,uv);c=mix(c,df.rgb,df.a);}',
-    ' c+=texture(uBl,uv).rgb*uBlK*0.18;c+=texture(uRy,uv).rgb*uRyK*uSunCol;',
-    ' if(uSunVis>0.0){vec2 sp=uSun,dv=vec2(0.5)-sp;vec2 a=vec2(uAsp,1.0);float gd=length((uv-sp)*a);c+=uSunCol*uSunVis*uGlo*(exp(-gd*9.0)*0.6+exp(-gd*30.0)*2.0);',   // the flare: ghosts along the line through the centre, a halo, a long blue streak
-    '  float fl=0.0;vec3 fc=vec3(0.0);float sk[5];sk[0]=0.35;sk[1]=0.75;sk[2]=1.15;sk[3]=1.55;sk[4]=-0.25;',
-    '  for(int i=0;i<5;i++){vec2 g=sp+dv*2.0*sk[i];float r=0.03+0.025*float(i);float d=length((uv-g)*a);float m=smoothstep(r,r*0.6,d)*0.5+smoothstep(r*1.6,0.0,d)*0.15;',
-    '   fc+=m*mix(vec3(0.4,0.7,1.0),vec3(1.0,0.6,0.3),fract(float(i)*0.37));}',
-    '  float st=exp(-abs(uv.y-sp.y)*300.0)*exp(-abs(uv.x-sp.x)*3.5);',
-    '  float ring=smoothstep(0.015,0.0,abs(length((uv-sp)*a)-0.22))*0.025;',
-    '  c+=(fc*0.03+vec3(0.35,0.55,1.0)*st*0.45+vec3(1.0,0.8,0.6)*ring)*uSunVis*uFlK*uSunCol;}',
-    ' c*=uExp;c=aces(c);',
-    ' float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,uSat);',
-    ' c*=mix(vec3(0.92,1.0,1.08),vec3(1.06,1.0,0.9),smoothstep(0.1,0.7,l))*uTint;',   // cool shadows, warm light
-    ' c=c*c*(3.0-2.0*c)*0.25+c*0.75;',
-    ' vec2 q=(uv-0.5)*vec2(uAsp,1.0);c*=1.0-uVig*dot(q,q)*0.9;',
-    ' c+=(hh(uv*vec2(731.0,517.0)+fract(uT*7.0))-0.5)*uGr;',
-    ' o=vec4(pow(clamp(c,0.0,1.0),vec3(1.0/2.2)),1.0);}'].join('\n');
-  // ---- the engine: WebGL 2, drawing in HDR into a multisampled target, then the effects and the grade
-  var I4_SUN = 24;   // the sun's light above the air (HDR units; exposure brings it back)
-  function i4Ext(h) { var r = Math.exp(-h / 8000), m = Math.exp(-h / 1200), oz = Math.max(0, 1 - Math.abs(h - 25000) / 15000); return [5.802e-6 * r + 4.4e-6 * m + 0.65e-6 * oz, 13.558e-6 * r + 4.4e-6 * m + 1.881e-6 * oz, 33.1e-6 * r + 4.4e-6 * m + 0.085e-6 * oz]; }
-  function i4Tr(h, mu) {   // the sun's light left after the air, from height h toward a direction mu from straight up (0 if the Earth is in the way)
-    var RG = 6360e3, RT = 6460e3, b = (RG + h) * mu, cg = h * (2 * RG + h), D = b * b - cg, i, od = [0, 0, 0], ta, tb, Da, dt, q, e;
-    if (D > 0 && b < 0) return [0, 0, 0];
-    Da = b * b - (h - (RT - RG)) * (RG + h + RT); if (Da < 0) return [1, 1, 1];   // misses the air
-    tb = -b + Math.sqrt(Da); ta = h > RT - RG ? -b - Math.sqrt(Da) : 0; if (tb <= 0) return [1, 1, 1]; ta = Math.max(ta, 0); dt = (tb - ta) / 48;
-    var sx = Math.sqrt(Math.max(0, 1 - mu * mu));
-    for (i = 0; i < 48; i++) { q = ta + dt * (i + 0.5); e = i4Ext(Math.max(0, Math.sqrt(Math.pow(sx * q, 2) + Math.pow(RG + h + mu * q, 2)) - RG)); od[0] += e[0] * dt; od[1] += e[1] * dt; od[2] += e[2] * dt; }
-    return [Math.exp(-od[0]), Math.exp(-od[1]), Math.exp(-od[2])];
-  }
-  function i4SkyUp(h, sunY) {   // roughly how much light the sky sends down, for the ground's own glow (single scattering, straight up)
-    var RG = 6360e3, i, L = [0, 0, 0], T = [1, 1, 1], tp = 0, t1 = Math.max(1, 100000 - h), muS = sunY, pr = 0.0596831 * (1 + sunY * sunY);
-    for (i = 1; i <= 16; i++) {
-      var f = i / 16, tt = t1 * f * f, dt = tt - tp, tm = (tt + tp) / 2, hh = h + tm, ts = i4Tr(hh, muS), e = i4Ext(hh), sr = Math.exp(-hh / 8000), sm = 3.996e-6 * Math.exp(-hh / 1200), k;
-      tp = tt;
-      for (k = 0; k < 3; k++) { var br = [5.802e-6, 13.558e-6, 33.1e-6][k] * sr, S = (br * pr + sm * 0.05) * ts[k] + (br + sm) * 0.07 * (ts[k] + 0.015), dT = Math.exp(-e[k] * dt); L[k] += T[k] * S * (1 - dT) / Math.max(e[k], 1e-12); T[k] *= dT; }
-    }
-    return i3k(L, I4_SUN);
-  }
-  function i4Prog(gl, vs, fs) {
-    var p = gl.createProgram(), o = { p: p, u: {} }, n, i, x;
-    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (z) {
-      var s = gl.createShader(z[0]); gl.shaderSource(s, z[1]); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s));
-      gl.attachShader(p, s);
-    });
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
-    n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (i = 0; i < n; i++) { x = gl.getActiveUniform(p, i); o.u[x.name.replace('[0]', '')] = gl.getUniformLocation(p, x.name); }
-    return o;
-  }
-  function i4Tex(gl, w, h, ifmt, fmt, type, filt) {
-    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return t;
-  }
-  function i4FB(gl, col, dep) {
-    var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-    if (col) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, col, 0);
-    if (dep) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dep, 0);
-    if (!col) { gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); }
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer');
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f;
-  }
-  function i4Mesh(gl, g) {
-    var nv = g.p.length / 3, d = new Float32Array(nv * 6), i, m = { n: g.i.length, big: nv > 65535 };
-    for (i = 0; i < nv; i++) { d[i * 6] = g.p[i * 3]; d[i * 6 + 1] = g.p[i * 3 + 1]; d[i * 6 + 2] = g.p[i * 3 + 2]; d[i * 6 + 3] = g.n[i * 3]; d[i * 6 + 4] = g.n[i * 3 + 1]; d[i * 6 + 5] = g.n[i * 3 + 2]; }
-    m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
-    var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
-    var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.big ? new Uint32Array(g.i) : new Uint16Array(g.i), gl.STATIC_DRAW);
-    gl.bindVertexArray(null); return m;
-  }
-  function i3Open(el, scene, still) {   // starts a 3D film on a canvas of its own inside el; false if this browser can't (then the 2D scene plays)
-    var cv = document.createElement('canvas'), gl, X, k, G;
-    cv.className = 'intro-3d'; cv.setAttribute('aria-hidden', 'true'); el.insertBefore(cv, el.firstChild);
-    try {
-      gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
-      if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) throw new Error('no WebGL 2 with float targets');
-      gl.getExtension('OES_texture_float_linear');
-      X = { gl: gl, cv: cv, scene: scene, still: still, raf: 0, t0: 0, scale: 1, slow: 0, n: 0, M: {} };
-      X.P = {
-        tr: i4Prog(gl, I4_FSQ, I4_TRANS), sky: i4Prog(gl, I4_FSQ, I4_SKYV), noise: i4Prog(gl, I4_FSQ, I4_NOISE), bg: i4Prog(gl, I4_FSQ, I4_BG),
-        m: i4Prog(gl, I4_MVS, I4_MFS), sh: i4Prog(gl, I4_SVS, I4_SFS), pt: i4Prog(gl, I4_PVS, I4_PFS),
-        rm: i4Prog(gl, I4_FSQ, I4_RAYM), rb: i4Prog(gl, I4_FSQ, I4_RAYB), bp: i4Prog(gl, I4_FSQ, I4_BPRE), bd: i4Prog(gl, I4_FSQ, I4_BDN), bu: i4Prog(gl, I4_FSQ, I4_BUP),
-        dof: i4Prog(gl, I4_FSQ, I4_DOF), co: i4Prog(gl, I4_FSQ, I4_COMP)
-      };
-      var SU = { uTr: 0, uSky: 1, uNoise: 2, uShd: 3, uScr: 4, uDep: 5 };   // each sampler keeps one unit, so no two kinds ever share one
-      for (k in X.P) if (X.P.hasOwnProperty(k)) { gl.useProgram(X.P[k].p); for (var nm in SU) if (X.P[k].u[nm]) gl.uniform1i(X.P[k].u[nm], SU[nm]); }
-      X.fsq = gl.createVertexArray(); gl.bindVertexArray(X.fsq); var qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      X.pvao = gl.createVertexArray(); gl.bindVertexArray(X.pvao); var cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb);   // a particle card, and its per-particle data
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      X.pib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, X.pib);
-      [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 3, 48]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, 60, a[2]); gl.vertexAttribDivisor(a[0], 1); });
-      gl.bindVertexArray(null);
-      G = i4Models(); for (k in G) if (G.hasOwnProperty(k)) X.M[k] = i4Mesh(gl, G[k]);
-      // the tables and the noise, made once
-      X.trTex = i4Tex(gl, 256, 64, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR); var f = i4FB(gl, X.trTex);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, 256, 64); gl.useProgram(X.P.tr.p); gl.bindVertexArray(X.fsq); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      X.skyTex = i4Tex(gl, 128, 72, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR); X.skyFB = i4FB(gl, X.skyTex);
-      X.noise = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, X.noise); var NS = 64;
-      gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, NS, NS, NS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R].forEach(function (w) { gl.texParameteri(gl.TEXTURE_3D, w, gl.REPEAT); });
-      var nf = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, nf); gl.viewport(0, 0, NS, NS); gl.useProgram(X.P.noise.p);
-      for (k = 0; k < NS; k++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, X.noise, 0, k); gl.uniform1f(X.P.noise.u.uZ, (k + 0.5) / NS); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      X.shTex = i4Tex(gl, 2048, 2048, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
-      X.shFB = i4FB(gl, null, X.shTex);
-      X.scr = gl.createTexture(); X.pc = null; i4PanelTex(X, 'T-3');
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      if (gl.getError() === gl.CONTEXT_LOST_WEBGL) throw new Error('lost');
-    } catch (e) { cv.remove(); return false; }   // no WebGL 2, no float targets, or a shader that won't build: the 2D scene plays
-    I3 = X;
-    if (still) i4Draw(I3_STILL[scene]);
-    else X.raf = requestAnimationFrame(i4Tick);   // the film's clock starts at its first frame, after the shaders are built
-    return true;
-  }
-  function i4Tick(now) {
-    var X = I3; if (!X) return;
-    X.raf = requestAnimationFrame(i4Tick);
-    if (!X.t0) X.t0 = now;
-    var t = (now - X.t0) / 1000, a = performance.now();
-    i4Draw(t);
-    var dt = performance.now() - a; X.n++;
-    if (X.n > 3 && X.n < 60) { X.slow = X.slow * 0.75 + dt * 0.25; if (X.slow > 30 && X.scale > 0.5) { X.scale -= 0.12; X.slow = 18; } }   // a slow device draws fewer pixels
-  }
-  function i3Close() {
-    var X = I3; if (!X) return; I3 = null;
-    cancelAnimationFrame(X.raf);
-    try { var lc = X.gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) {}
-  }
-  function i4Size(X) {   // the targets for this size, made again (and the old ones freed) when the size changes
-    var gl = X.gl, dpr = Math.min(1.5, window.devicePixelRatio || 1) * X.scale, W = Math.max(4, Math.round(innerWidth * dpr)), H = Math.max(4, Math.round(innerHeight * dpr)), k, R = X.rs || [];
-    if (X.cv.width === W && X.cv.height === H && X.rs) return;
-    R.forEach(function (o) { if (o[0] === 't') gl.deleteTexture(o[1]); else if (o[0] === 'f') gl.deleteFramebuffer(o[1]); else gl.deleteRenderbuffer(o[1]); });
-    R = X.rs = []; X.cv.width = W; X.cv.height = H;
-    var T = function (w, h, i, f, ty, fi) { var t = i4Tex(gl, w, h, i, f, ty, fi); R.push(['t', t]); return t; }, FB = function (c, d) { var f = i4FB(gl, c, d); R.push(['f', f]); return f; };
-    var ns = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES), samples = ns && ns.length ? Math.min(4, ns[0]) : 0;
-    X.msFB = gl.createFramebuffer(); R.push(['f', X.msFB]); gl.bindFramebuffer(gl.FRAMEBUFFER, X.msFB);
-    var rc = gl.createRenderbuffer(); R.push(['r', rc]); gl.bindRenderbuffer(gl.RENDERBUFFER, rc); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA16F, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rc);
-    var rd = gl.createRenderbuffer(); R.push(['r', rd]); gl.bindRenderbuffer(gl.RENDERBUFFER, rd); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rd);
-    X.sc = T(W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR); X.depth = T(W, H, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST);
-    X.resFB = FB(X.sc, X.depth); X.colFB = FB(X.sc);
-    var q = function (d) { var w = Math.max(1, Math.round(W / d)), h = Math.max(1, Math.round(H / d)), t = T(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR); return { t: t, f: FB(t), w: w, h: h }; };
-    X.rA = q(4); X.rB = q(4); X.dof = q(2); X.bl = []; for (k = 1; k <= 6 && Math.min(W, H) / Math.pow(2, k) >= 12; k++) X.bl.push(q(Math.pow(2, k)));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  }
-  function i4Draw(t) {
-    var X = I3, gl = X.gl, P = X.P, S = X.scene === 'launch' ? i4Launch(t, X) : i4Doors(t, X), W, H, asp, fy, e, c, O, F, Rv, Uv, VP, k, it, m, u, mat;
-    i4Size(X); W = X.cv.width; H = X.cv.height; asp = W / H;
-    fy = asp >= 1 ? S.fov : 2 * Math.atan(Math.tan(S.fov / 2) / Math.pow(asp, 0.6));
-    e = S.eye; c = S.tgt;
-    var sh = S.shake || 0;
-    if (sh) { e = i3a(e, [sh * (Math.sin(t * 31) * 0.6 + Math.sin(t * 53 + 1) * 0.4), sh * (Math.sin(t * 37 + 2) * 0.6 + Math.sin(t * 61) * 0.4), sh * (Math.sin(t * 43 + 4) * 0.5 + Math.sin(t * 29) * 0.5)]); c = i3a(c, [sh * 0.7 * Math.sin(t * 47), sh * 0.7 * Math.sin(t * 39 + 3), sh * 0.5 * Math.sin(t * 33)]); }
-    O = e; F = i3n(i3s(c, e)); Rv = i3n(i3x(F, S.up || [0, 1, 0])); Uv = i3x(Rv, F);
-    var proj = i3Per(fy, asp, S.near, S.far); VP = i3Mul(proj, i3Look([0, 0, 0], i3s(c, O), S.up || [0, 1, 0]));
-    var hEye = Math.max(0.5, e[1]), RG = 6360e3, beta = Math.atan(Math.sqrt(hEye * (2 * RG + hEye)) / RG), sun = i3n(S.sun);
-    var trS = i4Tr(hEye, sun[1]); if (S.sunTint) trS = [trS[0] * S.sunTint[0], trS[1] * S.sunTint[1], trS[2] * S.sunTint[2]]; var sunC = i3k(trS, I4_SUN * (S.sunK == null ? 1 : S.sunK));
-    var sky0 = i4SkyUp(Math.min(hEye, 20000), sun[1]), gndA = i3k(i3a(i3k(sunC, Math.max(sun[1], 0) * 0.35), i3k(sky0, Math.PI * 0.8)), 0.09 / Math.PI);
-    var setAtm = function (p) {
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.trTex); if (p.u.uTr) gl.uniform1i(p.u.uTr, 0);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, X.skyTex); if (p.u.uSky) gl.uniform1i(p.u.uSky, 1);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, X.noise); if (p.u.uNoise) gl.uniform1i(p.u.uNoise, 2);
-      if (p.u.uBeta) gl.uniform1f(p.u.uBeta, beta); if (p.u.uSunW) gl.uniform3fv(p.u.uSunW, sun);
-    };
-    var full = function () { gl.bindVertexArray(X.fsq); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);   // (the last frame left the depth mask off)
-    // 1 the sky-view table for this height and sun
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, X.skyFB); gl.viewport(0, 0, 128, 72); gl.useProgram(P.sky.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.trTex); gl.uniform1f(P.sky.u.uBeta, beta);
-    gl.uniform1f(P.sky.u.uH, hEye); gl.uniform3fv(P.sky.u.uSunL, [Math.sqrt(Math.max(0, 1 - sun[1] * sun[1])), sun[1], 0]); gl.uniform3fv(P.sky.u.uSunE, [I4_SUN, I4_SUN, I4_SUN]); full();
-    // 2 the sun's shadow map, fitted to this shot
-    var To = i3M(-O[0], -O[1], -O[2]), shM = new Float32Array(16), shOn = 0;
-    if (S.shadow && sun[1] > -0.01) {
-      var sc = i3s(S.shadow.c, O), sr = S.shadow.r, lv = i3Look(i3a(sc, i3k(sun, sr * 3)), sc, Math.abs(sun[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]);
-      var lp = new Float32Array(16); lp[0] = 1 / sr; lp[5] = 1 / sr; lp[10] = -2 / (sr * 6); lp[14] = -1; lp[15] = 1;   // orthographic, depth 0 to 6 r
-      var lvp = i3Mul(lp, lv);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, X.shFB); gl.viewport(0, 0, 2048, 2048); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2.0);
-      gl.useProgram(P.sh.p); gl.uniformMatrix4fv(P.sh.u.uVP, false, lvp);
-      for (k = 0; k < S.items.length; k++) { it = S.items[k]; if (!it.mat.cast) continue; u = X.M[it.m]; gl.uniformMatrix4fv(P.sh.u.uM, false, i3Mul(To, it.M)); gl.bindVertexArray(u.vao); gl.drawElements(gl.TRIANGLES, u.n, u.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); }
-      gl.disable(gl.POLYGON_OFFSET_FILL);
-      shM = lvp; shOn = 1;
-    }
-    // 3 the scene: the sky and the planet, then everything solid
-    gl.bindFramebuffer(gl.FRAMEBUFFER, X.msFB); gl.viewport(0, 0, W, H); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS); gl.useProgram(P.bg.p); setAtm(P.bg); gl.uniform1f(P.bg.u.uNear, S.near); gl.uniform1f(P.bg.u.uFar, S.far);
-    var th = Math.tan(fy / 2);
-    gl.uniform3fv(P.bg.u.uCR, i3k(Rv, th * asp)); gl.uniform3fv(P.bg.u.uCU, i3k(Uv, th)); gl.uniform3fv(P.bg.u.uCF, F); gl.uniform3fv(P.bg.u.uSunE, [I4_SUN, I4_SUN, I4_SUN]);
-    gl.uniform2f(P.bg.u.uXZ, e[0], e[2]); gl.uniform1f(P.bg.u.uH, hEye); gl.uniform1f(P.bg.u.uStar, S.star || 0); gl.uniform1f(P.bg.u.uT, t); gl.uniform1f(P.bg.u.uSunR, S.sunR || 0.0125);
-    gl.uniform1f(P.bg.u.uCoast, S.coast || 3000); gl.uniform1f(P.bg.u.uDisk, S.disk || 4000); gl.uniform1f(P.bg.u.uCity, S.city || 0); gl.uniform1f(P.bg.u.uWet, S.wet || 0.645); gl.uniform4fv(P.bg.u.uCld, S.cld || [0, 0, 0, 0]); gl.uniform1f(P.bg.u.uMist, S.mist ? S.mist[0] : 0); gl.uniform1f(P.bg.u.uMistH, S.mist ? S.mist[1] : 30);
-    full();
-    gl.depthFunc(gl.LEQUAL);
-    var Lp = new Float32Array(12), Lc = new Float32Array(12), Lr = new Float32Array(4);
-    (S.lights || []).slice(0, 4).forEach(function (L, i) { var p = i3s(L[0], O); Lp.set(p, i * 3); Lc.set(L[1], i * 3); Lr[i] = L[2] || 200; });
-    var mp = P.m; gl.useProgram(mp.p); setAtm(mp);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X.shTex); gl.uniform1i(mp.u.uShd, 3);
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, X.scr); gl.uniform1i(mp.u.uScr, 4);
-    gl.uniformMatrix4fv(mp.u.uVP, false, VP); gl.uniformMatrix4fv(mp.u.uShM, false, shM); gl.uniform1f(mp.u.uShOn, shOn); gl.uniform1f(mp.u.uShTx, 2048); gl.uniform1f(mp.u.uShB, S.shB || 0.0008);
-    gl.uniform3fv(mp.u.uSunC, sunC); gl.uniform3fv(mp.u.uGndA, gndA); gl.uniform3fv(mp.u.uLp, Lp); gl.uniform3fv(mp.u.uLc, Lc); gl.uniform1fv(mp.u.uLr, Lr);
-    gl.uniform2f(mp.u.uRes, W, H); gl.uniform1f(mp.u.uNear, S.near); gl.uniform1f(mp.u.uFar, S.far); gl.uniform1f(mp.u.uOY, O[1]); gl.uniform1f(mp.u.uT, t);
-    gl.uniform1f(mp.u.uFogK, S.fogK == null ? 1 : S.fogK); gl.uniform1f(mp.u.uAmb, S.amb == null ? 1 : S.amb); gl.uniform3fv(mp.u.uOrg, O); gl.uniform4fv(mp.u.uInB, S.inB || [0, 0, 0, 0]); gl.uniform1f(mp.u.uInK, S.inK == null ? 1 : S.inK); gl.uniform1f(mp.u.uMist, S.mist ? S.mist[0] : 0); gl.uniform1f(mp.u.uMistH, S.mist ? S.mist[1] : 30); gl.uniform1f(mp.u.uCabin, S.cabin ? 1 : 0);
-    var draw = function (it) {
-      var mt = it.mat, mm = i3Mul(To, it.M), u = X.M[it.m];
-      gl.uniformMatrix4fv(mp.u.uM, false, mm); gl.uniformMatrix3fv(mp.u.uNM, false, i3NM(mm));
-      gl.uniform3fv(mp.u.uCol, it.col || mt.c); gl.uniform3fv(mp.u.uEmi, it.e || mt.e); gl.uniform4f(mp.u.uMat, mt.m, mt.r, mt.p, it.a != null ? it.a : mt.a);
-      var pa = it.par || mt.par; gl.uniform4f(mp.u.uPar, pa[0], pa[1], pa[2], pa[3]);
-      gl.bindVertexArray(u.vao); gl.drawElements(gl.TRIANGLES, u.n, u.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
-    };
-    gl.uniform1f(mp.u.uManZ, 0);
-    for (k = 0; k < S.items.length; k++) if (!S.items[k].mat.add) draw(S.items[k]);
-    // 4 resolve the multisampled picture and its depth
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, X.msFB); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, X.resFB);
-    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
-    // 6 what's added or see-through: flame and beams, then smoke, steam, sparks and birds, back to front, each softened where it meets things
-    gl.bindFramebuffer(gl.FRAMEBUFFER, X.colFB); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(mp.p); setAtm(mp); gl.uniform1f(mp.u.uManZ, 1); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, X.depth); gl.uniform1i(mp.u.uDep, 5);
-    for (k = 0; k < S.items.length; k++) if (S.items[k].mat.add) draw(S.items[k]);
-    var parts = S.parts || [];
-    if (parts.length) {
-      var n = Math.min(parts.length, 6000), arr = new Float32Array(n * 15), q;
-      for (k = 0; k < parts.length; k++) { q = parts[k]; q.d = (q[0] - O[0]) * F[0] + (q[1] - O[1]) * F[1] + (q[2] - O[2]) * F[2]; }
-      parts = parts.filter(function (q) { return q.d > S.near; }).sort(function (a, b) { return b.d - a.d; }).slice(0, n); n = parts.length;
-      for (k = 0; k < n; k++) { q = parts[k]; arr.set([q[0] - O[0], q[1] - O[1], q[2] - O[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11], q[12] || 0, q[13] || 0, q[14] || 0], k * 15); }
-      var pp = P.pt; gl.useProgram(pp.p); setAtm(pp);
-      gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, X.depth); gl.uniform1i(pp.u.uDep, 5);
-      gl.uniformMatrix4fv(pp.u.uVP, false, VP); gl.uniform3fv(pp.u.uCR, Rv); gl.uniform3fv(pp.u.uCU, Uv); gl.uniform3fv(pp.u.uCF, F);
-      gl.uniform2f(pp.u.uRes, W, H); gl.uniform1f(pp.u.uNear, S.near); gl.uniform1f(pp.u.uFar, S.far); gl.uniform1f(pp.u.uT, t); gl.uniform3fv(pp.u.uSunC, sunC);
-      gl.bindVertexArray(X.pvao); gl.bindBuffer(gl.ARRAY_BUFFER, X.pib); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * 15), gl.DYNAMIC_DRAW);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-    }
-    gl.disable(gl.BLEND);
-    // 7 light shafts from the sun, when it's near the frame
-    var sv = [i3d(sun, Rv), i3d(sun, Uv), i3d(sun, F)], sunUV = [0.5 + 0.5 * sv[0] / (sv[2] * th * asp), 0.5 + 0.5 * sv[1] / (sv[2] * th)], rays = sv[2] > 0.05 && S.rays;
-    var near = rays ? Math.max(0, 1 - Math.max(Math.abs(sunUV[0] - 0.5), Math.abs(sunUV[1] - 0.5)) / 1.6) : 0;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, X.rB.f); gl.viewport(0, 0, X.rB.w, X.rB.h);
-    if (rays && near > 0) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, X.rA.f); gl.useProgram(P.rm.p);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.sc); gl.uniform1i(P.rm.u.uS, 0);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, X.depth); gl.uniform1i(P.rm.u.uDep, 1);
-      gl.uniform2fv(P.rm.u.uSun, sunUV); gl.uniform1f(P.rm.u.uAsp, asp); full();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, X.rB.f); gl.useProgram(P.rb.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.rA.t); gl.uniform1i(P.rb.u.uS, 0);
-      gl.uniform2fv(P.rb.u.uSun, sunUV); gl.uniform1f(P.rb.u.uLen, 0.9); full();
-    } else { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-    // 8 bloom: down through six sizes, then back up
-    var B = X.bl, src = X.sc, i;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, B[0].f); gl.viewport(0, 0, B[0].w, B[0].h); gl.useProgram(P.bp.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src); gl.uniform1i(P.bp.u.uS, 0);
-    gl.uniform2f(P.bp.u.uPx, 1 / W, 1 / H); gl.uniform1f(P.bp.u.uThr, S.thr || 1.6); full();
-    gl.useProgram(P.bd.p); gl.uniform1i(P.bd.u.uS, 0);
-    for (i = 1; i < B.length; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, B[i].f); gl.viewport(0, 0, B[i].w, B[i].h); gl.bindTexture(gl.TEXTURE_2D, B[i - 1].t); gl.uniform2f(P.bd.u.uPx, 1 / B[i - 1].w, 1 / B[i - 1].h); full(); }
-    gl.useProgram(P.bu.p); gl.uniform1i(P.bu.u.uS, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    for (i = B.length - 2; i >= 0; i--) { gl.bindFramebuffer(gl.FRAMEBUFFER, B[i].f); gl.viewport(0, 0, B[i].w, B[i].h); gl.bindTexture(gl.TEXTURE_2D, B[i + 1].t); gl.uniform2f(P.bu.u.uPx, 1 / B[i + 1].w, 1 / B[i + 1].h); full(); }
-    gl.disable(gl.BLEND);
-    // 9 depth of field, for the close shots
-    if (S.dof) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, X.dof.f); gl.viewport(0, 0, X.dof.w, X.dof.h); gl.useProgram(P.dof.p);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.sc); gl.uniform1i(P.dof.u.uS, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, X.depth); gl.uniform1i(P.dof.u.uDep, 1);
-      gl.uniform1f(P.dof.u.uNear, S.near); gl.uniform1f(P.dof.u.uFar, S.far); gl.uniform1f(P.dof.u.uFoc, S.dof[0]); gl.uniform1f(P.dof.u.uAp, S.dof[1]); gl.uniform2f(P.dof.u.uPx, 1 / X.dof.w, 1 / X.dof.h); full();
-    }
-    // 10 the final picture
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); var co = P.co; gl.useProgram(co.p);
-    [[X.sc, 'uS'], [B[0].t, 'uBl'], [X.rB.t, 'uRy'], [X.dof.t, 'uDf']].forEach(function (a, j) { gl.activeTexture(gl.TEXTURE0 + j); gl.bindTexture(gl.TEXTURE_2D, a[0]); gl.uniform1i(co.u[a[1]], j); });
-    var vis = 0;
-    if (sv[2] > 0 && sunUV[0] > -0.2 && sunUV[0] < 1.2 && sunUV[1] > -0.2 && sunUV[1] < 1.2 && S.flare) vis = Math.min(1, trS[1] * 3) * (S.sunVis == null ? 1 : S.sunVis);
-    gl.uniform2fv(co.u.uSun, sunUV); gl.uniform2f(co.u.uPx, 1 / W, 1 / H); gl.uniform1f(co.u.uSunVis, vis); gl.uniform1f(co.u.uExp, S.exp || 1); gl.uniform1f(co.u.uBlK, S.bloom == null ? 0.6 : S.bloom);
-    gl.uniform1f(co.u.uRyK, near * (S.rays || 0)); gl.uniform1f(co.u.uFlK, S.flare || 0); gl.uniform1f(co.u.uVig, S.vig == null ? 0.5 : S.vig); gl.uniform1f(co.u.uGr, S.grain == null ? 0.025 : S.grain);
-    gl.uniform1f(co.u.uCA, S.ca == null ? 0.006 : S.ca); gl.uniform1f(co.u.uT, t); gl.uniform1f(co.u.uAsp, asp); gl.uniform1f(co.u.uDfOn, S.dof ? 1 : 0); gl.uniform1f(co.u.uSat, S.sat || 1.08);
-    gl.uniform3fv(co.u.uSunCol, i3k(trS, 1)); gl.uniform1f(co.u.uGlo, S.glow == null ? 1 : S.glow); gl.uniform3fv(co.u.uTint, S.tint || [1, 1, 1]);
-    full();
-    gl.bindVertexArray(null);
-    if (!X.drawn) { X.drawn = 1; X.cv.setAttribute('data-drawn', '1'); }   // (the feature test looks for it)
-  }
-  function i4PanelTex(X, txt) {   // the capsule's panel: screens and buttons drawn on a canvas, then used as a texture
-    var c = X.pc || (X.pc = document.createElement('canvas')), g, i, x, y, gl = X.gl;
-    if (X.pt === txt) return; X.pt = txt; c.width = 512; c.height = 256; g = c.getContext('2d');
-    g.fillStyle = '#02040a'; g.fillRect(0, 0, 512, 256);
-    var scr = function (x, y, w, h) { g.fillStyle = '#06202e'; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(120,220,255,.4)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2); };
-    scr(14, 18, 150, 118); scr(180, 12, 152, 132); scr(348, 18, 150, 118);
-    g.strokeStyle = '#6fe0ff'; g.lineWidth = 2; g.beginPath();
-    for (i = 0; i <= 40; i++) { x = 22 + i * 3.4; y = 110 - 60 * Math.pow(i / 40, 2) - 6 * Math.sin(i * 0.9); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-    g.stroke();
-    g.fillStyle = '#e6fbff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 ' + (txt.length > 4 ? 30 : 58) + 'px ui-monospace, Menlo, Consolas, monospace';
-    g.fillText(txt, 256, 70); g.fillStyle = '#ffb64a'; g.fillRect(200, 120, 112 * (txt.length > 4 ? 1 : 0.35 + 0.2 * (3 - Number(txt.slice(-1)) || 0)), 6);
-    g.font = '600 15px ui-monospace, Menlo, Consolas, monospace'; g.textAlign = 'left';
-    for (i = 0; i < 6; i++) { g.fillStyle = i % 3 ? '#ffc56b' : '#9af59a'; g.fillText((((i * 7919) % 900) / 10 + 10).toFixed(1) + '  ' + (i * 37 % 99), 362, 36 + i * 17); }
-    for (i = 0; i < 44; i++) { x = 20 + (i % 22) * 22; y = 162 + Math.floor(i / 22) * 34; var hh = i3h(i); g.fillStyle = hh < 0.55 ? '#14202b' : hh < 0.72 ? '#5fd6ff' : hh < 0.86 ? '#ffb347' : hh < 0.95 ? '#8ef08a' : '#ffffff'; g.fillRect(x, y, 14, 20); }
-    gl.bindTexture(gl.TEXTURE_2D, X.scr); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  }
-  // ---- the two films. For film time t each returns what to draw: the camera, the sun, the things and their particles,
-  // the lamps, and the look of the picture. Every moving thing is worked out from t alone, so any moment can be drawn.
-  var I3_LEAD = { launch: 10.6, doors: 9.4 }, I3_STILL = { launch: 12.6, doors: 11.2 };
-  function i4Sun(el, az) { return [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)]; }
-  function i4Cut(t, cuts) { var i = cuts.length - 1; while (i > 0 && t < cuts[i]) i--; return { i: i, u: Math.max(0, t - cuts[i]), d: (i + 1 < cuts.length ? cuts[i + 1] : 99) - cuts[i] }; }
-  function i4Aim(p, dir, len, rad) {   // a matrix that lays a unit cone (tip at y 0.5) from p along dir
-    var d = i3n(dir), a = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u = i3n(i3x(d, a)), v = i3x(d, u), m = new Float32Array(16);
-    m[0] = u[0] * rad; m[1] = u[1] * rad; m[2] = u[2] * rad; m[4] = -d[0] * len; m[5] = -d[1] * len; m[6] = -d[2] * len;
-    m[8] = v[0] * rad; m[9] = v[1] * rad; m[10] = v[2] * rad; m[12] = p[0] + d[0] * len * 0.5; m[13] = p[1] + d[1] * len * 0.5; m[14] = p[2] + d[2] * len * 0.5; m[15] = 1; return m;
-  }
-  // particles: [x, y, z, size, r, g, b, opacity, heat, seed, kind, turn, vx, vy, vz]; kind 0 a billow, 1 a glow, 2 a spark, 3 a bird
-  function i4Puffs(P, o, tau) {   // billows of steam or smoke from one source, each placed by its age alone
-    var i, te, age, h1, h2, h3, h4, v, f, p, s, a, src, w = o.wind || [0, 0, 0], fl = o.floor == null ? -1e9 : o.floor, T1 = Math.min(o.t1, tau);
-    for (i = 0; i < o.n; i++) {
-      te = o.t0 + (o.t1 - o.t0) * (i + i3h(i * 1.7 + o.seed)) / o.n; age = tau - te;
-      if (te > T1 || age < 0 || age > o.life) continue;
-      h1 = i3h(i * 3.7 + o.seed * 1.3); h2 = i3h(i * 5.1 + o.seed * 2.9); h3 = i3h(i * 7.3 + o.seed * 0.7); h4 = i3h(i * 2.3 + o.seed * 4.1);
-      src = typeof o.at === 'function' ? o.at(te, h1, h2, h3) : o.at;
-      v = [o.v[0] + (h1 - 0.5) * 2 * o.sp[0], o.v[1] + (h2 - 0.5) * 2 * o.sp[1], o.v[2] + (h3 - 0.5) * 2 * o.sp[2]];
-      f = (1 - Math.exp(-o.drag * age)) / o.drag;
-      s = (o.s0 + o.g * Math.pow(age, 0.55)) * (0.7 + 0.6 * h4);
-      p = [src[0] + v[0] * f + w[0] * age, src[1] + v[1] * f + (w[1] + (o.rise || 0)) * age, src[2] + v[2] * f + w[2] * age];
-      if (p[1] < fl + s * 0.32) p[1] = fl + s * 0.32;
-      var ht = (o.heat || 0) * Math.exp(-age / (o.cool || 1));
-      if (o.hot) { var dx = p[0] - o.hot[0], dy = p[1] - o.hot[1], dz = p[2] - o.hot[2]; ht += o.hot[4] * Math.exp(-(dx * dx + dy * dy + dz * dz) / (o.hot[3] * o.hot[3])); }
-      a = o.a * i3C(age / (o.fin || 0.12)) * (1 - i3E((age - o.life * 0.7) / (o.life * 0.3)));
-      P.push([p[0], p[1], p[2], s, o.col[0], o.col[1], o.col[2], a, ht, h3 * 9.1, 0, h1 * 6.283 + age * (h2 - 0.5) * 0.5]);
-    }
-  }
-  function i4Sparks(P, o, tau) {   // hot sparks thrown out and falling, drawn as short streaks
-    var i, te, age, h1, h2, h3, v, p, g = 9.8, src, an, sp, k, b;
-    for (i = 0; i < o.n; i++) {
-      te = o.t0 + (o.t1 - o.t0) * (i + i3h(i * 2.9 + o.seed)) / o.n; age = tau - te; if (age < 0 || age > o.life) continue;
-      h1 = i3h(i * 4.3 + o.seed); h2 = i3h(i * 6.1 + o.seed * 1.7); h3 = i3h(i * 8.9 + o.seed * 2.3);
-      an = h1 * 6.283; sp = o.sp * (0.4 + h2); src = typeof o.at === 'function' ? o.at(i) : o.at;
-      v = [Math.cos(an) * sp, o.vy * (0.3 + h3), Math.sin(an) * sp];
-      p = [src[0] + v[0] * age, src[1] + v[1] * age - 0.5 * g * age * age, src[2] + v[2] * age];
-      k = 1 - age / o.life; b = o.b * k * k;
-      P.push([p[0], p[1], p[2], o.s, 3.2 * b, 1.5 * b, 0.45 * b, 1, 0, h1, 2, 0, v[0] * o.st, (v[1] - g * age) * o.st, v[2] * o.st]);
-    }
-  }
-  function i4Birds(P, o, tau) {   // a flock rising off the marsh, wings beating
-    var i, h1, h2, h3, age;
-    for (i = 0; i < o.n; i++) {
-      h1 = i3h(i * 3.3 + o.seed); h2 = i3h(i * 5.7 + o.seed); h3 = i3h(i * 9.1 + o.seed); age = tau - o.t0 - h3 * 0.5; if (age < 0) continue;
-      P.push([o.at[0] + (h1 - 0.5) * o.r + o.v[0] * age * (0.8 + 0.4 * h2), o.at[1] + h2 * 3 + o.v[1] * age * (0.6 + 0.6 * h1) + Math.sin(age * 3 + i) * 0.3,
-        o.at[2] + (h2 - 0.5) * o.r + o.v[2] * age * (0.8 + 0.4 * h1), o.s * (0.8 + 0.4 * h2), 0, 0, 0, 1, 0, h1, 3, (h3 - 0.5) * 0.4]);
-    }
-  }
-  function i4PadSet(it, MT, arms) {   // the launch pad: hardstand, launcher deck and tower with its arms, lightning masts and wires, water tower, lamps
-    var I = i3M(0, 0, 0);
-    it.push({ m: 'mound', M: I, mat: MT.mound }, { m: 'pad', M: I, mat: MT.pad }, { m: 'trench', M: i3M(0, 12.45, 0), mat: MT.trench }, { m: 'mldeck', M: I, mat: MT.deck }, { m: 'tower', M: I, mat: MT.tower },
-      { m: 'masts', M: I, mat: MT.mast }, { m: 'wires', M: I, mat: MT.wire }, { m: 'wtower', M: I, mat: MT.wtower }, { m: 'poles', M: I, mat: MT.pole }, { m: 'lamps', M: I, mat: MT.lamp });
-    [[46, 0.72], [64, 0.72], [80, 0.62], [97, 0.66]].forEach(function (a, i) { it.push({ m: 'arm', M: i3M(0, a[0], -11, (i & 1 ? 1 : -1) * 1.45 * arms, 0, 0, 1, 1, a[1]), mat: MT.arm }); });
-    it.push({ m: 'arm', M: i3M(0, 107, -11, -1.5, 0, 0, 1.3, 1.2, 0.55), mat: MT.arm }, { m: 'room', M: i3Mul(i3M(0, 107, -11, -1.5), i3M(0, 1.5, 6.2)), mat: MT.room });
-  }
-  function i4Beams(it, MT, k, aim) {   // the floodlights' beams through the dawn haze
-    for (var i = 0; i < 6; i++) {
-      var a = i / 6 * 6.2832 + 0.3, p = [Math.cos(a) * 170, 36.5, Math.sin(a) * 170], d = i3s(aim, p), L = Math.sqrt(i3d(d, d)) * 1.15;
-      it.push({ m: 'beam', M: i4Aim(p, d, L, L * 0.13), mat: MT.beam, e: i3k(MT.beam.e, k) });
-    }
-  }
-  function i4Rocket(it, MT, R, o, t) {   // the rocket with its base at matrix R; o.rs, o.sb the main engines' and boosters' flames (0 to 1), o.sep the boosters leaving
-    var fl = function (k) { return 0.92 + 0.06 * Math.sin(t * 37 + k * 2.1) + 0.04 * Math.sin(t * 61 + k * 1.3); }, s = o.sep || 0;
-    it.push({ m: 'core', M: R, mat: MT.core }, { m: 'rs25', M: R, mat: MT.bell });
-    if (!s) it.push({ m: 'strut', M: R, mat: MT.strut });
-    if (o.rs > 0) [[1.35, 1.35], [-1.35, 1.35], [1.35, -1.35], [-1.35, -1.35]].forEach(function (q, k) {
-      var w = o.vac ? 1.8 : 1, L = o.vac ? 1.5 : 1;
-      it.push({ m: 'plume', M: i3Mul(R, i3M(q[0], -3.1, q[1], 0, 0, 0, w, o.rs * fl(k) * L, w)), mat: MT.plume, par: [34, 0, 1.6, o.rs * (o.rsK || 3) / (o.vac ? 2.5 : 1)] });
-    });
-    if (o.noSrb) return;
-    [-1, 1].forEach(function (sd, k) {
-      var B = i3Mul(R, i3M(sd * (6.45 + 9 * s * s + 2 * s), -26 * s * s, -2 * s * s, 0, 0, -sd * 0.7 * s * s));
-      it.push({ m: 'srb1', M: B, mat: MT.srb }, { m: 'srbn1', M: B, mat: MT.nozzle });
-      if (o.sb > 0) it.push({ m: 'plumeS', M: i3Mul(B, i3M(0, -2.8, 0, 0, 0, 0, 1, o.sb * fl(k + 4), 1)), mat: MT.plumeS, par: [82, 1, 0.55, o.sb * (o.sbK || 4)] });
-    });
-  }
-  function i4Trail(P, h, ta, tb, tau, o) {   // the column of exhaust left behind: billows let go along the path h(te), from ta to the moment tau
-    i4Puffs(P, { n: o.n, t0: ta, t1: tb, at: function (te) { return [0, 25 + h(te) - (o.off || 30), 0]; }, v: [0, -4, 0], sp: [7, 4, 7], drag: 0.7, s0: o.s0 || 7, g: o.g || 7, life: 60, a: o.a || 0.8,
-      col: [0.8, 0.79, 0.77], heat: o.heat || 0, cool: 0.6, wind: o.wind || [2.5, 0, 1.6], seed: o.seed || 3, fin: 0.3 }, tau);
-  }
-  function i4Launch(t, X) {
-    var MT = i4Mats(), asp = X.cv.width / X.cv.height, Pt = asp < 1, c = i4Cut(t, [0, 2.5, 3.6, 5.0, 7.0, 8.7, 10.3]), u = c.u, it = [], pa = [], li = [], S, tau, k, h;
-    var sun = i4Sun(0.065, -0.6), yaw = function (v, a) { var c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; };   // the sun comes up in the east-north-east
-    if (c.i === 0) {   // 1 inside the capsule: the visor, the countdown in its reflection, a window of dawn
-      k = i3E(u / 2.5); i4PanelTex(X, u < 0.95 ? 'T-5' : u < 1.9 ? 'T-4' : 'T-3');
-      it.push({ m: 'cabin', M: i3M(0, 0, 0), mat: MT.cabin }, { m: 'seat', M: i3M(0, 0, -0.06), mat: MT.seat }, { m: 'cpanel', M: i3M(0, 0.55, 1.02), mat: MT.cpanel },
-        { m: 'quad', M: i3M(1.6, 1.8, 0.6, -1.15, 0, 0, 0.75, 0.55, 1), mat: MT.window });
-      i4Astro(it, i3M(0, -0.43, 0), { hL: -1.5, hR: -1.5, kL: 1.5, kR: 1.5, aL: 0, aR: 0, sL: -0.6, sR: -0.5, oL: 0.22, oR: 0.22, eL: -1.0, eR: -0.95, tp: 0, tw: 0, hp: 0.04, noPack: 1, vpar: [0, 0, 0, 0.7 + 0.5 * k] }, MT, 0);
-      li.push([[1.2, 1.95, 0.8], [13, 5.2, 1.6], 4], [[0, 0.95, 1.05], [0.7, 1.7, 3.0], 3], [[-1.3, 1.5, 0.5], [0.16, 0.2, 0.32], 4], [[0.3, 2.1, -1.0], [2.4, 1.2, 0.5], 3]);
-      for (var dm = 0; dm < 22; dm++) { var d1 = i3h(dm * 3.1), d2 = i3h(dm * 7.7), d3 = i3h(dm * 1.9), da = 0.25 + 0.5 * Math.max(0, Math.sin(u * 0.9 + dm * 1.7));   // dust in the window's light
-        pa.push([0.35 + d1 * 0.9 + Math.sin(u * 0.3 + dm) * 0.04, 1.35 + d2 * 0.7 + u * 0.03 * (d3 - 0.5), 0.1 + d3 * 0.8, 0.007 + d3 * 0.008, 2.4, 1.5, 0.8, da, 0, d1, 1, 0]); }
-      for (var bk = 0; bk < 26; bk++) { var b1 = i3h(bk * 4.1 + 2), b2 = i3h(bk * 6.3 + 1), b3 = i3h(bk * 9.7);   // lamps on the capsule wall, far out of focus
-        var ba = (b1 - 0.5) * 2.6, br = 1.5 + 0.6 * b3;
-        pa.push([Math.sin(ba) * br, 0.9 + b2 * 1.4, -Math.cos(ba) * br * 0.8 - 0.4, 0.035 + 0.05 * b3, b3 < 0.5 ? 0.25 : 1.0, b3 < 0.5 ? 0.7 : 0.55, b3 < 0.5 ? 1.0 : 0.18, 0.6 + 0.4 * b2, 0, b1, 1, 0]); }
-      S = { eye: i3l([0.2, 1.22, 0.98], [0.09, 1.3, 0.56], k), tgt: [0.0, 1.36, 0.08], fov: 0.62, near: 0.05, far: 80, sun: sun, sunK: 0, amb: 0.03, fogK: 0, cabin: 1,
-        dof: [i3L(0.8, 0.37, k), 14], exp: 1.5, bloom: 0.45, thr: 1.0, vig: 0.8, ca: 0.02, grain: 0.018, shake: 0.0015 + 0.004 * k, sat: 1.05 };
-    } else if (c.i === 1) {   // 2 the pad from the west, the rocket against the sunrise; the main engines light
-      tau = 2.5 + u; k = i3C((tau - 3.3) / 0.3);
-      i4PadSet(it, MT, 0); i4Rocket(it, MT, i3M(0, 25, 0), { rs: k, sb: 0, rsK: 3 }, t); i4Beams(it, MT, 1, [0, 70, 0]);
-      if (k > 0) {
-        [-1, 1].forEach(function (sd, j) {
-          i4Puffs(pa, { n: 40, t0: 3.32, t1: 5.5, at: [sd * 92, 3, 0], v: [sd * 40, 7, 0], sp: [10, 5, 14], drag: 0.8, rise: 2, s0: 7, g: 10, life: 20, a: 0.9, col: [0.85, 0.85, 0.87], heat: 0.5, cool: 0.6, floor: 0, seed: 11 + j }, tau);
-        });
-        i4Puffs(pa, { n: 30, t0: 3.35, t1: 5.5, at: function (te, a, b) { return [(a - 0.5) * 30, 19, (b - 0.5) * 22]; }, v: [0, 6, 0], sp: [8, 3, 8], drag: 0.8, rise: 1.5, s0: 4, g: 6, life: 20, a: 0.75, col: [0.86, 0.86, 0.88], heat: 1.2, cool: 0.8, seed: 21 }, tau);
-        li.push([[0, 14, 0], i3k([1, 0.62, 0.36], 9000 * k), 500]);
-      }
-      var cd = 2050 - 60 * u;
-      S = { eye: [0, 3.5, cd], tgt: [0, Pt ? 66 : 70, 0], fov: Pt ? 0.095 : 0.088, near: 4, far: 90000, sun: i4Sun(0.0505, -Math.PI / 2 + 0.0055), shadow: { c: [0, 55, 0], r: 190 },
-        mist: [0.0009, 10], fogK: 0.55, exp: 0.16, bloom: 0.6, thr: 4, rays: 1.1, flare: 0.8, sunR: 0.0105, disk: 260, wet: 0.8, glow: 3, star: 0, shake: k * 0.35, vig: 0.6 };
-    } else if (c.i === 2) {   // 3 under the deck, looking up at the engines in slow motion; the boosters light at the end
-      tau = 3.6 + 0.45 * u; k = i3C((tau - 4.2) / 0.06);
-      i4PadSet(it, MT, 0); i4Rocket(it, MT, i3M(0, 25, 0), { rs: 1, sb: k, rsK: 1.6, sbK: 8 }, tau);
-      i4Sparks(pa, { n: 420, t0: 3.2, t1: 4.6, at: function (i) { var q = i & 3; return [(q & 1 ? 1.35 : -1.35) * 1.0, 21.6, (q & 2 ? 1.35 : -1.35) * 1.0]; }, sp: 26, vy: 7, life: 0.9, s: 0.05, st: 0.035, b: 1.6, seed: 5 }, tau);
-      i4Puffs(pa, { n: 60, t0: 3.3, t1: 4.6, at: function (te, a, b) { var an = a * 6.283; return [Math.cos(an) * 3 - 4, 13 + b * 3, Math.sin(an) * 3 - 3]; }, v: [-6, 1.5, -6], sp: [10, 2, 10], drag: 1.1, rise: 0.6, s0: 1.6, g: 3.2, life: 8, a: 0.75,
-        col: [0.8, 0.8, 0.82], heat: 1.1, cool: 0.7, floor: 12, seed: 31 }, tau);
-      li.push([[0, 17, 0], [500, 290, 150], 90], [[6.45, 16, 0], i3k([2.2, 1.5, 0.9], 1600 * k), 120]);
-      if (k > 0) pa.push([6.45, 15, 0.5, 26 * k, 4, 2.6, 1.6, 1.2 * k, 0, 1, 1, 0]);
-      S = { eye: i3l([7.6, 13.4, 3.6], [6.3, 13.9, 4.8], i3E(u / 1.4)), tgt: [0.4, 24.5, -0.2], fov: 1.0, near: 0.2, far: 30000, sun: sun, shadow: { c: [0, 25, 0], r: 40 },
-        fogK: 0.5, exp: 0.5 * (1 + 3 * k), bloom: 0.8, thr: 3, vig: 0.75, ca: 0.025, grain: 0.03, shake: 0.03 + 0.12 * k, dof: [11, 4] };
-    } else if (c.i === 3) {   // 4 liftoff, from the south-east: the boosters' fire, the steam rolling out, the birds lifting off the marsh
-      tau = 4.23 + u; h = function (q) { return q > 4.5 ? 15 * (q - 4.5) * (q - 4.5) : 0; };
-      var arms = i3E((tau - 4.4) / 0.9);
-      i4PadSet(it, MT, arms); i4Rocket(it, MT, i3M(0, 25 + h(tau), 0), { rs: 1, sb: 1, rsK: 3, sbK: 5 }, tau);
-      [-1, 1].forEach(function (sd, j) {
-        i4Puffs(pa, { n: 230, t0: 3.35, t1: 8, at: [sd * 92, 3, 0], v: [sd * 50, 9, 0], sp: [14, 7, 26], drag: 0.6, rise: 3, s0: 5, g: 11, life: 30, a: 0.95, col: [0.88, 0.87, 0.86], hot: [sd * 92, 3, 0, 30, 2.5], floor: 0, seed: 41 + j }, tau);
-      });
-      i4Puffs(pa, { n: 70, t0: 4.25, t1: 8, at: function (te, a, b) { var sd = a < 0.5 ? -1 : 1; return [sd * (26 + b * 8), 14, (b - 0.5) * 36]; }, v: [0, 3, 0], sp: [16, 3, 16], drag: 0.9, rise: 2.5, s0: 4, g: 8, life: 30, a: 0.85,
-        col: [0.85, 0.84, 0.83], hot: [0, 20, 0, 34, 2.2], floor: 12, seed: 51 }, tau);
-      i4Trail(pa, h, 4.5, tau, tau, { n: 40, off: 14, s0: 4, g: 5, heat: 3, seed: 61 });
-      i4Birds(pa, { n: 26, t0: 4.6, at: [140, 2, 210], r: 50, v: [9, 4.5, 6], s: 0.55, seed: 7 }, tau);
-      li.push([[0, 10 + h(tau), 0], [9000, 5200, 2400], 700], [[0, 25 + h(tau) - 30, 0], [6000, 3400, 1500], 700]);
-      S = { eye: i3l([18, 15.6, 138], [14, 16.4, 128], u / 2), tgt: [Pt ? 0 : -8, 58 + h(tau) * 0.8, 0], fov: Pt ? 0.85 : 0.74, near: 1.5, far: 80000, sun: sun, shadow: { c: [0, 60, 0], r: 150 },
-        mist: [0.0015, 12], fogK: 1, exp: 0.62, bloom: 0.7, thr: 3, rays: 0.4, flare: 0.5, shake: 0.03 + 0.22 * i3C((u - 0.9) / 0.25) * (1 - 0.4 * i3C((u - 1.4) / 0.6)), vig: 0.55 };
-    } else if (c.i === 4) {   // 5 the long lens from far across the marsh: the climb, the column of smoke below
-      h = function (q) { return 200 + 260 * q + 60 * q * q; };
-      var hu = h(u), cam = [300, 3, 2985];
-      i4Rocket(it, MT, i3M(0, 25 + hu, 0), { rs: 1, sb: 1, rsK: 3, sbK: 5 }, t);
-      i4PadSet(it, MT, 1);
-      i4Trail(pa, function (q) { return q < 0 ? 0 : h(q); }, -0.75, u, u, { n: 170, s0: 10, g: 9, heat: 2.2, seed: 71, a: 0.85 });
-      i4Puffs(pa, { n: 50, t0: -6, t1: 0, at: function (te, a, b) { return [(a - 0.5) * 300, 0, (b - 0.5) * 160]; }, v: [0, 3, 0], sp: [10, 2, 10], drag: 0.5, rise: 1.2, s0: 40, g: 10, life: 60, a: 0.85, col: [0.85, 0.84, 0.83], floor: 0, seed: 81 }, u);
-      li.push([[0, 25 + hu - 30, 0], [60000, 34000, 15000], 1500]);
-      var tg = [0, 25 + hu + 20, 0];
-      S = { eye: cam, tgt: tg, fov: Pt ? 0.1 : 0.085, near: 20, far: 300000, sun: sun, shadow: { c: [0, 25 + hu + 40, 0], r: 70 }, cld: [2500, 0.5, 1, 0],
-        mist: [0.0025, 16], fogK: 1.6, exp: 1.0, bloom: 0.6, rays: 0, flare: 0, shake: 0.4, vig: 0.5 };
-    } else if (c.i === 5) {   // 6 out of the cloud tops into the sunrise
-      h = function (q) { return 2300 + 230 * q; };
-      var hb = h(u);
-      i4Rocket(it, MT, i3M(0, hb, 0), { rs: 1, sb: 1, rsK: 3, sbK: 5 }, t);
-      i4Puffs(pa, { n: 60, t0: -2.2, t1: u, at: function (te) { return [0, Math.max(2450, h(te) - 40), 0]; }, v: [0, -2, 0], sp: [5, 3, 5], drag: 0.7, s0: 9, g: 8, life: 60, a: 0.85, col: [0.82, 0.8, 0.78], heat: 2, cool: 0.5, wind: [4, 0, 2], seed: 91 }, u);
-      li.push([[0, hb - 30, 0], [60000, 34000, 15000], 1500]);
-      S = { eye: i3l([-392, 2745, 366], [-380, 2760, 352], u / 1.6), tgt: Pt ? [0, 2610, 0] : [40, 2600, -20], fov: 0.62, near: 2, far: 300000, sun: i4Sun(0.065, -0.75), shadow: { c: [0, hb + 50, 0], r: 70 },
-        cld: [2500, 0.8, 1, 0], fogK: 1, exp: 1.0, bloom: 0.6, rays: 1.0, flare: 1, shake: 0.25, vig: 0.5 };
-    } else {   // 7 space: the limb of the Earth at sunrise, the boosters falling away, the rocket heading for the sun
-      var sep = i3C((u - 0.45) / 1.4), Rp = i3a([0, 300000, 0], yaw([u * 45, 0, 0], 0.6)), R = i3M(Rp[0], Rp[1], Rp[2], 0.6, 0, -1.47), R0 = [0, 300000, 0];
-      sun = i4Sun(-0.2905 + 0.012 * i3E(u / 2.3), -0.6);
-      i4Rocket(it, MT, R, { rs: 1, sb: 0, sep: sep, rsK: 1.3, vac: 1 }, t);
-      var ek = i3E(u / 2.6);
-      S = { eye: i3a(R0, i3a(Pt ? [-264, 250, 315.5] : [-41, 125, 291], [0, 5 * ek, 7 * ek])), tgt: i3a(R0, Pt ? [-189, 240.7, 250] : [16.5, 113, 210]), fov: 0.7, near: 2, far: 4e6, sun: sun, shadow: { c: i3a(Rp, yaw([45, 4, 0], 0.6)), r: 70 },
-        fogK: 0, exp: 1.2, bloom: 0.7, rays: 0, flare: 1, star: 1, vig: 0.6, sunR: 0.0105, grain: 0.012, city: 1, glow: Pt ? 0.45 : 0.8, disk: 1400, sunTint: i3l([1.5, 2.6, 1.2], [1, 1, 1], i3E(u / 2.3)) };
-      li.push([i3a(S.eye, [30, -20, 10]), [60000, 52000, 48000], 3000]);   // a soft fill from the camera's side, so the rocket isn't only a rim
-    }
-    S.exp *= 1 - 0.25 * i3E((t - I3_LEAD.launch - 0.3) / 1.6);   // the film settles a little under the words
-    S.items = it; S.parts = pa; S.lights = li; return S;
-  }
-  // the walk: from the blue hour across the marsh to the assembly building, as the sun comes up and its great doors open
-  function i4HallSet(it, MT, open, win, ins, bare) {
-    var I = i3M(0, 0, 0), k;
-    it.push({ m: 'hall', M: I, mat: MT.hall, par: [win, 0, 0, 0] }, { m: 'crawlerway', M: I, mat: MT.road }, { m: 'apron', M: I, mat: MT.pad });
-    if (!bare) it.push({ m: 'posts', M: I, mat: MT.pole }, { m: 'bulbs', M: I, mat: MT.lamp }, { m: 'crawler', M: i3M(420, 0, 0), mat: MT.crawler });
-    var lo = i3E(open / 0.4), up = i3E((open - 0.15) / 0.85);
-    it.push({ m: 'leaf', M: i3M(-1.2, 17, -11.6 - 23.2 * lo), mat: MT.dpanel }, { m: 'leaf', M: i3M(-1.2, 17, 11.6 + 23.2 * lo), mat: MT.dpanel });
-    for (k = 0; k < 7; k++) it.push({ m: 'panel', M: i3M(-1.4 - (6 - k) * 0.35, i3L(41.55 + k * 15, 131.5, up), 0), mat: MT.dpanel });
-    if (ins > 0) {   // the high bay: its lit back wall, the launcher and the stacked rocket
-      it.push({ m: 'bayback', M: i3M(-149.4, 69.5, 0, Math.PI / 2), mat: MT.bayback, par: [ins * 0.08, 0, 0, 0] }, { m: 'mldeck', M: i3M(-62, -11.8, 0), mat: MT.deck });
-      i4Rocket(it, MT, i3M(-62, 13.2, 0, Math.PI / 2), { rs: 0, sb: 0 }, 0);
-    }
-  }
-  function i4Doors(t, X) {
-    var MT = i4Mats(), asp = X.cv.width / X.cv.height, Pt = asp < 1, c = i4Cut(t, [0, 2.6, 4.6, 6.8]), u = c.u, it = [], pa = [], li = [], S, k, ax, w, ph, amt;
-    var sun = i4Sun(0.0115 * (t - 3.8), 0.2), A = function (x, z, ph, amt, lit) { i4Astro(it, i3M(x, 0, z, -Math.PI / 2), i4Walk(ph, amt), MT, lit); };
-    if (c.i === 0) {   // 1 the blue hour from the air: the marsh in mist, the building lit, a small figure walking toward it
-      ax = 318 - 1.45 * u; A(ax, 14, (318 - ax) / 1.6 * 6.2832, 1, 1);
-      i4HallSet(it, MT, 0, 1, 0);
-      li.push([[40, 12, 0], [2600, 2000, 1400], 160], [[ax + 0.3, 1.7, 14], [3, 3, 2.6], 12], [[420, 14, 0], [800, 700, 520], 90]);
-      k = i3E(u / 2.6);
-      S = { eye: i3l([720, 118, 190], [450, 74, 110], k), tgt: i3l([-60, 66, 6], [-50, 60, 6], k), fov: Pt ? 0.9 : 0.72, near: 1, far: 90000, sun: sun, shadow: null,
-        mist: [0.004, 16], fogK: 1.5, exp: 4.2, bloom: 0.6, thr: 1.2, rays: 0, flare: 0, star: 0.5, vig: 0.6, coast: 2600, tint: [0.88, 0.96, 1.2], grain: 0.015, sat: 1.15 };
-    } else if (c.i === 1) {   // 2 the boots on the gravel, then up: the building ahead catches the first sun
-      w = 1.45 * u; ax = 262 - w; ph = w / 1.6 * 6.2832; A(ax, 14, ph, 1, 1);
-      i4HallSet(it, MT, 0, 1 - i3C(u / 2), 0);
-      i4Puffs(pa, { n: 24, t0: 0, t1: u, at: function (te) { return [262 - 1.45 * te + 0.2, 0.05, 14 + (i3h(te * 9) - 0.5) * 0.4]; }, v: [0.6, 0.35, 0], sp: [0.4, 0.15, 0.4], drag: 2, s0: 0.12, g: 0.25, life: 2.5, a: 0.35, col: [0.5, 0.45, 0.38], floor: 0, seed: 3 }, u);
-      k = i3E((u - 0.35) / 1.5);
-      S = { eye: [ax + 4.4 - 0.5 * k, 1.95 + 0.15 * k, Pt ? 15.4 : 16.2], tgt: [ax - 60, 5 + 5 * k, Pt ? 3 : 10.5], fov: Pt ? 0.95 : 0.72, near: 0.1, far: 90000, sun: sun, shadow: { c: [ax - 3, 1, 13], r: 12 },
-        mist: [0.004, 18], fogK: 1.6, exp: i3L(3.4, 1.4, i3E((u - 0.9) / 0.8)), bloom: 0.55, rays: 0.6, flare: 0.4, vig: 0.6, dof: [3.4, 1.2], coast: 2600, grain: 0.015, tint: i3l([0.9, 0.96, 1.15], [1, 1, 1], i3E((u - 0.9) / 0.8)) };
-    } else if (c.i === 2) {   // 3 the long lens: walking straight out of the rising sun
-      w = 1.45 * u * 0.75; ax = 66 - w; ph = w / 1.6 * 6.2832; A(ax, 14, ph, 0.9, 0);
-      i4HallSet(it, MT, 0, 0, 0, 1);
-      var cz = 14 - 42 * Math.sin(0.205), cx = ax - 42 * Math.cos(0.205);
-      S = { eye: [cx, 1.15, cz], tgt: [ax, Pt ? 1.25 : 1.15, 14], fov: Pt ? 0.075 : 0.085, near: 3, far: 90000, sun: sun, shadow: { c: [ax, 1, 14], r: 6 },
-        mist: [0.0012, 12], fogK: 0.6, exp: 0.17, bloom: 0.6, thr: 4, rays: 1.1, flare: 0.8, vig: 0.6, sunR: 0.0105, disk: 260, coast: 2600, wet: 0.8, glow: 3, ca: 0.003 };
-    } else {   // 4 the doors open; the first sun pours into the high bay; the astronaut's long shadow reaches toward the rocket
-      var sp = function (q) { return 1.45 * q - (q > 2.4 ? 0.5 * (q - 2.4) * (q - 2.4) * 1.45 / 1.6 : 0) - (q > 4 ? 0.5 * 1.6 * 1.45 * 0 : 0); }, q = Math.min(u, 4);
-      w = sp(q); ax = 17 - w; amt = Math.max(0, 1 - Math.max(0, q - 2.4) / 1.6); ph = w / 1.6 * 6.2832; A(ax, 14, ph, amt, 0);
-      var op = i3C((u - 0.2) / 3.2);
-      i4HallSet(it, MT, op, 0, i3E(op * 1.5));
-      li.push([[-40, 30, 0], i3k([380, 280, 180], i3E(op)), 220], [[-95, 95, 0], i3k([300, 220, 150], i3E(op)), 220]);
-      var sd = i3k(sun, -1), sl = 150, sk = i3E(op * 1.3);
-      if (sk > 0) {
-        var SM = new Float32Array(16); SM[2] = 46; SM[4] = -sd[0] * sl; SM[5] = -sd[1] * sl; SM[6] = -sd[2] * sl; SM[9] = 139 * i3E(op);   // a box from the opening, along the light
-        SM[12] = -1 + sd[0] * sl * 0.5; SM[13] = 139 * i3E(op) * 0.5 + sd[1] * sl * 0.5; SM[14] = sd[2] * sl * 0.5; SM[15] = 1;
-        it.push({ m: 'shaft', M: SM, mat: MT.shaft, e: i3k(MT.shaft.e, sk) });
-        for (k = 0; k < 70; k++) { var m1 = i3h(k * 2.7), m2 = i3h(k * 5.3), m3 = i3h(k * 8.1), mf = m1 * 120;
-          pa.push([-2 + sd[0] * mf + Math.sin(u * 0.4 + k) * 0.4, 1 + m2 * 60 * i3E(op) + sd[1] * mf, (m3 - 0.5) * 40 + sd[2] * mf, 0.18 + 0.2 * m3, 2.2, 1.5, 0.8, 0.5 * sk * (0.4 + 0.6 * Math.max(0, Math.sin(u * 1.3 + k))), 0, m1, 1, 0]); }
-      }
-      k = i3E(u / 4.4);
-      S = { eye: i3l([ax + 6.5, 1.25, 19.5], [ax + 11, 2.4, 20.5], k), tgt: i3l([ax - 25, 7, 12], [-25, Pt ? 26 : 16, 6], k), fov: Pt ? 0.98 : 1.0, near: 0.2, far: 90000, sun: sun, shadow: { c: [-35, 45, 8], r: 135 }, inB: [-150, -1, -23, 23], inK: 0.12,
-        mist: [0.004, 18], fogK: 1.6, exp: 0.95, bloom: 0.6, rays: 0, flare: 0, vig: 0.65, coast: 2600, shB: 0.0004 };
-    }
-    S.exp *= 1 - 0.45 * i3E((t - I3_LEAD.doors - 0.3) / 1.6);   // and darker under the words here, where the doorway is bright
-    S.items = it; S.parts = pa; S.lights = li; return S;
-  }
   // ===== the intro ==================================================================================================
   // The first time Polaris opens in each 4-hour block of the day (midnight, 4, 8, noon, 4 pm, 8 pm): about 15 seconds of a
   // night sky, the star, the North Star line large and word by word, and under it one line, long enough to read and think.
-  // The intro is what changes (12 Dec, the owner's request): each block has its own scene (INTRO_SC, in turn, see the sky
-  // code above) and its own line, from the quotes marked 1 in CALM_Q and the stories and sayings in INTRO_X, walking through
+  // Each block opens with the launch film (INTRO_SC, see the sky code above; one scene since 14 Dec) and has its own line, from the quotes marked 1 in CALM_Q and the stories and sayings in INTRO_X, walking through
   // all of them before any repeats. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header
-  // plays it again, with this block's line and the next scene each time. Never by itself under automated tests
+  // plays it again, with this block's line. Never by itself under automated tests
   // (navigator.webdriver), so they aren't blocked.
   // INTRO_X: true stories of missions that kept going when they shouldn't have, and a few sayings. Written on 11 Dec for
   // the bee line, with the facts checked then against NASA, JAXA, ESA and university sources; keep any new story to what a
@@ -5608,7 +4597,7 @@ html[data-theme="xmas"] .logo-btn::after{content:"";position:absolute;left:10px;
     try { if (localStorage.getItem(INTRO_KEY) === slot) return; localStorage.setItem(INTRO_KEY, slot); } catch (e) { return; }   // no storage: it would show on every load
     intro.n = 0; introOpen(introQuote(slot), introScene(slot));
   }
-  function introAgain() {   // a tap on the name: this block's line again, with the next scene
+  function introAgain() {   // a tap on the name: the film and this block's line again
     var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return;
     var slot = introSlot(); intro.n++; introOpen(introQuote(slot), introScene(slot, intro.n));
   }
@@ -5624,10 +4613,8 @@ html[data-theme="xmas"] .logo-btn::after{content:"";position:absolute;left:10px;
       '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure></div>';
     el.classList.toggle('is-long', len > 150); el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;
-    var three = (scene === 'launch' || scene === 'doors') && i3Open(el, scene, calmStill());   // the 3D film (14 Dec); without WebGL, the 2D scene
-    if (three) { el.dataset.scene = scene; el.dataset.r3d = '1'; }
-    else { skyStart(el.querySelector('canvas'), scene || true); el.dataset.scene = sky.fx ? sky.fx.k : 'deep'; }   // the scene it got: one with no room on this screen falls back to deep space
-    var lead = calmStill() ? 0 : three ? I3_LEAD[scene] : sky.fx && sky.fx.own ? INTRO_LEAD : 0;   // an astronaut scene plays first, then the star and the words (.intro.is-lead)
+    skyStart(el.querySelector('canvas'), scene || true); el.dataset.scene = sky.fx ? sky.fx.k : 'deep';   // the scene it got: if the film can't be built, deep space
+    var lead = calmStill() ? 0 : sky.fx && sky.fx.own ? LF_LEAD : 0;   // the film plays first, then the star and the words (.intro.is-lead)
     if (lead) { el.classList.add('is-lead'); el.style.setProperty('--ld', lead + 's'); Array.prototype.forEach.call(el.querySelectorAll('.intro-ns .w'), function (w) { w.style.animationDelay = (parseFloat(w.style.animationDelay) + lead).toFixed(2) + 's'; }); }
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work
@@ -5637,7 +4624,7 @@ html[data-theme="xmas"] .logo-btn::after{content:"";position:absolute;left:10px;
   function introClose() {
     var el = $('#intro'); if (!el || intro.out) return;
     intro.out = true; clearTimeout(intro.t);
-    var done = function () { if (sky.cv && el.contains(sky.cv)) { skyStop(); sky.cv = null; sky.fx = null; } i3Close(); el.remove(); };
+    var done = function () { if (sky.cv && el.contains(sky.cv)) { skyStop(); sky.cv = null; sky.fx = null; } el.remove(); };
     if (calmStill()) return done();
     el.classList.add('is-out'); setTimeout(done, 1200);
   }
