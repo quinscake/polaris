@@ -4276,38 +4276,56 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       for (i = 0; i < 5; i++) { px = ((lfH(i * 3.3) * 2.4 + o.t * (0.05 + 0.04 * lfH(i)) * (1 + 30 * (o.wp || 0))) % 2.4) - 1.2; lfDisc(g, px, -0.85 + lfH(i * 5.1) * 0.9, 0.012 + 0.012 * lfH(i * 7), 'rgba(255,255,255,' + (0.7 * aw).toFixed(2) + ')'); }
     }
   }
-  // the rocket, its foot at 0,0 and 8.7 tall (its body 2 wide). o: fl the flame (0 to 1), bl how blue it burns, det draw
-  // the small things (seen close), t the time, wp how deep in the wormhole (its colours pass over the hull and the glass),
-  // owl what the pilot is doing
-  function lfRocket(g, o) {
-    var i, q, PI = Math.PI, wp = o.wp || 0;
-    if (o.fl > 0) lfFlame(g, 0, 0.5, 0.52, 3.7 * o.fl, o.t, o.bl);
-    for (i = -1; i <= 1; i += 2) {   // the two side fins
-      g.beginPath(); g.moveTo(i * 0.9, -2.1); g.quadraticCurveTo(i * 2.25, -0.95, i * 2.3, 0.85); g.lineTo(i * 1.62, 0.42); g.quadraticCurveTo(i * 1.3, -0.05, i * 0.96, -0.2); g.closePath();
-      g.fillStyle = i < 0 ? '#FF4D2E' : '#D8331F'; g.fill();
-    }
-    g.fillStyle = '#262B6E'; g.beginPath(); g.moveTo(-0.52, -0.05); g.lineTo(0.52, -0.05); g.lineTo(0.7, 0.6); g.lineTo(-0.7, 0.6); g.closePath(); g.fill();   // the engine's bell
-    g.fillStyle = '#4C5596'; g.fillRect(-0.57, 0.08, 1.14, 0.12);
-    g.beginPath(); g.moveTo(-1, 0); g.bezierCurveTo(-1.17, -2.0, -1.15, -4.6, -0.96, -6.3); g.bezierCurveTo(-0.8, -7.6, -0.3, -8.4, 0, -8.7);
-    g.bezierCurveTo(0.3, -8.4, 0.8, -7.6, 0.96, -6.3); g.bezierCurveTo(1.15, -4.6, 1.17, -2.0, 1, 0); g.closePath(); g.fillStyle = '#F7F9FF'; g.fill();
-    g.save(); g.clip();
-    g.fillStyle = '#FF4D2E'; g.fillRect(-1.3, -9, 2.6, 2.25); g.fillStyle = '#D8331F'; g.fillRect(-1.3, -6.9, 2.6, 0.15);   // the nose
-    g.fillStyle = '#1E2A8A'; g.fillRect(-1.3, -2.85, 2.6, 0.55); g.fillStyle = '#FFD23F'; g.fillRect(-1.3, -2.14, 2.6, 0.14);   // the bands
-    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); skyRR(g, -0.86, -6.3, 0.13, 3.1, 0.065); g.fill(); g.beginPath(); skyRR(g, -0.88, -1.9, 0.13, 1.3, 0.065); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); skyRR(g, -0.6, -8.0, 0.11, 1.0, 0.055); g.fill();
-    g.beginPath(); g.moveTo(0.4, -9.2); g.bezierCurveTo(0.68, -6, 0.68, -2, 0.46, 0.2); g.lineTo(1.5, 0.2); g.lineTo(1.5, -9.2); g.closePath(); g.fillStyle = 'rgba(46,60,190,.22)'; g.fill();   // the shaded side
-    if (wp > 0) {   // bands of the wormhole's light slide down the hull
-      g.fillStyle = 'rgba(110,70,255,' + (0.16 * wp).toFixed(3) + ')'; g.fillRect(-1.3, -9.2, 2.6, 9.6);
-      for (i = 0; i < 3; i++) { q = ((o.t * 6.5 + i * 3.8) % 11.4) - 10; g.fillStyle = (i & 1 ? 'rgba(255,79,176,' : 'rgba(69,217,255,') + (0.34 * wp).toFixed(3) + ')'; g.fillRect(-1.3, q, 2.6, 1.2); }
-    }
-    if (o.det) { g.strokeStyle = 'rgba(58,48,140,.2)'; g.lineWidth = 0.022; g.beginPath(); g.moveTo(-1.3, -1.4); g.lineTo(1.3, -1.4); g.moveTo(-0.5, -1.4); g.lineTo(-0.5, 0); g.moveTo(-1.3, -5.95); g.lineTo(1.3, -5.95); g.stroke(); }
+  // the rocket: a Saturn V in flat shapes (14 Dec, the owner's request, from a picture of one), named ENDURANCE, with
+  // the orange CALI flag. Its foot is at 0,0 and its nose LF_RH up; the first two stages are 1.8 wide, the third 1.24.
+  // Three stages in white with the black roll pattern, fins and engines at the foot, the capsule and its escape tower on
+  // top; the owl's window is on the third stage (LF_WY up, rim LF_WR). o: fl the flame (0 to 1), bl how blue it burns,
+  // det draw the small things (seen close), t the time, wp how deep in the wormhole, owl what the pilot is doing
+  var LF_RH = 10.95, LF_WY = 7.35, LF_WR = 0.5;
+  function lfText(g, txt, x, y, h, rot, col) {   // bold letters h tall, centred on x,y (drawn large and scaled down, so tiny sizes stay sharp)
+    g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(h / 100, h / 100);
+    g.font = '900 136px "Arial Black","Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(txt, 0, 4);
     g.restore();
-    lfStar(g, 0, -3.62, 0.37, '#FFD23F');
-    lfDisc(g, 0, -4.9, 0.83, '#3D4FD6');   // the window: its rim, the cabin through it, and the light on the glass
-    g.beginPath(); g.arc(0, -4.9, 0.77, 3.3, 5.0); g.lineWidth = 0.09; g.lineCap = 'round'; g.strokeStyle = '#8C9BFF'; g.stroke(); g.lineCap = 'butt';
-    lfDisc(g, 0, -4.9, 0.67, '#1A2270');
-    if (o.det) for (i = 0; i < 12; i++) lfDisc(g, Math.cos(i * PI / 6 + 0.26) * 0.75, -4.9 + Math.sin(i * PI / 6 + 0.26) * 0.75, 0.028, '#D2DAFF');
-    g.save(); g.beginPath(); g.arc(0, -4.9, 0.62, 0, 2 * PI); g.clip(); g.translate(0, -4.9); g.scale(0.62, 0.62);
+  }
+  function lfRocket(g, o) {
+    var i, q, x, PI = Math.PI, wp = o.wp || 0, K = '#171A44', Wt = '#F7F9FF', Rd = '#E8381E', k = LF_WR / 0.83;
+    if (o.fl > 0) lfFlame(g, 0, 0.62, 0.8, 4.4 * o.fl, o.t, o.bl);
+    for (i = -1; i <= 1; i++) {   // three of the five engines show from the side
+      x = i * 0.5; g.fillStyle = '#262B6E'; g.beginPath(); g.moveTo(x - 0.13, 0.08); g.lineTo(x + 0.13, 0.08); g.lineTo(x + 0.21, 0.64); g.lineTo(x - 0.21, 0.64); g.closePath(); g.fill();
+      g.fillStyle = '#4C5596'; g.fillRect(x - 0.16, 0.2, 0.32, 0.06);
+    }
+    for (i = -1; i <= 1; i += 2) {   // the side fins
+      g.beginPath(); g.moveTo(i * 0.88, -1.1); g.lineTo(i * 1.48, 0.02); g.lineTo(i * 1.48, 0.34); g.lineTo(i * 0.92, 0.34); g.lineTo(i * 0.88, 0.1); g.closePath(); g.fillStyle = i < 0 ? '#2C3170' : K; g.fill();
+    }
+    g.beginPath(); g.moveTo(-0.9, 0.12); g.lineTo(-0.9, -6.2); g.lineTo(-0.62, -6.55); g.lineTo(-0.62, -8.1); g.lineTo(-0.42, -8.85); g.lineTo(-0.42, -9.15); g.lineTo(-0.1, -9.64);
+    g.lineTo(0.1, -9.64); g.lineTo(0.42, -9.15); g.lineTo(0.42, -8.85); g.lineTo(0.62, -8.1); g.lineTo(0.62, -6.55); g.lineTo(0.9, -6.2); g.lineTo(0.9, 0.12); g.closePath(); g.fillStyle = Wt; g.fill();
+    g.save(); g.clip();
+    g.fillStyle = K; g.fillRect(-0.9, -1.55, 0.45, 1.8); g.fillRect(0, -1.55, 0.45, 1.8);   // the roll pattern at the foot of the first stage,
+    g.fillRect(-0.45, -3.42, 0.45, 0.36); g.fillRect(0.45, -3.42, 0.45, 0.36);   // and the other way round at its top
+    g.fillRect(-1, -3.56, 2, 0.08); g.fillRect(-1, -6.2, 2, 0.14);   // rings between the stages
+    g.fillRect(-0.62, -6.8, 0.31, 0.25); g.fillRect(0, -6.8, 0.31, 0.25);   // the third stage's pattern
+    g.fillRect(-1, -8.12, 2, 0.1);   // the ring of instruments on top of it
+    g.fillStyle = '#D0D6F4'; g.fillRect(-1, -9.15, 2, 0.3);   // the service module
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-0.78, -2.95, 0.09, 1.3); g.fillRect(-0.78, -6.0, 0.09, 2.3); g.fillRect(-0.53, -8.0, 0.07, 1.1);   // light on the left
+    g.fillStyle = 'rgba(46,60,190,.2)'; g.fillRect(0.5, -6.3, 0.5, 6.5); g.fillRect(0.34, -8.12, 0.4, 1.9); g.beginPath(); g.moveTo(0.34, -8.1); g.lineTo(0.62, -8.1); g.lineTo(0.42, -8.85); g.lineTo(0.42, -9.15); g.lineTo(0.1, -9.64); g.lineTo(0.05, -9.64); g.lineTo(0.22, -9.15); g.lineTo(0.22, -8.85); g.closePath(); g.fill();   // the shaded side
+    lfText(g, 'ENDURANCE', 0.02, -2.3, 0.24, -PI / 2, Rd);   // its name, up the first stage
+    g.fillStyle = '#FF6C0C'; g.fillRect(-0.32, -5.45, 0.64, 0.42); g.fillStyle = '#E2560A'; g.fillRect(0, -5.45, 0.32, 0.42); lfText(g, 'CALI', 0, -5.24, 0.17, 0, '#FFFFFF');   // the flag
+    if (wp > 0) {   // bands of the wormhole's light slide down the hull
+      g.fillStyle = 'rgba(110,70,255,' + (0.16 * wp).toFixed(3) + ')'; g.fillRect(-1.3, -10, 2.6, 10.4);
+      for (i = 0; i < 3; i++) { q = ((o.t * 6.5 + i * 4.3) % 13) - 11.6; g.fillStyle = (i & 1 ? 'rgba(255,79,176,' : 'rgba(69,217,255,') + (0.34 * wp).toFixed(3) + ')'; g.fillRect(-1.3, q, 2.6, 1.2); }
+    }
+    if (o.det) { g.strokeStyle = 'rgba(40,40,110,.22)'; g.lineWidth = 0.02; g.beginPath(); g.moveTo(-1, -4.6); g.lineTo(1, -4.6); g.moveTo(-1, -2.98); g.lineTo(1, -2.98); g.moveTo(-1, -7.95); g.lineTo(1, -7.95); g.stroke(); }
+    g.restore();
+    g.beginPath(); g.moveTo(0, -1.1); g.lineTo(0.12, 0.34); g.lineTo(-0.12, 0.34); g.closePath(); g.fillStyle = K; g.fill();   // the fin in front
+    g.strokeStyle = Rd; g.lineWidth = 0.035; g.beginPath(); g.moveTo(-0.09, -9.64); g.lineTo(-0.05, -10.22); g.moveTo(0.09, -9.64); g.lineTo(0.05, -10.22);   // the escape tower
+    g.moveTo(-0.08, -9.78); g.lineTo(0.065, -9.95); g.lineTo(-0.06, -10.1); g.stroke();
+    g.fillStyle = Wt; g.fillRect(-0.075, -10.72, 0.15, 0.52); g.fillStyle = K; g.fillRect(-0.075, -10.28, 0.15, 0.06); g.beginPath(); g.moveTo(-0.075, -10.72); g.lineTo(0, -LF_RH); g.lineTo(0.075, -10.72); g.closePath(); g.fillStyle = Rd; g.fill();
+    g.save(); g.translate(0, -LF_WY); g.scale(k, k);   // the window, drawn at the size it always was and scaled: its rim, the cabin through it, and the light on the glass
+    lfDisc(g, 0, 0, 0.83, '#3D4FD6');
+    g.beginPath(); g.arc(0, 0, 0.77, 3.3, 5.0); g.lineWidth = 0.09; g.lineCap = 'round'; g.strokeStyle = '#8C9BFF'; g.stroke(); g.lineCap = 'butt';
+    lfDisc(g, 0, 0, 0.67, '#1A2270');
+    if (o.det) for (i = 0; i < 12; i++) lfDisc(g, Math.cos(i * PI / 6 + 0.26) * 0.75, Math.sin(i * PI / 6 + 0.26) * 0.75, 0.028, '#D2DAFF');
+    g.save(); g.beginPath(); g.arc(0, 0, 0.62, 0, 2 * PI); g.clip(); g.scale(0.62, 0.62);
     lfOwl(g, o.owl);
     g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(-1.2, -0.25); g.lineTo(0.25, -1.2); g.lineTo(0.72, -1.2); g.lineTo(-1.2, 0.3); g.closePath(); g.fill();
     g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.moveTo(-1.2, 0.56); g.lineTo(0.98, -1.2); g.lineTo(1.14, -1.2); g.lineTo(-1.2, 0.72); g.closePath(); g.fill();
@@ -4316,8 +4334,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       g.fillStyle = 'rgba(255,255,255,' + (0.5 * wp).toFixed(3) + ')'; for (i = 0; i < 5; i++) { q = ((lfH(i * 3.1) * 3 + o.t * (3.4 + 2.2 * lfH(i * 5))) % 3) - 1.6; g.fillRect(-0.86 + i * 0.41 + 0.1 * lfH(i), q, 0.03, 0.5); }
     }
     g.beginPath(); g.arc(0, 0.08, 1.04, 0, 2 * PI); g.lineWidth = 0.12; g.strokeStyle = 'rgba(8,10,40,.35)'; g.stroke();   // the rim's shadow on the glass
-    g.restore();
-    g.beginPath(); g.moveTo(0, -1.8); g.quadraticCurveTo(0.2, -0.6, 0.15, 0.42); g.lineTo(-0.15, 0.42); g.quadraticCurveTo(-0.2, -0.6, 0, -1.8); g.closePath(); g.fillStyle = '#B5261A'; g.fill();   // the middle fin
+    g.restore(); g.restore();
   }
   function lfNova(g, x, y, R, t, k) {   // a supernova far off: rays, the shell of gas it threw out, a hot core and a star of light; k 1 lively, 0 still
     var PI = Math.PI, i, a, q, p = 1 + 0.07 * k * Math.sin(t * 2.3);
@@ -4346,21 +4363,21 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   }
   var LF_SKY = [[[20, 24, 96], [98, 44, 204], [238, 54, 134], [255, 140, 36]], [[10, 14, 54], [26, 30, 112], [64, 46, 178], [136, 70, 208]]], LF_SPACE = [10, 14, 46], LF_STC = ['255,255,255', '190,215,255', '255,232,190', '255,190,220'];
   function lfDraw(ctx, f, sec, W, H) {
-    var g = ctx, T = sky.raf ? sec : 99, u = Math.min(W, H) / 100, r = (W > H ? 4.5 : 5) * u, PI = Math.PI, wide = W > H, i, k, x, y, a, q, d, e, c, n, te, age;
+    var g = ctx, T = sky.raf ? sec : 99, u = Math.min(W, H) / 100, r = (W > H ? 4.1 : 4.6) * u, PI = Math.PI, wide = W > H, i, k, x, y, a, q, d, e, c, n, te, age;
     if (f.W !== W || f.H !== H) { f.W = W; f.H = H; f.P = skyPole(W, H); }
     var TI = 2.75, TL = 3.15, TD = 8.5, TB = 10.2, s = T - TL, h = lfAlt(T), P = f.P, sp = skyEase((h - 150) / 150), k1 = lfC(h / 170), wq = lfC((T - LF_LEAD) / 1.4);
     // the camera: cz is how close it is on the window (1) or wide (0)
     var cz = T < 4 ? 1 - lfIO((T - 1.75) / 0.85) : T < 7.6 ? lfIO((T - 6.05) / 0.5) : 1 - lfIO((T - 8.25) / 0.7), m2 = lfIO((T - 8.25) / 0.75);
     var wp = lfIO((T - 6.95) / 0.4) * (1 - lfIO((T - 8) / 0.4)), ds = lfIO((T - 7.5) / 0.4);   // the wormhole: how deep in it; and whether it's through, in deep space
-    var zw = lfL(1, 0.72, m2), zc = (wide ? 39 : 43) * u / (0.83 * r) * (T < 4 ? 1.07 - 0.04 * T : 1 + 0.045 * (T - 6.5)), z;
+    var zw = lfL(1, 0.72, m2), zc = (wide ? 39 : 43) * u / (LF_WR * r) * (T < 4 ? 1.07 - 0.04 * T : 1 + 0.045 * (T - 6.5)), z;
     var yPad = H - 16 * u - 1.68 * r, bx = W / 2, by = lfL(lfL(yPad, H * (wide ? 0.7 : 0.62), lfIO(s / 1.7)), H * (wide ? 0.82 : 0.74), m2), gy = by + 1.68 * r + h * u;   // the rocket's foot in the wide view, and the ground
     var cr = gy - (H - 16 * u);   // how far the camera has risen
     // the last dash (from TD): how fast and how far, in u; then the black hole (its size, 0 to 1 and back), and how far the rocket is drawn in
     var td = T - TD, vd = td <= 0 ? 0 : td < 0.4 ? 270 * td : td < 0.8 ? 108 : td < 1.4 ? 108 * (1 - (td - 0.8) / 0.6) : 0;
     var D = td <= 0 ? 0 : td < 0.4 ? 135 * td * td : td < 0.8 ? 21.6 + 108 * (td - 0.4) : td < 1.4 ? 64.8 + 108 * ((td - 0.8) - (td - 0.8) * (td - 0.8) / 1.2) : 97.2;
     var c1 = lfC((T - TB + 0.3) / 0.3), bh = T >= TB ? 0 : lfBack((T - 8.95) / 0.45) * (c1 < 0.45 ? 1 + 0.2 * c1 / 0.45 : 1.2 * (1 - Math.pow((c1 - 0.45) / 0.55, 2))), hb = (wide ? 6.5 : 7.5) * u * bh;
-    var R0 = [bx, by - 4.9 * r * zw], Aw = R0, p2 = Math.pow(lfC((T - 9.15) / 0.8), 2.2);
-    if (p2 > 0) { q = by - 8.7 * r * zw; zw = 0.72 * Math.pow(1 - p2, 1.1); bx = lfL(bx, P[0], p2); by = lfL(q, P[1], p2) + 8.7 * r * zw * (1 + 1.5 * p2); Aw = [bx, by - 4.9 * r * zw * (1 + 1.5 * p2)]; }   // drawn in nose first, stretched thin
+    var R0 = [bx, by - LF_WY * r * zw], Aw = R0, p2 = Math.pow(lfC((T - 9.15) / 0.8), 2.2);
+    if (p2 > 0) { q = by - LF_RH * r * zw; zw = 0.72 * Math.pow(1 - p2, 1.1); bx = lfL(bx, P[0], p2); by = lfL(q, P[1], p2) + LF_RH * r * zw * (1 + 1.5 * p2); Aw = [bx, by - LF_WY * r * zw * (1 + 1.5 * p2)]; }   // drawn in nose first, stretched thin
     z = Math.exp(lfL(Math.log(zw), Math.log(zc), cz));
     var A = [lfL(Aw[0], W / 2, cz), lfL(Aw[1], H * 0.47, cz)], zr = z / zw, bgS = Math.pow(Math.max(zr, 1), 0.2);
     var env = lfC((T - TI) / 0.15) * (1 - lfC((T - TL - 0.3) / 1.0)), shk = (0.9 * env + (T > 1.45 && T < 2.2 ? 0.12 : 0) + 0.4 * wp) * u;   // the ground shakes at ignition; the rocket, in the wormhole
@@ -4414,7 +4431,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     lfHole(g, P[0], P[1], hb, T, 0);   // the black hole, where the star will be: all but the near half of its ring
     // near things: the ground, the pad and its tower, the smoke, the rocket
     g.save(); g.translate(A[0], A[1]); g.scale(zr, zr); g.translate(-Aw[0], -Aw[1]);
-    var X0 = W / 2, tx0 = X0 + 2.75 * r, tw = 1.05 * r, pt = gy - 0.8 * r, sg = 1.18 * r;   // the tower's left edge and width, the pad's top, a tower section
+    var X0 = W / 2, tx0 = X0 + 2.15 * r, tw = 1.05 * r, pt = gy - 0.8 * r, sg = 1.18 * r;   // the tower's left edge and width, the pad's top, a tower section
     if (cr < 140 * u) {
       lfHill(g, W, H, u, gy - 1.2 * u, 1.6 * u, 0.11, 2.2, '#2B1576');
       for (i = 0; i < 22; i++) {   // a few pines along the near hills
@@ -4422,16 +4439,16 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
         g.fillStyle = '#2B1576'; g.beginPath(); g.moveTo(x, y - k); g.lineTo(x + k * 0.36, y - k * 0.38); g.lineTo(x + k * 0.2, y - k * 0.38); g.lineTo(x + k * 0.46, y + 0.2 * u); g.lineTo(x - k * 0.46, y + 0.2 * u); g.lineTo(x - k * 0.2, y - k * 0.38); g.lineTo(x - k * 0.36, y - k * 0.38); g.closePath(); g.fill();
       }
       g.fillStyle = '#1C0F52'; g.fillRect(-W, gy, 3 * W, H + 400);
-      g.fillStyle = '#241C74'; g.fillRect(tx0, pt - 9 * sg, tw, 9 * sg);   // the tower
+      g.fillStyle = '#241C74'; g.fillRect(tx0, pt - 11 * sg, tw, 11 * sg);   // the tower
       g.strokeStyle = '#5446E0'; g.lineWidth = 0.075 * r; g.beginPath();
-      for (i = 0; i < 9; i++) { y = pt - (i + 1) * sg; g.moveTo(tx0, y); g.lineTo(tx0 + tw, y + sg); g.moveTo(tx0 + tw, y); g.lineTo(tx0, y + sg); }
+      for (i = 0; i < 11; i++) { y = pt - (i + 1) * sg; g.moveTo(tx0, y); g.lineTo(tx0 + tw, y + sg); g.moveTo(tx0 + tw, y); g.lineTo(tx0, y + sg); }
       g.stroke(); g.fillStyle = '#3B30B8';
-      for (i = 0; i < 5; i++) g.fillRect(tx0 - 0.16 * r, pt - (i + 1) * 1.8 * sg, tw + 0.32 * r, 0.17 * r);
-      g.fillRect(tx0 + tw / 2 - 0.08 * r, pt - 9 * sg - 1.5 * r, 0.16 * r, 1.5 * r);
-      lfDisc(g, tx0 + tw / 2, pt - 9 * sg - 1.6 * r, 0.36 * r, 'rgba(255,77,46,' + (0.25 + 0.15 * Math.sin(T * 3)).toFixed(3) + ')'); lfDisc(g, tx0 + tw / 2, pt - 9 * sg - 1.6 * r, 0.15 * r, '#FF4D2E');
-      k = 1 - lfIO((T - 1.2) / 0.45); d = tx0 - (X0 + 1.08 * r); y = by - 4.9 * r;   // the arm to the window swings away before the engine lights; the lower one lets go at lift-off
+      for (i = 0; i < 6; i++) g.fillRect(tx0 - 0.16 * r, pt - (i + 1) * 1.8 * sg, tw + 0.32 * r, 0.17 * r);
+      g.fillRect(tx0 + tw / 2 - 0.08 * r, pt - 11 * sg - 1.5 * r, 0.16 * r, 1.5 * r);
+      lfDisc(g, tx0 + tw / 2, pt - 11 * sg - 1.6 * r, 0.36 * r, 'rgba(255,77,46,' + (0.25 + 0.15 * Math.sin(T * 3)).toFixed(3) + ')'); lfDisc(g, tx0 + tw / 2, pt - 11 * sg - 1.6 * r, 0.15 * r, '#FF4D2E');
+      k = 1 - lfIO((T - 1.2) / 0.45); d = tx0 - (X0 + 0.66 * r); y = by - LF_WY * r;   // the arm to the window swings away before the engine lights; the lower one lets go at lift-off
       if (k > 0.01) { g.fillStyle = '#3B30B8'; g.fillRect(tx0 - d * k, y - 0.22 * r, d * k, 0.44 * r); g.fillStyle = '#6E60F2'; g.fillRect(tx0 - d * k, y - 0.22 * r, d * k, 0.11 * r); g.fillStyle = '#DCE2FF'; g.beginPath(); skyRR(g, tx0 - d * k - 0.08 * r, y - 0.36 * r, 0.25 * r, 0.72 * r, 0.08 * r); g.fill(); }
-      k = 1 - lfIO((T - TL + 0.3) / 0.35); d = tx0 - (X0 + 1.1 * r);
+      k = 1 - lfIO((T - TL + 0.3) / 0.35); d = tx0 - (X0 + 0.95 * r);
       if (k > 0.01) { g.fillStyle = '#3B30B8'; g.fillRect(tx0 - d * k, pt - 2.6 * r, d * k, 0.28 * r); }
       g.fillStyle = '#221A70'; g.beginPath(); skyRR(g, X0 - 3.3 * r, pt, 7.6 * r, 0.95 * r, 0.12 * r); g.fill(); g.fillStyle = '#5446E0'; g.fillRect(X0 - 3.15 * r, pt, 7.3 * r, 0.14 * r);   // the pad
       for (i = 0; i < 7; i++) {   // birds, off the hills as the engine lights
