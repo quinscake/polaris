@@ -847,15 +847,21 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     cards = await p.evaluate("Array.from(document.querySelectorAll('.thm-card')).map(b => [b.dataset.k, b.getAttribute('aria-pressed'), b.querySelector('.thm-name').firstChild.textContent])")
     check('w%d themes: the library lists all three, Korean Space in use, by those names' % w, cards == [['star', 'true', 'Korean Space'], ['xmas', 'false', 'Pixel Christmas'], ['vector', 'false', 'Kurz Space']], cards)
     await p.click('.thm-card[data-k="xmas"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.querySelector('#xfx .x-tree'), !!document.querySelector('#xfx-front .x-lights'),
-      getComputedStyle(document.getElementById('xfx-front')).pointerEvents, document.querySelector('.thm-card[data-k="xmas"]').getAttribute('aria-pressed'), document.querySelector('meta[name="theme-color"]').content]""")
-    check('w%d themes: Pixel Christmas goes on, with its snow, lights and tree, and its bar colour' % w, st == ['xmas', True, True, 'none', 'true', '#06130e'], st)
+    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.querySelector('body > #xfloor .x-scene'), !!document.querySelector('#app > #xfx .x-lights'),
+      getComputedStyle(document.getElementById('xfloor')).pointerEvents, document.querySelector('.thm-card[data-k="xmas"]').getAttribute('aria-pressed'), document.querySelector('meta[name="theme-color"]').content,
+      document.getElementById('xmas-font').href.indexOf('Jersey+20') > -1]""")
+    check('w%d themes: Pixel Christmas goes on, with its roof lights, its hangar floor and its pixel type, and its bar colour' % w, st == ['xmas', True, True, 'none', 'true', '#0d111c', True], st)
+    xb = await p.evaluate("""(() => { const f = document.getElementById('xfloor'), r = f.getBoundingClientRect(), o = f.querySelector('.x-out').getBoundingClientRect(), h = document.querySelector('.hsec');
+      return [getComputedStyle(f).zIndex, getComputedStyle(document.getElementById('xfx')).zIndex, getComputedStyle(f).position, f.querySelectorAll('.x-out i').length, Math.round(r.bottom) - innerHeight >= 60,
+        document.querySelectorAll('#xfx-front, .x-snow-a, .x-snow-b').length, o.width > 100 && Math.abs(o.left + o.width / 2 - document.documentElement.clientWidth / 2) < 2,
+        !h || getComputedStyle(h).backgroundColor.indexOf('rgba') === 0, getComputedStyle(document.body, '::before').backgroundImage.indexOf('url(') < 0]; })()""")
+    check('w%d themes: its art is all behind the page and none over it: the hangar floor stays at the bottom of the screen and runs on past the edge, it snows only in the open door, in the middle, the To-do boards are see-through, and the wall has no stripes' % w, xb == ['-1', '-1', 'fixed', 2, True, 0, True, True, True], xb)
     check('w%d themes: the choice is saved on the board' % w, saved(g).get('theme') == 'xmas', saved(g).get('theme'))
     await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300)
     await p.click('#btn-more'); await p.wait_for_timeout(200)
     check('w%d themes: taps reach the page through the decorations' % w, await p.evaluate("!document.getElementById('more-menu').hidden"))
     await p.click('#mm-themes'); await p.wait_for_timeout(300); await p.click('.thm-card[data-k="vector"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front'), !!document.querySelector('#vfx .v-flag'), !!document.querySelector('#vfx .v-ground'),
+    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfloor'), !!document.querySelector('#vfx .v-flag'), !!document.querySelector('#vfx .v-ground'),
       getComputedStyle(document.getElementById('vfx')).pointerEvents, getComputedStyle(document.getElementById('vfx')).zIndex, getComputedStyle(document.querySelector('#vfx .v-flag')).backgroundImage.indexOf('data:image/svg') > -1,
       getComputedStyle(document.querySelector('#vfx .v-flag')).animationName, document.querySelector('meta[name="theme-color"]').content]""")
     check('w%d themes: Kurz Space goes on: the Christmas decorations go, its stars, moon surface and flag come in behind the page, still, and its bar colour' % w, st == ['vector', False, False, True, True, 'none', '-1', True, 'none', '#0b1030'], st)
@@ -863,7 +869,7 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     bv = await p.evaluate("(() => { const v = document.getElementById('vfx'), f = v.querySelector('.v-fill').getBoundingClientRect(); return [v.children.length, Math.round(f.bottom) - innerHeight]; })()")
     check('w%d themes: Kurz Space is stars, ground, craters and the flag, and the moon ground runs on past the bottom edge' % w, bv[0] == 5 and bv[1] >= 60, bv)
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front'), !!document.getElementById('vfx')]")
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfloor'), !!document.getElementById('vfx')]")
     check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
     check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
