@@ -779,6 +779,8 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
       getComputedStyle(document.querySelector('#vfx .v-flag')).animationName, document.querySelector('meta[name="theme-color"]').content]""")
     check('w%d themes: Kurz Space goes on: the Christmas decorations go, its stars, moon surface and flag come in behind the page, still, and its bar colour' % w, st == ['vector', False, False, True, True, 'none', '-1', True, 'none', '#0b1030'], st)
     check('w%d themes: that choice is saved on the board too' % w, saved(g).get('theme') == 'vector', saved(g).get('theme'))
+    bv = await p.evaluate("(() => { const v = document.getElementById('vfx'), b = v.querySelector('.v-beaver'), f = v.querySelector('.v-fill').getBoundingClientRect(); return [!!b && getComputedStyle(b).backgroundImage.indexOf('data:image/svg') > -1, Math.round(f.bottom) - innerHeight]; })()")
+    check('w%d themes: Kurz Space has its beaver, and the moon ground runs on past the bottom edge' % w, bv[0] and bv[1] >= 60, bv)
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
     st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfx-front'), !!document.getElementById('vfx')]")
     check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
