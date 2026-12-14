@@ -2084,7 +2084,7 @@ html[data-theme="xmas"] body::before{background-image:radial-gradient(ellipse 34
 html[data-theme="xmas"] *,html[data-theme="xmas"] *::before,html[data-theme="xmas"] *::after{border-radius:0 !important}
 html[data-theme="xmas"] #app{position:relative}   /* the page's own box: the roof beam sits at its top and scrolls away with it */
 html[data-theme="xmas"] .wrap{padding-top:calc(44px + env(safe-area-inset-top));padding-bottom:calc(62px*var(--xs) + var(--xb) + env(safe-area-inset-bottom))}   /* room under the last line, so it can rise above the hangar floor and the owls */
-html[data-theme="xmas"] .hsec{background:rgba(8,11,19,.74)}   /* the To-do boards: dark glass, so the hangar shows through them and the words still read (the owner's request) */
+html[data-theme="xmas"] .hsec{background:rgba(8,11,19,.88)}   /* the To-do boards: dark glass, so the hangar shows through them and the words still read (the owner's request; darker since 15 Dec, the owner found .74 hard to read) */
 html[data-theme="xmas"] .todo-add{background:var(--panel)}
 html[data-theme="xmas"] main{text-shadow:0 1px 2px rgba(5,7,12,.85)}   /* a dark edge under every word, for the lines that pass over the hangar with no card behind them */
 html[data-theme="xmas"] .th-page{background:linear-gradient(90deg,transparent 21px,rgba(var(--accent-rgb),.12) 21px,rgba(var(--accent-rgb),.12) 22px,transparent 22px),#101521}
@@ -2137,7 +2137,7 @@ html[data-theme="xmas"] body:not([data-view="todo"]) #xfloor{opacity:.4}   /* fu
   html[data-theme="xmas"]{--xw:320;--xdx:105;--xdw:110}   /* the phone's own, tighter drawing */
   html[data-theme="xmas"] body[data-view="todo"]{--xb:calc(63px + env(safe-area-inset-bottom))}   /* lifted only where the add-a-task bar is */
   html[data-theme="xmas"] .wrap{padding-top:calc(40px + env(safe-area-inset-top))}
-  html[data-theme="xmas"] .hsec{background:rgba(8,11,19,.8)}   /* a little darker on a phone, where the boards are as wide as the scene */
+  html[data-theme="xmas"] .hsec{background:rgba(8,11,19,.92)}   /* a little darker on a phone, where the boards are as wide as the scene */
   #xfloor{--x-scene:var(--x-scene-p);--x-out:var(--x-out-p)}
 }
 @media (prefers-reduced-motion:reduce){.x-out i,.x-lights::before,.x-lights::after{animation:none}}
