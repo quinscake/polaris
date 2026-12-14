@@ -963,11 +963,22 @@ mark.th-a-comment.is-on{background:rgba(242,207,94,.32);border-bottom-color:#f2c
 .th-cmt textarea{width:100%;margin-top:8px;resize:none;font:inherit;color:inherit;background:#0c0e17;border:1px solid var(--rule);border-radius:8px;padding:7px 9px}
 .th-cmt-acts{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
 .th-cmt-res{align-self:flex-start;font-size:12.5px}
+.th-cmt-resbar{margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.th-cmt-resbar .th-cmt{width:100%;max-width:420px}
+.th-cmts + .th-cmt-resbar{margin-top:8px}
+/* Wide screens (15 Dec): the text keeps its full width. Each comment waits as a small bubble in the right margin, level
+   with its text; the open one floats there as a card, over the text, until you click elsewhere or press Esc. */
 @media (min-width:1200px){
-  .th-page.has-cmts{padding-right:326px}
-  .th-cmts{position:absolute;top:0;right:18px;width:290px;margin:0;display:block}
+  .th-cmts{position:absolute;top:0;right:5px;width:290px;margin:0;display:block}
   .th-cmts > *{position:absolute;left:0;right:0;transition:top .18s ease}
+  .th-cmts > .th-cmt.is-on{z-index:1;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+  .th-cmts > .th-cmt:not(.is-on){left:auto;width:24px;height:24px;padding:0;display:grid;place-items:center;border-radius:8px;border-color:rgba(242,207,94,.45);background:rgba(242,207,94,.1)}
+  .th-cmts > .th-cmt:not(.is-on) > *{display:none}
+  .th-cmts > .th-cmt:not(.is-on)::before{content:'';width:14px;height:14px;background:#f2cf5e;-webkit-mask:var(--cmt-ico) center/contain no-repeat;mask:var(--cmt-ico) center/contain no-repeat}
+  .th-cmts > .th-cmt:not(.is-on):hover{background:rgba(242,207,94,.22);border-color:#f2cf5e}
+  .th-cmts + .th-cmt-resbar{margin-top:28px}
 }
+:root{--cmt-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 3.2h11v7.3H7.6L4.6 13v-2.5H2.5z' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
 @media (prefers-reduced-motion:reduce){ .th-cmts > *{transition:none} }
 mark.th-a-yellow *,mark.th-a-red *{color:inherit !important}
 mark.th-a-tyellow,mark.th-a-tyellow *{color:#f7d579 !important}
@@ -6530,7 +6541,6 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     if (same) el.scrollTop = y;
     var sysPg = /^(th|pj):/.test(id);
     if (!sysPg && gh) { el.dataset.drop = '1'; el.dataset.pg = id; } else { delete el.dataset.drop; delete el.dataset.pg; }
-    el.classList.toggle('has-cmts', !sysPg && !!el.querySelector('#th-cmts'));
     if (!sysPg) { thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
     else {
       var prevs = el.querySelectorAll('.th-cnote-prev[data-pg]');
@@ -8046,7 +8056,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   // c: [{ id, text, at, ed }], res (when it was resolved; 0 = open) and u (last change). Cards sit in the margin by their text.
   var CMT_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.2h11v7.3H7.6L4.6 13v-2.5H2.5z"/></svg>';
   function thCmtSig(pid) { return (ui.thCmtDraft && ui.thCmtDraft.page === pid ? 'd' : '') + (ui.thCmtShowRes ? 'r' : '') + (ui.thCmtEdit || ''); }
-  function thCmtWhen(m) { return fmtShort(isoOf(m.at)) + ', ' + localTimeOf(m.at) + (m.ed ? ' · edited' : ''); }
+  function thCmtWhen(m) { return fmtShort(isoOf(m.at)) + ', ' + localTimeOf(m.at); }   // no "edited" tag (15 Dec)
   function thCmtCard(a) {
     var cid = esc(a.id);
     return '<div class="th-cmt' + (ui.thCmtOn === a.id ? ' is-on' : '') + (a.res ? ' is-res' : '') + '" data-cid="' + cid + '">' +
@@ -8070,16 +8080,17 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     if (!open.length && !done.length && !d) return '';
     var at = function (a) { var P = thFind(thPlainOf(pg), a); return P < 0 ? 1e9 : P; };   // in reading order, like the text
     open.sort(function (a, b) { return at(a) - at(b); });
-    return '<aside class="th-cmts" id="th-cmts" aria-label="Comments">' +
+    return (open.length || d ? '<aside class="th-cmts" id="th-cmts" aria-label="Comments">' +
       (d ? '<form class="th-cmt is-on is-draft" data-cid="draft" data-form="th-cmt-new"><div class="th-cmt-top"><span class="th-cmt-q">' + esc(truncate(d.q.replace(/\s+/g, ' '), 70)) + '</span></div>' +
         '<label class="sr-only" for="th-cmt-new">Comment</label><textarea id="th-cmt-new" rows="2" data-grow maxlength="4000" placeholder="Comment"></textarea>' +
         '<div class="th-cmt-acts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-cmt-cancel">Cancel</button><button type="submit" class="btn btn-sm primary">Comment</button></div></form>' : '') +
-      open.map(thCmtCard).join('') +
-      (done.length ? '<button type="button" class="link-btn th-cmt-res" data-act="th-cmt-showres" aria-expanded="' + !!ui.thCmtShowRes + '">' + (ui.thCmtShowRes ? 'Hide resolved' : 'Resolved (' + done.length + ')') + '</button>' +
-        (ui.thCmtShowRes ? done.map(thCmtCard).join('') : '') : '') + '</aside>';
+      open.map(thCmtCard).join('') + '</aside>' : '') +
+      (done.length ? '<div class="th-cmt-resbar"><button type="button" class="link-btn th-cmt-res" data-act="th-cmt-showres" aria-expanded="' + !!ui.thCmtShowRes + '">' + (ui.thCmtShowRes ? 'Hide resolved' : 'Resolved (' + done.length + ')') + '</button>' +
+        (ui.thCmtShowRes ? done.map(thCmtCard).join('') : '') + '</div>' : '');   // resolved ones wait under the note, at every width
   }
+  function thCmtFloats() { var b = $('#th-cmts'); return !!b && !!b.getClientRects().length && getComputedStyle(b).position === 'absolute'; }   // wide screens, on view
   function thPlainOf(pg) { return pg.blocks.map(function (b) { return thPlain(b.text); }).join('\n'); }
-  // Wide screens: each card beside its text; the open one lines up exactly and the rest make room. Narrow: a list below.
+  // Wide screens: each bubble beside its text; the open card lines up exactly and the rest make room. Narrow: a list below.
   function thCmtPlace() {
     var page = $('#th-page'), box = $('#th-cmts'); if (!page || !box) return;
     var cs = Array.prototype.slice.call(box.children);
@@ -8299,6 +8310,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
     box.addEventListener('click', function (e) {
       var cm = e.target.closest('mark.th-a-comment, .th-cmt');   // a comment's text or card: open that comment
       if (cm && !e.target.closest('button, textarea, a, input, select')) { var cid = cm.getAttribute('data-aid') || cm.dataset.cid; if (cid && cid !== 'draft') thCmtActivate(cid, cm.tagName === 'MARK'); }
+      else if (!cm && $('#th-cmts > .th-cmt.is-on:not(.is-draft)') && thCmtFloats()) thCmtActivate(null);   // wide: a click elsewhere puts the open card away
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, T = todayISO(), id = b.dataset.id;
       if (a === 'opp-cal' || a === 'cal-item') { calAct(a, b); return; }   // their own opportunities: open the calendar, or the item
@@ -10754,13 +10766,14 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
       }
       if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM' && thCmtFromSel()) { e.preventDefault(); return; }   // comment, as in Google Docs
       if (e.key === 'Escape' && !$('#modal').hidden) { closeModal(); return; }
-      // Esc steps out one layer at a time: the box you're typing in, then card focus, then the star's focus.
-      // An Esc that something else used (a menu, a fold, a dialog) is marked used or stopped before it gets here.
-      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open], .th-htmlsim.is-max') && (thSoloCard() || focusId())) {
+      // Esc steps out one layer at a time: the box you're typing in, then an open comment card (wide screens), then card
+      // focus, then the star's focus. An Esc that something else used (a menu, a fold, a dialog) is marked used or stopped before it gets here.
+      var cmtOn = e.key === 'Escape' && $('#th-cmts > .th-cmt.is-on:not(.is-draft)') && thCmtFloats();
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open], .th-htmlsim.is-max') && (cmtOn || thSoloCard() || focusId())) {
         var sae = document.activeElement;
         if (sae && sae !== document.body && (sae.isContentEditable || /^(TEXTAREA|SELECT)$/.test(sae.tagName) || (sae.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file)$/.test(sae.type)))) { sae.blur(); return; }
         e.preventDefault();
-        if (thSoloCard()) thSoloEnd(); else focusEnd();
+        if (cmtOn) thCmtActivate(null); else if (thSoloCard()) thSoloEnd(); else focusEnd();
         return;
       }
       // "/" jumps to the add bar, but only when you aren't writing anywhere (a note, a card, a field)

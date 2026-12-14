@@ -90,10 +90,19 @@ async def comments(browser, w):
     a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d comment saved to GitHub with its text and anchor' % w, len(a) == 1 and a[0]['c'][0]['text'] == 'Say which kind of memory.' and a[0]['q'] == 'why sleep matters', a[:1])
     cid = a[0]['id'] if a else ''
-    if w > 1200:
-        pos = await p.evaluate("""cid => { const m = document.querySelector('mark.th-a-comment[data-aid="' + cid + '"]'), c = document.querySelector('.th-cmt[data-cid="' + cid + '"]');
-          return [m.getBoundingClientRect().top, c.getBoundingClientRect().top, c.getBoundingClientRect().left, document.querySelector('#th-page .th-blocks').getBoundingClientRect().right]; }""", cid)
-        check('w%d card sits beside its text, right of the page text' % w, abs(pos[0] - pos[1]) < 24 and pos[2] >= pos[3], pos)
+    if w > 1200:   # wide (15 Dec): the text keeps its width; a bubble waits beside its text and the open card floats over the text
+        POS = """cid => { const m = document.querySelector('mark.th-a-comment[data-aid="' + cid + '"]'), c = document.querySelector('.th-cmt[data-cid="' + cid + '"]'), pg = document.querySelector('#th-page');
+          return [m.getBoundingClientRect().top, c.getBoundingClientRect().top, c.getBoundingClientRect().left, document.querySelector('#th-page .th-blocks').getBoundingClientRect().right, c.getBoundingClientRect().width, getComputedStyle(pg).paddingRight]; }"""
+        pos = await p.evaluate(POS, cid)
+        check('w%d open card lines up with its text, and the text keeps its width' % w, abs(pos[0] - pos[1]) < 24 and pos[4] > 200 and pos[5] == '34px', pos)
+        await p.click('#th-page .th-blocks h2, #th-page .th-blocks p >> nth=0'); await p.wait_for_timeout(250)
+        pos = await p.evaluate(POS, cid)
+        check('w%d a click elsewhere leaves a bubble beside its text, right of the page text' % w, abs(pos[0] - pos[1]) < 24 and pos[2] >= pos[3] and pos[4] < 40, pos)
+        await p.click('.th-cmt[data-cid="%s"]' % cid); await p.wait_for_timeout(200)
+        check('w%d the bubble opens its card' % w, await p.locator('.th-cmt.is-on[data-cid="%s"] .th-cmt-t' % cid).count() and await p.locator('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid).is_visible())
+        await p.evaluate("document.activeElement && document.activeElement.blur()"); await p.keyboard.press('Escape'); await p.wait_for_timeout(200)
+        check('w%d Esc puts the open card away' % w, not await p.locator('.th-cmt.is-on[data-cid="%s"]' % cid).count())
+        await p.click('.th-cmt[data-cid="%s"]' % cid); await p.wait_for_timeout(200)
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-t' % cid); await p.wait_for_timeout(200)
     await p.fill('.th-cmt[data-cid="%s"] .th-cmt-reply textarea' % cid, 'Long-term, not working memory.'); await p.click('.th-cmt[data-cid="%s"] .th-cmt-reply button[type=submit]' % cid); await p.wait_for_timeout(3500)
     a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
@@ -102,7 +111,7 @@ async def comments(browser, w):
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-edit"][data-mi="0"]' % cid); await p.wait_for_timeout(200)
     await p.fill('#th-cmt-ed', 'Say which kind of memory you mean.'); await p.press('#th-cmt-ed', 'Control+Enter'); await p.wait_for_timeout(3500)
     a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
-    check('w%d edit saved and marked edited' % w, a and a[0]['c'][0]['text'].endswith('you mean.') and a[0]['c'][0]['ed'] > 0)
+    check('w%d edit saved, with no "edited" tag shown' % w, a and a[0]['c'][0]['text'].endswith('you mean.') and a[0]['c'][0]['ed'] > 0 and 'edited' not in await p.locator('.th-cmt[data-cid="%s"]' % cid).inner_text())
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-ok' % cid); await p.wait_for_timeout(3500)
     a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d resolve hides the card and its mark' % w, a and a[0]['res'] > 0 and not await p.locator('.th-cmt[data-cid="%s"]' % cid).count() and not await p.locator('mark.th-a-comment').count())
@@ -120,8 +129,8 @@ async def comments(browser, w):
     check('w%d Ctrl+Alt+M starts a comment' % w, await p.locator('#th-cmt-new').count())
     await p.press('#th-cmt-new', 'Escape'); await p.wait_for_timeout(200)
     check('w%d Esc cancels the draft' % w, not await p.locator('#th-cmt-new').count())
-    # delete the whole thread
-    await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
+    # delete the whole thread (on wide screens the card waits as a bubble: its corner opens it)
+    await p.click('.th-cmt[data-cid="%s"]' % cid, position={'x': 6, 'y': 6}); await p.wait_for_timeout(150)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-del"][data-mi="0"]' % cid); await p.wait_for_timeout(300)
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(3500)
     a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
