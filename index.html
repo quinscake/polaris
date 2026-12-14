@@ -4065,7 +4065,7 @@ html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);paddin
   }
   function skyDraw(t) {
     var cv = sky.cv || $('#calm-sky'), ctx = cv && cv.getContext ? cv.getContext('2d') : null; if (!ctx || !sky.stars) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, m = 8, ww = W + 2 * m, hh = H + 2 * m, f = sky.fx;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight, m = 8, ww = W + 2 * m, hh = H + 2 * m, f = sky.fx;   // the canvas's own size: a laptop's scrollbar makes it narrower than the window, and drawing for the window squeezed the film
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr), sec = t / 1000, i, s, k, x, y, dx, dy, q, rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
