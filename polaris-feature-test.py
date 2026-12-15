@@ -851,10 +851,10 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
-    check('w%d themes: Korean Space by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('xfx') && !document.getElementById('vfx')"))
+    check('w%d themes: Korean Space by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('xfx') && !document.getElementById('vfx') && !document.getElementById('pfx')"))
     await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     cards = await p.evaluate("Array.from(document.querySelectorAll('.thm-card')).map(b => [b.dataset.k, b.getAttribute('aria-pressed'), b.querySelector('.thm-name').firstChild.textContent])")
-    check('w%d themes: the library lists all three, Korean Space in use, by those names' % w, cards == [['star', 'true', 'Korean Space'], ['xmas', 'false', 'Pixel Christmas'], ['vector', 'false', 'Kurz Space']], cards)
+    check('w%d themes: the library lists all four, Korean Space in use, by those names' % w, cards == [['star', 'true', 'Korean Space'], ['xmas', 'false', 'Pixel Christmas'], ['vector', 'false', 'Kurz Space'], ['pasadena', 'false', 'Pasadena']], cards)
     await p.click('.thm-card[data-k="xmas"]'); await p.wait_for_timeout(2500)
     st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.querySelector('body > #xfloor .x-scene'), !!document.querySelector('#app > #xfx .x-lights'),
       getComputedStyle(document.getElementById('xfloor')).pointerEvents, document.querySelector('.thm-card[data-k="xmas"]').getAttribute('aria-pressed'), document.querySelector('meta[name="theme-color"]').content,
@@ -877,9 +877,25 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     check('w%d themes: that choice is saved on the board too' % w, saved(g).get('theme') == 'vector', saved(g).get('theme'))
     bv = await p.evaluate("(() => { const v = document.getElementById('vfx'), f = v.querySelector('.v-fill').getBoundingClientRect(); return [v.children.length, Math.round(f.bottom) - innerHeight]; })()")
     check('w%d themes: Kurz Space is stars, ground, craters and the flag, and the moon ground runs on past the bottom edge' % w, bv[0] == 5 and bv[1] >= 60, bv)
+    await p.click('.thm-card[data-k="pasadena"]'); await p.wait_for_timeout(2500)
+    st = await p.evaluate("""(() => { const v = document.getElementById('pfx'), cs = getComputedStyle, lum = c => { const m = c.match(/[\\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+      return [document.documentElement.getAttribute('data-theme'), !!document.getElementById('vfx'), !!v && v.children.length, cs(v).pointerEvents, cs(v).zIndex, cs(v).position,
+        Array.from(v.children).every(d => cs(d).animationName === 'none'), cs(v.querySelector('.pa-flag')).backgroundImage.indexOf('data:image/svg') > -1, Math.round(v.querySelector('.pa-fill').getBoundingClientRect().bottom) - innerHeight >= 60,
+        document.querySelector('meta[name="theme-color"]').content, cs(document.documentElement).colorScheme, lum(cs(document.body).backgroundColor) > 0.85, lum(cs(document.body).color) < 0.2,
+        lum(cs(document.querySelector('.modal')).backgroundColor) > 0.85, cs(document.querySelector('.logo-btn'), '::before').display]; })()""")
+    check('w%d themes: Pasadena goes on, the light one: the moon goes, its street comes in behind the page, still, past the bottom edge, with the flag; light pages, dark words, a light dialog, its bar colour, and the night chart put away' % w,
+          st == ['pasadena', False, 11, 'none', '-1', 'fixed', True, True, True, '#fdf2df', 'light', True, True, True, 'none'], st)
+    check('w%d themes: that choice is saved on the board as well' % w, saved(g).get('theme') == 'pasadena', saved(g).get('theme'))
+    await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300)
+    await p.click('#sb-n'); await p.wait_for_timeout(700)
+    nn = await p.evaluate("""(() => { const c = document.querySelector('.calm'), cs = getComputedStyle(c); return [cs.getPropertyValue('--ink').trim(), cs.getPropertyValue('--space').trim(), cs.colorScheme]; })()""")
+    check('w%d themes: N keeps its own night under Pasadena' % w, nn == ['#eee7d9', '#090c1a', 'dark'], nn)
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(2600)
+    if await p.locator('.calm').count(): await p.keyboard.press('Escape'); await p.wait_for_timeout(2600)
+    await p.click('#btn-more'); await p.wait_for_timeout(200); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfloor'), !!document.getElementById('vfx')]")
-    check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfloor'), !!document.getElementById('vfx'), !!document.getElementById('pfx')]")
+    check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
     check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
