@@ -2788,7 +2788,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       title: typeof s.title === 'string' && s.title.trim() && s.title !== 'Work' && s.title !== 'KEPLER' ? s.title.slice(0, 40) : 'Polaris',
       areas: [], mission: null, projects: [], updates: [], tasks: [], kindsV: 3, reviewWeek: isISO(s.reviewWeek) ? s.reviewWeek : null,
       focus: s.focus === 'todo' || s.focus === 'thesis' || s.focus === 'apply' ? s.focus : '',   // the tab you're focused on, until you tap the star again
-      theme: THEMES_OK[s.theme] ? s.theme : 'star',   // the look, from the theme library (14 Dec); the same on every device
+      theme: typeof s.theme === 'string' && /^[a-z0-9-]{1,24}$/.test(s.theme) ? s.theme : 'star',   // the look, from the theme library (14 Dec); the same on every device. A theme this version doesn't know is kept, not reset (15 Dec): an older device must never save the default over a newer theme
       dayOrder: s.dayOrder && isISO(s.dayOrder.day) && Array.isArray(s.dayOrder.ids) ? { day: s.dayOrder.day, ids: s.dayOrder.ids.filter(function (k) { return typeof k === 'string'; }).slice(0, 300) } : null   // today's order on To-do, as you dragged it
     };
     var stageIds = {}; COMPASS_STAGES.forEach(function (g) { stageIds[g.id] = true; });
@@ -3567,6 +3567,29 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   }
   function adoptRemote(res) { state = res.data; dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); render(); setStatus('ghNewer'); }
 
+  // A device left open notices changes made on another one (15 Dec, the owner's request: a theme switched on one device
+  // should switch every device). Polaris used to pull only at start, on coming back online and on returning to the tab.
+  // Now, while the page is visible, every 30 s and whenever the window gets focus, it reads the listing of the folder that
+  // holds the board (a few KB, never the board itself) and pulls only when the board's version there isn't this browser's.
+  // Quiet: no status change, and never while typing, dragging, saving or with a dialog open. A failed look says nothing;
+  // saving reports real trouble.
+  var GH_LOOK_MS = 30000, ghLooking = false, ghLookedAt = 0;
+  function typingNow() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
+  function ghLookOk() {
+    return mode === 'github' && !!gh && document.visibilityState === 'visible' && navigator.onLine !== false && !dirty && !publishing && !pulling &&
+      $('#modal').hidden && !ui.editingUpdate && !ui.editingProject && !ui.thDrag && !drag && !typingNow();
+  }
+  function ghLookUrl(c) { var d = ghRootDir(c).replace(/\/$/, ''); return 'https://api.github.com/repos/' + c.repo + '/contents' + (d ? '/' + d.split('/').map(encodeURIComponent).join('/') : '') + '?ref=' + encodeURIComponent(c.branch); }
+  function ghLook() {
+    if (ghLooking || !ghLookOk() || Date.now() - ghLookedAt < 1500) return;   // a short gap, so quick window switching can't send a burst
+    var c = gh, name = c.path.replace(/^.*\//, ''); ghLooking = true; ghLookedAt = Date.now();
+    ghFetch(c, ghLookUrl(c), { cache: 'no-store' }).then(function (list) {
+      ghLooking = false;
+      var f = Array.isArray(list) ? list.filter(function (x) { return x && x.name === name; })[0] : null;
+      if (gh === c && f && f.sha && f.sha !== ghSha && ghLookOk()) ghPull();
+    }, function () { ghLooking = false; });
+  }
+
   // Load the board from GitHub and bring both sides in step.
   function ghPull() {
     if (!gh || pulling) return;
@@ -3758,8 +3781,17 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   ];
   var THEMES_OK = { star: 1, xmas: 1, vector: 1, pasadena: 1 }, THEME_SPACE = { star: '#090c1a', xmas: '#0d111c', vector: '#0b1030', pasadena: '#fdf2df' };
   function themeOf(s) { return s && THEMES_OK[s.theme] ? s.theme : 'star'; }
+  // A theme this version doesn't know was chosen on a device running a newer Polaris (15 Dec): reload once, when nothing is
+  // waiting to be saved and you aren't typing, to get that version (the page loads network first). Once per theme per tab,
+  // so an offline reload that brings this version back can't loop. Until then the default look shows and the choice is kept.
+  function themeNewer(id) {
+    if (dirty || publishing || typingNow() || navigator.onLine === false) return;
+    try { if (sessionStorage.getItem('polaris:theme-reload') === id) return; sessionStorage.setItem('polaris:theme-reload', id); } catch (e) { return; }
+    flushCache(); setTimeout(function () { location.reload(); }, 300);
+  }
   function themeApply() {
     var t = themeOf(state), r = document.documentElement, e, m;
+    if (state && state.theme && !THEMES_OK[state.theme]) themeNewer(state.theme);
     if ((r.getAttribute('data-theme') || 'star') === t && (t !== 'xmas' || ($('#xfx') && $('#xfloor'))) && (t !== 'vector' || $('#vfx')) && (t !== 'pasadena' || $('#pfx'))) return;
     if (t === 'star') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
     m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_SPACE[t]);
@@ -3784,7 +3816,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
           }).join('') + '</div><div class="modal-actions"><button type="button" class="btn primary" data-close>Done</button></div>';
       },
       onClick: function (e) {
-        var b = e.target.closest('[data-act="thm-use"]'); if (!b || !THEMES_OK[b.dataset.k] || themeOf(state) === b.dataset.k) return;
+        var b = e.target.closest('[data-act="thm-use"]'); if (!b || !THEMES_OK[b.dataset.k] || state.theme === b.dataset.k) return;
         var k = b.dataset.k; commit(function (s) { s.theme = k; }); ctx.draw();
       }
     };
@@ -11077,6 +11109,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate && !ui.editingProject) ghPull();
     });
     window.addEventListener('pagehide', function () { fnoteFlush(); thQuietFlush(); flushCache(); });
+    setInterval(ghLook, GH_LOOK_MS); window.addEventListener('focus', ghLook);   // another device's changes, while this one is open (15 Dec)
     window.addEventListener('online', function () {
       if (dirty) trySave(true);
       else if (mode === 'github' && !publishing && $('#modal').hidden) ghPull();

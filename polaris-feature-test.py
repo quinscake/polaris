@@ -899,9 +899,54 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
+async def live_theme(browser):   # 15 Dec: a theme switched on one device switches every device, and an older device keeps a newer theme
+    b = board(); b['theme'] = 'xmas'
+    g, route = ns['fake_github'](b)
+    ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+    def other_device(theme):
+        d = saved(g); d['theme'] = theme; d['rev'] = d['rev'] + 1; g['store'](json.dumps(d).encode())
+    async def th(): return await p.evaluate("document.documentElement.getAttribute('data-theme')")
+    check('live theme: the board\'s theme shows at start', await th() == 'xmas', await th())
+    other_device('vector'); await p.evaluate("window.dispatchEvent(new Event('focus'))"); await p.wait_for_timeout(2000)
+    check('live theme: a switch made on another device reaches this open one as soon as its window gets focus', await th() == 'vector', await th())
+    looks = g.get('looks', 0)
+    other_device('pasadena'); await p.wait_for_timeout(33000)
+    check('live theme: and within 30 s with no focus or tab change at all, by reading the folder listing (not the board)', await th() == 'pasadena' and g.get('looks', 0) > looks, [await th(), g.get('looks', 0) - looks])
+    await p.wait_for_timeout(2000)
+    await p.focus('#td-text'); await p.keyboard.type('half a thought')
+    other_device('star'); await p.evaluate("window.dispatchEvent(new Event('focus'))"); await p.wait_for_timeout(2000)
+    st = [await th(), await p.input_value('#td-text')]
+    check('live theme: nothing is pulled while you type, and what you typed stays', st == ['pasadena', 'half a thought'], st)
+    await p.fill('#td-text', ''); await p.evaluate("document.activeElement.blur()"); await p.evaluate("window.dispatchEvent(new Event('focus'))"); await p.wait_for_timeout(2000)
+    check('live theme: once you stop typing, the switch arrives', await th() is None, await th())
+    check('live theme: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+    # a device running an older Polaris: the board holds a theme this version doesn't know
+    b = board(); b['theme'] = 'zz-next'
+    g, route = ns['fake_github'](b)
+    ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    loads = []; p.on('load', lambda: loads.append(1))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(4000)
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), sessionStorage.getItem('polaris:theme-reload')]")
+    check('older device: a theme it doesn\'t know makes it reload once for the newer Polaris (no loop), and it shows the default look meanwhile', st == [False, 'zz-next'] and len(loads) == 2, [st, len(loads)])
+    await p.fill('#td-text', 'Made on the older device'); await p.press('#td-text', 'Enter'); await p.wait_for_timeout(3500)
+    d = saved(g)
+    check('older device: its own changes never reset the newer theme on the board', d.get('theme') == 'zz-next' and 'Made on the older device' in json.dumps(d), d.get('theme'))
+    await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-themes'); await p.wait_for_timeout(300)
+    await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
+    check('older device: Korean Space can still be chosen there, and that choice is saved', saved(g).get('theme') == 'star', saved(g).get('theme'))
+    check('older device: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
+        await live_theme(br)
         for w in (1366, 390): await comments(br, w)
         await keys(br)
         for w in (1366, 390): await drags(br, w)

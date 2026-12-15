@@ -21,6 +21,7 @@ H = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'A
 def fake_github(board=None):
     g = {'delay': 0, 'blobs': {}}
     def store(b): g['file'] = b; g['blobs'][sha(b)] = b
+    g['store'] = store   # a test can play another device saving the board
     store(json.dumps(board or {'v': 2, 'rev': 1, 'title': 'Polaris', 'projects': [], 'updates': []}).encode())
     async def route(r):
         url, req = r.request.url, r.request
@@ -43,6 +44,9 @@ def fake_github(board=None):
             d, g['delay'] = g['delay'], 0
             if d: await asyncio.sleep(d)
             return await r.fulfill(headers=H, body=answer)
+        if req.method == 'GET' and ('/contents?' in url or url.split('?')[0].endswith('/contents')):   # the folder listing a device left open reads for the board's version
+            g['looks'] = g.get('looks', 0) + 1
+            return await r.fulfill(headers=H, body=json.dumps([{'name': 'data.json', 'path': 'data.json', 'type': 'file', 'sha': sha(g['file'])}]))
         return await r.fulfill(headers=H, body=json.dumps({'full_name': 'me/polaris-data', 'private': True}))
     return g, route
 
