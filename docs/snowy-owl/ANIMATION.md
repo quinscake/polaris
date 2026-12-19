@@ -25,19 +25,20 @@ All times are seconds after playback begins. The storyboard shows selected frame
 | `arrival`, `dive` | 8.40, 9.20 | Grow the shadow ahead, then begin the pull. |
 | `swallowed` | 10.45 | The last exhaust has crossed the lower rim. Hold briefly. |
 | `burst`, `reverse` | 10.62, 11.16 | Launch a shock from the rim, then reverse the particles. |
-| `release` | 11.94 | Meet the page star. The quote begins 0.25 seconds later. |
+| `release` | 11.94 | Meet the page star. 0.25 seconds later the light starts writing the quote, one word at a time, over about 1.6 seconds. |
 
 ## Editing map
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
 | Gaze, blink, lamps | `lfPilot` calls `owlHead` directly | Keep the torso, boots and collar out of the window. |
+| Camera moves | `close`, `retreat` and `lfGlide` in `lfDraw` | The camera zooms in log scale. Pull-backs from the window start gently and the push-in settles gently, so the close end never jumps. The access arm swings away in the wide shot. |
 | Speed | `lfPhase`, `lfTunnel`, `lfHyperspeed` | `fast` precedes `pullBack`. The face stays clear of radial trails. |
 | Rocket silhouette | `LF_HULL`, `lfHull`, `lfBand`, `lfRocket` | Draw one half-profile in engine-skirt units, then mirror it. |
 | Stretch | `lfTideY`, `lfTideW` | Map the nose, hull, roll bands, window and escape tower together. |
 | Infall | `lfDraw`, `lfHole` | Draw the far disk first. Clip the rocket at the disk midplane. Draw the shadow and near disk last. |
 | Burst and return | `lfBurst`, `skyPole` | The outgoing ring starts at the rim. Return to the measured page star even when text wraps. |
-| Quote | `introQuote`, `introOpen`, `.intro.is-lead .intro-q` | Keep source data, translated sayings and optional North Star text. Render the quote as page text. |
+| Quote | `introQuote`, `introOpen`, `introWords`, `lfWrite`, `.intro.is-lead .intro-q .w` | Keep source data, translated sayings and optional North Star text. Render the quote as page text. Each word arrives warm out of the star's glow and cools to the page colour; `lfWrite` moves a faint band of light down the lines in step. |
 
 The stretch is an artistic approximation of tidal forces. The nose gains more distance than the skirt, and the width falls as the local stretch increases. The explosion and reversal are a fictional transition.
 

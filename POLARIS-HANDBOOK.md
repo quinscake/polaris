@@ -302,7 +302,7 @@ Use the [animation baseline](docs/snowy-owl/ANIMATION.md) and [twelve reference 
 | 7.54–9.20 | Pull back as the trails straighten. The black hole grows ahead of the vehicle. |
 | 9.20–10.45 | Stretch and narrow the rocket from the nose down. The shadow covers the nose, engines and exhaust in order. |
 | 10.62–11.94 | The rim bursts outward. At 11.16 seconds the light reverses and returns to the page star. |
-| 12.19 onward | Reveal the quotation and any translation. The optional North Star line follows below. |
+| 12.19 onward | The light writes the quotation and any translation, word by word, out of the star's glow. The optional North Star line follows below. |
 
 #### Editing or testing the intro
 
