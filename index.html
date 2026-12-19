@@ -1763,6 +1763,131 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .ap-rec:last-child{border-bottom:0}
 .ap-wait{margin-left:auto;font-size:12px;color:var(--muted)}
 .ap-wait.is-late{color:var(--warn)}
+/* Launchpad plan (20 Dec): the overview's banner, the month strip, the steps, school cards, tests and money. Tokens only, so every theme (Pasadena too) needs nothing more */
+.pl-banner{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 26px;padding:14px 18px;border:1.5px solid rgba(var(--accent-rgb),.55);border-radius:16px;background:rgba(var(--accent-rgb),.09);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.pl-banner:hover{background:rgba(var(--accent-rgb),.16)}
+.pl-bt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pl-bt b{display:flex;align-items:center;gap:7px;font:600 16px var(--font-body);color:var(--ink)}
+.pl-bt b .ico{width:15px;height:15px;color:var(--accent);flex:none}
+.pl-bt span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.pl-bt em,.pl-next span em{font-style:normal;color:var(--accent)}
+.pl-bt em.is-late{color:var(--warn)}
+.pl-go{margin-left:auto;padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 13px var(--font-body);white-space:nowrap}
+.pl-ring{flex:none;display:block}
+.pl-pin .ico{color:var(--accent)}
+.pl-hero{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin:6px 0 22px}
+.pl-ht{display:flex;flex-direction:column;gap:2px}
+.pl-ht .th-title{margin:0}
+.pl-kick{margin:0;font:600 10.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pl-goal{margin:0;font-size:13.5px;color:var(--muted)}
+.pl-next{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;flex:1;min-width:250px;max-width:520px;margin-left:auto;padding:12px 16px;border:1px solid var(--rule);border-left:4px solid var(--dc);border-radius:12px}
+.pl-next .pl-kick{grid-column:1}
+.pl-next b{grid-column:1;font:600 14.5px var(--font-body);color:var(--ink);line-height:1.35}
+.pl-next span:not(.pl-kick){grid-column:1;font-size:12.5px;color:var(--muted)}
+.pl-next .btn{grid-column:2;grid-row:1 / span 3}
+.pl-next.is-late span:not(.pl-kick){color:var(--warn)}
+.pl-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);gap:5px;overflow-x:auto;margin:0 0 8px;padding:0 0 6px}
+.pl-mon{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:108px;padding:9px 2px 10px;border:1px solid var(--rule);border-radius:10px;background:none;color:var(--muted);font:600 11px var(--font-mono);cursor:pointer;overflow:hidden}
+.pl-mon:hover{border-color:rgba(var(--accent-rgb),.6);color:var(--ink)}
+.pl-mon.is-past{opacity:.55}
+.pl-mon.is-now{border:2px solid var(--accent);color:var(--ink);background:rgba(var(--accent-rgb),.08)}
+.pl-mon.is-busy::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(135deg,var(--warn) 0 4px,transparent 4px 8px)}
+.pl-ml{letter-spacing:.04em}
+.pl-yr{font-size:9.5px;font-weight:500;opacity:.8}
+.pl-dots{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:6px}
+.pl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dc)}
+.pl-dot.is-sub{width:11px;height:11px;border-radius:2px;transform:rotate(45deg)}
+.pl-dot.is-due{border-radius:2px}
+.pl-dot.is-exp{background:none;box-shadow:inset 0 0 0 2px var(--dc)}
+.pl-dot.is-done{opacity:.3}
+.pl-dot.is-side{width:7px;height:7px}
+.pl-mon.is-rest::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(135deg,var(--ok) 0 4px,transparent 4px 8px)}
+.pl-busy.is-rest{background:repeating-linear-gradient(135deg,var(--ok) 0 3px,transparent 3px 6px)}
+.pl-step.is-rest{background:repeating-linear-gradient(135deg,rgba(var(--ok-rgb),.09) 0 8px,transparent 8px 16px)}
+.pl-step.is-side .pl-st{color:var(--muted)}
+.pl-step.is-side .pl-tag{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--rule)}
+.pl-base{padding:14px 16px;border:1px solid rgba(var(--ok-rgb),.45);border-radius:14px}
+.pl-bpbar{height:6px;margin:0 0 10px}
+.pl-bl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px}
+.pl-b{display:flex;align-items:center;gap:6px;min-height:34px}
+.pl-b .ap-tk{margin-left:-7px}
+.pl-b.is-done .ap-tk i{background:var(--ok);border-color:var(--ok)}
+.pl-b.is-done .ap-tk svg{opacity:1}
+.pl-bt2{flex:1;min-width:0;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-b.is-done .pl-bt2{color:var(--muted);text-decoration:line-through}
+.pl-b.is-late .pl-sd{color:var(--warn)}
+.pl-care{padding:14px 18px;border-radius:14px;background:rgba(var(--ok-rgb),.07)}
+.pl-rules{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;color:var(--ink)}
+.pl-help{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.pl-help b{color:var(--ink);font-weight:600}
+.pl-help span{color:var(--muted)}
+.pl-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 26px;font-size:12px;color:var(--muted)}
+.pl-key span{display:inline-flex;align-items:center;gap:6px}
+.pl-key .pl-dot{width:9px;height:9px}
+.pl-busy{display:inline-block;width:18px;height:6px;background:repeating-linear-gradient(135deg,var(--warn) 0 3px,transparent 3px 6px)}
+.pl-mh{margin:18px 0 6px;font:600 11.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);scroll-margin-top:80px}
+.pl-mh:first-of-type{margin-top:4px}
+.pl-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.pl-step{display:grid;grid-template-columns:28px 74px 1fr auto;align-items:center;gap:4px 8px;min-height:38px;padding:3px 8px 3px 6px;border-radius:9px;border-left:3px solid var(--dc)}
+.pl-step:hover{background:rgba(var(--accent-rgb),.05)}
+.pl-step .ap-tk{margin-left:0}
+.pl-step.is-done .ap-tk i{background:var(--ok);border-color:var(--ok)}
+.pl-step.is-done .ap-tk svg{opacity:1}
+.pl-step.is-done .pl-st{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(var(--accent-rgb),.4)}
+.pl-step.is-busy{background:repeating-linear-gradient(135deg,rgba(var(--warn-rgb),.09) 0 8px,transparent 8px 16px)}
+.pl-step.is-late .pl-sd{color:var(--warn)}
+.pl-sd{font:500 12px var(--font-mono);color:var(--muted);white-space:nowrap}
+.pl-st{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.pl-tag{display:inline-block;margin-right:8px;padding:0 7px;border-radius:999px;background:var(--dc);color:var(--on-accent);font:600 10px/17px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;font-style:normal;vertical-align:1px}
+.pl-sf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:260px}
+.pl-sn{padding:1px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule);font-size:11.5px;line-height:1.5;color:var(--muted);white-space:nowrap}
+.pl-none{margin:4px 0;font-size:13.5px;color:var(--muted)}
+.pl-langs{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--rule);border-radius:12px}
+.pl-lang{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)}
+.pl-lf{font-size:18px;line-height:1}
+.pl-lv{display:inline-flex;gap:3px}
+.pl-lv i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.pl-lv i.on{background:var(--ok)}
+.pl-lvl{font-size:12px;color:var(--muted)}
+.pl-schools,.pl-tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pl-card,.pl-test{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--rule);border-radius:14px}
+.pl-card.is-goal{border-color:rgba(var(--accent-rgb),.55);box-shadow:inset 0 4px 0 var(--accent)}
+.pl-ch{display:flex;align-items:center;gap:10px}
+.pl-flag{font-size:28px;line-height:1}
+.pl-cn{font:600 16.5px var(--font-body);color:var(--ink)}
+.pl-tier{margin-left:auto;padding:2px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 10px/16px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+.pl-tier.is-backup{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--rule)}
+.pl-cl{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.pl-adv{display:flex;align-items:center;gap:7px;margin:0;font:600 14px var(--font-body);color:var(--ink)}
+.pl-adv .ico{width:15px;height:15px;flex:none;color:var(--accent)}
+.pl-dates{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.pl-dates b{font-weight:600;color:var(--ink)}
+.pl-dates em{font-style:normal;color:var(--muted);opacity:.8}
+.pl-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pl-chip{padding:2px 9px;border:1px solid var(--rule);border-radius:999px;font-size:12px;line-height:1.5;color:var(--muted);white-space:nowrap}
+.pl-chip.is-on{color:var(--ink);border-color:rgba(var(--accent-rgb),.55)}
+.pl-chip.is-lang{color:var(--ink);border-color:rgba(var(--ok-rgb),.55)}
+.pl-pay{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 0;font-size:13px;color:var(--ok)}
+.pl-fee{margin-left:auto;font:500 12px var(--font-mono);color:var(--muted)}
+.pl-gate{margin:0;padding:6px 10px;border-radius:8px;background:rgba(var(--warn-rgb),.1);font-size:12.5px;color:var(--warn)}
+.pl-card .ap-open{margin-top:auto;font-size:12.5px}
+.pl-for{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.pl-fs{padding:2px 9px;border-radius:999px;background:rgba(var(--accent-rgb),.12);font-size:12.5px;color:var(--ink);white-space:nowrap}
+.pl-fs.is-opt{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted)}
+.pl-bar{display:flex;height:16px;margin:2px 0 12px;border-radius:999px;overflow:hidden;background:var(--rule)}
+.pl-bar i{display:block;height:100%;background:var(--dc)}
+.pl-money{list-style:none;margin:0;padding:0}
+.pl-mrow{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;color:var(--ink)}
+.pl-mrow i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--dc)}
+.pl-mrow b{margin-left:auto;font:500 13px var(--font-mono)}
+.pl-total{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)}
+.pl-total b{font:600 22px var(--font-mono);color:var(--ink)}
+@media (max-width:640px){
+  .pl-banner{flex-wrap:wrap;padding:12px 14px}.pl-bt{flex:1 1 180px}.pl-go{margin-left:auto}
+  .pl-next{margin-left:0;max-width:none}
+  .pl-step{grid-template-columns:28px 1fr;grid-template-areas:"t d" "t s" "t f"}
+  .pl-step > :first-child{grid-area:t;align-self:start}.pl-sd{grid-area:d}.pl-st{grid-area:s}.pl-sf{grid-area:f;justify-content:flex-start;max-width:none}
+}
 /* the bumblebee: a quiet line at the end of every tab; on hard days it sits at the top of To-do */
 .bee{margin:44px auto 0;max-width:68ch;padding:0 8px;text-align:center;font-size:12.5px;line-height:1.55;font-style:italic;color:var(--muted);text-wrap:balance}
 .bee:not(.is-up) .bee-q,.bee:not(.is-up) .bee-by{opacity:.6}
@@ -5670,7 +5795,13 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       recs: (Array.isArray(a.recs) ? a.recs : []).filter(named).slice(0, 30).map(function (x) {
         return { id: id(x), name: x.name.trim().slice(0, 80), role: typeof x.role === 'string' ? x.role.trim().slice(0, 80) : '', note: typeof x.note === 'string' ? x.note.trim().slice(0, 300) : '',
           status: ok(AP_REC_ST, x.status, 'todo'), asked: isISO(x.asked) ? x.asked : null };
-      })
+      }),
+      // the Launchpad plan's ticks (20 Dec): step id (from mail/plan.json) -> the day it was ticked
+      planDone: (function (d) {
+        var o = {}; if (!d || typeof d !== 'object' || Array.isArray(d)) return o;
+        Object.keys(d).filter(function (k) { return /^[A-Za-z0-9_-]{1,40}$/.test(k) && isISO(d[k]); }).slice(0, 300).forEach(function (k) { o[k] = d[k]; });
+        return o;
+      })(a.planDone)
     };
   }
   function normThesis(s) {
@@ -6102,7 +6233,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (thSpace() === 'project') { var c = ui.pjPage || 'pj:tasks', cp = getThPage(c); return /^pj:(tasks|files|log)$/.test(c) || (isPjPage(cp) && cp.pj === ui.pj) ? c : 'pj:tasks'; }
     if (thSpace() === 'apply') {
       var a = ui.apPage; if (!a) { try { a = localStorage.getItem(AP_PAGE_KEY); } catch (e) {} }
-      return a && a !== 'th:apply' && isApPage(getThPage(a)) ? a : 'th:apply';
+      return a === 'th:plan' ? a : a && a !== 'th:apply' && isApPage(getThPage(a)) ? a : 'th:apply';
     }
     var id = ui.thPage;
     if (!id) { try { id = localStorage.getItem(TH_PAGE_KEY); } catch (e) {} }
@@ -6112,7 +6243,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     return P.length ? P[0].id : 'th:stage';
   }
   function thOpen(id, reading) {
-    var ap = id === 'th:apply' || isApPage(getThPage(id)), pj = id.indexOf('pj:') === 0 || isPjPage(getThPage(id));
+    var ap = id === 'th:apply' || id === 'th:plan' || isApPage(getThPage(id)), pj = id.indexOf('pj:') === 0 || isPjPage(getThPage(id));
     if (pj) ui.pjPage = id; else if (ap) ui.apPage = id; else ui.thPage = id;
     if (id !== 'th:important') ui.thMarkEd = null;   // an Important line being edited closes when you go elsewhere
     if (reading !== undefined) ui.thReading = reading;
@@ -6188,7 +6319,8 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   function renderApList() {
     var q = (ui.thQuery || '').trim().toLowerCase(), cur = thCurrent(), shown = 0;
     var pages = state.thesis.pages.filter(isApPage).sort(function (a, b) { return b.updated - a.updated; });
-    var h = '<div class="th-pins"><button type="button" class="th-item th-pin' + (cur === 'th:apply' ? ' is-on' : '') + '" data-act="th-open" data-id="th:apply">' + AP_ICO + '<span class="th-iname">Overview</span></button></div>';
+    var h = '<div class="th-pins"><button type="button" class="th-item th-pin' + (cur === 'th:apply' ? ' is-on' : '') + '" data-act="th-open" data-id="th:apply">' + AP_ICO + '<span class="th-iname">Overview</span></button>' +
+      (planGet() ? '<button type="button" class="th-item th-pin pl-pin' + (cur === 'th:plan' ? ' is-on' : '') + '" data-act="th-open" data-id="th:plan">' + PLAN_ICO + '<span class="th-iname">Plan</span></button>' : '') + '</div>';
     var groups = state.apply.docs.map(function (d) { return { id: d.id, name: d.name }; }).concat([{ id: '', name: 'Other notes' }]).map(function (g) {
       g.list = pages.filter(function (pg) { return (pg.doc || '') === g.id; }).map(function (pg) {
         var sn = q ? thHit(pg, q) : ' ';
@@ -6246,7 +6378,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     });
   }
   function apHomeHTML(T) {
-    var A = state.apply, h = apTodoHTML() + apComingHTML(T);
+    var A = state.apply, h = apPlanBanner(T) + apTodoHTML() + apComingHTML(T);
     // documents
     h += '<section class="ap-sec" aria-labelledby="ap-docs-h"><div class="ap-sec-h"><h3 id="ap-docs-h">Documents</h3>' + ('<button type="button" class="link-btn" data-act="ap-doc-new">+ Document</button>') + '</div>';
     if (!A.docs.length) {
@@ -6349,6 +6481,19 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   function apAct(a, b, T) {
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
+    if (a === 'ap-plan-open') { thOpen('th:plan', true); if (isPhone()) window.scrollTo(0, 0); return; }
+    if (a === 'ap-plan-all') { ui.plAll = !ui.plAll; $('#th-page').dataset.key = ''; renderThPage(); return; }
+    if (a === 'ap-plan-mon') {   // a month in the strip: show its steps
+      var mm = b.dataset.m || '';
+      if (!$('#pl-m-' + mm) && !ui.plAll) { ui.plAll = true; $('#th-page').dataset.key = ''; renderThPage(); }
+      var mh = $('#pl-m-' + mm); if (mh && mh.scrollIntoView) mh.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      return;
+    }
+    if (a === 'ap-plan-tick') {
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(id || '')) return;
+      commit(function (s) { s.apply.planDone = s.apply.planDone || {}; if (s.apply.planDone[id]) delete s.apply.planDone[id]; else s.apply.planDone[id] = T; });
+      return;
+    }
     if (a === 'ap-task-open') {   // a task's name opens its card on the project page
       openHub(id); ui.pjCard = b.dataset.mid;
       setTimeout(function () { var c = document.querySelector('#th-page .pj-card.is-open'); if (c) c.scrollIntoView({ block: 'center' }); }, 120);
@@ -6629,6 +6774,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   function oppxGet() {
     if (!oppx) { try { oppx = JSON.parse(localStorage.getItem(OPPX_KEY) || 'null'); } catch (e) {} }
     if (!oppx || typeof oppx !== 'object' || !Array.isArray(oppx.sched) || !oppx.found || typeof oppx.found !== 'object') oppx = { sched: [], found: {} };
+    if (!oppx.plan || typeof oppx.plan !== 'object' || Array.isArray(oppx.plan)) oppx.plan = null;   // mail/plan.json, for the Launchpad plan (20 Dec)
     return oppx;
   }
   // read the two files from the data repo: on start, when the calendar opens, and at most every 30 minutes
@@ -6640,11 +6786,12 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       return ghReadFile(c, { f: ghRootDir(c) + path, t: 'application/json' }).then(function (b) { return b.text(); })
         .then(function (t) { return JSON.parse(t); }, function (e) { return e && e.status ? undefined : /isn’t in your data repository/.test(e && e.message) ? null : undefined; });
     };
-    Promise.all([rd('mail/schedule.json'), rd('mail/found.json')]).then(function (r) {
+    Promise.all([rd('mail/schedule.json'), rd('mail/found.json'), rd('mail/plan.json')]).then(function (r) {
       oppxBusy = false; if (gh !== c) return;
       var old = oppxGet(), x = {
         sched: Array.isArray(r[0]) ? r[0].slice(0, 60) : r[0] === null ? [] : old.sched,   // undefined: couldn't reach it, keep what we had
-        found: r[1] && typeof r[1] === 'object' && !Array.isArray(r[1]) ? r[1] : r[1] === null ? {} : old.found
+        found: r[1] && typeof r[1] === 'object' && !Array.isArray(r[1]) ? r[1] : r[1] === null ? {} : old.found,
+        plan: r[2] && typeof r[2] === 'object' && !Array.isArray(r[2]) ? r[2] : r[2] === null ? null : old.plan
       };
       if (JSON.stringify(x) === JSON.stringify(old)) return;
       oppx = x; oppxSig++;
@@ -6756,6 +6903,181 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     return '<section class="ap-sec" aria-labelledby="ap-coming-h"><div class="ap-sec-h"><h3 id="ap-coming-h">Coming up</h3><button type="button" class="link-btn" data-act="opp-cal" data-d="' + (L[0] ? L[0].date : T) + '">Calendar</button></div>' +
       (L.length ? '<ul class="ap-coming">' + L.map(function (o) { return oppRow(o, T); }).join('') + '</ul>' : '') + '</section>';
   }
+  // ================================================================ Launchpad plan (20 Dec)
+  // The owner's request: a Plan page in Launchpad, obvious, with pictures, not a wall of text. A strip of months shows the
+  // year at a glance; then the steps (this month and the next three, or the whole plan), the schools as cards (lab,
+  // advisers, language, dates, what each needs, what it pays, the condition for saying yes), the tests and the schools
+  // each one serves, and the money, in pesos. The content is the data repo's mail/plan.json, read only like the
+  // grad-school schedule (oppxLoad), so nothing personal is in this file. Only the ticks are saved: apply.planDone.
+  var PLAN_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8.6l-1.7 2.7 1.7 2.7H3.5"/></svg>';
+  var PLAN_KIND = { base: ['Baseline', 'var(--c4)'], prep: ['Write', 'var(--c2)'], test: ['Test', 'var(--c1)'], outreach: ['Email', 'var(--c6)'], letters: ['Letters', 'var(--c3)'], submit: ['Submit', 'var(--accent)'],
+    due: ['Deadline', 'var(--stop)'], open: ['Opens', 'var(--muted)'], decide: ['Decide', 'var(--c5)'], info: ['Info', 'var(--muted)'], busy: ['Busy', 'var(--warn)'], rest: ['Rest', 'var(--ok)'] };
+  function plSpan(s) { return s.kind === 'busy' || s.kind === 'rest'; }   // a stretch of days, drawn as stripes, never ticked
+  var PLAN_TEST = { required: 'needed', optional: 'optional', waivable: 'waivable', check: 'check' };
+  function plHas(o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }   // a word from the file, never a built-in name
+  function plStr(v, n) { return typeof v === 'string' ? v.trim().slice(0, n) : ''; }
+  function plNum(v) { var n = Number(v); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
+  function plPeso(n) { return '₱' + Math.round(n).toLocaleString('en-US'); }
+  // the file, checked: every string cut to size and escaped where it's drawn, dates must be dates, links must be links
+  function planGet() {
+    var p = oppxGet().plan;
+    if (!p || typeof p !== 'object' || !Array.isArray(p.schools) || !Array.isArray(p.steps)) return null;
+    var tests = (Array.isArray(p.tests) ? p.tests : []).filter(function (t) { return t && /^[a-z0-9]{1,20}$/.test(t.id) && plStr(t.name, 40); }).slice(0, 6).map(function (t) {
+      return { id: t.id, short: plStr(t.short, 12) || plStr(t.name, 12), name: plStr(t.name, 40), date: isISO(t.date) ? t.date : '', php: plNum(t.php), note: plStr(t.note, 200) }; });
+    var sc = p.schools.filter(function (s) { return s && plStr(s.id, 40) && plStr(s.name, 60); }).slice(0, 12).map(function (s) {
+      return { id: plStr(s.id, 40), name: plStr(s.name, 60), flag: plStr(s.flag, 16), tier: s.tier === 'goal' ? 'goal' : 'backup', program: plStr(s.program, 120), lab: plStr(s.lab, 120),
+        advisers: (Array.isArray(s.advisers) ? s.advisers : []).map(function (a) { return plStr(a, 60); }).filter(Boolean).slice(0, 4), lang: plStr(s.lang, 8),
+        submit: isISO(s.submit) ? s.submit : '', due: isISO(s.due) ? s.due : '', dueExp: !!s.due_exp, needs: (Array.isArray(s.needs) ? s.needs : []).map(function (a) { return plStr(a, 50); }).filter(Boolean).slice(0, 8),
+        req: tests.reduce(function (o, t) { if (plHas(PLAN_TEST, s[t.id])) o[t.id] = { st: s[t.id], min: plStr(s[t.id + '_min'], 40) }; return o; }, {}), fee: plNum(s.fee_php), pays: plStr(s.pays, 80), paysPhp: plNum(s.pays_php), gate: plStr(s.gate, 120),
+        link: (typeof s.link === 'string' && cleanUrl(s.link)) || '' };
+    });
+    var st = p.steps.filter(function (s) { return s && plStr(s.id, 40) && isISO(s.date) && plStr(s.title, 200); }).slice(0, 120).map(function (s) {
+      return { id: plStr(s.id, 40), date: s.date, end: isISO(s.end) && s.end >= s.date ? s.end : '', kind: plHas(PLAN_KIND, s.kind) ? s.kind : 'info', title: plStr(s.title, 200), exp: !!s.exp,
+        side: !!s.side, short: plStr(s.short, 40),   // side: not an application (a grant, say), drawn quieter; short: its name on the Baselines strip
+        schools: (Array.isArray(s.schools) ? s.schools : []).filter(function (x) { return typeof x === 'string'; }).slice(0, 12) };
+    }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if (!sc.length || !st.length) return null;
+    return { title: plStr(p.title, 40) || 'Plan', goal: plStr(p.goal, 80), schools: sc, steps: st, budget: (typeof p.budget_url === 'string' && cleanUrl(p.budget_url)) || '',
+      langs: (Array.isArray(p.languages) ? p.languages : []).filter(function (l) { return l && plStr(l.id, 8) && plStr(l.name, 30); }).slice(0, 6).map(function (l) {
+        return { id: plStr(l.id, 8), flag: plStr(l.flag, 16), name: plStr(l.name, 30), level: plStr(l.level, 30), dots: Math.max(0, Math.min(3, Math.round(Number(l.dots) || 0))) }; }),
+      tests: tests,
+      costs: (Array.isArray(p.costs) ? p.costs : []).filter(function (c) { return c && plStr(c.what, 80) && plNum(c.php); }).slice(0, 10).map(function (c) { return { what: plStr(c.what, 80), php: plNum(c.php) }; }),
+      target: plNum(p.target_php),
+      care: p.care && typeof p.care === 'object' ? { rules: (Array.isArray(p.care.rules) ? p.care.rules : []).map(function (r) { return plStr(r, 200); }).filter(Boolean).slice(0, 8),
+        help: (Array.isArray(p.care.help) ? p.care.help : []).filter(function (x) { return x && plStr(x.name, 80); }).slice(0, 6).map(function (x) { return { name: plStr(x.name, 80), how: plStr(x.how, 80), url: (typeof x.url === 'string' && cleanUrl(x.url)) || '' }; }) } : null };
+  }
+  function plDone(id) { var d = (state.apply.planDone || {})[id]; return isISO(d) ? d : ''; }
+  function plTickable(s) { return !plSpan(s) && s.kind !== 'info'; }
+  // the next thing to do: the first application step not ticked, late ones included (a side item only when nothing else is left)
+  function plNext(P, T) {
+    var L = P.steps.filter(function (s) { return plTickable(s) && !plDone(s.id); }), A = L.filter(function (s) { return !s.side; });
+    if (A.length) L = A;
+    return L.filter(function (s) { return s.date < T; })[0] || L[0] || null;
+  }
+  function plCount(P) { var L = P.steps.filter(plTickable); return { d: L.filter(function (s) { return plDone(s.id); }).length, n: L.length }; }
+  function plRing(d, n, big) {
+    var r = 15, c = 2 * Math.PI * r, f = n ? d / n : 0, z = big ? 56 : 42;
+    return '<svg class="pl-ring" width="' + z + '" height="' + z + '" viewBox="0 0 40 40" role="img" aria-label="' + d + ' of ' + n + ' steps done"><title>' + d + ' of ' + n + ' steps done</title>' +
+      '<circle cx="20" cy="20" r="' + r + '" style="fill:none;stroke:var(--rule);stroke-width:4"/>' +
+      '<circle cx="20" cy="20" r="' + r + '" transform="rotate(-90 20 20)" style="fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '"/>' +
+      '<text x="20" y="24" text-anchor="middle" style="fill:var(--ink);font:600 10px var(--font-mono)">' + Math.round(f * 100) + '%</text></svg>';
+  }
+  function plWhen(iso, T) { var n = diffDays(T, iso); return n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + plural(n, 'day'); }
+  // which schools a step is for, by name (flags alone repeat: three schools share one country); every school: "All"
+  function plFlags(P, ids) {
+    var by = {}; P.schools.forEach(function (s) { by[s.id] = s; });
+    var L = ids.map(function (k) { return by[k]; }).filter(Boolean);
+    if (!L.length) return '';
+    if (L.length === P.schools.length) return '<span class="pl-sn">All schools</span>';
+    return L.map(function (s) { return '<span class="pl-sn">' + esc(s.name.replace(/\s*\(.*\)$/, '')) + '</span>'; }).join('');
+  }
+  // Launchpad's overview: one card that can't be missed, the way into the plan
+  function apPlanBanner(T) {
+    var P = planGet(); if (!P) return '';
+    var nx = plNext(P, T), k = plCount(P);
+    return '<button type="button" class="pl-banner" data-act="ap-plan-open">' + plRing(k.d, k.n) + '<span class="pl-bt"><b>' + PLAN_ICO + 'Plan · ' + esc(P.title) + '</b>' +
+      (nx ? '<span>Next: ' + esc(truncate(nx.title, 80)) + ' · ' + esc(fmtShort(nx.date)) + ' <em class="' + (nx.date < T ? 'is-late' : '') + '">' + plWhen(nx.date, T) + '</em></span>' : '<span>Every step is done.</span>') +
+      '</span><span class="pl-go">Open →</span></button>';
+  }
+  function apPlanHTML(T) {
+    var P = planGet();
+    if (!P) return '<h2 class="th-title">Plan</h2><p class="pl-none">No plan yet. Add <code>mail/plan.json</code> to your data repository and it shows here.</p>';
+    var k = plCount(P), nx = plNext(P, T), h = '';
+    // the top: where you are and what's next
+    h += '<div class="pl-hero">' + plRing(k.d, k.n, true) + '<div class="pl-ht"><p class="pl-kick">Plan</p><h2 class="th-title">' + esc(P.title) + '</h2>' + (P.goal ? '<p class="pl-goal">' + esc(P.goal) + '</p>' : '') + '</div>' +
+      (nx ? '<div class="pl-next' + (nx.date < T ? ' is-late' : '') + '" style="--dc:' + PLAN_KIND[nx.kind][1] + '"><span class="pl-kick">Next</span><b>' + esc(nx.title) + '</b><span>' + esc(fmtLong(nx.date)) + ' · ' + plWhen(nx.date, T) + '</span>' +
+        '<button type="button" class="btn btn-sm" data-act="ap-plan-tick" data-id="' + esc(nx.id) + '">Done</button></div>' : '') + '</div>';
+    // the picture: every month as a column, a dot per step (a diamond to submit, a ring if the date is projected), stripes when busy
+    var first = P.steps[0].date.slice(0, 7), last = P.steps[P.steps.length - 1].date.slice(0, 7), mons = [], m = first;
+    if (T.slice(0, 7) < first && diffDays(T, P.steps[0].date) <= 200) m = first = T.slice(0, 7);   // start at this month, so "now" is on the strip
+    while (m <= last && mons.length < 36) { mons.push(m); var y = +m.slice(0, 4), mo = +m.slice(5, 7) + 1; if (mo > 12) { mo = 1; y++; } m = y + '-' + (mo < 10 ? '0' : '') + mo; }
+    var nowM = T.slice(0, 7);
+    h += '<div class="pl-strip" role="list" aria-label="The plan by month">' + mons.map(function (mm, i) {
+      var inM = function (k) { return P.steps.some(function (s) { return s.kind === k && s.date.slice(0, 7) <= mm && (s.end || s.date).slice(0, 7) >= mm; }); };
+      var L = P.steps.filter(function (s) { return s.date.slice(0, 7) === mm && !plSpan(s); }), busy = inM('busy'), rest = inM('rest');
+      var lab = MONTHS[+mm.slice(5, 7) - 1], yr = i === 0 || mm.slice(5, 7) === '01' ? '<span class="pl-yr">' + mm.slice(0, 4) + '</span>' : '';
+      return '<button type="button" role="listitem" class="pl-mon' + (mm === nowM ? ' is-now' : '') + (mm < nowM ? ' is-past' : '') + (busy ? ' is-busy' : '') + (rest ? ' is-rest' : '') + '" data-act="ap-plan-mon" data-m="' + mm + '" title="' + esc(MONTHS_LONG[+mm.slice(5, 7) - 1] + ' ' + mm.slice(0, 4) + (L.length ? ': ' + L.map(function (s) { return s.title; }).join(' · ') : '')) + '">' +
+        '<span class="pl-ml">' + lab + '</span>' + yr + '<span class="pl-dots">' + L.slice(0, 5).map(function (s) {
+          return '<i class="pl-dot' + (s.kind === 'submit' ? ' is-sub' : s.kind === 'due' ? ' is-due' : '') + (s.exp ? ' is-exp' : '') + (s.side ? ' is-side' : '') + (plDone(s.id) ? ' is-done' : '') + '" style="--dc:' + (s.side ? 'var(--muted)' : PLAN_KIND[s.kind][1]) + '"></i>'; }).join('') + '</span></button>';
+    }).join('') + '</div>';
+    h += '<p class="pl-key" aria-hidden="true">' + ['base', 'prep', 'test', 'outreach', 'letters', 'submit', 'due'].map(function (q) { return '<span><i class="pl-dot' + (q === 'submit' ? ' is-sub' : q === 'due' ? ' is-due' : '') + '" style="--dc:' + PLAN_KIND[q][1] + '"></i>' + PLAN_KIND[q][0] + '</span>'; }).join('') +
+      '<span><i class="pl-dot is-exp" style="--dc:var(--muted)"></i>Projected</span><span><i class="pl-busy"></i>Busy</span><span><i class="pl-busy is-rest"></i>Rest</span></p>';
+    // the baselines: pass-or-fail requirements that decide little, done early so they stop being a worry
+    var B = P.steps.filter(function (s) { return s.kind === 'base'; });
+    if (B.length) {
+      var bd = B.filter(function (s) { return plDone(s.id); }).length;
+      h += '<section class="ap-sec pl-base" aria-labelledby="pl-base-h"><div class="ap-sec-h"><h3 id="pl-base-h">Baselines: get them out of the way</h3><span class="ap-todo-n">' + bd + ' of ' + B.length + '</span></div>' +
+        '<div class="pbar pl-bpbar" role="img" aria-label="' + bd + ' of ' + B.length + ' done"><i style="width:' + Math.round(bd / B.length * 100) + '%"></i></div><ul class="pl-bl">' + B.map(function (s) {
+          var dn = plDone(s.id), late = !dn && s.date < T;
+          return '<li class="pl-b' + (dn ? ' is-done' : '') + (late ? ' is-late' : '') + '"><button type="button" class="ap-tk" data-act="ap-plan-tick" data-id="' + esc(s.id) + '" aria-pressed="' + !!dn + '" aria-label="' + (dn ? 'Not done: ' : 'Done: ') + esc(s.title) + '"><i>' + AP_TICK + '</i></button>' +
+            '<span class="pl-bt2" title="' + esc(s.title) + '">' + esc(s.short || truncate(s.title, 40)) + '</span><span class="pl-sd">by ' + esc(fmtShort(s.date)) + '</span></li>';
+        }).join('') + '</ul></section>';
+    }
+    // the steps: this month and the next three (late ones too), or the whole plan
+    var to = addDays(T, 120).slice(0, 7), all = !!ui.plAll;
+    var shown = P.steps.filter(function (s) { return all || (s.date.slice(0, 7) >= nowM && s.date.slice(0, 7) <= to) || (plTickable(s) && s.date < T && !plDone(s.id)); });
+    var byM = [], cur = '';
+    shown.forEach(function (s) { var mm = s.date.slice(0, 7); if (mm !== cur) { byM.push({ m: mm, L: [] }); cur = mm; } byM[byM.length - 1].L.push(s); });
+    h += '<section class="ap-sec" aria-labelledby="pl-steps-h"><div class="ap-sec-h"><h3 id="pl-steps-h">' + (all ? 'Whole plan' : 'Now and the next three months') + '</h3><button type="button" class="link-btn" data-act="ap-plan-all">' + (all ? 'Just the next months' : 'Whole plan') + '</button></div>';
+    h += byM.length ? byM.map(function (g) {
+      return '<h4 class="pl-mh" id="pl-m-' + g.m + '">' + MONTHS_LONG[+g.m.slice(5, 7) - 1] + ' ' + g.m.slice(0, 4) + '</h4><ul class="pl-steps">' + g.L.map(function (s) {
+        var dn = plDone(s.id), late = plTickable(s) && !dn && s.date < T, tick = plTickable(s);
+        return '<li class="pl-step' + (dn ? ' is-done' : '') + (late ? ' is-late' : '') + (s.kind === 'busy' ? ' is-busy' : '') + (s.kind === 'rest' ? ' is-rest' : '') + (s.side ? ' is-side' : '') + '" style="--dc:' + (s.side ? 'var(--muted)' : PLAN_KIND[s.kind][1]) + '">' +
+          (tick ? '<button type="button" class="ap-tk" data-act="ap-plan-tick" data-id="' + esc(s.id) + '" aria-pressed="' + !!dn + '" aria-label="' + (dn ? 'Not done: ' : 'Done: ') + esc(s.title) + '"><i>' + AP_TICK + '</i></button>' : '<span></span>') +
+          '<span class="pl-sd">' + esc(fmtShort(s.date)) + (s.end ? '–' + esc(fmtShort(s.end)) : '') + '</span>' +
+          '<span class="pl-st"><em class="pl-tag">' + (s.side ? 'Other' : PLAN_KIND[s.kind][0]) + '</em>' + esc(s.title) + (s.exp ? ' <span class="cal-tag is-exp">projected</span>' : '') + '</span>' +
+          '<span class="pl-sf">' + plFlags(P, s.schools) + '</span></li>';
+      }).join('') + '</ul>';
+    }).join('') : '<p class="pl-none">Nothing in the next three months.</p>';
+    h += '</section>';
+    // the schools
+    var LG = {}; P.langs.forEach(function (l) { LG[l.id] = l; });
+    h += '<section class="ap-sec" aria-labelledby="pl-sch-h"><div class="ap-sec-h"><h3 id="pl-sch-h">Schools and advisers</h3></div>';
+    if (P.langs.length) h += '<div class="pl-langs">' + P.langs.map(function (l) {
+      return '<span class="pl-lang"><span class="pl-lf">' + esc(l.flag) + '</span>' + esc(l.name) + ' <span class="pl-lv" title="' + esc(l.level) + '">' + [1, 2, 3].map(function (d) { return '<i' + (d <= l.dots ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="pl-lvl">' + esc(l.level) + '</span></span>'; }).join('') + '</div>';
+    h += '<div class="pl-schools">' + P.schools.map(function (s) {
+      var lg = LG[s.lang], chip = function (t, on) { return '<span class="pl-chip' + (on ? ' is-on' : '') + '">' + esc(t) + '</span>'; };
+      var tests = P.tests.filter(function (t) { return s.req[t.id]; }).map(function (t) { var q = s.req[t.id]; return chip(t.short + ' ' + (q.min || PLAN_TEST[q.st]), q.st === 'required'); }).join('');
+      return '<article class="pl-card' + (s.tier === 'goal' ? ' is-goal' : '') + '"><div class="pl-ch"><span class="pl-flag" aria-hidden="true">' + esc(s.flag) + '</span><span class="pl-cn">' + esc(s.name) + '</span>' +
+        '<span class="pl-tier' + (s.tier === 'goal' ? '' : ' is-backup') + '">' + (s.tier === 'goal' ? 'Goal' : 'Backup') + '</span></div>' +
+        (s.program ? '<p class="pl-cl">' + esc(s.program) + '</p>' : '') +
+        (s.advisers.length ? '<p class="pl-adv"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>' + esc(s.advisers.join(' · ')) + '</p>' : '') +
+        (s.lab ? '<p class="pl-cl">' + esc(s.lab) + '</p>' : '') +
+        '<div class="pl-dates">' + (s.submit ? '<span>Submit <b>' + esc(fmtShort(s.submit)) + ', ' + s.submit.slice(0, 4) + '</b></span>' : '') + (s.due ? '<span class="pl-due">Due <b>' + esc(fmtShort(s.due)) + '</b>' + (s.dueExp ? ' <em>projected</em>' : '') + (s.due >= T ? ' · ' + plWhen(s.due, T) : '') + '</span>' : '') + '</div>' +
+        '<div class="pl-chips">' + (lg ? '<span class="pl-chip is-lang">' + esc(lg.flag) + ' ' + esc(lg.name) + ' · ' + esc(lg.level) + '</span>' : '') + tests + s.needs.map(function (n) { return chip(n); }).join('') + '</div>' +
+        '<p class="pl-pay">' + (s.paysPhp ? '≈ ' + plPeso(s.paysPhp) + ' a month · ' : '') + esc(s.pays) + (s.fee ? '<span class="pl-fee">Fee ' + plPeso(s.fee) + '</span>' : '') + '</p>' +
+        (s.gate ? '<p class="pl-gate">' + esc(s.gate) + '</p>' : '') +
+        (s.link ? '<a class="ap-open" href="' + esc(s.link) + '" target="_blank" rel="noopener">Apply page ↗</a>' : '') + '</article>';
+    }).join('') + '</div></section>';
+    // one test, many schools
+    if (P.tests.length) {
+      h += '<section class="ap-sec" aria-labelledby="pl-tests-h"><div class="ap-sec-h"><h3 id="pl-tests-h">Tests: one sitting, many schools</h3><span class="pl-cl">filled: needed · outlined: optional, waivable or to check</span></div><div class="pl-tests">' + P.tests.map(function (t) {
+        var need = P.schools.filter(function (s) { return s.req[t.id] && s.req[t.id].st === 'required'; }), opt = P.schools.filter(function (s) { return s.req[t.id] && s.req[t.id].st !== 'required'; });
+        return '<article class="pl-test"><div class="pl-ch"><span class="pl-cn">' + esc(t.name) + '</span>' + (t.php ? '<span class="pl-fee">' + plPeso(t.php) + '</span>' : '') + '</div>' +
+          (t.date ? '<p class="pl-cl">' + esc(fmtLong(t.date)) + ', ' + t.date.slice(0, 4) + (t.date >= T ? ' · ' + plWhen(t.date, T) : '') + '</p>' : '') +
+          '<p class="pl-for">' + need.map(function (s) { return '<span class="pl-fs" title="Needed">' + esc(s.flag) + ' ' + esc(s.name) + '</span>'; }).join('') + opt.map(function (s) { return '<span class="pl-fs is-opt" title="' + PLAN_TEST[s.req[t.id].st] + '">' + esc(s.flag) + ' ' + esc(s.name) + '</span>'; }).join('') + '</p>' +
+          (t.note ? '<p class="pl-cl">' + esc(t.note) + '</p>' : '') + '</article>';
+      }).join('') + '</div></section>';
+    }
+    // the money, in pesos
+    if (P.costs.length) {
+      var tot = P.costs.reduce(function (a, c) { return a + c.php; }, 0), cols = ['var(--c0)', 'var(--c1)', 'var(--c3)', 'var(--c5)', 'var(--c2)', 'var(--c4)', 'var(--c6)'];
+      h += '<section class="ap-sec" aria-labelledby="pl-money-h"><div class="ap-sec-h"><h3 id="pl-money-h">Money you need</h3>' + (P.budget ? '<a class="link-btn ap-open" href="' + esc(P.budget) + '" target="_blank" rel="noopener">Budget sheet ↗</a>' : '') + '</div>' +
+        '<div class="pl-bar" role="img" aria-label="' + esc(P.costs.map(function (c) { return c.what + ' ' + plPeso(c.php); }).join(', ')) + '">' + P.costs.map(function (c, i) { return '<i style="width:' + (c.php / tot * 100).toFixed(2) + '%;--dc:' + cols[i % cols.length] + '"></i>'; }).join('') + '</div>' +
+        '<ul class="pl-money">' + P.costs.map(function (c, i) { return '<li class="pl-mrow"><i style="--dc:' + cols[i % cols.length] + '"></i>' + esc(c.what) + '<b>' + plPeso(c.php) + '</b></li>'; }).join('') + '</ul>' +
+        '<p class="pl-total"><span>Total</span><b>' + plPeso(tot) + '</b>' + (P.target ? '<span class="pl-cl">save ' + plPeso(P.target) + ' to be safe</span>' : '') + '</p></section>';
+    }
+    // taking care of yourself through it: a few rules, and who to call
+    if (P.care && (P.care.rules.length || P.care.help.length)) {
+      h += '<section class="ap-sec pl-care" aria-labelledby="pl-care-h"><div class="ap-sec-h"><h3 id="pl-care-h">You, through all of this</h3></div>' +
+        (P.care.rules.length ? '<ul class="pl-rules">' + P.care.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') +
+        (P.care.help.length ? '<p class="pl-help"><b>If it gets heavy:</b> ' + P.care.help.map(function (x) {
+          var t = esc(x.name) + (x.how ? ' <span>' + esc(x.how) + '</span>' : '');
+          return x.url ? '<a class="ap-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + t + '</a>' : '<span class="pl-hl">' + t + '</span>'; }).join(' · ') + '</p>' : '') + '</section>';
+    }
+    return h;
+  }
+
   // from anywhere: To-do, with the calendar open on that day
   function oppGoCal(d) {
     if (isISO(d)) { calMonth = d.slice(0, 7); calDay = d; }
@@ -7134,7 +7456,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', !!ui.plAll]) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -7153,7 +7475,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     var back = '<button type="button" class="link-btn th-back" data-act="th-back">← Notebook</button>';
     if (thSpace() === 'apply') back = '<button type="button" class="link-btn th-back" data-act="th-back">← Launchpad</button>';
     if (thSpace() === 'project') back = '<button type="button" class="link-btn th-back" data-act="th-back">← ' + esc(truncate((getProject(ui.pj) || {}).name || 'Project', 40)) + '</button>';
-    el.innerHTML = back + (id.indexOf('pj:') === 0 ? pjPageHTML(id) : id === 'th:apply' ? apHomeHTML(todayISO()) : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
+    el.innerHTML = back + (id.indexOf('pj:') === 0 ? pjPageHTML(id) : id === 'th:apply' ? apHomeHTML(todayISO()) : id === 'th:plan' ? apPlanHTML(todayISO()) : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
     if (same) el.scrollTop = y;
     var awh = thAwayHTML(id); aw.innerHTML = awh; aw.hidden = !awh;
     var sysPg = /^(th|pj):/.test(id);
