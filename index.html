@@ -1097,6 +1097,14 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-group-h i{width:9px;height:9px;border-radius:3px;background:var(--uc,#474e69)}
 .th-none-sm{font-size:12.5px;margin:0 0 8px}
 .th-list{margin:0 0 26px}
+.th-away{grid-column:2;margin:-4px 0 0;padding:0 34px 0 46px;opacity:.4;transition:opacity .15s}
+.th-away[hidden]{display:none}
+.th-away:hover,.th-away:focus-within{opacity:.75}
+.th-away:has(> .th-away-t[aria-expanded="true"]){opacity:.85}
+.th-away-t{margin:0 0 8px;color:var(--muted);font-weight:500}
+.th-depth{display:inline-block;margin:0 8px 0 0;padding:0 7px;border:1px solid var(--rule);border-radius:999px;font:600 10px/16px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);vertical-align:1px}
+.th-depth.is-deep{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.th-depth-seg{margin:0 0 6px}
 .th-list-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
 .th-list-h h3{margin:0;font:600 15.5px var(--font-display);color:var(--ink)}
 .th-prog{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--font-mono);color:var(--muted)}
@@ -1444,12 +1452,13 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
   .th-sname{font-size:11px}
   #view-thesis.is-reading .th-head{display:none}
   .th-wrap{grid-template-columns:1fr}
-  .th-wrap:not(.is-reading) .th-page{display:none}
+  .th-wrap:not(.is-reading) .th-page,.th-wrap:not(.is-reading) .th-away{display:none}
   .th-wrap.is-reading .th-index,.th-wrap.is-reading .th-cbox{display:none}
   .th-side{position:static;max-height:none}
   .th-cbox{max-height:none}
   .th-back{display:inline-block;margin:0 0 10px;padding-left:0}
   .th-page{padding:16px 16px 22px;background:#0d101a;min-height:0}
+  .th-away{grid-column:1;padding:0 16px}
   .md{font-size:15px}
   .th-ph{margin-bottom:14px}
   .th-pen button{min-width:36px;height:38px}
@@ -5311,6 +5320,8 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   };
   function thGKey(k) { var L = thListDef(k); return L && L.groupsFrom ? L.groupsFrom : k; }
   function thGroupsFor(k) { return (state.thesis.groups || {})[thGKey(k)] || []; }
+  function thAway(g) { return !!(g && g.away && g.away > todayISO()); }   // a reading group put away until a day; it comes back by itself (19 Dec)
+  function thDepthHTML(it) { return it.depth ? '<span class="th-depth is-' + it.depth + '">' + (it.depth === 'deep' ? 'Deep read' : 'Skim') + '</span>' : ''; }
   function thSharing(gk) { var out = [gk]; Object.keys(TH_TOOLS).forEach(function (t) { (TH_TOOLS[t].lists || []).forEach(function (L) { if (L.groupsFrom === gk) out.push(t + '.' + L.key); }); }); return out; }
   function thCardPages(k, id) { var c = k + '|' + id; return state.thesis.pages.filter(function (pg) { return pg.card === c; }).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (a.ord != null ? a.ord : a.created) - (b.ord != null ? b.ord : b.created); }); }
   function thNoteOrder(ids) { commit(function (s) { s.thesis.pages.forEach(function (pg) { var i = ids.indexOf(pg.id); if (i >= 0) pg.ord = i; }); }); }
@@ -5439,7 +5450,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         var key = stg + '.' + L.key, src = srcL[key], ids = L.st.map(function (x) { return x[0]; }), gIds = {}, keys = {};
         if (L.groupsFrom) (out.groups[L.groupsFrom] || []).forEach(function (g) { gIds[g.id] = true; });
         else if (L.groups) out.groups[key] = (Array.isArray(srcG[key]) ? srcG[key] : []).filter(function (g) { return g && typeof g.name === 'string' && g.name.trim(); }).slice(0, 12).map(function (g) {
-          var gid = typeof g.id === 'string' && g.id ? g.id.slice(0, 40) : uid(); gIds[gid] = true; return { id: gid, name: g.name.trim().slice(0, 60) };
+          var gid = typeof g.id === 'string' && g.id ? g.id.slice(0, 40) : uid(); gIds[gid] = true; var go = { id: gid, name: g.name.trim().slice(0, 60) }; if (isISO(g.away)) go.away = g.away; return go;
         });
         if (!Array.isArray(src)) { out.lists[key] = (L.seed || []).map(function (t, i) { return { id: key + '-' + i, title: t, status: ids[0], f: {}, created: 0 }; }); return; }
         out.lists[key] = src.filter(function (it) { return it && typeof it.title === 'string' && it.title.trim(); }).slice(0, L.cap ? 300 : Infinity).map(function (it) {
@@ -5457,6 +5468,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
           if (L.paper && typeof it.p === 'string' && it.p) o.p = it.p.slice(0, 60);
           if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);
           if (L.focus && typeof it.focus === 'string' && it.focus.trim()) o.focus = it.focus.trim().slice(0, 300);   // how to read it: skim or full read, and which sections
+          if (L.focus && (it.depth === 'deep' || it.depth === 'skim')) o.depth = it.depth;   // how closely to read it; only when set (19 Dec)
           if (L.have && it.have === true) o.have = true;   // you have the article itself: set by hand on the card, never by an upload
           if (L.ref && (o.ref = thRefNorm(it.ref))) {   // two cards can't share a cite key (two devices may each have made one)
             var rk = o.ref.key, rj = 0; while (keys[o.ref.key.toLowerCase()]) o.ref.key = rk + String.fromCharCode(97 + rj++ % 26) + (rj > 26 ? rj : '');
@@ -5829,7 +5841,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       box.innerHTML = '<div class="th-head" id="th-head"></div><div class="th-wrap" id="th-wrap">' +
         '<div class="th-side" id="th-side"><aside class="th-index" aria-label="Notebook"><div class="th-tools"><button type="button" class="btn btn-sm" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
         '<label for="th-q" class="sr-only">Search the notebook</label><input id="th-q" class="th-search" type="search" placeholder="Search the notebook" autocomplete="off">' +
-        '<nav id="th-list" aria-label="Pages"></nav></aside><section class="th-cbox" id="th-cbox" aria-label="This card’s notes" hidden></section></div><article class="th-page" id="th-page"></article></div>';
+        '<nav id="th-list" aria-label="Pages"></nav></aside><section class="th-cbox" id="th-cbox" aria-label="This card’s notes" hidden></section></div><article class="th-page" id="th-page"></article><section class="th-list th-away" id="th-away" data-k="lit.papers" aria-label="Put away" hidden></section></div>';
     }
     var sp = thSpace();
     if (sp !== thLastSpace) {   // switching between Research and Apply: fresh search, redraw the page
@@ -6842,11 +6854,11 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       '|' + (ui.thUp && ui.thUp.id === 'pg:' + id ? ui.thUp.name : '') + '|' + (ui.thFileErr && ui.thFileErr.id === 'pg:' + id ? ui.thFileErr.msg : '');
   }
   function renderThPage() {
-    if (ui.thDrag || (drag && drag.on && drag.list && drag.list.closest && drag.list.closest('#th-page'))) return;   // something is being dragged; the drop redraws
-    var el = $('#th-page'), wrap = $('#th-wrap'), id = thCurrent();
+    if (ui.thDrag || (drag && drag.on && drag.list && drag.list.closest && drag.list.closest('#th-page, #th-away'))) return;   // something is being dragged; the drop redraws
+    var el = $('#th-page'), aw = $('#th-away'), wrap = $('#th-wrap'), id = thCurrent();
     wrap.classList.toggle('is-reading', !!ui.thReading); $('#view-thesis').classList.toggle('is-reading', !!ui.thReading);
     var ae = document.activeElement;
-    if (ae && el.contains(ae) && (ae.tagName === 'TEXTAREA' || ae.isContentEditable || (ae.tagName === 'INPUT' && /^(text|search)$/.test(ae.type))) && el.dataset.id === id) return;   // you're typing here
+    if (ae && (el.contains(ae) || aw.contains(ae)) && (ae.tagName === 'TEXTAREA' || ae.isContentEditable || (ae.tagName === 'INPUT' && /^(text|search)$/.test(ae.type))) && el.dataset.id === id) return;   // you're typing here
     var key = thPageKey(id);
     if (el.dataset.key === key) return;
     var same = el.dataset.id === id, y = el.scrollTop;
@@ -6856,6 +6868,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (thSpace() === 'project') back = '<button type="button" class="link-btn th-back" data-act="th-back">← ' + esc(truncate((getProject(ui.pj) || {}).name || 'Project', 40)) + '</button>';
     el.innerHTML = back + (id.indexOf('pj:') === 0 ? pjPageHTML(id) : id === 'th:apply' ? apHomeHTML(todayISO()) : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
     if (same) el.scrollTop = y;
+    var awh = thAwayHTML(id); aw.innerHTML = awh; aw.hidden = !awh;
     var sysPg = /^(th|pj):/.test(id);
     if (!sysPg && gh) { el.dataset.drop = '1'; el.dataset.pg = id; } else { delete el.dataset.drop; delete el.dataset.pg; }
     if (!sysPg) { thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
@@ -6867,7 +6880,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         ui.thAnnPos = keepPos; thTypeset(el);
       }
     }
-    $$('#th-page textarea[data-grow]').forEach(thGrow);
+    $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow);
     renderThCbox();
   }
   function thGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(600, ta.scrollHeight + 2) + 'px'; }
@@ -7532,9 +7545,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   }
   function thSoloEnd() {
     var it = thSoloCard(); ui.thSolo = null;
-    if (it) { ui.thGOpen = ui.thGOpen || {}; ui.thGOpen[it.g || '_none'] = true; }   // its group open, so you land back on the same card
+    if (it) { ui.thGOpen = ui.thGOpen || {}; ui.thGOpen[it.g || '_none'] = true; if (thGroupsFor('lit.papers').some(function (g) { return g.id === it.g && thAway(g); })) ui.thGOpen._away = true; }   // its group open, so you land back on the same card
     renderThHead(todayISO()); renderThPage();
-    var c = it && document.querySelector('#th-page [data-cid="' + it.id + '"]');
+    var c = it && document.querySelector('#view-thesis [data-cid="' + it.id + '"]');
     if (c) { c.scrollIntoView({ block: 'nearest' }); var hb = c.querySelector('.th-topic-h'); if (hb) hb.focus({ preventScroll: true }); }
   }
   function thGoCard(id) {
@@ -7542,13 +7555,13 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     ui.thView = 'lit'; ui.thCard = id; ui.thGOpen = {};
     if (currentView() !== 'thesis') location.hash = '#research';
     thOpen('th:stage', true);
-    var el = document.querySelector('#th-page [data-cid="' + id + '"]'); if (el) el.scrollIntoView({ block: 'nearest' });
+    var el = document.querySelector('#view-thesis [data-cid="' + id + '"]'); if (el) el.scrollIntoView({ block: 'nearest' });
   }
 
   // ---- reading flow: one paper at a time ----
   function thReadOrder() {   // the cards as the list shows them: group by group, then the ones without a group
     var L = thPapers(), G = thGroupsFor('lit.papers'), ids = {}, out = [];
-    G.forEach(function (g) { ids[g.id] = true; L.forEach(function (it) { if (it.g === g.id) out.push(it); }); });
+    G.forEach(function (g) { ids[g.id] = true; if (!thAway(g)) L.forEach(function (it) { if (it.g === g.id) out.push(it); }); });
     return out.concat(L.filter(function (it) { return !it.g || !ids[it.g]; }));
   }
   function thNextRead() { var L = thReadOrder(); return L.filter(function (it) { return it.status === 'reading'; })[0] || L.filter(function (x) { return x.status === 'toread'; })[0] || null; }
@@ -7558,7 +7571,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     var btn = '<button type="button" class="th-nowread-t" data-act="th-sim-reading" data-id="' + esc(it.id) + '" title="Open the card">' +
       esc(truncate(it.title, 90)) + (it.ref ? ' <span class="th-by">' + esc(thRefShort(it.ref)) + '</span>' : '') + '</button>';
     return '<p class="th-nowread"><span class="th-nowread-k">' + (now ? 'Reading now' : 'Next to read') + '</span>' +
-      (it.focus ? '<span class="th-nowread-b">' + btn + '<span class="th-nowread-f">' + esc(truncate(it.focus, 160)) + '</span></span>' : btn) + '</p>';
+      (it.focus || it.depth ? '<span class="th-nowread-b">' + btn + '<span class="th-nowread-f">' + thDepthHTML(it) + esc(truncate(it.focus || '', 160)) + '</span></span>' : btn) + '</p>';
   }
 
   // ---- your constellation: a star for every paper you've read, gathered by reading group ----
@@ -7715,7 +7728,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       var mySims = L.sims ? (state.thesis.lists['sims.list'] || []).filter(function (x) { return x.p === it.id; }) : [];
       body = '<div class="th-topic-body">' +
         ('<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>') +
-        (!L.focus ? '' : '<div class="th-cf"><label class="th-lbl" for="th-fc-' + id + '">Focus</label><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" placeholder="Skim or full read, and which sections">' + esc(it.focus || '') + '</textarea></div>') +
+        (!L.focus ? '' : '<div class="th-cf"><label class="th-lbl" for="th-fc-' + id + '">Focus</label><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" placeholder="Skim or full read, and which sections">' + esc(it.focus || '') + '</textarea></div>') +
         (!L.take ? '' : '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Takeaway</label><input id="th-tk-' + id + '" data-tk="1"' + dk + (ui.thTakeAsk === it.id ? ' class="is-ask"' : '') + ' value="' + esc(it.take || '') + '" maxlength="300" autocomplete="off" placeholder="' + (ui.thTakeAsk === it.id ? 'What’s the one thing to remember?' : 'One thing to remember') + '"></div>') +
         '<div class="th-card-row"><div class="th-seg" role="group" aria-label="Status">' + L.st.map(function (x) {
           return '<button type="button" class="chip tone-' + (x[2] || 'none') + '" data-act="th-card-status"' + dk + ' data-st="' + x[0] + '" aria-pressed="' + (it.status === x[0]) + '">' + esc(x[1]) + '</button>';
@@ -7759,7 +7772,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
       (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + (it.ref && !open ? '<span class="th-by th-byl">' + esc(thRefWord(it.ref) + ' · ' + thRefShort(it.ref)) + '</span>' : '') +
       (ui.thRefBusy === it.id ? '<span class="th-take">Looking up the details…</span>' : open ? ''
-        : L.focus && it.focus && it.status !== L.done ? '<span class="th-take th-focus">' + esc(it.focus) + '</span>'   // until it's read: how to read it
+        : L.focus && (it.focus || it.depth) && it.status !== L.done ? '<span class="th-take th-focus">' + thDepthHTML(it) + esc(it.focus || '') + '</span>'   // until it's read: how to read it
         : L.take && it.take ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
       (L.have && it.have ? '<span class="th-st-w"><span class="th-have" role="img" aria-label="You have the article" title="You have the article"></span>' : '') +
       '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span>' + (L.have && it.have ? '</span>' : '') + '</button>' +
@@ -8109,6 +8122,16 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     
     return h + '</section>';
   }
+  // reading groups put away until a day: one folded, faded dropdown under the page's border, so they don't pull at you (19 Dec)
+  function thAwayHTML(id) {
+    var key = 'lit.papers', L = thListDef(key);
+    if (id !== 'th:stage' || thViewStage() !== 'lit' || thSoloCard()) return '';
+    var items = state.thesis.lists[key] || [], G = thGroupsFor(key).filter(thAway); if (!G.length) return '';
+    var tog = (ui.thGOpen || {})._away, open = tog === undefined ? items.some(function (it) { return it.id === ui.thCard && G.some(function (g) { return g.id === it.g; }); }) : tog;
+    return '<button type="button" class="th-grp-t th-away-t" data-act="th-grp-fold" data-gid="_away" aria-expanded="' + open + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
+      '<span>Put away until ' + esc(fmtShort(G.map(function (g) { return g.away; }).sort()[0])) + '</span></button>' +
+      (open ? G.map(function (g) { return thGroupHTML(L, key, g, items.filter(function (it) { return it.g === g.id; })); }).join('') : '');
+  }
   function thToolHTML(stg) {
     var tool = TH_TOOLS[stg];
     var h = thHeader('', esc(tool.name), '');
@@ -8138,7 +8161,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         }).join('') + '</ul>' : '';
       } else {
         if (G.length) {
-          h += G.filter(function (g) { return !L.groupsFrom || items.some(function (it) { return it.g === g.id; }); }).map(function (g) { return thGroupHTML(L, key, g, items.filter(function (it) { return it.g === g.id; }), false); }).join('');
+          h += G.filter(function (g) { return !(L.archive && thAway(g)) && (!L.groupsFrom || items.some(function (it) { return it.g === g.id; })); }).map(function (g) { return thGroupHTML(L, key, g, items.filter(function (it) { return it.g === g.id; }), false); }).join('');
           var loose = items.filter(function (it) { return !it.g; }); if (loose.length) h += thGroupHTML(L, key, null, loose, false);
         } else h += items.length ? '<div class="th-topics" data-gid="">' + items.map(function (it, i) { return thCardHTML(L, key, it, i); }).join('') + '</div>' : '';
         if (!items.length && L.groupsFrom && L.empty) h += '<p class="th-none">' + esc(L.empty) + '</p>';
@@ -8698,6 +8721,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         if (lit) { ui.thSkyNew = id; ui.thTakeAsk = was0.take ? null : id; }   // a new star, and the one thing to remember
         commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) it.status = nst; }); });
         var tk0 = lit && ui.thTakeAsk === id && document.getElementById('th-tk-' + id); if (tk0) tk0.focus();
+      }
+      else if (a === 'th-card-depth') {   // Deep read or Skim; a tap on the one that's on clears it
+        commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) { if (it.depth === b.dataset.dp) delete it.depth; else it.depth = b.dataset.dp; } }); });
       }
       else if (a === 'th-card-have') {   // yours to set: a green dot on the card once you have the article itself (an upload never sets it)
         commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) { if (it.have) delete it.have; else it.have = true; } }); });

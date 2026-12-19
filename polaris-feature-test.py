@@ -3,6 +3,7 @@
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
+# and put-away reading groups with Deep read and Skim (19 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -693,6 +694,46 @@ SIM_HTML = (b'<!doctype html><html><head><meta charset="utf-8"><style>html,body{
             b'try{var w=window.open("about:blank");r.push(w?"popup:open":"popup:blocked")}catch(e){r.push("popup:blocked")}'
             b'document.getElementById("r").textContent=r.join(" ");</script></body></html>')
 
+def away_board():   # g2 is put away until a far day, g3's day has passed; two cards carry a depth
+    b = solo_board(); th = b['thesis']
+    th['groups'] = {'lit.papers': [{'id': 'g2', 'name': 'Later on', 'away': '2999-01-01'}, {'id': 'g1', 'name': 'Start here'}, {'id': 'g3', 'name': 'Back again', 'away': '2000-01-01'}]}
+    th['lists']['lit.papers'][1]['depth'] = 'deep'
+    th['lists']['lit.papers'] += [{'id': 'c5', 'title': 'A paper that came back', 'status': 'toread', 'f': {}, 'created': 5, 'links': [], 'g': 'g3'},
+                                  {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
+    return b
+
+async def put_away(browser, w):   # a put-away group sits under the page in one folded, faded dropdown until its day; Deep read or Skim shows on a card and is set with two chips
+    g, route0 = ns['fake_github'](away_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route0); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    look = """() => { const q = (r, s) => Array.from(document.querySelectorAll(r + ' ' + s)), aw = document.getElementById('th-away'), t = aw.querySelector('.th-away-t');
+      return { page: q('#th-page', '.th-grp').map(x => x.dataset.gid), away: q('#th-away', '.th-grp').map(x => x.dataset.gid), hidden: aw.hidden, label: t ? t.textContent : '',
+               op: +getComputedStyle(aw).opacity, below: aw.getBoundingClientRect().top >= document.getElementById('th-page').getBoundingClientRect().bottom - 8,
+               next: (document.querySelector('.th-nowread-t') || {}).textContent || '', chips: q('#view-thesis', '.th-card .th-depth').map(x => x.closest('.th-card').dataset.cid + ':' + x.textContent) }; }"""
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(500)
+    a = await p.evaluate(look)
+    check('w%d away: a put-away group leaves the list; one whose day has passed is back' % w, a['page'] == ['g1', 'g3', ''] and a['away'] == [] and not a['hidden'], a)
+    check('w%d away: one folded, faded dropdown under the page, named by its day' % w, a['label'].replace('\xa0', ' ') == 'Put away until Jan 1' and a['below'] and a['op'] < 0.5, a)
+    check('w%d away: Next to read skips a card that is put away' % w, a['next'].startswith('Sample paper'), a)
+    check('w%d depth: the level shows in front of the focus line' % w, a['chips'] == ['c2:Deep read'], a)
+    await p.click('#th-away .th-away-t'); await p.wait_for_timeout(300)
+    await p.click('#th-away [data-act="th-grp-fold"][data-gid="g2"]'); await p.wait_for_timeout(300)
+    a = await p.evaluate(look)
+    check('w%d away: a tap opens it, its groups inside, easier to read' % w, a['away'] == ['g2'] and a['op'] > 0.8 and 'c6:Skim' in a['chips'], a)
+    await p.click('#th-away [data-act="th-card-toggle"][data-id="c6"]'); await p.wait_for_timeout(300)
+    await p.click('#th-away [data-act="th-card-depth"][data-dp="deep"]'); await p.wait_for_timeout(300)
+    await p.click('#th-fc-c6'); await p.keyboard.press('Control+End'); await p.keyboard.type(' first'); await p.wait_for_timeout(1500)
+    check('w%d away: typing in a put-away card keeps the box' % w, await p.evaluate("document.activeElement.id") == 'th-fc-c6')
+    await p.evaluate("document.activeElement.blur()"); await p.wait_for_timeout(2600)
+    sv = saved(g)['thesis']; c6 = [c for c in sv['lists']['lit.papers'] if c['id'] == 'c6'][0]
+    check('w%d depth: a chip sets it, and the board keeps the depth and the put-away day' % w, c6.get('depth') == 'deep' and c6.get('focus') == 'Abstract and figures first' and sv['groups']['lit.papers'][0].get('away') == '2999-01-01' and 'depth' not in [c for c in sv['lists']['lit.papers'] if c['id'] == 'c1'][0], (c6, sv['groups']))
+    await p.click('#th-away [data-act="th-card-depth"][data-dp="deep"]'); await p.wait_for_timeout(2600)
+    check('w%d depth: a tap on the one that is on clears it' % w, 'depth' not in [c for c in saved(g)['thesis']['lists']['lit.papers'] if c['id'] == 'c6'][0])
+    check('w%d away: no script errors' % w, not p.errs, p.errs)
+    await ctx.close()
+
 def sim_board():
     b = pic_board(); th = b['thesis']
     th['lists']['sims.list'].append({'id': 's2', 'title': 'Tilt sim', 'status': 'ok', 'f': {}, 'created': 2, 'p': 'c1',
@@ -960,6 +1001,7 @@ async def main():
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await card_focus(br, w)
+        for w in (1366, 390): await put_away(br, w)
         for w in (1366, 390): await sims_in_notes(br, w)
         for w in (1366, 390): await intro_scenes(br, w)
         for w in (1366, 390): await themes(br, w)
