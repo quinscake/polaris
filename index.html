@@ -4530,40 +4530,57 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     for (i = 0; i < n; i++) { a = p[i]; b = p[(i + 1) % n]; g.arcTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, rad); }
     g.closePath();
   }
-  // the pilot, seen through the window (whose radius is 1 here): the cabin, the seat, the console with its three lamps, and
-  // Polaris's mascot, a snowy owl in an orange suit and a glass helmet, drawn in flat, angular shapes (white with dark
-  // flecks, yellow eyes, a brow that sets or lifts). o: look [x, y] where the eyes point, lid (1 shut), brow (1 set,
-  // -1 raised), pup the pupils' size, wing (1 a salute), l the three lamps (0 to 1 each), go (1 all green), awe (1 in space),
-  // wp (1 in the wormhole), bob
   // ===== the mascot =================================================================================================
-  // Polaris's owl (14 Dec, the owner's request: "our mascot will be an owl"; kept as the mascot, "used everywhere", on
-  // 15 Dec, with the head exactly as the launch film first drew it). A snowy owl in flat angular shapes: a wide head block
-  // with cut corners and feather points at the cheeks, dark flecks on the crown, yellow eyes rimmed in dark, a small dark
-  // beak, the right side shaded. owlHead() is the head and owlHelmet() the suit's collar and glass helmet, both drawn in the
-  // film's frame for the owl (the film's lfOwl() draws its pilot with them); owlDraw() is the whole owl, standing, bare or
-  // in its orange suit, for anywhere else that shows it. Anything that draws the owl should draw it through these.
-  function owlHead(g, o) {   // o: brow (-1 to 1), look [x, y], lid (0 open to 1 shut), pup (pupil size, 1), awe (0 to 1: starlight in the eyes), bob
-    var PI = Math.PI, i, cx, px, py, e, bw = o.brow, yo = -0.27 + 0.04 * Math.max(bw, 0) - 0.1 * Math.max(-bw, 0), vy = -0.15 + 0.14 * Math.max(bw, 0) - 0.1 * Math.max(-bw, 0), aw = o.awe || 0;
-    var white = '#FFFFFF', base = '#E7ECFF', fleck = '#4A5296', ink = '#14173A';
-    g.save(); g.translate(0, -0.1 + (o.bob || 0)); g.rotate(-0.07 * aw); g.scale(0.86, 0.86);   // the head: a wide block with cut corners
-    lfPoly(g, [[-0.44, -0.62], [0.44, -0.62], [0.73, -0.28], [0.67, -0.02], [0.76, 0.05], [0.6, 0.2], [0.66, 0.27], [0.3, 0.47], [-0.3, 0.47], [-0.66, 0.27], [-0.6, 0.2], [-0.76, 0.05], [-0.67, -0.02], [-0.73, -0.28]], 0.035); g.fillStyle = base; g.fill();   // wide at the brow, narrow at the chin, feather points at the cheeks
-    g.save(); g.clip();
-    lfPoly(g, [[-0.58, -0.3], [0.58, -0.3], [0.6, 0.1], [0.22, 0.4], [-0.22, 0.4], [-0.6, 0.1]], 0.06); g.fillStyle = white; g.fill();   // the face
-    for (i = -1; i <= 1; i += 2) {   // the eyes: yellow, rimmed in dark
-      cx = i * 0.28; px = cx + o.look[0] * 0.05; py = 0.02 + o.look[1] * 0.045;
-      lfDisc(g, cx, 0.02, 0.222, ink); lfDisc(g, cx, 0.02, 0.185, '#FFB01F'); lfDisc(g, cx, 0.02, 0.155, '#FFD23F'); lfDisc(g, px, py, 0.1 * o.pup, ink);
-      lfDisc(g, px - 0.038, py - 0.044, 0.038 + 0.018 * aw, '#FFFFFF'); lfDisc(g, px + 0.044, py + 0.04, 0.016, 'rgba(255,255,255,.8)');
-      if (aw > 0.5) lfStar(g, px + 0.034, py - 0.01, 0.05 * (aw - 0.5) * 2, '#BFF3FF');   // starlight in the eye
-      if (o.lid > 0.01) { g.save(); g.beginPath(); g.arc(cx, 0.02, 0.226, 0, 2 * PI); g.clip(); g.fillStyle = base; g.fillRect(cx - 0.24, -0.22, 0.48, 0.46 * o.lid); g.fillStyle = ink; g.fillRect(cx - 0.24, -0.22 + 0.46 * o.lid - 0.035, 0.48, 0.035); g.restore(); }
+  // Shared by the launch pilot and both standing poses. The model uses drawing units relative to the eye line.
+  // See docs/snowy-owl for the front, side and rear views. No image loads are needed during the intro.
+  function owlFill(g, path, colour) {
+    g.fillStyle = colour;
+    g.fill(new Path2D(path));
+  }
+  function owlHead(g, o, bare) {
+    var ink = '#121C51', aw = o.awe || 0, lid = lfC(o.lid || 0), brow = o.brow || 0, look = o.look || [0, 0];
+    var rise = 12 * brow - 5 * lid;
+    var i, x, y, pupil = 39 * (o.pup || 1), scale = bare ? 0.00324 : 0.00245;
+    var face = 'M0 -218 C147 -218 229 -149 229 -20 Q229 -5 226 13 Q247 19 265 12 Q263 47 225 54 Q251 68 248 85 Q230 90 210 83 Q214 112 187 107 Q175 150 119 149 Q98 201 42 185 Q0 226 -42 185 Q-98 201 -119 149 Q-175 150 -187 107 Q-214 112 -210 83 Q-230 90 -248 85 Q-251 68 -225 54 Q-263 47 -265 12 Q-247 19 -226 13 Q-229 -5 -229 -20 C-229 -149 -147 -218 0 -218Z';
+    g.save();
+    g.translate(0, (bare ? -0.265 : -0.165) + (o.bob || 0));
+    g.rotate(-0.07 * aw); g.scale(scale, scale);
+    g.save(); g.translate(0, 24); g.scale(0.98, 1); owlFill(g, face, '#A4B5FC'); g.restore();
+    var white = g.createLinearGradient(0, -218, 0, 186);
+    white.addColorStop(0, '#E8EBFF'); white.addColorStop(0.58, '#FFFFFF'); white.addColorStop(1, '#F5F6FF');
+    owlFill(g, face, white);
+    g.translate(8 * look[0], 6 * look[1]);
+    // Seven crown dashes, in rows of four and three.
+    g.fillStyle = '#454FAE';
+    for (i = -3; i <= 3; i++) {
+      g.beginPath(); g.ellipse(i * 34, (i % 2 ? -176 : -141) + i * i * 0.75, 19, 8, 0.03 * i, 0, 2 * Math.PI); g.fill();
     }
-    lfPoly(g, [[-0.8, -0.8], [0.8, -0.8], [0.8, yo], [0, vy], [-0.8, yo]], 0.02); g.fillStyle = base; g.fill();   // the brow: the feathers come down over the eyes in a shallow V
-    lfPoly(g, [[-0.74, yo], [0, vy], [0.74, yo], [0.74, yo - 0.085], [0, vy - 0.1], [-0.74, yo - 0.085]], 0.02); g.fillStyle = '#B3BEEE'; g.fill();
-    g.fillStyle = fleck;   // dark flecks on the crown and the cheeks
-    e = [[-0.4, -0.5], [-0.14, -0.53], [0.14, -0.53], [0.4, -0.5], [-0.27, -0.41], [0, -0.43], [0.27, -0.41]];
-    for (i = 0; i < e.length; i++) { g.beginPath(); skyRR(g, e[i][0] - 0.05, e[i][1] - 0.016, 0.1, 0.032, 0.016); g.fill(); }
-    g.fillStyle = 'rgba(60,84,200,.17)'; g.fillRect(0.38, -0.7, 0.4, 1.3);   // the shaded side
-    g.restore();
-    lfPoly(g, [[0, 0.1], [0.095, 0.19], [0, 0.37], [-0.095, 0.19]], 0.02); g.fillStyle = '#2C3160'; g.fill(); g.save(); g.clip(); g.fillStyle = ink; g.fillRect(0, 0, 0.12, 0.45); g.restore();   // the beak
+    for (i = -1; i <= 1; i += 2) {
+      // Keep the eye rim behind the moving brow, even at full focus.
+      g.save(); g.scale(i, 1); g.translate(0, rise);
+      g.clip(new Path2D('M0 18 C56 -47 115 -60 186 -56 V100 H0Z'));
+      g.translate(99, 6 - rise); g.scale(i, 1);
+      x = look[0] * 22 - i * 5; y = look[1] * 21 - 6;
+      // The lid clips the entire eye, including its reflection.
+      g.save();
+      g.beginPath(); g.rect(-84, -84 + 94 * lid, 168, 168 * (1 - lid)); g.clip();
+      lfDisc(g, 0, 0, 81, ink); lfDisc(g, 0, 0, 72, '#FFAB09'); lfDisc(g, 0, 3, 62, '#FFBF01');
+      lfDisc(g, x, y, pupil, ink); lfStar(g, x - 3, y - 9, 18 + 7 * aw, '#FFFFFF');
+      g.restore();
+      if (lid > 0.7) {
+        g.beginPath(); g.moveTo(-65, 12); g.quadraticCurveTo(0, -23, 65, 12);
+        g.lineWidth = 10; g.lineCap = 'round'; g.strokeStyle = ink; g.globalAlpha *= (lid - 0.7) / 0.3; g.stroke();
+      }
+      g.restore();
+    }
+    owlFill(g, 'M-3 34Q0 31 3 34L28 63Q31 66 28 71L3 120Q0 126 -3 120L-28 71Q-31 66 -28 63Z', ink);
+    // The white feather brows sweep up at the ends. Lift them for wonder and lower them for focus.
+    for (i = -1; i <= 1; i += 2) {
+      g.save(); g.scale(i, 1); g.translate(0, rise);
+      owlFill(g, 'M0 23 C68 -107 149 -82 195 -76 Q230 -69 246 -102 C244 -61 218 -48 186 -51 C115 -55 56 -42 0 23Z', '#A4B5FC');
+      owlFill(g, 'M0 14 C50 -122 158 -133 197 -117 Q228 -105 237 -137 C261 -78 215 -73 177 -79 C107 -87 52 -59 0 14Z', '#FFFFFF');
+      g.restore();
+    }
     g.restore();
   }
   function owlHelmet(g, o) {   // the collar ring and the glass helmet, over owlHead()
@@ -4576,31 +4593,40 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (aw > 0) { g.beginPath(); g.arc(0, -0.14, 0.76, 0.5 - 0.9 * (o.wp || 0), 2.1 + 0.9 * (o.wp || 0)); g.lineWidth = 0.06; g.strokeStyle = lfS(lfM([90, 220, 255], [255, 79, 176], (o.wp || 0) * (0.5 + 0.5 * Math.sin(o.t * 5))), 0.65 * aw); g.stroke(); }   // light on the glass from outside: starlight, then the wormhole's colours
     g.lineCap = 'butt';
   }
-  // Its body (since 15 Dec), in the head's own manner: blocks with cut corners, white with a pale blue-white round it, a band of
-  // darker blue feathers, dark dashes for flecks, a shaded right side, navy for the hard parts. The head is not touched.
-  function owlDash(g, x, y, w, a) { g.save(); g.translate(x, y); g.rotate(a || 0); g.beginPath(); skyRR(g, -w / 2, -0.016, w, 0.032, 0.016); g.fill(); g.restore(); }
   function owlBodyBare(g) {
-    var i, s, base = '#E7ECFF', white = '#FFFFFF', band = '#B3BEEE', fleck = '#4A5296', navy = '#2C3160', ink = '#14173A';
-    lfPoly(g, [[-0.2, 1.56], [0.2, 1.56], [0.13, 1.9], [-0.13, 1.9]], 0.03); g.fillStyle = band; g.fill();   // the tail
-    for (i = -1; i <= 1; i += 2) for (s = -1; s <= 1; s++) {   // the feet: three dark toes each
-      lfPoly(g, [[0.27 * i + 0.1 * s - 0.05, 1.7], [0.27 * i + 0.1 * s + 0.05, 1.7], [0.27 * i + 0.11 * s + 0.035, 1.87], [0.27 * i + 0.11 * s - 0.035, 1.87]], 0.02); g.fillStyle = navy; g.fill();
-      g.save(); g.clip(); g.fillStyle = ink; g.fillRect(0.27 * i + 0.11 * s, 1.6, 0.1, 0.4); g.restore();
+    var i, j, s, ink = '#121C51', blue = '#A4B5FC';
+    g.save(); g.translate(0, -0.265); g.scale(0.00324, 0.00324);
+    for (i = -1; i <= 1; i += 2) {
+      g.save(); g.translate(i * 121, 608);
+      owlFill(g, 'M-76 86 Q-78 38 -44 28 L-44 -52 H44 V28 Q77 36 78 87 Q10 91 -76 86Z', '#F4F6FF');
+      owlFill(g, 'M-57 -50 Q-85 23 -43 20 Q-19 52 4 27 Q24 49 41 22 Q79 31 61 -46Z', '#D6DFFF');
+      for (j = -1; j <= 1; j++) {
+        g.save(); g.translate(j * 60, 78 - 7 * Math.abs(j)); g.rotate(-0.33 * j);
+        owlFill(g, 'M-16 3 C-16 -22 19 -23 18 2 Q15 22 2 31 Q-4 33 -9 23Z', ink); g.restore();
+      }
+      g.restore();
     }
-    var B = [[-0.42, 0.2], [0.42, 0.2], [0.64, 0.52], [0.7, 1.06], [0.56, 1.52], [0.34, 1.76], [-0.34, 1.76], [-0.56, 1.52], [-0.7, 1.06], [-0.64, 0.52]];
-    lfPoly(g, B, 0.04); g.fillStyle = base; g.fill();
-    g.save(); g.clip();
-    lfPoly(g, [[-0.36, 0.26], [0.36, 0.26], [0.47, 0.7], [0.45, 1.2], [0.28, 1.62], [-0.28, 1.62], [-0.45, 1.2], [-0.47, 0.7]], 0.05); g.fillStyle = white; g.fill();   // the breast
-    g.fillStyle = fleck; s = [[-0.2, 0.7], [0, 0.72], [0.2, 0.7], [-0.1, 0.9], [0.1, 0.9], [-0.2, 1.1], [0, 1.12], [0.2, 1.1], [-0.1, 1.3], [0.1, 1.3]];
-    for (i = 0; i < s.length; i++) owlDash(g, s[i][0], s[i][1], 0.1, 0);
-    g.fillStyle = 'rgba(60,84,200,.14)'; g.fillRect(-0.8, 0.2, 1.6, 0.26);   // the head's shadow
+    owlFill(g, 'M-139 83 C-250 143 -270 365 -218 486 Q-178 607 0 605 Q178 607 218 486 C270 365 250 143 139 83Z', '#BBC7FF');
+    owlFill(g, 'M-82 122 C-85 209 -167 283 -150 438 C-142 537 -62 589 0 590 C62 589 142 537 150 438 C167 283 85 209 82 122Z', '#FFFFFF');
+    for (i = -1; i <= 1; i += 2) {
+      g.save(); g.scale(i, 1);
+      for (j = 0; j < 3; j++) {
+        s = 1 - j * 0.168;
+        g.save(); g.translate(59 - j * 7, 294 + j * 72); g.scale(s, s);
+        owlFill(g, 'M-34 -6 Q-34 -14 -24 -14 L22 -14 C42 -14 31 10 5 11 Q-28 16 -34 -6Z', '#6576CE');
+        g.restore();
+      }
+      // One tapered wing per side. Clip the curved bars to the folded feathers.
+      g.beginPath(); g.moveTo(143, 125); g.bezierCurveTo(299, 179, 386, 388, 249, 568);
+      g.quadraticCurveTo(237, 584, 224, 576); g.bezierCurveTo(103, 509, 138, 287, 143, 125);
+      g.closePath(); g.fillStyle = '#F8FAFF'; g.fill(); g.clip();
+      owlFill(g, 'M125 186 Q201 338 334 322 L334 385 Q213 405 125 186Z', blue);
+      owlFill(g, 'M145 326 Q229 451 333 431 V608 H147Z', blue);
+      owlFill(g, 'M145 326 Q229 451 333 431 V481 Q210 490 145 326Z', '#5362BC');
+      owlFill(g, 'M164 430 Q232 543 323 517 V605 H164Z', '#4653AC');
+      g.restore();
+    }
     g.restore();
-    g.save(); lfPoly(g, B, 0.04); g.clip(); g.fillStyle = 'rgba(60,84,200,.17)'; g.fillRect(0.356, 0.1, 0.7, 1.9); g.restore();   // the shaded side, in line with the head's
-    for (i = -1; i <= 1; i += 2) {   // the wings, folded: a band of darker feathers down each side, ending in feather points like the cheeks'
-      lfPoly(g, [[0.5 * i, 0.4], [0.72 * i, 0.54], [0.82 * i, 1.08], [0.76 * i, 1.5], [0.7 * i, 1.68], [0.64 * i, 1.5], [0.58 * i, 1.62], [0.52 * i, 1.42], [0.46 * i, 0.86]], 0.025); g.fillStyle = band; g.fill();
-      g.save(); g.clip(); lfPoly(g, [[0.5 * i, 0.4], [0.72 * i, 0.54], [0.78 * i, 0.86], [0.46 * i, 0.86]], 0.01); g.fillStyle = '#C9D2F5'; g.fill(); g.restore();   // the shoulder, a shade lighter
-      if (i > 0) { g.save(); lfPoly(g, [[0.5, 0.4], [0.72, 0.54], [0.82, 1.08], [0.76, 1.5], [0.7, 1.68], [0.64, 1.5], [0.58, 1.62], [0.52, 1.42], [0.46, 0.86]], 0.025); g.clip(); g.fillStyle = 'rgba(60,84,200,.2)'; g.fillRect(0.3, 0.3, 0.7, 1.5); g.restore(); }
-      g.fillStyle = fleck; owlDash(g, 0.66 * i, 1.04, 0.09, 1.3 * i); owlDash(g, 0.62 * i, 1.24, 0.09, 1.3 * i); owlDash(g, 0.72 * i, 1.26, 0.09, 1.3 * i);
-    }
   }
   function owlBodySuit(g) {
     var i, base = '#E7ECFF', band = '#B3BEEE', or = '#FF8A2A', or2 = '#E8641B', navy = '#1E2A8A', ink = '#14173A';
@@ -4622,15 +4648,18 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     lfPoly(g, [[0.02, 0.9], [0.4, 0.9], [0.4, 1.1], [0.02, 1.1]], 0.03); g.fillStyle = base; g.fill();   // a small panel with three lamps
     lfDisc(g, 0.11, 1.0, 0.035, '#3DDC84'); lfDisc(g, 0.21, 1.0, 0.035, '#FFD23F'); lfDisc(g, 0.31, 1.0, 0.035, '#FF5FA2');
   }
-  function owlDraw(g, o) {   // the whole owl, standing: feet at y 2.06, the top of its head near -1.1, about 2.1 wide; o: as owlHead(), plus suit and tilt (the head, radians)
+  function owlDraw(g, o) {   // the whole owl, standing: feet near y 2.06, the top of its head near -1, about 2.1 wide; o: as owlHead(), plus suit and tilt (the head, radians)
     var d = { t: 0, awe: 0, bob: 0, look: [0, 0], lid: 0, brow: 0, pup: 1, wp: 0, tilt: 0, suit: false }, k;
     for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) d[k] = o[k];
     if (d.suit) owlBodySuit(g); else owlBodyBare(g);
     g.save(); g.translate(0, 0.3); g.rotate(d.tilt); g.translate(0, -0.3);
-    g.save(); g.translate(0, 0.14); g.scale(1.09, 1.09); g.translate(0, -0.1);   // the film's frame for the owl
-    owlHead(g, d); if (d.suit) owlHelmet(g, d);
-    g.restore(); g.restore();
+    if (d.suit) {
+      g.translate(0, 0.14); g.scale(1.09, 1.09); g.translate(0, -0.1);
+      owlHead(g, d); owlHelmet(g, d);
+    } else owlHead(g, d, true);
+    g.restore();
   }
+  // The same face pilots the rocket. The window radius here is 1.
   function lfOwl(g, o) {
     var PI = Math.PI, i, cx, px, py, aw = o.awe || 0;
     var white = '#FFFFFF', base = '#E7ECFF', fleck = '#4A5296', ink = '#14173A';
