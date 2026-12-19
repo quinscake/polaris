@@ -1,6 +1,6 @@
 # Polaris · Snowy Owl
 
-![The Polaris canvas drawing in four poses, ready, curious, suited for launch and looking up in orbit](polaris.png)
+![The Polaris canvas drawing in four poses, ready, curious, suited for launch and floating on a tether](polaris.png)
 
 These four poses come from the drawing code in [index.html](../../index.html). The launch film follows the pilot from the cockpit to orbit. The standing poses are ready for reuse. To replay the launch, tap the Polaris name with reduced motion off. The star still switches focus.
 
@@ -63,15 +63,29 @@ Use the host’s observations to select a response. Never invent a reading or an
 
 ## Flight suit and vehicle
 
-![Six shots from the launch film, from the owl's eye to the North Star](flight.jpg)
+![From the window through launch, hyperspeed, the black hole and the quote](flight.jpg)
 
-Fit the suit to the owl. The folded wings form the sleeves, with pearl shoulder caps, overlapping navy plates and thin cyan seams. The boots echo three talons on each foot. The gold star sits inside a single tilted orbit on the chest. The helmet has a dark liner and a clear curved visor. Keep the amber irises and white brows easy to read. A reflected horizon can cross the lower visor as the eyes lift.
+Start with the [transparent pilot](flight-suit.png). Draw a round glass bubble about two thirds of the pilot’s full standing height. Keep a broad band of warm light above the brow, two white highlights at the upper left and violet glass behind the feathers. The lower white collar curves up at both ends. Keep the reflection below the eyes.
 
-The CT-01 vehicle carries the same star on a pearl hull, a dark swept canopy and two detachable side boosters. Its blue plume and the owl’s gaze both lead toward the star. For a cockpit illustration, keep the panel low in the frame and leave room for the wing caps. For a wide launch shot, show the ridge and observatory in silhouette.
+The white body is small and soft. A wing fills each tapered sleeve. Give the belly a lavender shadow, one blue tab and a gold star button. Two little blue boots pivot separately. In free flight, spread the sleeves, bend the legs unevenly and let an optional tether trail from the side of the suit. A seated pilot looks across the controls, blinks once and holds the gaze forward.
+
+| Suit detail | sRGB |
+| --- | --- |
+| Bubble rim in sunlight | #FFF16D to #FFB51C |
+| Glass behind the face | #351974 |
+| White fabric and shadow | #FAFCFF and #AC9AF4 |
+| Blue boots and highlights | #089DEA and #69E9FF |
+| Star button | #FFBB38 |
+
+**Illustration prompt**
+
+> Draw the referenced snowy owl floating in a white one-piece spacesuit. Tilt its body slightly to the left. Let the eyes track a light just above the frame. Show the whole amber bubble helmet, white wing sleeves, a single star button, two small blue boots and a loose tether curving out to the right. Leave a clear gap around the silhouette. Keep the seven crown marks, white brows, gold eyes and star glints legible through the glass.
+
+For the launch, use a slender white Saturn V with black roll markings, vertical red lettering, a round blue window and an escape tower. Keep the rocket upright as a single stack through the clouds and hyperspeed. The owl’s window is a stylized addition. The black hole swallows the nose first, then contracts to a four-point star that bursts above the quote.
 
 ## Drawing the owl inside Polaris
 
-Use `owlDraw` in the launch film block of `index.html`. The cockpit in `lfCabin` calls the same function as the standing pose. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. The natural owl and pilot share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
+Use `owlDraw` in the launch film block of `index.html`. The cockpit in `lfPilot` calls the same function as the standing pose. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. The natural owl and pilot share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
 
 The following example runs within the app script where the drawing functions are in scope. It assumes a 360 × 480 canvas with a 2D context named `g`.
 
@@ -90,7 +104,28 @@ g.restore();
 | `lid` | 0 for open, 1 for shut. Blink once between observations. |
 | `brow` | −1 for raised, 0 for resting, 1 for focused. |
 | `awe`, `pup` | Raise `awe` from 0 to 1 to brighten the glints. `pup` is a scale, normally 1. |
-| `suit` | Pass `true` for the pearl and navy suit and helmet. |
+| `suit` | Pass `true` for the white suit and bubble helmet. |
+| `float` | Move from 0 for a seated or standing pose to 1 for open wings and bent knees. |
+| `kick` | Vary from −1 to 1 to swing the boots and wings as the owl floats. |
+| `tether` | Pass `true` to draw a curved cord from the hip. Leave room on the right. |
+| `bob` | Move the head vertically inside the helmet. Try ±0.012 in local units. |
 | `horizon`, `roll` | Set reflection opacity from 0 to 1 and the reflected horizon angle in radians. Both default to zero. |
+
+For a floating loop, call this once per frame with elapsed seconds `t` on a 600 × 450 canvas. Redraw the background first. To hold a still, use `t = 0`.
+
+```js
+function drawFloatingPilot(g, t) {
+  const phase = t * 2 * Math.PI / 6;
+  g.save();
+  g.translate(236 + 13 * Math.sin(phase), 175 + 10 * Math.cos(phase));
+  g.rotate(-0.54 + 0.076 * Math.sin(phase - 0.4));
+  g.scale(113.5, 113.5);
+  owlDraw(g, {
+    suit: true, float: 1, kick: Math.sin(2 * phase - 0.61), tether: true,
+    look: [-0.8, -0.57], brow: -0.49, tilt: -0.1, bob: 0.012 * Math.cos(2 * phase)
+  });
+  g.restore();
+}
+```
 
 For a still image, choose a single pose. Preserve the launch film's reduced-motion ending. For changes to the drawing, compare a blink, focus and wonder at phone and laptop sizes. Check that each glint stays within a pupil and both eyes follow the same lamp.

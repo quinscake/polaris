@@ -56,7 +56,7 @@ Polaris is a one-person planner. Its job is to make the next piece of work easy 
 
 | File | What it is | Where it lives |
 |---|---|---|
-| `index.html` | The whole app: CSS, HTML template and one script (about 950 KiB, or 278 KiB gzipped on 19 Dec) | Public app repo, served by GitHub Pages |
+| `index.html` | The whole app: CSS, HTML template and one script (about 950 KiB, or 277 KiB gzipped on 19 Dec) | Public app repo, served by GitHub Pages |
 | `sw.js` | The offline helper (service worker), which caches the app | Public app repo, next to `index.html` |
 | `manifest.webmanifest` | App name, colors and icons for installing | Public app repo |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | App icons (`icon-192.png` is also the touch icon for iPhone home screens) | Public app repo |
@@ -288,27 +288,28 @@ The same silent film plays each time. After the flight, the star settles above t
 
 Use the [snowy owl guide](docs/snowy-owl/README.md) for proportions, colors, poses and the [flight suit](docs/snowy-owl/flight-suit.png). Intellect comes through in the way the owl follows a clue with its eyes. Persistence shows in the pause before it adjusts its approach. Give the viewer time to read both.
 
-The pilot and standing bird share `owlDraw()` and `owlHead()`. Use `owlDraw(g, {})` for natural plumage. The pilot uses `owlDraw(g, { suit: true })` with a pearl shell, navy joints, cyan seams and a gold four-point star. Keep the white brows, seven crown marks, gold eyes and beak visible behind the visor. The drawing lives in `index.html`. The app never downloads the reference sheets.
+Use `owlDraw(g, {})` for the natural owl and `owlDraw(g, { suit: true })` for the pilot. Both use `owlHead()`. Keep the white feather brows, seven crown marks, gold eyes and beak visible through the round amber visor. The soft white suit has wing sleeves, a blue chest tab and small blue boots. The drawings live in `index.html` and work offline.
 
 #### Flight sequence
 
-[View the six shots](docs/snowy-owl/flight.jpg). The four-point star connects the pupil, chest patch, vehicle emblem and destination.
+[View nine frames of the launch](docs/snowy-owl/flight.jpg). Follow the four-point star from the owl’s eyes to the chest button and the light above the quote. The camera moves along the rocket’s axis. The Saturn V stays upright and intact throughout.
 
 | Time in seconds | What to watch for |
 | --- | --- |
-| 0–2.28 | Pull back from the reflection in one eye. The pilot checks the console, blinks and looks ahead. The taller phone frame includes the plotted course. |
-| 2.28–3.32 | Follow the CT-01 hull past the emblem and stencil to the three engines as they ignite. |
-| 3.32–5.24 | The tower releases the vehicle above the palms, ridge and observatory. Track the climb as exhaust spreads across the pad. |
-| 5.24–7.55 | The vehicle pitches above the curved horizon. The two side boosters separate while the center engine stays lit. |
-| 7.55–8.71 | Return to the pilot. Earth moves across the visor as the gaze lifts and the pupils widen. |
-| 8.71–10.20 | Follow the curved trail to the star. The light settles into the page's own star before the words appear. |
+| 0–1.61 | The owl checks three lamps, blinks and looks ahead. |
+| 1.61–2.75 | Pull back through the round window until the whole Saturn V and the tower fit against the sunrise. |
+| 2.75–5.48 | Engines light. At 3.15 seconds the stack lifts through the clouds. Keep its center on the same vertical line. |
+| 5.48–6.98 | Return to the window. The owl looks up as the horizon crosses the lower visor and the first streaks appear. |
+| 6.98–8.89 | Pull back into hyperspeed. Long, parallel trails stream past the rocket and a black hole grows ahead. |
+| 8.89–10.20 | The rocket vanishes nose first. The black hole contracts into a star above the quotation. |
+| 10.20 onward | The star bursts. The quote emerges at 10.45 seconds, followed by the credit at 11.40 and the optional North Star line starting at 12.75. |
 
 #### Editing or testing the intro
 
 - `introMaybe()` checks the four-hour block. `introAgain()` handles replay. `introOpen()` sets the delays and `introClose()` handles dismissal. The quote comes from `introQuote()`, which cycles through the marked entries in `CALM_Q` and the stories and sayings in `INTRO_X`. Keep attributions accurate. Use `[text, credit]` or `[meaning, credit, saying, lang]` for a translated saying.
-- `lfDraw()` chooses a shot by elapsed seconds. Use `lfCabin()`, `lfIgnite()`, `lfLiftoff()`, `lfClimb()` and `lfSpace()` to change individual shots. `lfRocket()` draws the same vehicle throughout. Reuse the existing time and screen dimensions so a dropped frame or a resize cannot shift the flight path.
-- `LF_LEAD` is 9.85 seconds. The star animation starts 0.35 seconds later at the position measured by `skyPole()`. Check the handoff with short and long quotations. Leave the center dark enough to read. If the film cannot initialize, `skyFx()` falls back to deep space.
-- Check each cut in portrait and landscape. Verify that the visor clears the eyes, both boosters peel away, the star aligns and the quote stays readable. Try skip, replay and reduced motion. Keep N's separate sky and the board controls unchanged.
+- `lfDraw()` uses elapsed seconds and the current screen size. Keep the camera and `lfRocket()` on the same centerline. `lfWindow()` frames `lfPilot()`. Adjust the star trails in `lfHyperspeed()`. The two passes of `lfHole()` put the near edge of the disk in front of the vehicle.
+- `LF_LEAD` is 9.85 seconds. `lfBurst()` and the page star share the position measured by `skyPole()` and the same 0.35-second delay. Keep the quote as page text so it can wrap and screen readers can read it. If the film cannot initialize, the intro falls back to deep space.
+- Check portrait and landscape, a long saying, a short quote and a board with and without a North Star line. Verify the visor clears the eyes, the rocket stays in one piece and the flash fades in time to read the words. Try skip, replay and reduced motion. Leave N’s sky and the board controls unchanged.
 
 **The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, or a final deadline is within 3 days, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. It's one fixed line: on 11 Dec it was made to rotate through 33 lines, and on 12 Dec the owner asked for the one line back and for the changing to happen in the intro instead, so its stories and sayings moved there (`INTRO_X`, above). Code: `BEE_HTML`, `hardDay()`, `#bee`.
 
@@ -470,7 +471,7 @@ After Next time, Look back, takeaways, paste-a-list, the token warning and the b
 
 - One change: under 16 ms at today's size, and under 50 ms at 2 MB.
 - Redrawing a tab: under 16 ms.
-- `index.html`: under about 700 KB raw (200 KB gzipped). On 19 Dec the file measured 950 KiB raw and 278 KiB gzipped, above both targets. It was 818 KB and 227 KB on 10 Dec after the Our take mark. It was 817 KB and 226 KB after sims in notes (about 7 KB, 2 KB gzipped). It was 810 KB and 224 KB earlier on 10 Dec (pictures in notes and the This card box added about 16 KB, 4 KB gzipped). It was 794 KB and 220 KB on 9 Dec (titles and editing on Important lines added about 7 KB, 2 KB gzipped). It was 783 KB and 217 KB on 8 Dec, later (the sync, search, paper, date, merge and LaTeX fixes added about 13 KB, and hard days about 3 KB). It was 766 KB and 211 KB earlier on 8 Dec (the star-chart rings add about 3 KB). It was 729 KB and 202 KB on 5 Dec ( weekly repeats, the shorter review, the reading-card add box and phone tap areas added about 6 KB to the 724 KB left after the 4 Dec removals). On 4 Dec the Later list, North Star and review glance had added about 16 KB. It was 711 KB and 196 KB on 3 Dec: the paper library, reading flow, writing help and constellation added about 40 KB, and removing the old Claude-viewer code (`HEAD`, `buildDocument()`, the artifact save path) and serving the touch icon from `icon-192.png` gave about 30 KB back. The 300 quotes are about 32 KB, and the favicon inside the file about 4 KB.
+- `index.html`: under about 700 KB raw (200 KB gzipped). On 19 Dec the file measured 950 KiB raw and 277 KiB gzipped, above both targets. It was 818 KB and 227 KB on 10 Dec after the Our take mark. It was 817 KB and 226 KB after sims in notes (about 7 KB, 2 KB gzipped). It was 810 KB and 224 KB earlier on 10 Dec (pictures in notes and the This card box added about 16 KB, 4 KB gzipped). It was 794 KB and 220 KB on 9 Dec (titles and editing on Important lines added about 7 KB, 2 KB gzipped). It was 783 KB and 217 KB on 8 Dec, later (the sync, search, paper, date, merge and LaTeX fixes added about 13 KB, and hard days about 3 KB). It was 766 KB and 211 KB earlier on 8 Dec (the star-chart rings add about 3 KB). It was 729 KB and 202 KB on 5 Dec ( weekly repeats, the shorter review, the reading-card add box and phone tap areas added about 6 KB to the 724 KB left after the 4 Dec removals). On 4 Dec the Later list, North Star and review glance had added about 16 KB. It was 711 KB and 196 KB on 3 Dec: the paper library, reading flow, writing help and constellation added about 40 KB, and removing the old Claude-viewer code (`HEAD`, `buildDocument()`, the artifact save path) and serving the touch icon from `icon-192.png` gave about 30 KB back. The 300 quotes are about 32 KB, and the favicon inside the file about 4 KB.
 - Board size: the notebook warns at 3.5 MB. Browser storage holds about 5 MB per site. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
 
 **Rules that keep it fast**
