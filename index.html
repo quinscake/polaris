@@ -176,22 +176,19 @@ body.calm-on{overflow:hidden}
 @keyframes intro-word{from{opacity:0;transform:translateY(.4em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .intro-q{animation:calm-in 1.8s ease-out 1.5s both}
 .intro.is-long .intro-q{font-size:clamp(19px,.9vw + 14px,27px)}
-.intro-by{animation:calm-in 1.6s ease-out 2.1s both}
 .intro.has-ns .intro-fig{position:relative;max-width:30em;padding-bottom:28px}
 .intro.has-ns .intro-fig::before{content:"";position:absolute;bottom:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(171,182,243,.5),transparent);animation:calm-in 1.6s ease-out 2.6s both}
 .intro.has-ns .intro-q{color:rgba(250,244,233,.94);animation-delay:1.3s}
-.intro.has-ns .intro-by{margin-top:16px;animation-delay:2.1s}
 .intro-n{display:block;margin-bottom:.3em;font-size:1.15em;line-height:1.35;color:rgba(250,244,233,.92)}   /* a saying in its own words and script, above what it means */
 .intro.is-lead .intro-sky{animation-duration:.35s;animation-delay:0s}   /* the launch film: the film first (--ld: LF_LEAD), then the star and the words */
 .intro.is-lead .intro-sb,.intro.is-lead .intro-star,.intro.is-lead .intro-sb::before{animation-delay:calc(var(--ld,3.6s) + .35s)}
-.intro.is-lead .intro-star{animation:intro-pop .75s cubic-bezier(.2,1.5,.4,1) calc(var(--ld,3.6s) + .35s) both}   /* the black hole contracts to the star that releases the quote */
+.intro.is-lead .intro-star{animation:intro-pop .75s cubic-bezier(.2,1.5,.4,1) calc(var(--ld,3.6s) + .35s) both}   /* the returning light meets the star that releases the quote */
 @keyframes intro-pop{from{opacity:0;transform:scale(.15)}60%{opacity:1;transform:scale(1.3)}to{opacity:.9;transform:none}}
 .intro.is-lead .intro-ns::before{animation-delay:calc(var(--ld,3.6s) + 2.9s)}
 @keyframes intro-reveal{from{opacity:0;transform:translateY(-14px) scale(.93);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .intro.is-lead .intro-q{transform-origin:50% 0;animation:intro-reveal 1.45s cubic-bezier(.18,.67,.26,1) calc(var(--ld,3.6s) + .60s) both}
-.intro.is-lead .intro-by{animation-delay:calc(var(--ld,3.6s) + 1.55s)}
 .intro.is-lead.has-ns .intro-fig::before{animation-delay:calc(var(--ld,3.6s) + 2.6s)}
-@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
 
@@ -4477,7 +4474,14 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   // ===== the launch film ============================================================================================
   // One upright Saturn V. The camera moves along the stack and the star releases the quote.
   // Time is absolute. A skipped frame, a resize or a replay needs no simulation history.
-  var LF_LEAD = 9.85;   // seconds of film before the star and the words come up
+  // Animation baseline in docs/snowy-owl/ANIMATION.md. Cue values are elapsed seconds.
+  var LF_CUES = {
+    reveal: 1.61, ignite: 2.75, lift: 3.15,
+    approach: 5.42, face: 6.28, accelerate: 6.16, fast: 7.16, pullBack: 7.54, wide: 8.44,
+    arrival: 8.40, dive: 9.20, swallowed: 10.45, burst: 10.62, reverse: 11.16, release: 11.94
+  };
+  var LF_ART = { streaks: 156, stretch: 0.84, shadow: 0.153, ring: 65 };
+  var LF_LEAD = LF_CUES.release - 0.35;   // the page star pops 0.35 s after this CSS offset
   function lfC(a) { return a < 0 ? 0 : a > 1 ? 1 : a; }
   function lfOut(a) { a = lfC(a); return 1 - Math.pow(1 - a, 3); }
   function lfL(a, b, k) { return a + (b - a) * k; }
@@ -4692,8 +4696,8 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     }
     g.restore();
   }
-  function lfAltInv(h) { return 3.15 + (h <= 0 ? 0 : h < 58.8 ? Math.sqrt(h / 30) : 1.4 + (Math.sqrt(7056 - 160 * (58.8 - h)) - 84) / 80); }   // when it passes a height
-  function lfAlt(t) { var s = t - 3.15; return s < 0 ? 0 : s < 1.4 ? 30 * s * s : 58.8 + 84 * (s - 1.4) + 40 * (s - 1.4) * (s - 1.4); }   // how high the rocket is
+  function lfAltInv(h) { return LF_CUES.lift + (h <= 0 ? 0 : h < 58.8 ? Math.sqrt(h / 30) : 1.4 + (Math.sqrt(7056 - 160 * (58.8 - h)) - 84) / 80); }   // when it passes a height
+  function lfAlt(t) { var s = t - LF_CUES.lift; return s < 0 ? 0 : s < 1.4 ? 30 * s * s : 58.8 + 84 * (s - 1.4) + 40 * (s - 1.4) * (s - 1.4); }   // how high the rocket is
   function lfPuff(g, x, y, r, lt, sh) { if (r <= 0) return; lfDisc(g, x, y, r, sh); lfDisc(g, x - r * 0.13, y - r * 0.17, r * 0.8, lt); }   // one ball of smoke, lit from the upper left
   function lfCloud(g, x, y, w, lt, sh) {   // a flat cloud: a long rounded base and three bumps, its underside in shade
     var b = function (c, dy) {
@@ -4715,64 +4719,90 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       g.bezierCurveTo(x + ww * 0.25 + wob, y + L * 0.82, x + ww * 1.35, y + L * 0.42, x + ww, y); g.closePath(); g.fillStyle = lfS(c[i]); g.fill();
     }
   }
-  function lfText(g, txt, x, y, h, rot, col) {   // bold letters h tall, centred on x,y (drawn large and scaled down, so tiny sizes stay sharp)
-    g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(h / 100, h / 100);
-    g.font = '900 136px "Arial Black","Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(txt, 0, 4);
-    g.restore();
-  }
   // Saturn V, drawn side-on as one stack. All coordinates are relative to the engine skirt.
   var LF_WY = 7.35, LF_WR = 0.286;
+  // The window frames the head alone. The suited full body stays available through owlDraw.
   function lfPilot(g, t, warp) {
-    var i, a, x, open = lfEase(t, 0.16, 0.77), lock = lfEase(t, 0.86, 1.26), awe = lfEase(t, 5.81, 6.46);
-    g.fillStyle = lfTint(g, 0, -1, 0, 1, ['#14205F', '#314699', '#080E32']); g.fillRect(-1, -1, 2, 2);
-    for (i = -1; i <= 1; i += 2) {
-      lfDisc(g, i * 0.89, -0.28, 0.031, '#FFE29C');
-      lfDisc(g, i * 0.88, -0.13, 0.033, '#72FFED');
-    }
-    g.save(); g.translate(0, -0.115); g.scale(0.737, 0.737);
-    owlDraw(g, {
-      suit: true, look: [(open * 1.38 - 0.69) * (1 - lock), 0.67 - 0.79 * lock - 0.59 * awe],
-      lid: lfEase(t, 0.73, 0.81) * (1 - lfEase(t, 0.84, 0.96)), brow: lock * 0.85 - 1.76 * awe,
-      bob: 0.018 * Math.sin(t * 3) + 0.009 * warp * Math.sin(t * 44), tilt: 0.06 * (1 - lock) - 0.03 * awe,
-      pup: 1 + 0.27 * awe, awe: awe, horizon: 0.76 * awe, roll: -0.18
+    var c = LF_CUES, scan = lfEase(t, 0.16, 0.77), lock = lfEase(t, 0.86, 1.26);
+    var awe = lfEase(t, c.approach, c.face), i, j, a, b, x, y, z;
+    g.fillStyle = lfTint(g, 0, -1, 0, 1, ['#211352', '#273391', '#100D41']); g.fillRect(-1, -1, 2, 2);
+    lfGlow(g, 0, -0.26, 1.2, 1.2, '79,154,255', 0.58 + warp * 0.40);
+    g.save(); g.translate(0, 0.182); g.scale(1.345, 1.345);
+    owlHead(g, {
+      look: [(scan * 1.38 - 0.69) * (1 - lock), 0.63 - 0.71 * lock - 0.55 * awe],
+      lid: lfEase(t, 0.73, 0.81) * (1 - lfEase(t, 0.84, 0.96)), brow: lock * 0.85 - 1.73 * awe,
+      bob: 0.013 * Math.sin(t * 3) + 0.007 * warp * Math.sin(t * 44), tilt: 0.06 * (1 - lock) - 0.018 * awe,
+      pup: 1 + 0.19 * awe, awe: awe
     });
     g.restore();
-    owlFill(g, 'M-1 0.93 Q0 0.53 1 0.93 V1 H-1Z', '#091233');
-    lfStroke(g, 'M-1 0.93 Q0 0.53 1 0.93', '#7186ED', 0.022);
+    // The curve of the glass catches cool trails on both sides without crossing the eyes.
+    if (warp) {
+      g.save();
+      for (i = -1; i <= 1; i += 2) {
+        lfGlow(g, 0.88, 0.04, 0.44, 1.18, '49,218,255', 0.67 * warp);
+        for (j = 0; j < 9; j++) {
+          z = (lfH(18 + j * i) + lfPhase(t) * (0.75 + lfH(j))) % 1;
+          a = (z - 0.5) * 2.18; b = 0.76 + 0.22 * lfH(j * 4 + i);
+          g.beginPath(); g.arc(0, 0, b, a - 0.6 * warp, a);
+          g.lineWidth = 0.008 + 0.013 * lfH(j + 7); g.globalAlpha = Math.sin(z * Math.PI) * warp;
+          g.strokeStyle = j % 3 ? '#A4FFFF' : '#F2C1FF'; g.stroke();
+        }
+        g.scale(-1, 1);
+      }
+      g.restore();
+    }
     for (i = 0; i < 3; i++) {
-      a = lfEase(t, 0.22 + i * 0.24, 0.31 + i * 0.24); x = (i - 1) * 0.19;
-      lfGlow(g, x, 0.837, 0.17, 0.14, lock < 0.5 ? '255,189,74' : '62,251,208', 0.72 * a);
-      lfDisc(g, x, 0.837, 0.046, lfS(lfM(lfM([44,59,108],[255,204,96],a),[111,255,228],lock)));
+      a = lfEase(t, 0.22 + i * 0.24, 0.31 + i * 0.24); x = (i - 1) * 0.15; y = 0.844 - x * x;
+      lfGlow(g, x, y, 0.155, 0.13, lock < 0.5 ? '255,189,74' : '62,251,208', 0.66 * a);
+      lfDisc(g, x, y, 0.031, lfS(lfM(lfM([44,59,108],[255,204,96],a),[111,255,228],lock)));
     }
   }
   function lfWindow(g, t, warp, close) {
-    var i, a, y;
+    var i, a;
     g.save(); g.translate(0, -LF_WY); g.scale(LF_WR, LF_WR);
     lfDisc(g, 0, 0, 1, lfTint(g, -0.8, -0.7, 0.58, 0.78, ['#7284F5', '#3346C7', '#17278A']));
-    lfDisc(g, 0, 0, 0.847, '#131A4C');
+    lfDisc(g, 0, 0, 0.858, '#131A4C');
     if (close) {
       for (i = 0; i < 12; i++) {
         a = (i + 0.5) * Math.PI / 6;
-        lfDisc(g, 0.92 * Math.cos(a), 0.92 * Math.sin(a), 0.028, '#CBDCFF');
+        lfDisc(g, 0.925 * Math.cos(a), 0.925 * Math.sin(a), 0.025, '#CBDCFF');
       }
-      g.beginPath(); g.arc(0, 0, 0.78, 0, 6.284); g.clip(); g.scale(0.78, 0.78);
+      lfDisc(g, 0, 0, 0.805, lfTint(g, -0.61, -0.61, 0.59, 0.66, ['#FFDC56', '#FF8553', '#BB73FF', '#68EAFF']));
+      g.beginPath(); g.arc(0, 0, 0.763, 0, 6.284); g.clip(); g.scale(0.763, 0.763);
       lfPilot(g, t, warp);
-      lfStroke(g, 'M-0.84 -0.29 Q-0.68 -0.71 -0.3 -0.85', 'rgba(238,253,255,.62)', 0.041);
-      if (warp > 0) {
-        g.globalAlpha = 0.46 * warp;
-        for (i = 0; i < 8; i++) {
-          y = (lfH(i + 5) * 3 + t * (2.9 + 1.4 * lfH(i))) % 3 - 1.5;
-          g.fillStyle = i % 3 ? '#72E6FF' : '#FFD2F6'; g.fillRect((i - 3.5) * 0.245, y, 0.021, 0.34);
-        }
-      }
+      lfStroke(g, 'M-0.62 -0.69 A0.918 0.918 0 0 1 -0.18 -0.909', 'rgba(255,255,255,.91)', 0.053);
+      lfDisc(g, -0.718, -0.567, 0.044, '#FFF');
     } else {
-      lfDisc(g, 0, -0.12, 0.53, '#EAF5FF');
-      lfDisc(g, -0.22, -0.12, 0.16, '#FFBC25'); lfDisc(g, 0.22, -0.12, 0.16, '#FFBC25');
+      lfDisc(g, 0, -0.06, 0.55, '#EAF5FF');
+      lfDisc(g, -0.21, -0.06, 0.16, '#FFBC25'); lfDisc(g, 0.21, -0.06, 0.16, '#FFBC25');
     }
     g.restore();
   }
-  function lfRocket(g, t, flame, blue, warp, close) {
-    var i, j, x, black = '#111629', red = '#CA3026';
+  // In engine-skirt units y is negative toward the nose. Use the same map for hull, bands and glass.
+  function lfTideY(y, strain) { return y * (1 + strain * (0.13 + 0.0072 * y * y)); }
+  function lfTideW(y, strain) { return 1 / Math.sqrt(1 + strain * (0.13 + 0.0216 * y * y)); }
+  function lfBand(g, x, y, width, height, strain, color) {
+    var l = lfTideW(y, strain), r = lfTideW(y + height, strain);
+    var top = lfTideY(y, strain), bottom = lfTideY(y + height, strain);
+    g.fillStyle = color;
+    g.beginPath(); g.moveTo(x * l, top); g.lineTo((x + width) * l, top);
+    g.lineTo((x + width) * r, bottom); g.lineTo(x * r, bottom); g.closePath(); g.fill();
+  }
+  // Only the half-profile is needed. Trace the other side in reverse.
+  var LF_HULL = [[0.51,0.09],[0.51,-1.2],[0.51,-2.4],[0.51,-3.5],[0.51,-4.1],[0.51,-5.2],[0.51,-6.28],
+    [0.344,-6.69],[0.344,-7.35],[0.344,-8.07],[0.20,-8.87],[0.20,-9.21],[0.046,-9.58]];
+  function lfHull(g, strain) {
+    var i, side, point, n = LF_HULL.length;
+    g.beginPath();
+    for (i = 0; i < 2 * n; i++) {
+      side = i < n ? -1 : 1;
+      point = LF_HULL[i < n ? i : 2 * n - 1 - i];
+      g.lineTo(side * point[0] * lfTideW(point[1], strain), lfTideY(point[1], strain));
+    }
+    g.closePath(); g.clip();
+  }
+  function lfRocket(g, t, flame, blue, warp, close, strain) {
+    var i, x, black = '#111629', nose = lfTideY(-9.58, strain);
     if (flame > 0) {
       lfGlow(g, 0, 0.85, 2.2, 3.5, blue > 0.5 ? '35,166,255' : '255,138,42', 0.56 * lfC(flame));
       lfFlame(g, 0, 0.54, 0.51, (4.2 + warp * 4.6) * flame, t, blue);
@@ -4791,29 +4821,22 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       owlFill(g, 'M0.37 -1.25 L0.64 0.08 H0.39Z', '#B2BBD3');
       g.restore();
     }
-    var hull = 'M-0.51 0.09 V-6.28 L-0.344 -6.69 V-8.07 L-0.20 -8.87 V-9.21 L-0.046 -9.58 H0.046 L0.20 -9.21 V-8.87 L0.344 -8.07 V-6.69 L0.51 -6.28 V0.09Z';
-    g.save(); g.clip(lfPath(hull));
-    g.fillStyle = '#FAFAFF'; g.fillRect(-0.55, -9.6, 1.1, 9.8);
-    g.fillStyle = black;
-    g.fillRect(-0.51, -1.21, 0.255, 1.34); g.fillRect(0, -1.21, 0.255, 1.34);
-    g.fillRect(-0.255, -4.02, 0.255, 0.56); g.fillRect(0.255, -4.02, 0.255, 0.56);
-    g.fillRect(-0.52, -4.13, 1.04, 0.13); g.fillRect(-0.52, -6.31, 1.04, 0.1);
-    g.fillRect(-0.345, -6.98, 0.173, 0.28); g.fillRect(0, -6.98, 0.173, 0.28);
-    g.fillRect(-0.345, -8.11, 0.69, 0.11);
-    g.fillStyle = '#BCC6D8'; g.fillRect(-0.22,-9.215,0.44,0.35);
-    g.fillStyle = '#646E8B'; g.fillRect(-0.22,-9.235,0.44,0.036);
-    g.fillStyle = '#B52F2D'; g.fillRect(-0.178, -3.27, 0.356, 0.203);
-    g.fillStyle = '#FFFDF9';
-    for (j = 1; j < 13; j += 2) g.fillRect(-0.178, -3.27 + j * 0.0156, 0.356, 0.0156);
-    g.fillStyle = '#19316C'; g.fillRect(-0.178, -3.27, 0.147, 0.109);
-    if (close) {
-      for (i = 0; i < 3; i++) for (j = 0; j < 5; j++) lfDisc(g, -0.162 + j * 0.028, -3.25 + i * 0.033, 0.006, '#FFF');
+    g.save(); lfHull(g, strain);
+    g.fillStyle = '#FAFAFF'; g.fillRect(-0.55, nose, 1.1, 0.2 - nose);
+    // Black roll markings only. All bands follow the changing width of the hull.
+    for (i = 0; i < 2; i++) {
+      lfBand(g, -0.51 + i * 0.51, -1.21, 0.255, 1.34, strain, black);
+      lfBand(g, -0.255 + i * 0.51, -4.02, 0.255, 0.56, strain, black);
+      lfBand(g, -0.345 + i * 0.345, -6.98, 0.173, 0.28, strain, black);
     }
-    lfText(g, 'UNITED STATES', 0, -5.19, 0.117, -Math.PI / 2, red);
-    for (i = 0; i < 3; i++) lfText(g, 'USA'[i], 0, -2.75 + 0.48 * i, 0.275, 0, red);
+    lfBand(g, -0.52, -4.13, 1.04, 0.13, strain, black);
+    lfBand(g, -0.52, -6.31, 1.04, 0.1, strain, black);
+    lfBand(g, -0.345, -8.11, 0.69, 0.11, strain, black);
+    lfBand(g, -0.22, -9.215, 0.44, 0.35, strain, '#BCC6D8');
+    lfBand(g, -0.22, -9.235, 0.44, 0.036, strain, '#646E8B');
     // Round out the lit side without hiding the black roll pattern.
     g.fillStyle = lfTint(g, -0.51, 0, 0.51, 0, ['rgba(241,164,120,.36)','rgba(255,255,255,.06)','rgba(70,96,187,.02)','rgba(52,69,159,.14)','rgba(8,20,72,.47)']);
-    g.fillRect(-0.52,-9.6,1.04,9.8);
+    g.fillRect(-0.52, nose, 1.04, 0.2 - nose);
     if (close) {
       g.fillStyle = 'rgba(77,94,167,.28)';
       for (i = 0; i < 8; i++) g.fillRect(-0.52, -6.32 - i * 0.04, 1.04, 0.009);
@@ -4828,11 +4851,50 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       }
     }
     g.restore();
-    // Apollo launch escape tower.
+    // Anchor the tower at the deformed nose and keep the window attached to its station.
+    g.save(); g.translate(0, nose); g.scale(lfTideW(-9.58, strain), (nose - lfTideY(-10.95, strain)) / 1.37); g.translate(0, 9.58);
     lfStroke(g, 'M-0.055 -9.57 L-0.032 -10.08 H0.032 L0.055 -9.57 M-0.052 -9.63 L0.043 -9.82 -0.032 -10.04', '#E4E7F5', 0.022);
     owlFill(g, 'M-0.045 -10.04 V-10.79 L0 -10.95 0.045 -10.79 V-10.04Z', '#F4F7FF');
     g.fillStyle = black; g.fillRect(-0.045, -10.26, 0.09, 0.052);
-    lfWindow(g, t, warp, close);
+    g.restore();
+    g.save(); g.translate(0, lfTideY(-LF_WY, strain));
+    g.scale(lfTideW(-LF_WY, strain), 1 + 1.3 * strain); g.translate(0, LF_WY);
+    lfWindow(g, t, warp, close); g.restore();
+  }
+  // Integral of a smooth speed ramp. Absolute time keeps the stars in step across dropped frames.
+  function lfPhase(t) {
+    var c = LF_CUES, span = c.fast - c.accelerate, x = Math.max(0, t - c.accelerate), s = lfC(x / span);
+    return 0.24 * x + 1.94 * (span * s * s * s * (1 - 0.5 * s) + Math.max(0, x - span));
+  }
+  // Reflected radial trails over the close-up. Keep the central disc around both pupils clear.
+  function lfTunnel(g, x, y, port, w, h, t, strength) {
+    if (strength <= 0) return;
+    var i, a, z, d, near, far, len, rgb, k, phase = lfPhase(t), extent = Math.sqrt(w * w + h * h) * 0.6;
+    g.save(); g.translate(x, y);
+    // A cool reflected shadow keeps the tunnel visible on the white hull in portrait.
+    var shade = g.createRadialGradient(0, 0, port * 0.64, 0, 0, Math.max(1.7 * port, 0.57 * Math.min(w, h)));
+    shade.addColorStop(0, 'rgba(38,86,242,0)'); shade.addColorStop(0.21, 'rgba(41,99,242,.34)');
+    shade.addColorStop(0.39, 'rgba(42,42,149,.78)'); shade.addColorStop(1, 'rgba(7,10,61,.95)');
+    g.globalAlpha = strength; g.fillStyle = shade; g.fillRect(-x, -y, w, h);
+    for (i = 0; i < LF_ART.streaks; i++) {
+      a = i * 2.399963; d = lfH(i + 12); z = (lfH(i * 7) + phase * (0.57 + 0.47 * d)) % 1;
+      near = port * (0.55 + 0.24 * d);
+      far = near + (extent - near) * z * z;
+      len = (far - near) * (0.27 + 0.70 * strength) * (0.6 + d * 0.4);
+      if (len < 0.8) continue;
+      k = (0.18 + z * z) * (0.25 + d * 0.49) * Math.min(w, h) * 0.014;
+      rgb = i % 4 === 0 ? '255,138,232' : i % 3 === 0 ? '158,148,255' : '67,232,255';
+      g.save(); g.rotate(a);
+      g.globalAlpha = strength * (0.64 + 0.36 * d) * (1 - lfEase(z, 0.81, 1));
+      g.fillStyle = lfTint(g, far - len, 0, far, 0, ['rgba(' + rgb + ',0)','rgba(' + rgb + ',.92)', '#FFFFFF']);
+      g.beginPath(); g.moveTo(far - len, 0); g.lineTo(far, k); g.lineTo(far, -k); g.fill();
+      if (i % 5 === 0) {
+        g.globalAlpha *= 0.23;
+        g.beginPath(); g.moveTo(far - len, 0); g.lineTo(far, k * 4); g.lineTo(far, -k * 4); g.fill();
+      }
+      g.restore();
+    }
+    g.restore();
   }
   // The rocket never turns. Stars lengthen along its axis, with faster foreground streaks.
   function lfHyperspeed(g, f, w, h, u, t, warp) {
@@ -4847,7 +4909,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       p = f.st[i]; d = p[4]; x = p[0] * w;
       if (Math.abs(x - w / 2) < 3.8 * u) continue;
       len = (6 + 49 * d * d) * u * warp;
-      speed = 0.75 + 1.51 * d; y = ((p[1] + (t - 6.38) * speed) % 1) * (h + len);
+      speed = 0.36 + 0.69 * d; y = ((p[1] + lfPhase(t) * speed) % 1) * (h + len);
       width = (0.065 + 0.37 * d * d) * u; rgb = colours[i % 4];
       g.globalAlpha = warp * (0.22 + 0.7 * d);
       g.fillStyle = lfTint(g, x, y - len, x, y, ['rgba(' + rgb + ',0)', 'rgba(' + rgb + ',.72)', '#EBFFFF']);
@@ -4856,73 +4918,114 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     }
     g.restore();
   }
-  // Swirling gas behind the shadow, then the near edge occluding the rocket nose first.
+  // Backlight and gas first, then the opaque shadow and near edge over the falling vehicle.
   function lfHole(g, x, y, r, t, front) {
-    if (r <= 0.02) return;
-    var i, a, p, radius, tint;
-    g.save(); g.translate(x, y); g.scale(r, r); g.rotate(-0.12);
+    if (r < 0.1) return;
+    var i, a, p, radius, tint, left, right, h, c = LF_CUES;
+    var pull = lfEase(t, c.dive, c.swallowed), heat = lfEase(t, c.swallowed - 0.16, c.burst);
+    g.save(); g.translate(x, y); g.scale(r, r); g.rotate(-0.139);
     if (!front) {
-      lfGlow(g, 0, 0, 3.3, 3.3, '209,54,113', 0.66);
-      lfGlow(g, 0, 0, 5.8, 0.36, '255,186,92', 0.84);
-      lfGlow(g, 0, 0, 2.13, 2.13, '255,139,43', 1);
-      for (i = 0; i < 52; i++) {
-        p = (lfH(i + 31) + t * 0.52) % 1; a = 6.283 * lfH(i + 298) + t * 0.25;
-        radius = 1.09 + 2.68 * (1 - p) * (1 - p);
-        g.save(); g.rotate(a); g.globalAlpha = 0.79 * Math.sin(p * Math.PI);
-        g.strokeStyle = i % 3 ? '#FFC693' : '#FF78CA'; g.lineWidth = 0.013;
-        g.beginPath(); g.moveTo(radius, 0); g.lineTo(radius + p * 0.35, 0.04); g.stroke(); g.restore();
+      lfGlow(g, 0, 0, 4.8, 3.35, '142,54,191', 0.7);
+      lfGlow(g, -1.15, -0.2, 3.6, 1.96, '255,85,65', 0.73);
+      lfGlow(g, 1.23, 0, 2.68, 1.24, '93,66,224', 0.59);
+      lfGlow(g, 0, 0, 5.5, 0.44, '255,184,93', 0.95);
+      lfGlow(g, 0, 0, 1.88, 1.88, '255,166,66', 0.95);
+      // Infall accelerates as each grain approaches the bright inner edge.
+      for (i = 0; i < 89; i++) {
+        p = (lfH(i + 31) + (t - c.arrival) * 0.51 + 0.65 * pull) % 1;
+        a = 6.283 * lfH(i + 298) + 0.79 * p * p;
+        radius = 1.03 + 3.92 * (1 - p * p);
+        g.save(); g.rotate(a); g.globalAlpha = 0.92 * Math.sin(p * Math.PI);
+        g.strokeStyle = i % 3 ? '#FFC693' : '#BAACFF'; g.lineWidth = 0.004 + 0.012 * lfH(i + 46);
+        g.beginPath(); g.moveTo(radius, 0); g.quadraticCurveTo(radius + p * 0.16, -0.09, radius + p * 0.51, -p * 0.18); g.stroke(); g.restore();
       }
-      lfDisc(g, 0, 0, 1.16, '#ED5C32');
-      lfDisc(g, 0, 0, 1.087, '#FFDC78');
-      lfDisc(g, 0, 0, 1.029, '#FFF8CD');
+      // Far side of the disk bends up and around the shadow.
+      for (i = 0; i < 15; i++) {
+        p = i / 14; radius = 1.043 + 0.43 * p;
+        g.beginPath(); g.ellipse(0, 0, radius, radius * 0.97, 0, Math.PI, Math.PI * 2);
+        g.globalAlpha = (1 - p) * (0.49 + 0.16 * Math.sin(12 * t - i));
+        g.strokeStyle = i < 3 ? '#FFF0A0' : '#FF8445'; g.lineWidth = 0.039; g.stroke();
+      }
+      g.globalAlpha = 1;
+      lfDisc(g, 0, 0, 1.064, '#FF9C45');
+      lfDisc(g, 0, 0, 1.023, '#FFFACC');
       lfDisc(g, 0, 0, 1, '#030316');
     } else {
-      lfDisc(g, 0, 0, 1, '#030316');
-      g.beginPath(); g.arc(0, 0, 1.023, 0.23, 2.92); g.lineWidth = 0.047; g.strokeStyle = '#FFD283'; g.stroke();
+      lfDisc(g, 0, 0, 1, '#020311');
+      g.beginPath(); g.arc(0, 0, 1.012, 0.1, Math.PI - 0.1);
+      g.lineWidth = 0.036 + 0.019 * pull; g.strokeStyle = '#FFDD98'; g.stroke();
+      lfGlow(g, -0.139, 0.99, 0.52, 0.15, '255,191,87', 0.87 * pull);
     }
-    g.scale(1, 0.32);
-    for (i = 0; i < 10; i++) {
-      radius = 1.14 + 0.19 * i;
-      tint = i < 3 ? '#FFF9C6' : i < 6 ? '#FFA545' : '#EB6142';
-      g.globalAlpha = 1 - i * 0.09;
-      g.beginPath(); g.ellipse(0, 0, radius, 0.42 * radius, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI);
-      g.lineWidth = (0.087 + 0.034 * Math.sin(14 * t + i)) * (1 - 0.065 * i); g.strokeStyle = tint; g.stroke();
+    // Each ribbon lies on an ellipse. Drift the bright knots along it, faster on inner orbits.
+    tint = lfTint(g, -3.5, 0, 3.5, 0, ['rgba(246,85,51,0)', '#FF9D45', '#FFFDD5', '#FFAD44', '#FF645B', 'rgba(126,95,244,0)']);
+    for (i = 0; i < 15; i++) {
+      radius = 1.1 + 0.185 * i; h = 0.135 * radius;
+      left = front ? 0 : Math.PI; right = left + Math.PI;
+      g.globalAlpha = Math.max(0.06, 1 - i * 0.071);
+      g.beginPath(); g.ellipse(0, 0, radius, h, 0, left, right);
+      g.lineWidth = (0.030 + 0.008 * Math.sin(t * 9 - i)) * (1 - i * 0.032);
+      g.strokeStyle = tint; g.stroke();
+      a = (t * 5.7 / Math.pow(radius, 1.5) + lfH(i) * 6.28) % 6.283;
+      if (a < left || a >= right) continue;
+      g.beginPath(); g.ellipse(0, 0, radius, h, 0, a, Math.min(a + 0.38, right));
+      g.lineWidth *= 0.64; g.strokeStyle = '#FFF6C8'; g.stroke();
+    }
+    g.globalAlpha = 1;
+    if (front) {
+      lfGlow(g, -1.13, 0.04, 0.96, 0.18, '255,222,145', 0.82);
+      lfGlow(g, 0, 0, 2.16, 1.86, '255,203,97', heat);
     }
     g.restore();
   }
-  function lfBurst(g, x, y, u, age) {
-    if (age < -0.37 || age > 1.82) return;
-    var i, a, radius, len, d, fade = 1 - lfEase(age, 0.04, 1.16);
-    var seed = lfEase(age, -0.37, -0.18), flash = lfEase(age, -0.034, 0.112) * (1 - lfEase(age, 0.112, 0.63));
+  // Outgoing shock, a suspended outer edge, then the same particles return to the page star.
+  function lfBurst(g, x, y, u, t, rim) {
+    var c = LF_CUES, age = t - c.burst, end = t - c.release;
+    if (age < -0.18 || end > 1.16) return;
+    var i, a, radius, len, d, h, color, v, core;
+    var out = lfOut(age / (c.reverse - c.burst)), back = lfEase(t, c.reverse, c.release);
+    var wave = out * (1 - back), flash = lfEase(age, -0.09, 0.085) * (1 - lfEase(age, 0.085, 0.47));
+    var fade = 1 - lfEase(end, 0.04, 0.95), anchor = lfEase(end, -0.29, 0.035) * fade;
     g.save(); g.translate(x, y); g.scale(u, u);
-    lfGlow(g, 0, 0, 12 + 55 * flash, 12 + 50 * flash, '126,143,255', 0.74 * fade * seed);
-    lfGlow(g, 0, 0, 13 + 96 * flash, 0.29 + 3.3 * flash, '255,228,156', 0.93 * seed * fade);
-    if (age >= 0) {
-      d = lfOut(age / 1.75);
-      for (i = 0; i < 106; i++) {
-        a = i * 2.39996; radius = (12 + 78 * lfH(i + 47)) * d;
-        len = (1 - d) * radius * (0.28 + 0.62 * lfH(9 * i + 3));
-        g.save(); g.rotate(a);
-        g.globalAlpha = (1 - lfEase(age, 0.26, 0.76 + 1.02 * lfH(i + 81))) * (0.39 + 0.6 * lfH(i + 97));
-        g.fillStyle = i % 4 === 1 ? '#94E9FF' : i % 4 === 2 ? '#FFB859' : '#FFF3BC';
-        g.beginPath(); g.moveTo(radius - len, 0); g.lineTo(radius, 0.22); g.lineTo(radius, -0.22); g.fill();
-        if (i % 9 === 0) lfStar(g, radius, 0, 1.18 - d * 0.65, '#FFF4CB', -a);
-        else lfDisc(g, radius, 0, 0.12 + 0.28 * lfH(i), g.fillStyle);
+    lfGlow(g, 0, 0, 98, 70, '123,83,235', 0.70 * wave);
+    lfGlow(g, 0, 0, 126, 7, '255,210,123', 0.90 * flash);
+    if (wave > 0) {
+      // The visible rim expands into the shock front. Its light retraces the path on the return.
+      d = lfL(rim, LF_ART.ring, out) * (1 - back);
+      g.save(); g.rotate(-0.139 * (1 - back)); g.scale(1, 1 - 0.46 * wave);
+      g.beginPath(); g.arc(0, 0, d, 0, 6.284);
+      g.strokeStyle = 'rgba(255,197,129,' + (0.84 - 0.54 * wave) + ')'; g.lineWidth = 0.21 + 1.04 * (1 - wave); g.stroke();
+      g.restore();
+      for (i = 0; i < 175; i++) {
+        a = i * 2.39996 + 0.13 * wave + 0.23 * back;
+        radius = lfL(1, 0.29 + 1.19 * lfH(i + 47), out) * d;
+        h = i % 4 === 0 ? 1 - 0.46 * wave : 1;
+        v = 0.035 + (t < c.reverse ? 0.62 * (1 - out) : 1.55 * back * (1 - back));
+        len = v * radius * (0.48 + 0.64 * lfH(9 * i + 3));
+        g.save(); g.rotate(-0.139 * (1 - back)); g.scale(1, h); g.rotate(a);
+        g.globalAlpha = (0.43 + 0.56 * lfH(i + 97)) * lfC(wave * 6);
+        color = i % 4 === 1 ? '#94E9FF' : i % 4 === 2 ? '#FFAC49' : '#FFF6C5';
+        g.fillStyle = color;
+        g.beginPath(); g.moveTo(radius + (t < c.reverse ? -len : len), 0);
+        g.lineTo(radius, 0.19); g.lineTo(radius, -0.19); g.fill();
+        if (i % 11 === 0) lfStar(g, radius, 0, 1.14, '#FFF4CB', -a);
+        else lfDisc(g, radius, 0, 0.12 + 0.28 * lfH(i), color);
         g.restore();
       }
-      g.beginPath(); g.arc(0, 0, 59 * lfOut(age / 1.24), 0, 6.284);
-      g.strokeStyle = 'rgba(255,225,180,' + (0.79 * fade) + ')'; g.lineWidth = 0.09 + 0.79 * fade; g.stroke();
     }
-    lfGlow(g, 0, 0, 7 + 30 * flash, 7 + 30 * flash, '255,213,112', 0.91 * seed * fade);
-    lfGlow(g, 0, 0, 3 + 21 * flash, 3 + 21 * flash, '255,255,252', 0.96 * seed * fade);
-    g.globalAlpha = fade * seed;
-    lfStar(g, 0, 0, 4.8 + 27 * flash, '#FFFDF4');
-    lfStar(g, 0, 0, 2 + 14 * flash, '#FFFFFF', Math.PI / 4);
+    core = 21 * flash + 9 * anchor;
+    lfGlow(g, 0, 0, 57, 49, '255,152,68', 0.93 * flash);
+    lfGlow(g, 0, 0, 41, 41, '137,170,255', anchor * 0.87);
+    lfGlow(g, 0, 0, 4 + core, 4 + core, '255,251,211', flash + anchor);
+    lfGlow(g, 0, 0, 57, 0.72, '254,224,167', anchor);
+    g.globalAlpha = Math.max(flash, anchor);
+    if (flash > 0) lfDisc(g, 0, 0, 0.46 * core, '#FFF9E2');
+    lfStar(g, 0, 0, 3 + core, '#FFFFF6');
+    lfStar(g, 0, 0, 1 + core * 0.53, '#FFFBDD', Math.PI / 4);
     g.restore();
   }
   function lfFx(W, H) {   // what's made once: where the stars and the clouds are
     if (typeof Path2D !== 'function') return null;
-    var f = { k: 'launch', own: 1, act: LF_LEAD + 2.2, st: [], cl: [] }, i;
+    var f = { k: 'launch', own: 1, act: LF_CUES.release + 1.2, st: [], cl: [] }, i;
     for (i = 0; i < 120; i++) f.st.push([lfH(i * 3.1), lfH(i * 7.3 + 1), 0.1 + 0.32 * Math.pow(lfH(i * 5.7 + 2), 2.4), Math.floor(lfH(i * 9.1) * 4), lfH(i * 1.7 + 4)]);
     for (i = 0; i < 11; i++) f.cl.push({ x: lfH(i * 4.3 + 5), h: 22 + 17 * i + 10 * lfH(i * 2.9), d: 0.42 + 1.2 * lfH(i * 6.1 + 3), w: 18 + 24 * lfH(i * 8.7) });
     return f;
@@ -4930,25 +5033,27 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   var LF_SKY = [[[20, 24, 96], [98, 44, 204], [238, 54, 134], [255, 140, 36]], [[10, 14, 54], [26, 30, 112], [64, 46, 178], [136, 70, 208]]], LF_SPACE = [10, 14, 46], LF_STC = ['255,255,255', '190,215,255', '255,232,190', '255,190,220'];
   // One camera move from the window to the launch pad and back, then a straight run to the star.
   function lfDraw(g, f, sec, W, H) {
-    var T = sky.raf ? sec : 12.1, u = Math.min(W, H) / 100, PI = Math.PI, wide = W > H;
-    var TI = 2.75, TL = 3.15, s = T - TL, h = lfAlt(T), sp = skyEase((h - 150) / 150), k1 = lfC(h / 170);
+    var c = LF_CUES, T = sky.raf ? sec : c.release + 1.3, u = Math.min(W, H) / 100, PI = Math.PI, wide = W > H;
+    var TI = c.ignite, TL = c.lift, s = T - TL, h = lfAlt(T), sp = skyEase((h - 150) / 150), k1 = lfC(h / 170);
     var i, k, x, y, a, q, d, e, n, te, age, P = skyPole(W, H);
-    var warp = lfEase(T, 6.46, 7.35) * (1 - lfEase(T, 8.65, 9.39));
-    var pull = lfEase(T, 8.89, 9.75), dark = lfEase(T, 9.52, 9.91);
-    var hole = Math.min(15 * u, 0.133 * H) * lfEase(T, 8.24, 8.99) * (1 + 0.18 * pull) * (1 - dark);
-    var target = lfL(Math.max(0.24 * H, P[1]), P[1], lfEase(T, 9.56, 9.89));
-    var fade = lfEase(T, 10.28, 11.62), drift = Math.max(0, T - 10.3);
+    var warp = lfEase(T, c.accelerate, c.fast) * (1 - lfEase(T, c.arrival, c.dive));
+    var retreat = lfEase(T, c.pullBack, c.wide), tunnel = warp * (1 - lfEase(retreat, 0.09, 0.61));
+    var pull = lfC((T - c.dive) / (c.swallowed - c.dive)), strain = LF_ART.stretch * skyEase(pull * 1.32);
+    var shadow = Math.min(18 * u, LF_ART.shadow * H);
+    var hole = shadow * lfEase(T, c.arrival, c.dive) * (1 + 0.16 * pull) * (1 - lfEase(T, c.burst, c.burst + 0.115));
+    var target = lfL(H * 0.304, P[1], lfEase(T, c.burst, c.release));
+    var fade = lfEase(T, c.reverse, c.release + 0.64), drift = Math.max(0, T - c.release);
     var r = Math.min(0.049 * H, 10.8 * u), bx = W / 2, yPad = H - 16 * u - 1.68 * r;
-    var by = lfL(yPad, H * 0.75, lfEase(T, TL, 5.32)), gy = by + 1.68 * r + h * u;
+    var by = lfL(yPad, H * 0.75, lfEase(T, TL, c.approach)), gy = by + 1.68 * r + h * u;
     var cr = gy - (H - 16 * u), R0 = [bx, by - LF_WY * r];
-    var close = 1 - lfEase(T, 1.61, 2.74) + lfEase(T, 5.48, 6.49) - lfEase(T, 6.98, 7.99);
-    var port = (wide ? 40 : 43) * u * (1 + 0.75 * (1 - lfEase(T, 0.12, 1.47)) + 0.54 * lfEase(T, 5.95, 6.77));
-    var distance = lfEase(T, 7.18, 8.78);
-    var wideScale = lfL(1, 0.44, distance) * (1 - 0.82 * pull) * (1 - 0.995 * lfEase(T, 9.39, 9.65));
+    var close = 1 - lfEase(T, c.reveal, TI) + lfEase(T, c.approach, c.face) - retreat;
+    var port = (wide ? 39 : 43) * u * (1 + 0.53 * (1 - lfEase(T, 0.12, 1.47)) + 0.34 * lfEase(T, c.face, c.pullBack));
+    var distance = lfEase(T, c.pullBack, c.dive);
+    var wideScale = lfL(1, 0.49, distance);
     var zr = Math.exp(lfL(Math.log(wideScale), Math.log(port / (LF_WR * r)), close));
-    var foot = lfL(by, H * 0.864, distance);
-    foot = lfL(foot, target, pull);
-    var A = [bx, lfL(foot - LF_WY * r * wideScale, H * 0.466, close)], bgS = Math.pow(Math.max(zr, 1), 0.17);
+    // The skirt accelerates on axis. The nose gains distance faster in lfTideY.
+    var foot = lfL(lfL(by, H * 0.865, distance), target, pull * pull * (0.6 + 0.4 * pull));
+    var A = [bx, lfL(foot - LF_WY * r * wideScale, H * 0.47, close)], bgS = Math.pow(Math.max(zr, 1), 0.17);
     var sk = g.createLinearGradient(0, 0, 0, H);
     for (i = 0; i < 4; i++) sk.addColorStop([0, 0.42, 0.76, 1][i], lfS(lfM(lfM(LF_SKY[0][i], LF_SKY[1][i], k1), LF_SPACE, sp)));
     g.save(); g.fillStyle = sk; g.fillRect(0, 0, W, H);
@@ -4984,7 +5089,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     var cl1 = lfM([255, 246, 230], [220, 222, 255], k1), cl2 = lfM([255, 140, 170], [124, 126, 236], k1), yc;
     for (i = 0; i < f.cl.length; i++) { e = f.cl[i]; if (e.d >= 1) continue; yc = (h - e.h) * u * e.d - 20 * u; if (yc < -20 * u || yc > H + 40 * u) continue; g.globalAlpha = 0.55 + 0.45 * e.d; lfCloud(g, e.x * W, yc, e.w * u * e.d, lfS(cl1), lfS(cl2)); }
     g.globalAlpha = 1; g.restore();
-    lfHyperspeed(g, f, W, H, u, T, warp);
+    lfHyperspeed(g, f, W, H, u, T, warp * (1 - tunnel));
     lfHole(g, bx, target, hole, T, false);
     // near things: the ground, the pad and its tower, the smoke, the rocket
     g.save(); g.translate(A[0], A[1]); g.scale(zr, zr); g.translate(-R0[0], -R0[1]);
@@ -5034,11 +5139,17 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         lfPuff(g, x, y, k, lfS(lfM(lfM([255, 250, 240], [222, 224, 255], k1), [255, 228, 110], q)), lfS(lfM(lfM([190, 170, 250], [130, 130, 236], k1), [255, 128, 50], q)));
       }
     }
-    if (T < 9.75) {
-      g.save(); g.translate(bx, by); g.scale(r, r);
+    if (T < c.swallowed) {
+      // Clip at the disk midplane so even a fully stretched nose cannot emerge above the shadow.
+      g.save();
+      if (pull > 0) {
+        g.beginPath(); g.rect(-W, by + (target - foot) / zr, 3 * W, 3 * H); g.clip();
+      }
+      g.translate(bx, by); g.scale(r * (1 - 0.52 * pull * pull), r);
       k = lfEase(T, TI, TI + 0.26);
       if (T > TI) lfGlow(g, 0, 0.68, 5, 3.5, '255,255,193', 0.95 * (1 - k));
-      lfRocket(g, T, k * (1 + 0.17 * warp), sp, warp, close > 0.085);
+      k *= 1 - lfEase(pull, 0.73, 0.99);
+      lfRocket(g, T, k * (1 + 0.17 * warp), sp, warp, close > 0.085, strain);
       g.restore();
     }
     smoke(1);
@@ -5049,8 +5160,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       if (yc < -20 * u || yc > H + 40 * u) continue;
       lfCloud(g, e.x * W, yc, e.w * u * e.d, lfS(cl1), lfS(cl2));
     }
+    lfTunnel(g, bx, A[1], LF_WR * r * zr, W, H, T, tunnel);
     lfHole(g, bx, target, hole, T, true);
-    lfBurst(g, P[0], P[1], u, T - (LF_LEAD + 0.35));
+    lfBurst(g, lfL(bx, P[0], lfEase(T, c.burst, c.release)), target, u, T, shadow * 1.16 / u);
     g.restore();
   }
   function skyFrame(now) {
@@ -5182,15 +5294,15 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     }, still ? 0 : CALM_FADE);
   }
   // ===== the intro ==================================================================================================
-  // The first time Polaris opens in each 4-hour block of the day (midnight, 4, 8, noon, 4 pm, 8 pm): about 15 seconds of a
-  // night sky, the star, the North Star line large and word by word, and under it one line, long enough to read and think.
+  // Play once per four-hour block, starting at local midnight.
+  // The star releases the block’s quote, with an optional smaller North Star line below it.
   // Each block opens with the launch film (INTRO_SC, see the sky code above; one scene since 14 Dec) and has its own line, from the quotes marked 1 in CALM_Q and the stories and sayings in INTRO_X, walking through
   // all of them before any repeats. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header
   // plays it again, with this block's line. Never by itself under automated tests
   // (navigator.webdriver), so they aren't blocked.
   // INTRO_X: true stories of missions that kept going when they shouldn't have, and a few sayings. Written on 11 Dec for
   // the bee line, with the facts checked then against NASA, JAXA, ESA and university sources; keep any new story to what a
-  // source says. Each is [text, credit], or for a saying in its own words and script, [meaning, credit, saying, lang].
+  // source says. Keep the credit as metadata. Each is [text, credit], or for a saying in its own words and script, [meaning, credit, saying, lang].
   var INTRO_X = [
     ["Hayabusa lost two of its three reaction wheels, contact for seven weeks and most of its ion engines. Its team wired two half-broken engines into one and brought it home.", "Hayabusa, 2010"],
     ["When Kepler’s second reaction wheel failed, engineers balanced it against the pressure of sunlight, and it kept finding planets for five more years.", "K2, 2014–2018"],
@@ -5254,7 +5366,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     el.innerHTML = '<canvas class="calm-sky intro-sky" aria-hidden="true"></canvas><div class="intro-c">' +
       '<span class="intro-sb" aria-hidden="true"><svg class="intro-star" viewBox="0 0 24 24"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/><circle class="ember" cx="12" cy="12" r="1.7"/></svg></span>' +
       '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q">' + (say ? '<span class="intro-n" lang="' + esc(q[3] || '') + '">' + esc(say) + '</span>' : '') + esc(q[0]) +
-      '</blockquote><figcaption class="calm-by intro-by">' + esc(q[1]) + '</figcaption></figure>' +
+      '</blockquote></figure>' +
       (ns ? '<p class="intro-ns">' + ws.map(function (w, i) { return '<span class="w" style="animation-delay:' + (2.9 + i * st).toFixed(2) + 's">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '') + '</div>';   // the block's line large, then the North Star line small (14 Dec)
     el.classList.toggle('is-long', len > 150); el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;

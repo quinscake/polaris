@@ -2,7 +2,7 @@
 
 ![The Polaris canvas drawing in four poses, ready, curious, suited for launch and floating on a tether](polaris.png)
 
-These four poses come from the drawing code in [index.html](../../index.html). The launch film follows the pilot from the cockpit to orbit. The standing poses are ready for reuse. To replay the launch, tap the Polaris name with reduced motion off. The star still switches focus.
+These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To replay the launch, tap the Polaris name with reduced motion off. The star still switches focus.
 
 For a new illustration or simulation, start with the [transparent PNG](ready.png) or [scalable SVG](ready.svg). For a flight scene, use the [transparent suited pose](flight-suit.png). The sheets below show how to turn the character and open the wings. These files are references only. The app draws the owl locally without fetching these images.
 
@@ -65,7 +65,7 @@ Use the host’s observations to select a response. Never invent a reading or an
 
 ![From the window through launch, hyperspeed, the black hole and the quote](flight.jpg)
 
-Start with the [transparent pilot](flight-suit.png). Draw a round glass bubble about two thirds of the pilot’s full standing height. Keep a broad band of warm light above the brow, two white highlights at the upper left and violet glass behind the feathers. The lower white collar curves up at both ends. Keep the reflection below the eyes.
+For a full-body scene outside the rocket, start with the [transparent pilot](flight-suit.png). Draw a round glass bubble about two thirds of the pilot’s full standing height. Keep a broad band of warm light above the brow, two white highlights at the upper left and violet glass behind the feathers. The lower white collar curves up at both ends. Keep the reflection below the eyes.
 
 The white body is small and soft. A wing fills each tapered sleeve. Give the belly a lavender shadow, one blue tab and a gold star button. Two little blue boots pivot separately. In free flight, spread the sleeves, bend the legs unevenly and let an optional tether trail from the side of the suit. A seated pilot looks across the controls, blinks once and holds the gaze forward.
 
@@ -81,11 +81,11 @@ The white body is small and soft. A wing fills each tapered sleeve. Give the bel
 
 > Draw the referenced snowy owl floating in a white one-piece spacesuit. Tilt its body slightly to the left. Let the eyes track a light just above the frame. Show the whole amber bubble helmet, white wing sleeves, a single star button, two small blue boots and a loose tether curving out to the right. Leave a clear gap around the silhouette. Keep the seven crown marks, white brows, gold eyes and star glints legible through the glass.
 
-For the launch, use a slender white Saturn V with black roll markings, vertical red lettering, a round blue window and an escape tower. Keep the rocket upright as a single stack through the clouds and hyperspeed. The owl’s window is a stylized addition. The black hole swallows the nose first, then contracts to a four-point star that bursts above the quote.
+For the launch, show only the owl’s head in the round blue window. Use a white Saturn V with black roll markings, an escape tower, no lettering and no flag. Keep one vertical stack. Build speed around the owl’s face before pulling back. The black hole stretches and swallows the rocket, then bursts. The returning light forms the star above the quote.
 
 ## Drawing the owl inside Polaris
 
-Use `owlDraw` in the launch film block of `index.html`. The cockpit in `lfPilot` calls the same function as the standing pose. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. The natural owl and pilot share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
+The cockpit in `lfPilot` calls `owlHead` directly. Use `owlDraw` for the full body. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. Both versions share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
 
 The following example runs within the app script where the drawing functions are in scope. It assumes a 360 × 480 canvas with a 2D context named `g`.
 
