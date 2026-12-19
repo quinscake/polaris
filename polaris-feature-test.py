@@ -827,7 +827,7 @@ INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) retur
   const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
   const n = e.querySelector('.intro-n');
   const w = e.querySelector('.intro-ns .w');
-  return { scene: e.dataset.scene, lit: lit, q: e.querySelector('.intro-q').textContent, by: e.querySelector('.intro-by').textContent, n: n ? [n.textContent, n.lang] : null,
+  return { scene: e.dataset.scene, lit: lit, q: e.querySelector('.intro-q').textContent, credit: !!e.querySelector('figcaption, .intro-by'), n: n ? [n.textContent, n.lang] : null,
     lead: e.classList.contains('is-lead'), w0: w ? parseFloat(w.style.animationDelay) : null, qd: parseFloat(getComputedStyle(e.querySelector('.intro-q')).animationDelay) }; }"""
 def ns_board(): return dict(board(), mission={'title': 'North Star', 'goals': [{'id': 'g1', 'title': 'Understand one hard thing deeply', 'date': None, 'done': False, 'placeholder': False}]})
 
@@ -855,7 +855,7 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
         if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 3.5 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
         else: check(tag + ': the film plays first, then the star, the block\'s line, and the North Star line under it', all(x and x['lead'] and x['qd'] >= 6.9 and x['w0'] > x['qd'] for x in seen), [x and [x['lead'], x['w0'], x['qd']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
-        check(tag + ': the same line and credit all through the block', all(x and x['q'] and x['by'] and x['q'] == seen[0]['q'] and x['by'] == seen[0]['by'] for x in seen), [x and x['by'] for x in seen])
+        check(tag + ': the same line throughout the block without a credit', all(x and x['q'] and not x['credit'] and x['q'] == seen[0]['q'] for x in seen), [x and [x['q'], x['credit']] for x in seen])
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
         check(tag + ': no page errors', not p.errs, p.errs[:2])
         await ctx.close()
@@ -881,7 +881,7 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
     await ctx.add_init_script("(() => { const O = %d * 36e5, RD = Date; class FD extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + O); } static now() { return RD.now() + O; } } window.Date = FD; })()" % shift)
     await p.reload(); await p.wait_for_timeout(2500)
     a = await p.evaluate(INTRO_NOW)
-    check('w%d intro: a saying shows in its own script, above what it means' % w, shift >= 0 and a and a['n'] == ['七転び八起き', 'ja'] and a['q'] == '七転び八起きFall seven times, stand up eight.' and a['by'] == 'Japanese proverb', [shift, a and [a['n'], a['q'], a['by']]])
+    check('w%d intro: a saying shows in its own script, above what it means' % w, shift >= 0 and a and a['n'] == ['七転び八起き', 'ja'] and a['q'] == '七転び八起きFall seven times, stand up eight.' and not a['credit'], [shift, a and [a['n'], a['q'], a['credit']]])
     check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
