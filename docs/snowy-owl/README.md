@@ -1,10 +1,10 @@
 # Polaris · Snowy Owl
 
-![The Polaris canvas drawing in four poses, ready, curious, in the flight suit and blinking](polaris.png)
+![The Polaris canvas drawing in four poses, ready, curious, suited for launch and looking up in orbit](polaris.png)
 
-These four poses come from the drawing code in [index.html](../../index.html). The launch film shows the pilot in the window. The standing poses are ready for reuse. To replay the launch, tap the Polaris name with reduced motion off. The star still switches focus.
+These four poses come from the drawing code in [index.html](../../index.html). The launch film follows the pilot from the cockpit to orbit. The standing poses are ready for reuse. To replay the launch, tap the Polaris name with reduced motion off. The star still switches focus.
 
-For a new illustration or simulation, start with the [transparent PNG](ready.png) or [scalable SVG](ready.svg). The sheets below show how to turn the character and open the wings. These files are references only. The app draws the owl locally without fetching these images.
+For a new illustration or simulation, start with the [transparent PNG](ready.png) or [scalable SVG](ready.svg). For a flight scene, use the [transparent suited pose](flight-suit.png). The sheets below show how to turn the character and open the wings. These files are references only. The app draws the owl locally without fetching these images.
 
 ## Character
 
@@ -61,9 +61,17 @@ Use the host’s observations to select a response. Never invent a reading or an
 | Repeated miss | Study again. Change the observation or ask for help. |
 | Confirmed result | Found. Brighten the star reflections briefly, nod once, then relax. |
 
+## Flight suit and vehicle
+
+![Six shots from the launch film, from the owl's eye to the North Star](flight.jpg)
+
+Fit the suit to the owl. The folded wings form the sleeves, with pearl shoulder caps, overlapping navy plates and thin cyan seams. The boots echo three talons on each foot. The gold star sits inside a single tilted orbit on the chest. The helmet has a dark liner and a clear curved visor. Keep the amber irises and white brows easy to read. A reflected horizon can cross the lower visor as the eyes lift.
+
+The CT-01 vehicle carries the same star on a pearl hull, a dark swept canopy and two detachable side boosters. Its blue plume and the owl’s gaze both lead toward the star. For a cockpit illustration, keep the panel low in the frame and leave room for the wing caps. For a wide launch shot, show the ridge and observatory in silhouette.
+
 ## Drawing the owl inside Polaris
 
-Use the shared functions in the launch film block of `index.html`. The pilot in `lfOwl` and the standing bird in `owlDraw` both use `owlHead`. The pilot keeps the orange flight suit, helmet, three console lamps and original launch timing. Use natural plumage for the standing pose unless the scene calls for the suit.
+Use `owlDraw` in the launch film block of `index.html`. The cockpit in `lfCabin` calls the same function as the standing pose. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. The natural owl and pilot share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
 
 The following example runs within the app script where the drawing functions are in scope. It assumes a 360 × 480 canvas with a 2D context named `g`.
 
@@ -82,6 +90,7 @@ g.restore();
 | `lid` | 0 for open, 1 for shut. Blink once between observations. |
 | `brow` | −1 for raised, 0 for resting, 1 for focused. |
 | `awe`, `pup` | Raise `awe` from 0 to 1 to brighten the glints. `pup` is a scale, normally 1. |
-| `suit` | Pass `true` for the whole orange suit and helmet. |
+| `suit` | Pass `true` for the pearl and navy suit and helmet. |
+| `horizon`, `roll` | Set reflection opacity from 0 to 1 and the reflected horizon angle in radians. Both default to zero. |
 
 For a still image, choose a single pose. Preserve the launch film's reduced-motion ending. For changes to the drawing, compare a blink, focus and wonder at phone and laptop sizes. Check that each glint stays within a pupil and both eyes follow the same lamp.
