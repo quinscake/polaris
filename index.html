@@ -696,6 +696,14 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .cp-card:hover{border-color:#3c4363;background:var(--panel-2);transform:translateY(-1px)}
 .cp-card-title{font:600 15px/1.3 var(--font-body)}
 .cp-card-text{font-size:13.5px;line-height:1.5;color:#b6b9c9}
+.cp-card.has-flow,.cp-bigcard.has-flow{grid-column:1 / -1}   /* a flow line gets the whole row */
+.cp-flow{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
+.cp-fb{flex:1 1 0;min-width:0;padding:10px 12px;border-radius:10px;background:rgba(var(--accent-rgb),.16);color:var(--ink);font:600 13.5px/1.3 var(--font-body);text-align:center;overflow-wrap:anywhere}
+.cp-fb.is-start{background:var(--accent);color:var(--on-accent)}
+.cp-fb.is-end{background:var(--ok);color:var(--space)}
+.cp-fa{flex:none;display:grid;place-items:center;width:26px;color:var(--accent)}
+.cp-fa svg{display:block;width:24px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cp-bigcard .cp-fb{padding:12px 14px;font-size:15px}
 .cp-empty{margin:0;font-size:13px;color:var(--muted)}
 /* ---------- hot tabs ---------- */
 
@@ -1474,6 +1482,11 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
   .cp-big{grid-template-columns:1fr}
   .cp-bigcard{padding:16px 18px}
   .cp-stage{padding-left:40px}
+}
+@media (max-width: 640px){   /* a flow line stands up on phones, the arrows turned down */
+  .cp-flow{flex-direction:column;align-items:stretch;gap:2px}
+  .cp-fa{width:auto;height:26px}
+  .cp-fa svg{transform:rotate(90deg)}
 }
 
 /* ---------- typed dates, doing limit, weekly review ---------- */
@@ -4424,7 +4437,33 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 
   // today's rule: the same all day, different tomorrow; "Another" steps through the rest
   function compassFrom(r) { return r.from ? '<span class="cp-from">' + esc(r.from) + '</span>' : ''; }
-  function compassText(t) { return esc(t).replace(/\n/g, '<br>'); }
+  function compassText(t) {   // plain lines, except a flow line, which draws as blocks (compassFlow)
+    var out = '', prev = '';
+    String(t).split('\n').forEach(function (ln) {
+      var f = compassFlow(ln);
+      if (f) { out += f; prev = 'f'; }
+      else { out += (prev === 't' ? '<br>' : '') + esc(ln); prev = 't'; }
+    });
+    return out;
+  }
+  // A flow line on a Compass card (20 Dec, the owner's request: "a diagram of a writing process, just the solid blocks"):
+  // "Brainstorm <-> Writing <-> Revisions -> Final draft" draws as solid blocks. -> goes one way, <-> back and forth.
+  // The first block is the start (accent); a last block reached by a one-way arrow is where it ends (green).
+  // Only the typed ASCII arrows count: cards that already use → in a sentence stay text.
+  var FLOW_ONE = '<svg viewBox="0 0 24 12"><path d="M2 6h18M15.5 2 20 6l-4.5 4"/></svg>';
+  var FLOW_TWO = '<svg viewBox="0 0 24 16"><path d="M3 5h17M16 1.5 20 5l-4 3.5M21 11H4M8 7.5 4 11l4 3.5"/></svg>';
+  function compassFlow(ln) {
+    var b = String(ln).trim().split(/\s*(<->|->)\s*/), n = b.length, h = '', i;   // block, arrow, block, …
+    if (n < 3 || n > 15) return '';
+    for (i = 0; i < n; i += 2) if (!b[i] || b[i].length > 40) return '';
+    for (i = 0; i < n; i++) {
+      var two = b[i] === '<->';
+      if (i % 2) h += '<span class="cp-fa" aria-hidden="true">' + (two ? FLOW_TWO : FLOW_ONE) + '</span><span class="sr-only">' + (two ? ' back and forth with ' : ' then ') + '</span>';
+      else h += '<span class="cp-fb' + (i === 0 ? ' is-start' : i === n - 1 && b[i - 1] === '->' ? ' is-end' : '') + '">' + esc(b[i]) + '</span>';
+    }
+    return '<span class="cp-flow">' + h + '</span>';
+  }
+  function compassHasFlow(t) { return !!t && String(t).split('\n').some(function (ln) { return !!compassFlow(ln); }); }
   // ===== N: settle in before work ==================================================================================
   // Deep space with one quote, a 10-minute timer (5 if you're short on time) and an optional playlist.
   // The quote is fixed for each clock hour and walks through all of them before any repeats.
@@ -5549,7 +5588,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       : '<button type="button" class="link-btn cp-north-add" data-act="cp-north">' + NORTH_ICO + 'Your North Star</button>') + '</section>') +
       '<section class="cp-always" aria-labelledby="cps-always"><div class="cp-always-h"><h3 id="cps-always">' + STAR + 'Always</h3>' + add('always') + '</div>' +
       (always.length ? '<div class="cp-big">' + always.map(function (r) {
-        return '<button type="button" class="cp-bigcard" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-big-title">' + esc(r.title) + '</span>' +
+        return '<button type="button" class="cp-bigcard' + (compassHasFlow(r.text) ? ' has-flow' : '') + '" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-big-title">' + esc(r.title) + '</span>' +
           (r.text ? '<span class="cp-big-text">' + compassText(r.text) + '</span>' : '') + compassFrom(r) + '</button>';
       }).join('') + '</div>' : '') + '</section>';
     $('#cp-top').innerHTML = h;
@@ -5561,7 +5600,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       step++;
       h += '<section class="cp-stage" aria-labelledby="cps-' + g.id + '"><div class="cp-stage-h"><span class="cp-node">' + step + '</span><h3 id="cps-' + g.id + '">' + esc(g.name) + '</h3>' + add(g.id) + '</div>' +
         (rules.length ? '<div class="cp-cards">' + rules.map(function (r) {
-          return '<button type="button" class="cp-card" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-card-title">' + esc(r.title) + '</span>' +
+          return '<button type="button" class="cp-card' + (compassHasFlow(r.text) ? ' has-flow' : '') + '" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-card-title">' + esc(r.title) + '</span>' +
             (r.text ? '<span class="cp-card-text">' + compassText(r.text) + '</span>' : '') + compassFrom(r) + '</button>';
         }).join('') + '</div>' : '') + '</section>';
     });
@@ -5608,7 +5647,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         $('#modal-body').innerHTML = '<h2 id="modal-title">' + (r ? 'Edit rule' : 'New rule') + '</h2>' +
           '<form id="cp-form" novalidate>' +
           '<div class="field"><label for="cpf-title">The rule, short</label><input id="cpf-title" type="text" maxlength="120" value="' + esc(d.title) + '" placeholder="Simulate first"></div>' +
-          '<div class="field"><label for="cpf-text">What it means</label><textarea id="cpf-text" rows="4" maxlength="1500" placeholder="One or two lines you’ll want to read when you forget">' + esc(d.text) + '</textarea></div>' +
+          '<div class="field"><label for="cpf-text">What it means <span class="muted">(A -&gt; B &lt;-&gt; C draws blocks)</span></label><textarea id="cpf-text" rows="4" maxlength="1500" placeholder="One or two lines you’ll want to read when you forget">' + esc(d.text) + '</textarea></div>' +
           '<div class="field-row"><div class="field"><label for="cpf-from">From <span class="muted">(optional)</span></label><input id="cpf-from" type="text" maxlength="80" value="' + esc(d.from) + '" placeholder="Who taught you"></div>' +
           '<div class="field"><label for="cpf-stage">When you need it</label><select id="cpf-stage">' + COMPASS_STAGES.map(function (g) { return '<option value="' + g.id + '"' + (d.stage === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div></div>' +
           '<p class="form-error" id="cpf-error" hidden></p>' +
