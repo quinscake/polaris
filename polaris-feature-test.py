@@ -4,7 +4,7 @@
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
-# and a Key line on Important and Habits in Compass (20 Dec).
+# and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
@@ -427,7 +427,7 @@ def imp_board():
                    {'id': 'mk3', 'page': None, 'title': 'Boiling cue', 'text': 'Water boils sooner up a mountain', 'created': week}]   # a week old: Look back
     return b
 
-async def important_park(browser, w):   # Important lines in your own order, and a folded Parked list: drag by the grip, arrow keys, search opens the fold
+async def important_park(browser, w):   # Important lines in your own order, and a folded Hidden list (saved as parked): drag by the grip, arrow keys, search opens the fold
     g, route = ns['fake_github'](imp_board())
     ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
@@ -445,14 +445,14 @@ async def important_park(browser, w):   # Important lines in your own order, and
         await p.mouse.up(); await p.wait_for_timeout(400)
     top = lambda sel: p.evaluate("(s) => document.querySelector(s).getBoundingClientRect().top", sel)
     a = await p.evaluate(look)
-    check('w%d park: newest first, nothing parked, no Parked box until you drag' % w, a['on'] == ['mk3', 'mk2', 'mk1'] and a['park'] == [] and a['shown'] == 'none', a)
+    check('w%d park: newest first, nothing hidden, and the Hidden fold already at the bottom, folded, with no count' % w, a['on'] == ['mk3', 'mk2', 'mk1'] and a['park'] == [] and a['shown'] != 'none' and a['label'].strip() == 'Hidden', a)
     await drag('mk1', await top('#th-page .th-mark[data-mk="mk3"]') + 4)
     a = await p.evaluate(look); m = await marks()
     check('w%d park: a drag by the grip puts a line where you drop it, and the order is saved' % w, a['on'] == ['mk1', 'mk3', 'mk2'] and [m[k][0] for k in ('mk1', 'mk3', 'mk2')] == [0, 1, 2], (a, m))
     last = await p.evaluate("document.querySelector('#th-page ul[data-mkz=\"on\"]').getBoundingClientRect().bottom")
     await drag('mk2', last + 40)
     a = await p.evaluate(look); m = await marks()
-    check('w%d park: dropped below the list, a line goes into Parked, folded and faint' % w, a['on'] == ['mk1', 'mk3'] and a['park'] == [] and 'Parked' in a['label'] and '1' in a['label'] and a['op'] < 0.6 and m['mk2'][1] and not m['mk1'][1], (a, m))
+    check('w%d park: dropped below the list, a line goes into Parked, folded and faint' % w, a['on'] == ['mk1', 'mk3'] and a['park'] == [] and 'Hidden' in a['label'] and '1' in a['label'] and a['op'] < 0.6 and m['mk2'][1] and not m['mk1'][1], (a, m))
     check('w%d park: the Important pin counts the active lines only' % w, a['pin'] == '2', a)
     await p.focus('#th-page .th-mark[data-mk="mk3"] .th-mk-grip'); await p.keyboard.press('ArrowDown'); await p.wait_for_timeout(400)
     a = await p.evaluate(look)
@@ -472,6 +472,68 @@ async def important_park(browser, w):   # Important lines in your own order, and
     a = await p.evaluate(look)
     check('w%d park: search opens Parked to show a parked line' % w, a['park'] == ['mk3'], a)
     check('w%d park: no script errors' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
+def ind_board():
+    b = board(); th = b['thesis']
+    th['marks'] = [{'id': 'k1', 'page': None, 'title': 'Five stages', 'text': 'PART 1 · SETUP\n    Read: two chapters, in order\n\tDone when: three answers from memory\n\nPART 2 · PRACTICE\n    Read: five examples', 'created': 2},
+                   {'id': 'k2', 'page': None, 'text': 'An older line', 'created': 1}]
+    return b
+
+async def important_indent(browser, w):   # 20 Dec: indented lines inside an Important line's text (Tab, Shift+Tab, Enter keeps the indent), and Hide / Show
+    g, route = ns['fake_github'](ind_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    async def open_imp():
+        await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+        await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
+    await open_imp()
+    pads = lambda: p.evaluate("Array.from(document.querySelectorAll('#th-page .th-mark[data-mk=\"k1\"] .th-mk-ln')).map(e => [e.textContent.trim(), parseFloat(getComputedStyle(e).paddingLeft)])")
+    a = await pads()
+    check('w%d ind: lines under a heading show indented (spaces or a tab), the heading not, a blank line kept' % w,
+          len(a) == 6 and a[0][1] == 0 and a[1][1] > 10 and abs(a[2][1] - a[1][1]) < 1 and a[3][0] == '' and a[4][1] == 0 and a[5][1] > 10, a)
+    wrap = await p.evaluate("""() => { const e = document.querySelectorAll('#th-page .th-mark[data-mk="k1"] .th-mk-ln')[1], r = e.getBoundingClientRect(), q = e.closest('blockquote').getBoundingClientRect(); return r.left === q.left && parseFloat(getComputedStyle(e).paddingLeft) > 0; }""")
+    check('w%d ind: an indented line is its own block, so wrapped text stays in line with its indent' % w, wrap)
+    await p.evaluate("document.querySelector('#th-page [data-act=\"th-mark-edit\"][data-id=\"k2\"]').click()"); await p.wait_for_timeout(300)
+    await p.focus('#th-mk-tx'); await p.evaluate("(() => { const t = document.querySelector('#th-mk-tx'); t.setSelectionRange(t.value.length, t.value.length); })()")
+    await p.keyboard.press('Enter'); await p.keyboard.type('detail under it'); await p.keyboard.press('Tab'); await p.wait_for_timeout(100)
+    v1 = await p.input_value('#th-mk-tx')
+    await p.keyboard.press('Enter'); await p.keyboard.type('next detail'); await p.wait_for_timeout(100)
+    v2 = await p.input_value('#th-mk-tx')
+    await p.keyboard.press('Shift+Tab'); await p.wait_for_timeout(100)
+    v3 = await p.input_value('#th-mk-tx')
+    check('w%d ind: Tab indents the line the caret is on, and the caret stays in the text box' % w, v1 == 'An older line\n    detail under it' and await p.evaluate("document.activeElement.id") == 'th-mk-tx', v1)
+    check('w%d ind: Enter starts the next line at the same indent' % w, v2 == 'An older line\n    detail under it\n    next detail', v2)
+    check('w%d ind: Shift+Tab outdents it' % w, v3 == 'An older line\n    detail under it\nnext detail', v3)
+    await p.keyboard.press('Tab'); await p.keyboard.press('Escape'); await p.wait_for_timeout(900)
+    saved = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.filter(m => m.id === 'k2')[0].text")
+    check('w%d ind: the indents are saved as typed' % w, saved == 'An older line\n    detail under it\n    next detail', saved)
+    await p.evaluate("(() => { document.querySelector('#th-page [data-act=\"th-mark-edit\"][data-id=\"k2\"]').click(); })()"); await p.wait_for_timeout(300)
+    await p.focus('#th-mk-tx'); await p.evaluate("(() => { const t = document.querySelector('#th-mk-tx'); t.setSelectionRange(0, t.value.length); })()")
+    await p.keyboard.press('Tab'); await p.wait_for_timeout(100); v4 = await p.input_value('#th-mk-tx')
+    await p.keyboard.press('Shift+Tab'); await p.wait_for_timeout(100); v5 = await p.input_value('#th-mk-tx')
+    check('w%d ind: with lines selected, Tab and Shift+Tab move them all' % w, v4 == '    An older line\n        detail under it\n        next detail' and v5 == 'An older line\n    detail under it\n    next detail', (v4, v5))
+    await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    await p.click('#th-page [data-act="th-mk-park"]'); await p.wait_for_timeout(300)
+    hint = await p.evaluate("(document.querySelector('#th-page .th-mk-none') || {}).textContent || ''")
+    await p.click('#th-page [data-act="th-mk-park"]'); await p.wait_for_timeout(300)
+    check('w%d ind: with nothing hidden, the Hidden dropdown opens to say what it is for' % w, 'Nothing hidden' in hint and not await p.evaluate("!!document.querySelector('#th-page .th-mk-none')"), hint)
+    await p.evaluate("document.querySelector('#th-page [data-act=\"th-mk-hide\"][data-id=\"k1\"]').click()"); await p.wait_for_timeout(500)
+    st = lambda: p.evaluate("""() => ({ on: Array.from(document.querySelectorAll('#th-page ul[data-mkz="on"] > .th-mark')).map(e => e.dataset.mk), park: Array.from(document.querySelectorAll('#th-page ul[data-mkz="park"] > .th-mark')).map(e => e.dataset.mk),
+        label: (document.querySelector('#th-page .th-mk-park-t') || {}).textContent || '', pin: (document.querySelector('#th-list [data-id="th:important"] .th-n') || {}).textContent || '',
+        parked: JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.filter(m => m.parked).map(m => m.id) })""")
+    a = await st()
+    check('w%d ind: Hide puts a line under Hidden, folded, and the pin counts the rest' % w, a['on'] == ['k2'] and a['park'] == [] and 'Hidden' in a['label'] and '1' in a['label'] and a['pin'] == '1' and a['parked'] == ['k1'], a)
+    await p.click('#th-page [data-act="th-mk-park"]'); await p.wait_for_timeout(300)
+    check('w%d ind: a hidden line has Show, not Hide' % w, await p.evaluate("!!document.querySelector('#th-page [data-act=\"th-mk-show\"][data-id=\"k1\"]') && !document.querySelector('#th-page [data-act=\"th-mk-hide\"][data-id=\"k1\"]')"))
+    await p.evaluate("document.querySelector('#th-page [data-act=\"th-mk-show\"][data-id=\"k1\"]').click()"); await p.wait_for_timeout(500)
+    a = await st()
+    check('w%d ind: Show brings it back at the end of the list' % w, a['on'] == ['k2', 'k1'] and a['parked'] == [], a)
+    await p.wait_for_timeout(600); await open_imp()
+    a = await pads()
+    check('w%d ind: indents and order hold after a reload' % w, len(a) == 6 and a[1][1] > 10 and (await st())['on'] == ['k2', 'k1'], a)
+    check('w%d ind: no script errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
 async def important(browser, w):   # Important lines: a title, edit in place (saved as you type), search, Look back, an old mark keeps its place
@@ -1202,6 +1264,7 @@ async def main():
         for w in (1366, 390): await important(br, w)
         for w in (1366, 390): await key_and_habits(br, w)
         for w in (1366, 390): await important_park(br, w)
+        for w in (1366, 390): await important_indent(br, w)
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await card_focus(br, w)

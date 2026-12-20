@@ -1063,7 +1063,9 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-mark-acts .th-mark-pri[aria-pressed="true"],.th-mark-acts .th-mark-pri[aria-pressed="true"]:hover{color:var(--gold)}
 .th-mark{transition:box-shadow .3s}
 .th-mark.is-flash{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
-/* Important lines in your order, and a folded Parked list under them: important, not now (20 Dec). The grip moves a line */
+/* Important lines in your order, and a folded Hidden list under them (saved as parked): important, not now (20 Dec). The grip moves a line */
+/* Indented lines in an Important line's text (20 Dec): each line its own block, so wrapped text stays in line with its indent */
+.th-mk-ln{display:block}
 .th-mark{position:relative}
 .th-mk-grip{position:absolute;top:8px;left:-29px;width:22px;height:30px;margin:0}
 .th-mark:hover .th-mk-grip{opacity:1}
@@ -1082,6 +1084,7 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-mk-park.is-empty{display:none}
 .th-mk-zone.is-sorting .th-mk-park.is-empty{display:block}
 .th-mk-park.is-empty .th-mk-park-t{padding:14px;border:1px dashed var(--rule);border-radius:10px;text-align:center;font-size:13px}
+.th-mk-none{margin:0 0 8px;font-size:13px;color:var(--muted)}
 .th-mk-park.is-empty.is-drop-target .th-mk-park-t{border-color:var(--accent)}
 @media (max-width: 640px){
   .th-mk-grip{left:auto;right:4px;top:6px}
@@ -5940,12 +5943,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     });
     (Array.isArray(th.marks) ? th.marks : []).forEach(function (m) {
       if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
-      var mk = { id: typeof m.id === 'string' && m.id ? m.id.slice(0, 40) : uid(), page: pids[m.page] ? m.page : null, text: m.text.trim().slice(0, 3000), created: Number(m.created) || Date.now() };
+      var mk = { id: typeof m.id === 'string' && m.id ? m.id.slice(0, 40) : uid(), page: pids[m.page] ? m.page : null, text: thMarkTrim(m.text).slice(0, 3000), created: Number(m.created) || Date.now() };
       var mt = typeof m.title === 'string' ? m.title.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
       if (mt) mk.title = mt;   // saved only when set
       if (m.pri === true) mk.pri = true;   // a Key line: kept first, with a gold star (20 Dec); saved only when set
       if (typeof m.ord === 'number' && isFinite(m.ord)) mk.ord = Math.max(0, Math.round(m.ord));   // your order on the Important page (20 Dec)
-      if (m.parked === true) mk.parked = true;   // parked: important, not now (20 Dec)
+      if (m.parked === true) mk.parked = true;   // parked: important, not now (20 Dec); shown as Hidden
       if (mk.page && typeof m.q === 'string' && m.q.trim()) { mk.q = m.q.slice(0, 20000); mk.pre = str(m.pre, 40); mk.suf = str(m.suf, 40); }
       out.marks.push(mk);
     });
@@ -7930,9 +7933,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (!th.marks.length) return h;
     var park = thMarkOrder(th.marks.filter(function (m) { return m.parked; })), open = !!ui.thMkPark || park.some(function (m) { return m.id === ui.thMarkEd; });
     return h + '<div class="th-mk-zone"><ul class="th-marks" data-mkz="on">' + thMarkOrder(th.marks.filter(function (m) { return !m.parked; })).map(thMarkLi).join('') + '</ul>' +
-      (park.length ? '<div class="th-mk-park' + (open ? ' is-open' : '') + '"><button type="button" class="th-grp-t th-mk-park-t" data-act="th-mk-park" aria-expanded="' + open + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>Parked</span><span class="th-sec-c">' + park.length + '</span></button>' +
-        (open ? '<ul class="th-marks" data-mkz="park">' + park.map(thMarkLi).join('') + '</ul>' : '') + '</div>'
-        : '<div class="th-mk-park is-empty"><div class="th-mk-park-t" data-mkz="park-drop">Drag a line here to park it</div></div>') + '</div>';
+      // Hidden is always there at the bottom, folded (20 Dec, the owner's request: "the hidden dump dropdown at the bottom")
+      '<div class="th-mk-park' + (open ? ' is-open' : '') + '"><button type="button" class="th-grp-t th-mk-park-t" data-act="th-mk-park" aria-expanded="' + open + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>Hidden</span><span class="th-sec-c">' + (park.length || '') + '</span></button>' +
+        (open ? (park.length ? '' : '<p class="th-mk-none">Nothing hidden. <b>Hide</b> on a line puts it here, out of the way.</p>') + '<ul class="th-marks" data-mkz="park">' + park.map(thMarkLi).join('') + '</ul>' : '') + '</div></div>';
   }
   // The Important page's order: Key lines first; then lines you haven't placed yet (new ones), newest on top, then the
   // ones you've arranged (m.ord), like the notebook's notes. Inside the Key lines the same order holds.
@@ -7949,24 +7952,58 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       park.forEach(function (id, i) { var m = by[id]; if (m) { m.ord = i; m.parked = true; } });
     });
   }
+  // Indented lines in an Important line's text (20 Dec, the owner's request: "stage 1, then the info under it, indented"):
+  // spaces or tabs at the start of a line indent it (a tab counts as 4 spaces), and its wrapped text stays in line with it.
+  function thMarkTrim(t) { return String(t || '').replace(/^(?:[ \t]*\n)+/, '').replace(/\s+$/, ''); }
+  function thMarkText(t) {
+    return String(t).split('\n').map(function (ln) {
+      var ws = /^[ \t]*/.exec(ln)[0], cols = ws.replace(/\t/g, '    ').length, body = ln.slice(ws.length);
+      return '<span class="th-mk-ln"' + (cols ? ' style="padding-left:' + Math.min(cols, 24) * 0.45 + 'em"' : '') + '>' + (body ? esc(body) : '&nbsp;') + '</span>';
+    }).join('');
+  }
+  // Tab and Shift+Tab in an Important text box indent and outdent the line (or every line selected) by 4 spaces;
+  // Enter starts the next line at the same indent. Each goes through an input event, so it saves like typing.
+  function thMarkTab(ta, out) {
+    var v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, s0 = v.lastIndexOf('\n', a - 1) + 1, e0 = v.indexOf('\n', b > a && v.charAt(b - 1) === '\n' ? b - 1 : b); if (e0 < 0) e0 = v.length;
+    var lines = v.slice(s0, e0).split('\n'), da = 0, dt = 0;
+    lines = lines.map(function (ln, i) { var cut = out ? (/^(\t| {1,4})/.exec(ln) || [''])[0].length : 0, d = out ? -cut : 4; if (i === 0) da = d; dt += d; return out ? ln.slice(cut) : '    ' + ln; });
+    ta.setRangeText(lines.join('\n'), s0, e0, 'preserve');
+    ta.setSelectionRange(Math.max(s0, a + da), Math.max(s0, b + dt));
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function thMarkEnter(ta) {
+    var v = ta.value, a = ta.selectionStart, ws = /^[ \t]*/.exec(v.slice(v.lastIndexOf('\n', a - 1) + 1))[0];
+    if (!ws) return false;
+    ta.setRangeText('\n' + ws, a, ta.selectionEnd, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+  // Hide: important, not now. The line goes on top of Hidden, under the list; Show brings it back at the end of the list.
+  function thMarkHide(id, hide) {
+    var on = thMarkIds(false), pk = thMarkIds(true), rest = (hide ? on : pk).filter(function (x) { return x !== id; });
+    if (hide) { thMarkSort(rest, [id].concat(pk)); thToast('Hidden. It waits under Hidden, below the list', true); }
+    else { thMarkSort(on.concat([id]), rest); thMarkGo(id); }
+  }
   function thMarkIds(parked) { return thMarkOrder(state.thesis.marks.filter(function (m) { return !!m.parked === parked; })).map(function (m) { return m.id; }); }
   function thMarkLi(m) {
       var tmax = ' maxlength="' + MARK_TITLE_MAX + '"';
       var pg = m.page && getThPage(m.page), mid = esc(m.id), ed = ui.thMarkEd === m.id;
-      var grip = '<button type="button" class="th-grip th-mk-grip" data-grip="mark" aria-label="Move ' + esc(truncate(m.title || m.text, 60)) + ' (drag, or use the arrow keys; past the end parks it)" title="Drag to move or park">' + GRIP_ICO + '</button>';
+      var grip = '<button type="button" class="th-grip th-mk-grip" data-grip="mark" aria-label="Move ' + esc(truncate(m.title || m.text, 60)) + ' (drag, or use the arrow keys; past the end hides it)" title="Drag to move or hide">' + GRIP_ICO + '</button>';
       var foot = '<div class="th-mark-foot">' +
         (pg ? '<button type="button" class="link-btn" data-act="th-goto-mark" data-id="' + mid + '">' + esc(truncate(pg.title, 60)) + ' →</button>' : '<span>Your note</span>') +
         '<span class="th-mark-d">' + fmtShort(isoOf(m.created)) + '</span>' +
         (ed ? '<button type="button" class="btn btn-sm primary th-mark-ok" data-act="th-mark-done" data-id="' + mid + '">Done</button>'
           : '<span class="th-mark-acts"><button type="button" class="link-btn th-mark-pri" data-act="th-mark-pri" data-id="' + mid + '" aria-pressed="' + !!m.pri + '" title="' + (m.pri ? 'No longer a Key line' : 'Keep this line first') + '">' + (m.pri ? '★ ' : '') + 'Key</button>' +
             '<button type="button" class="link-btn" data-act="th-mark-edit" data-id="' + mid + '">Edit</button>' +
+            (m.parked ? '<button type="button" class="link-btn" data-act="th-mk-show" data-id="' + mid + '" title="Back to the list">Show</button>'
+              : '<button type="button" class="link-btn" data-act="th-mk-hide" data-id="' + mid + '" title="Important, not now: hide it under the list">Hide</button>') +
             '<button type="button" class="link-btn th-unmark" data-act="th-unmark" data-id="' + mid + '">Remove</button></span>') + '</div>';
       if (ed) return '<li class="th-mark is-ed' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '"><div class="th-mk-box">' +
         '<label for="th-mk-ti" class="sr-only">Title</label><input id="th-mk-ti" class="th-mk-ti" type="text"' + tmax + ' autocomplete="off" placeholder="Title" data-mk-f="title" data-id="' + mid + '" value="' + esc(m.title || '') + '">' +
         '<label for="th-mk-tx" class="sr-only">Text</label><textarea id="th-mk-tx" class="th-mk-tx" rows="2" data-grow maxlength="3000" data-mk-f="text" data-id="' + mid + '">' + esc(m.text) + '</textarea></div>' + foot + '</li>';
       return '<li class="th-mark' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '">' + grip + (m.pri ? '<p class="th-mark-k"><span aria-hidden="true">★ </span>Key</p>' : '') +
         (m.title ? '<h3 class="th-mark-t">' + esc(m.title) + '</h3>' : '') +
-        '<blockquote>' + esc(m.text).replace(/\n/g, '<br>') + '</blockquote>' + foot + '</li>';
+        '<blockquote>' + thMarkText(m.text) + '</blockquote>' + foot + '</li>';
   }
   // An Important line marked on a page before marks were anchored (no q) is found there by its own words. Before those
   // words are edited, keep them as its anchor (the same words the page looks for), so the line stays marked on its page.
@@ -9611,6 +9648,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         commit(function (s) { s.thesis.marks.forEach(function (m) { if (m.id !== id) return; if (m.pri) delete m.pri; else m.pri = true; }); });
         var kb = $$('#th-page [data-act="th-mark-pri"]').filter(function (x) { return x.dataset.id === id; })[0]; if (kb) kb.focus();
       }
+      else if (a === 'th-mk-hide' || a === 'th-mk-show') thMarkHide(id, a === 'th-mk-hide');
       else if (a === 'th-mark-done') thMarkDone();
       else if (a === 'th-goto-mark') {
         var mk = state.thesis.marks.filter(function (m) { return m.id === id; })[0]; if (!mk || !mk.page) return;
@@ -9646,7 +9684,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         return;
       }
       if (f.dataset.form === 'th-mark-add') {
-        var ta = $('#th-mark-new'), ti = $('#th-mark-ti'), v = ta.value.trim(), mtv = ti ? ti.value.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
+        var ta = $('#th-mark-new'), ti = $('#th-mark-ti'), v = thMarkTrim(ta.value), mtv = ti ? ti.value.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
         if (!v) { if (mtv) ta.focus(); return; }   // a title alone isn't kept: the text comes first
         ta.value = ''; ta.blur(); if (ti) { ti.value = ''; ti.blur(); }
         commit(function (s) { var nm = { id: uid(), page: null, text: v.slice(0, 3000), created: Date.now() }; if (mtv) nm.title = mtv; s.thesis.marks.push(nm); });
@@ -9717,13 +9755,17 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         e.preventDefault(); var mtx = $(tg.id === 'th-mark-ti' ? '#th-mark-new' : '#th-mk-tx'); if (mtx) { mtx.focus(); mtx.setSelectionRange(mtx.value.length, mtx.value.length); }
       }
       else if (mkf && !e.isComposing && (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey)))) { e.preventDefault(); e.stopPropagation(); thMarkDone(); }
+      else if ((mkf === 'text' || tg.id === 'th-mark-new') && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {   // indent in an Important text box
+        if (e.key === 'Tab') { e.preventDefault(); thMarkTab(tg, e.shiftKey); }
+        else if (e.key === 'Enter' && !e.shiftKey && thMarkEnter(tg)) e.preventDefault();
+      }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sky-star')) { e.preventDefault(); thGoCard(e.target.getAttribute('data-id')); }
     });
     box.addEventListener('input', function (e) {
       var t = e.target;
       if (t.id === 'th-q') { ui.thQuery = t.value; renderThList(); return; }
       if (t.dataset.mkF) {   // editing an Important line: saved as you type; emptied text isn't saved
-        var mkid = t.dataset.id, mkt = t.dataset.mkF === 'title', mkv = mkt ? t.value.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : t.value.trim().slice(0, 3000);
+        var mkid = t.dataset.id, mkt = t.dataset.mkF === 'title', mkv = mkt ? t.value.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : thMarkTrim(t.value).slice(0, 3000);
         if (!mkt) { thGrow(t); if (!mkv) return; }
         thQuiet(function (s) { s.thesis.marks.forEach(function (m) { if (m.id !== mkid) return; if (!mkt) { thMarkKeep(m); m.text = mkv; } else if (mkv) m.title = mkv; else delete m.title; }); });
         return;
