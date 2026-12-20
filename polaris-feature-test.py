@@ -196,8 +196,7 @@ async def drags(browser, w):
 async def python_sealed(browser):
     g, ctx, p = await setup(browser)
     await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
-    await p.evaluate("""() => { const b = document.querySelector('[data-act="th-open"][data-id="th:sims"]') || document.querySelector('[data-act="th-open"][data-id="th:stage"]'); if (b) b.click(); }""")
-    await p.wait_for_timeout(600)
+    await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-sims'); await p.wait_for_timeout(600)
     btn = p.locator('[data-act="th-run"][data-id="s1"]').first
     if not await btn.count():
         await p.evaluate("""() => { const c = document.querySelector('[data-id="s1"]'); if (c) c.click(); }"""); await p.wait_for_timeout(400)
@@ -718,11 +717,11 @@ async def card_focus(browser, w):   # card focus: the viewfinder shows one readi
     check('w%d focus: the lit viewfinder on the card leaves too' % w, (await p.evaluate(look))['bar'] == 0)
     if w > 500:   # no other paper waits in the header; going to another card (a star, a citation, search) focuses that card
         await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
-        check('w%d focus: Next to read hides while in focus, and comes back after' % w, not await p.evaluate("!!document.querySelector('.th-nowread')"))
+        check('w%d focus: no other paper waits in the header' % w, not await p.evaluate("!!document.querySelector('#th-head .th-nowread')"))
         await p.focus('.sky-star[data-id="c3"]'); await p.keyboard.press('Enter'); await p.wait_for_timeout(400)
         check('w%d focus: going to another card while in focus focuses that card' % w, (await p.evaluate(look))['cards'] == ['c3*'])
         await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
-        check('w%d focus: the Reading cards pin shows the whole list, Next to read again' % w, (await p.evaluate(look))['bar'] == 0 and await p.evaluate("!!document.querySelector('.th-nowread')"))
+        check('w%d focus: the Reading cards pin shows the whole list' % w, (await p.evaluate(look))['bar'] == 0)
         star = "document.body.getAttribute('data-focus') || ''"   # nested: card focus inside the star's focus; Esc leaves the card first, then the star
         await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
         await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
@@ -764,7 +763,7 @@ async def put_away(browser, w):   # a put-away group sits under the page in one 
     a = await p.evaluate(look)
     check('w%d away: a put-away group leaves the list; one whose day has passed is back' % w, a['page'] == ['g1', 'g3', ''] and a['away'] == [] and not a['hidden'], a)
     check('w%d away: one folded, faded dropdown under the page, named by its day' % w, a['label'].replace('\xa0', ' ') == 'Put away until Jan 1' and a['below'] and a['op'] < 0.5, a)
-    check('w%d away: Next to read skips a card that is put away' % w, a['next'].startswith('Sample paper'), a)
+    check('w%d away: the header names no paper to read next' % w, a['next'] == '', a)
     check('w%d depth: the level shows in front of the focus line' % w, a['chips'] == ['c2:Deep read'], a)
     await p.click('#th-away .th-away-t'); await p.wait_for_timeout(300)
     await p.click('#th-away [data-act="th-grp-fold"][data-gid="g2"]'); await p.wait_for_timeout(300)
@@ -790,6 +789,31 @@ def sim_board():
         'blocks': [{'role': 'note', 'text': 'Before the sims.\n\n![The set-up](<Tilt Sim.html>)\n\nBetween the sims.\n\n![Own sim](own.html)\n\n![Lost sim](lost.html)\n\nAfter the sims.\n\n> **Our take (not in the papers read):** the tilt hides in the ring.\n\n> A plain quote from a paper.'}],
         'files': [{'f': 'files/2026-12/ddd444-own.html', 'n': 'own.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h2'}]})
     return b
+
+async def sims_menu(browser, w):   # 20 Dec: Sims live in the ⋯ menu, not the notebook; each sim shows on its reading card; no Next to read in the header
+    g, route = ns['fake_github'](sim_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    check('w%d sims: no Sims pin in the notebook' % w, not await p.evaluate("!!document.querySelector('#th-list [data-id=\"th:sims\"]')"))
+    check('w%d sims: no Next to read in the header' % w, await p.evaluate("!document.querySelector('#th-head .th-nowread') && document.getElementById('th-head').textContent.indexOf('Next to read') < 0"))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(600)
+    await p.click('#btn-more'); await p.wait_for_timeout(150)
+    names = await p.evaluate("Array.from(document.querySelectorAll('#more-menu button')).filter(b => !b.hidden).map(b => b.textContent)")
+    check('w%d sims: the ⋯ menu has Sims, before Themes' % w, 'Sims' in names and names.index('Sims') == names.index('Themes') - 1, names)
+    await p.click('#mm-sims'); await p.wait_for_timeout(600)
+    a = await p.evaluate("[location.hash, !!document.querySelector('#th-page .th-sims'), Array.from(document.querySelectorAll('#th-page .th-sims .th-simt')).map(x => x.textContent), document.getElementById('more-menu').hidden]")
+    check('w%d sims: Sims in the menu opens the library on Research, from another tab' % w, a[0] == '#research' and a[1] and 'Tilt sim' in a[2] and a[3], a)
+    await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
+    await p.evaluate("(() => { const b = document.querySelector('#th-page [data-act=\"th-card-toggle\"][data-id=\"c1\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(400)
+    sims = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-card.is-open .th-csims .th-simt')).map(x => x.textContent)")
+    check('w%d sims: the open reading card lists its own sim' % w, sims == ['Tilt sim'], sims)
+    await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
+    check('w%d sims: Sims stay in the menu in Research focus' % w, await p.evaluate("document.body.getAttribute('data-focus') === 'thesis' && !document.getElementById('mm-sims').hidden && document.getElementById('mm-library').hidden"))
+    await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(300)
+    check('w%d sims: no script errors' % w, not p.errs, p.errs)
+    await ctx.close()
 
 async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame, fits its height, no chip, kept when you type, × (library sim stays; own file goes), the paperclip
     g, route0 = ns['fake_github'](sim_board())
@@ -1051,6 +1075,7 @@ async def main():
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await card_focus(br, w)
         for w in (1366, 390): await put_away(br, w)
+        for w in (1366, 390): await sims_menu(br, w)
         for w in (1366, 390): await sims_in_notes(br, w)
         for w in (1366, 390): await intro_scenes(br, w)
         for w in (1366, 390): await themes(br, w)

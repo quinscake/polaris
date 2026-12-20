@@ -1374,13 +1374,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-ref-hand:hover{color:var(--accent)}
 .th-ref-msg{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--warn)}
 .th-cf input.is-ask{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
-.th-nowread{margin:0;flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
-.th-nowread-k{flex:none;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.th-nowread-t{min-width:0;padding:0;background:none;border:0;color:var(--ink);font:500 13.5px/1.4 var(--font-body);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.th-nowread-t:hover{color:var(--accent-hi)}
-.th-nowread-t .th-by{margin-left:6px}
-.th-nowread-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
-.th-nowread-f{min-width:0;font-size:12.5px;line-height:1.45;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-sky{flex:none;width:280px;height:72px;margin:-10px 6px -22px;overflow:visible}
 .sky-dust circle{fill:#fff;opacity:.2}
 .sky-lines polyline{fill:none;stroke:rgba(var(--accent-rgb),.3);stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
@@ -1419,9 +1412,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 @media (max-width: 640px){
   .th-head-acts{order:2}
   .th-sky{order:3;flex-basis:100%;width:100%;height:54px;margin:4px 0 -4px}
-  .th-nowread{flex-basis:100%;flex-wrap:wrap;gap:2px 10px}
-  .th-nowread-t{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-  .th-nowread-f{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .th-list-h:has(.th-bib) .th-prog{flex-basis:100%}
   .ct-k{width:auto}
   .ct-row{flex-wrap:wrap}
@@ -2139,8 +2129,8 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   input.rs-in[type="text"]{font-size:16px}
   .rs-today{margin-left:0}
   .pj-sec .task-add input[type="date"]{display:none}   /* the add bar already reads a date from what you type */
-  /* Research header (4 Dec): seven equal dots with no names, then one line with the stage's name and Next stage →,
-     then Next to read. Left off gets its own line so its hint fits. All seven fit, no sideways scroll. */
+  /* Research header (4 Dec): seven equal dots with no names, then one line with the stage's name and Next stage →.
+     Left off gets its own line so its hint fits. All seven fit, no sideways scroll. */
   .th-title{font-size:18px}
   .rs-head{flex-wrap:wrap;gap:2px 10px}
   .rs-head .rs-k{flex-basis:100%}
@@ -2156,8 +2146,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   .th-head-top{row-gap:8px}
   .th-plan-sn,.th-plan-k{display:block;order:1;margin:0;font:600 14px/1.35 var(--font-body);letter-spacing:0;text-transform:none;color:var(--ink)}
   .th-plan-act{order:2;font-size:13.5px}
-  .th-nowread{order:3;margin-top:8px;padding-top:12px;border-top:1px dashed var(--rule)}
-  .th-nowread-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
   .th-tools .btn{min-height:36px}
 }
 
@@ -2593,6 +2581,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         <button type="button" id="mm-library">Library</button>
         <button type="button" id="mm-review">Weekly review</button>
         <button type="button" id="mm-parking">Parking lot</button>
+        <button type="button" id="mm-sims">Sims</button>
         <button type="button" id="mm-themes">Themes</button>
       </div>
     </div>
@@ -4365,6 +4354,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   function focusSync(f, T) {
     $$('.view-tab').forEach(function (a) { a.hidden = !!f && a.dataset.view !== f; });
     ['#mm-library', '#mm-review', '#mm-parking'].forEach(function (id) { var e = $(id); if (e) e.hidden = !!f; });
+    var ms = $('#mm-sims'); if (ms) ms.hidden = !!f && f !== 'thesis';   // Sims belong to Research, so they stay in its focus
     if (f) document.body.setAttribute('data-focus', f); else document.body.removeAttribute('data-focus');
     var b = $('#btn-focus');
     if (b) {
@@ -7318,10 +7308,10 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     var g = TH_STAGES[vi], isNow = vs === th.stage, last = vi === TH_STAGES.length - 1;
     var act = isNow ? (last ? '' : '<button type="button" class="link-btn th-plan-act" data-act="th-next">Next stage →</button>')
       : '<button type="button" class="link-btn th-plan-act" data-act="th-make-now" data-stage="' + vs + '">Make this the current stage</button>';
-    var rl = isNow && !thSoloCard() ? thReadLine() : '';   // in card focus, no other paper waits up here
-    // th-plan-sn: the stage's name, shown only on phones (the dots there carry no names); is-bare: nothing else to show on a laptop
-    var planH = isNow ? '<div class="th-plan-h"><p class="th-plan-sn">' + esc(g.name) + '</p>' + rl + act + '</div>' : '<div class="th-plan-h"><p class="th-plan-k">' + esc(g.name) + '</p>' + act + '</div>';
-    var panel = '<section class="th-plan' + (isNow ? ' is-now' : '') + (isNow && !rl && !act ? ' is-bare' : '') + '" aria-label="' + esc(g.name) + '">' + planH + '</section>';
+    // th-plan-sn: the stage's name, shown only on phones (the dots there carry no names); is-bare: nothing else to show on a laptop.
+    // No paper waits up here (Next to read went on 20 Dec): the reading list shows what's next.
+    var planH = isNow ? '<div class="th-plan-h"><p class="th-plan-sn">' + esc(g.name) + '</p>' + act + '</div>' : '<div class="th-plan-h"><p class="th-plan-k">' + esc(g.name) + '</p>' + act + '</div>';
+    var panel = '<section class="th-plan' + (isNow ? ' is-now' : '') + (isNow && !act ? ' is-bare' : '') + '" aria-label="' + esc(g.name) + '">' + planH + '</section>';
     head.innerHTML = '<div class="th-head-top"><div class="th-head-main">' +
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + ('Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
@@ -7431,7 +7421,6 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.length || '') +
       (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) +
-      pin('th:sims', SIM_ICO, 'Sims', '') +
       pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div>';
     // the Habits note has its pin above, so it isn't listed a second time (a search still finds it)
     var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || !hab || pg.id !== hab.id; }), shown = 0;
@@ -8228,14 +8217,6 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     return out.concat(L.filter(function (it) { return !it.g || !ids[it.g]; }));
   }
   function thNextRead() { var L = thReadOrder(); return L.filter(function (it) { return it.status === 'reading'; })[0] || L.filter(function (x) { return x.status === 'toread'; })[0] || null; }
-  function thReadLine() {
-    var L = thReadOrder(), now = L.filter(function (it) { return it.status === 'reading'; })[0], it = now || L.filter(function (x) { return x.status === 'toread'; })[0];
-    if (!it) return '';
-    var btn = '<button type="button" class="th-nowread-t" data-act="th-sim-reading" data-id="' + esc(it.id) + '" title="Open the card">' +
-      esc(truncate(it.title, 90)) + (it.ref ? ' <span class="th-by">' + esc(thRefShort(it.ref)) + '</span>' : '') + '</button>';
-    return '<p class="th-nowread"><span class="th-nowread-k">' + (now ? 'Reading now' : 'Next to read') + '</span>' +
-      (it.focus || it.depth ? '<span class="th-nowread-b">' + btn + '<span class="th-nowread-f">' + thDepthHTML(it) + esc(truncate(it.focus || '', 160)) + '</span></span>' : btn) + '</p>';
-  }
 
   // ---- your constellation: a star for every paper you've read, gathered by reading group ----
   function thHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -11362,6 +11343,11 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     $('#mm-library').addEventListener('click', function () { closeMenu(); location.hash = '#library'; });
     $('#mm-review').addEventListener('click', function () { closeMenu(); openReview(); });
     $('#mm-parking').addEventListener('click', function () { closeMenu(); openParking(); });
+    $('#mm-sims').addEventListener('click', function () {   // the whole Sims library; each sim also shows on its reading card
+      closeMenu(); ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null;
+      if (currentView() !== 'thesis') location.hash = '#research';
+      thOpen('th:sims', true); window.scrollTo(0, 0);
+    });
     $('#mm-themes').addEventListener('click', function () { closeMenu(); openThemes(); });
 
     // re-draw when the window crosses between phone and laptop layouts
