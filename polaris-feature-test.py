@@ -4,6 +4,7 @@
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
+# and a Key line on Important and Habits in Compass (20 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -477,6 +478,53 @@ async def important(browser, w):   # Important lines: a title, edit in place (sa
     await p.reload(); await p.wait_for_timeout(1800)
     check('w%d imp: titles survive a reload' % w, any(m.get('title') == 'New title' for m in await board_now()))
     check('w%d imp: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
+def key_board():
+    b = imp_board()
+    b['compass'] = [{'id': 'c1', 'stage': 'always', 'title': 'Stay curious', 'text': 'Enjoy the problem.', 'from': ''},
+                    {'id': 'c2', 'stage': 'habits', 'title': '1. Measure before you guess', 'text': 'Write the number down first.', 'from': ''},
+                    {'id': 'c3', 'stage': 'build', 'title': 'Test small', 'text': 'One piece at a time.', 'from': ''}]
+    return b
+
+async def key_and_habits(browser, w):   # 20 Dec: a Key line stays first on Important with a star; Habits has its own block in Compass
+    g, route = ns['fake_github'](key_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
+    order = lambda: p.evaluate("Array.from(document.querySelectorAll('#th-page .th-mark')).map(li => li.dataset.mk + (li.classList.contains('is-key') ? '*' : '')).join(',')")
+    act = lambda a, i: p.evaluate("([a, i]) => document.querySelector('#th-page [data-act=\"' + a + '\"][data-id=\"' + i + '\"]').click()", [a, i])
+    check('w%d key: lines start newest first, none Key' % w, await order() == 'mk3,mk2,mk1', await order())
+    await act('th-mark-pri', 'mk1'); await p.wait_for_timeout(300)
+    check('w%d key: a Key line goes first, the rest stay by date' % w, await order() == 'mk1*,mk3,mk2', await order())
+    look = await p.evaluate("(() => { const li = document.querySelector('#th-page .th-mark[data-mk=\"mk1\"]'), b = li.querySelector('[data-act=\"th-mark-pri\"]'); return [(li.querySelector('.th-mark-k') || {}).textContent || '', b.getAttribute('aria-pressed'), document.activeElement === b]; })()")
+    check('w%d key: it shows the star, the button is pressed and keeps the keyboard' % w, 'Key' in look[0] and '★' in look[0] and look[1] == 'true' and look[2], look)
+    await p.wait_for_timeout(3000)
+    gm = {m['id']: m for m in saved(g)['thesis']['marks']}
+    check('w%d key: Key reaches GitHub, on that line only' % w, gm['mk1'].get('pri') is True and 'pri' not in gm['mk2'] and 'pri' not in gm['mk3'], list(gm.values()))
+    await p.reload(); await p.wait_for_timeout(1800)
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
+    check('w%d key: Key survives a reload' % w, await order() == 'mk1*,mk3,mk2', await order())
+    await act('th-mark-edit', 'mk1'); await p.wait_for_timeout(200)
+    check('w%d key: a Key line keeps its place while you edit it' % w, await order() == 'mk1*,mk3,mk2', await order())
+    await act('th-mark-done', 'mk1'); await p.wait_for_timeout(300)
+    await act('th-mark-pri', 'mk1'); await p.wait_for_timeout(3000)
+    check('w%d key: a second tap takes Key off' % w, await order() == 'mk3,mk2,mk1' and all('pri' not in m for m in saved(g)['thesis']['marks']), await order())
+    # Compass: Habits is its own block under Always, never a numbered step
+    await p.evaluate("location.hash = '#compass'"); await p.wait_for_timeout(500)
+    cp = await p.evaluate("(() => { const hb = document.querySelector('#cp-top .cp-habits'), path = document.querySelector('#cp-rules'); return [hb ? hb.querySelector('h3').textContent : '', hb ? Array.from(hb.querySelectorAll('.cp-card-title')).map(e => e.textContent).join('|') : '', path.textContent.indexOf('Measure before') >= 0, path.querySelectorAll('.cp-stage').length, !!path.querySelector('#cps-habits'), (document.querySelector('#cp-top .cp-big') || {}).textContent || '']; })()")
+    check('w%d habits: a habit shows in the Habits block' % w, cp[0] == 'Habits' and cp[1] == '1. Measure before you guess', cp)
+    check('w%d habits: it is not on the path or in Always, and the path keeps its five steps' % w, not cp[2] and cp[3] == 5 and not cp[4] and 'Measure before' not in cp[5], cp)
+    await p.evaluate("document.querySelector('#cp-top .cp-habits [data-act=\"cp-add\"]').click()"); await p.wait_for_timeout(300)
+    check('w%d habits: + Add there starts a rule under Habits' % w, await p.evaluate("document.getElementById('cpf-stage').value") == 'habits')
+    await p.fill('#cpf-title', '2. Stop with the next step written'); await p.click('#cp-form button[type="submit"]'); await p.wait_for_timeout(3000)
+    hs = [c['title'] for c in saved(g)['compass'] if c['stage'] == 'habits']
+    check('w%d habits: the new habit is saved under Habits, after the first' % w, hs == ['1. Measure before you guess', '2. Stop with the next step written'], hs)
+    await p.reload(); await p.wait_for_timeout(1800)
+    await p.evaluate("location.hash = '#compass'"); await p.wait_for_timeout(500)
+    check('w%d habits: both show after a reload' % w, await p.evaluate("document.querySelectorAll('#cp-top .cp-habits .cp-card').length") == 2)
+    check('w%d key and habits: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 def png(w, h, rgb=(171, 182, 243)):   # a tiny real PNG, no imaging library needed
     raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
@@ -998,6 +1046,7 @@ async def main():
         for w in (1366, 390): await priority_star(br, w)
         for w in (1366, 390): await fold_sections(br, w)
         for w in (1366, 390): await important(br, w)
+        for w in (1366, 390): await key_and_habits(br, w)
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await card_focus(br, w)

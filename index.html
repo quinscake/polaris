@@ -676,7 +676,7 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .cp-always{margin:0 0 26px}
 .cp-always-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .cp-always-h h3{display:flex;align-items:center;gap:8px;margin:0;font:600 11.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.cp-always-h h3 .star{width:13px;height:13px}
+.cp-always-h h3 .star,.cp-always-h h3 .ico{width:13px;height:13px}
 .cp-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cp-bigcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:20px 22px;border:1px solid #2b324f;border-radius:16px;background:radial-gradient(130% 160% at 0% 0%,rgba(var(--accent-rgb),.12),transparent 55%),var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 .cp-bigcard:hover{border-color:#3c4466;transform:translateY(-1px)}
@@ -1046,6 +1046,10 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-mark-acts .link-btn{color:var(--muted);padding-right:0}
 .th-mark-acts .link-btn:hover{color:var(--accent)}
 .th-mark-ok{margin-left:auto}
+/* A Key line (20 Dec): first on the page, a gold edge and a small steady star */
+.th-mark.is-key{border-left-color:var(--gold);background:rgba(var(--accent-rgb),.07)}
+.th-mark-k{margin:0 0 6px;font:600 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.th-mark-acts .th-mark-pri[aria-pressed="true"],.th-mark-acts .th-mark-pri[aria-pressed="true"]:hover{color:var(--gold)}
 .th-mark{transition:box-shadow .3s}
 .th-mark.is-flash{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
 .th-mk-add{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px}
@@ -2909,6 +2913,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   // Compass: the rules you live by, grouped by the moment you need them.
   var COMPASS_STAGES = [
     { id: 'always', name: 'Always', hint: 'How to carry yourself' },
+    { id: 'habits', name: 'Habits', hint: 'Every week' },   // its own block under Always, not a step on the path (20 Dec)
     { id: 'choose', name: 'Choosing a problem', hint: 'Before you commit' },
     { id: 'gap', name: 'Finding the gap', hint: 'While you read' },
     { id: 'build', name: 'Doing the work', hint: 'While you build' },
@@ -5591,11 +5596,17 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         return '<button type="button" class="cp-bigcard' + (compassHasFlow(r.text) ? ' has-flow' : '') + '" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-big-title">' + esc(r.title) + '</span>' +
           (r.text ? '<span class="cp-big-text">' + compassText(r.text) + '</span>' : '') + compassFrom(r) + '</button>';
       }).join('') + '</div>' : '') + '</section>';
+    var habits = R.filter(function (r) { return r.stage === 'habits'; });
+    h += '<section class="cp-always cp-habits" aria-labelledby="cps-habits"><div class="cp-always-h"><h3 id="cps-habits">' + HABIT_ICO + 'Habits</h3>' + add('habits') + '</div>' +
+      (habits.length ? '<div class="cp-cards">' + habits.map(function (r) {
+        return '<button type="button" class="cp-card' + (compassHasFlow(r.text) ? ' has-flow' : '') + '" data-act="cp-open" data-id="' + esc(r.id) + '"><span class="cp-card-title">' + esc(r.title) + '</span>' +
+          (r.text ? '<span class="cp-card-text">' + compassText(r.text) + '</span>' : '') + compassFrom(r) + '</button>';
+      }).join('') + '</div>' : '') + '</section>';
     $('#cp-top').innerHTML = h;
     h = '<div class="cp-path">';
     var step = 0;
     COMPASS_STAGES.forEach(function (g) {
-      if (g.id === 'always') return;
+      if (g.id === 'always' || g.id === 'habits') return;
       var rules = R.filter(function (r) { return r.stage === g.id; });
       step++;
       h += '<section class="cp-stage" aria-labelledby="cps-' + g.id + '"><div class="cp-stage-h"><span class="cp-node">' + step + '</span><h3 id="cps-' + g.id + '">' + esc(g.name) + '</h3>' + add(g.id) + '</div>' +
@@ -5892,6 +5903,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       var mk = { id: typeof m.id === 'string' && m.id ? m.id.slice(0, 40) : uid(), page: pids[m.page] ? m.page : null, text: m.text.trim().slice(0, 3000), created: Number(m.created) || Date.now() };
       var mt = typeof m.title === 'string' ? m.title.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
       if (mt) mk.title = mt;   // saved only when set
+      if (m.pri === true) mk.pri = true;   // a Key line: kept first, with a gold star (20 Dec); saved only when set
       if (mk.page && typeof m.q === 'string' && m.q.trim()) { mk.q = m.q.slice(0, 20000); mk.pre = str(m.pre, 40); mk.suf = str(m.suf, 40); }
       out.marks.push(mk);
     });
@@ -7799,6 +7811,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
   }
   // The Important page. Each line can have a title, and Edit opens its title and text in place, saved as you type
   // (Done, Esc or Ctrl+Enter closes it). The text can't be emptied there: Remove takes a line away.
+  // Key (20 Dec) marks the lines that matter most: they stay first, with a gold star, and the rest follow by date.
   function thImportantHTML() {
     var th = state.thesis, tmax = ' maxlength="' + MARK_TITLE_MAX + '"';
     var h = thHeader('', 'Important', '');
@@ -7807,18 +7820,20 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       '<label for="th-mark-new" class="sr-only">Something important</label><textarea id="th-mark-new" class="th-mk-tx" rows="2" data-grow placeholder="Write something important…"></textarea></div>' +
       '<button type="submit" class="btn btn-sm">Add</button></form>';
     if (!th.marks.length) return h;
-    return h + '<ul class="th-marks">' + th.marks.slice().sort(function (a, b) { return b.created - a.created; }).map(function (m) {
+    return h + '<ul class="th-marks">' + th.marks.slice().sort(function (a, b) { return (b.pri ? 1 : 0) - (a.pri ? 1 : 0) || b.created - a.created; }).map(function (m) {
       var pg = m.page && getThPage(m.page), mid = esc(m.id), ed = ui.thMarkEd === m.id;
       var foot = '<div class="th-mark-foot">' +
         (pg ? '<button type="button" class="link-btn" data-act="th-goto-mark" data-id="' + mid + '">' + esc(truncate(pg.title, 60)) + ' →</button>' : '<span>Your note</span>') +
         '<span class="th-mark-d">' + fmtShort(isoOf(m.created)) + '</span>' +
         (ed ? '<button type="button" class="btn btn-sm primary th-mark-ok" data-act="th-mark-done" data-id="' + mid + '">Done</button>'
-          : '<span class="th-mark-acts"><button type="button" class="link-btn" data-act="th-mark-edit" data-id="' + mid + '">Edit</button>' +
+          : '<span class="th-mark-acts"><button type="button" class="link-btn th-mark-pri" data-act="th-mark-pri" data-id="' + mid + '" aria-pressed="' + !!m.pri + '" title="' + (m.pri ? 'No longer a Key line' : 'Keep this line first') + '">' + (m.pri ? '★ ' : '') + 'Key</button>' +
+            '<button type="button" class="link-btn" data-act="th-mark-edit" data-id="' + mid + '">Edit</button>' +
             '<button type="button" class="link-btn th-unmark" data-act="th-unmark" data-id="' + mid + '">Remove</button></span>') + '</div>';
-      if (ed) return '<li class="th-mark is-ed" data-mk="' + mid + '"><div class="th-mk-box">' +
+      if (ed) return '<li class="th-mark is-ed' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '"><div class="th-mk-box">' +
         '<label for="th-mk-ti" class="sr-only">Title</label><input id="th-mk-ti" class="th-mk-ti" type="text"' + tmax + ' autocomplete="off" placeholder="Title" data-mk-f="title" data-id="' + mid + '" value="' + esc(m.title || '') + '">' +
         '<label for="th-mk-tx" class="sr-only">Text</label><textarea id="th-mk-tx" class="th-mk-tx" rows="2" data-grow maxlength="3000" data-mk-f="text" data-id="' + mid + '">' + esc(m.text) + '</textarea></div>' + foot + '</li>';
-      return '<li class="th-mark" data-mk="' + mid + '">' + (m.title ? '<h3 class="th-mark-t">' + esc(m.title) + '</h3>' : '') +
+      return '<li class="th-mark' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '">' + (m.pri ? '<p class="th-mark-k"><span aria-hidden="true">★ </span>Key</p>' : '') +
+        (m.title ? '<h3 class="th-mark-t">' + esc(m.title) + '</h3>' : '') +
         '<blockquote>' + esc(m.text).replace(/\n/g, '<br>') + '</blockquote>' + foot + '</li>';
     }).join('') + '</ul>';
   }
@@ -9459,6 +9474,10 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       else if (a === 'th-showall') { var sec = b.closest('.th-b'); if (sec) sec.classList.remove('is-long'); b.remove(); }
       else if (a === 'th-unmark') commit(function (s) { s.thesis.marks = s.thesis.marks.filter(function (m) { return m.id !== id; }); });
       else if (a === 'th-mark-edit') thMarkEdit(id);
+      else if (a === 'th-mark-pri') {   // Key on or off; the line moves, so the keyboard stays on its button
+        commit(function (s) { s.thesis.marks.forEach(function (m) { if (m.id !== id) return; if (m.pri) delete m.pri; else m.pri = true; }); });
+        var kb = $$('#th-page [data-act="th-mark-pri"]').filter(function (x) { return x.dataset.id === id; })[0]; if (kb) kb.focus();
+      }
       else if (a === 'th-mark-done') thMarkDone();
       else if (a === 'th-goto-mark') {
         var mk = state.thesis.marks.filter(function (m) { return m.id === id; })[0]; if (!mk || !mk.page) return;
