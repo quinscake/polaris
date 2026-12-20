@@ -1118,7 +1118,7 @@ TOUR_HTML = (b'<!doctype html><html><head><meta charset="utf-8"></head><body><p 
              b'document.body.setAttribute("data-r",r.join(" "));</script></body></html>')
 
 def tour_board(with_note=True):
-    b = board(); th = b['thesis']
+    b = board(); th = b['thesis']; th['title'] = 'Test research'
     th['lists']['sims.list'].append({'id': 's9', 'title': 'Daily Tour', 'status': 'ok', 'f': {}, 'created': 3,
         'links': [{'f': 'sims/daily-tour/abc123-Daily-Tour.html', 'n': 'Daily Tour.html', 's': len(TOUR_HTML), 't': 'text/html', 'sha': 't1'}]})
     if with_note:
@@ -1139,16 +1139,18 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         await ctx.route('**/*', route); await ctx.add_init_script(SEED)
         p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
         await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
-        word = await p.evaluate("(() => { const b = document.getElementById('btn-tour'), r = b && b.getBoundingClientRect(); return !!b && !b.hidden && b.offsetParent !== null && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth + 1; })()")
+        on_todo = await p.evaluate("(() => { const b = document.getElementById('btn-tour'); return !!b && b.offsetParent !== null; })()")
         await p.goto(SITE + '#research'); await p.wait_for_timeout(1200)
+        word = await p.evaluate("(() => { const b = document.querySelector('#th-head #btn-tour'), r = b && b.getBoundingClientRect(); return !!b && b.offsetParent !== null && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth + 1; })()")
+        edit = await p.evaluate("!!document.querySelector('#th-head [data-act=\"th-edit\"]')")
         if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
         pin = await p.evaluate("!!document.querySelector('#th-list [data-act=\"th-tour\"]')")
         if not with_note:
-            check('w%d tour: no Tour note, no Tour button and no pin' % w, not word and not pin, [word, pin])
+            check('w%d tour: no Tour note, no Tour button and no pin' % w, not word and not on_todo and not pin, [word, on_todo, pin])
+            check('w%d tour: a titled title card has no Edit button' % w, not edit)
             await ctx.close(); continue
-        check('w%d tour: a Tour note puts a Tour button in the header, in view' % w, word)
-        on_r = await p.evaluate("(() => { const b = document.getElementById('btn-tour'); return !!b && !b.hidden && b.offsetParent !== null; })()")
-        check('w%d tour: the button is there on Research too' % w, on_r)
+        check('w%d tour: a Tour note puts a Tour button on the Research title card, in view, in place of Edit' % w, word and not edit, [word, edit])
+        check('w%d tour: no Tour button on To-do' % w, not on_todo)
         check('w%d tour: and a Tour pin in Research' % w, pin)
         title0 = await p.title()
         await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(1500)
@@ -1168,10 +1170,13 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         await p.evaluate("document.querySelector('#tour .tour-x').focus()"); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
         check('w%d tour: Esc on Polaris’s side closes it too' % w, await p.evaluate("document.getElementById('tour').hidden"))
         await p.goto(SITE + '#apply'); await p.wait_for_timeout(1200)
-        await p.evaluate("document.getElementById('btn-tour').click()"); await p.wait_for_timeout(1500)
+        check('w%d tour: no Tour button on Launchpad' % w, not await p.evaluate("(() => { const b = document.getElementById('btn-tour'); return !!b && b.offsetParent !== null; })()"))
+        await p.goto(SITE + '#research'); await p.wait_for_timeout(1200)
+        if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+        await p.evaluate("document.querySelector('#th-head #btn-tour').click()"); await p.wait_for_timeout(1500)
         tf = await (await p.query_selector('#tour iframe.tour-f')).content_frame()
         got = await tf.evaluate("() => (document.getElementById('m') || {}).textContent || ''")
-        check('w%d tour: the header button plays it from any tab, and hands it its memory back' % w, got == 'mem:{"v":1,"n":2}', got)
+        check('w%d tour: the title card’s button plays it and hands it its memory back' % w, got == 'mem:{"v":1,"n":2}', got)
         await tf.evaluate("() => parent.postMessage({ polarisTour: 1, close: 1 }, '*')")
         await p.wait_for_timeout(300)
         check('w%d tour: the tour can ask to be closed' % w, await p.evaluate("document.getElementById('tour').hidden"))

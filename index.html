@@ -89,7 +89,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .today-stamp{font:500 13px var(--font-mono);color:var(--muted);white-space:nowrap}
 .views{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:999px}
 .view-tab{font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);padding:5px 15px;border-radius:999px;white-space:nowrap}
-.view-tour{display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding:5px 15px 5px 12px;border:0;border-radius:999px;background:var(--gold);color:#1a1405;font:600 14px var(--font-body);white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(240,196,108,.35)}
+.view-tour{display:inline-flex;align-items:center;gap:6px;padding:5px 15px 5px 12px;border:0;border-radius:999px;background:var(--gold);color:#1a1405;font:600 14px var(--font-body);white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(240,196,108,.35)}
 .view-tour[hidden]{display:none}
 .view-tour:hover{filter:brightness(1.08)}
 .view-tour svg{width:11px;height:11px;fill:currentColor;flex:none}
@@ -2620,7 +2620,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       <a class="view-tab" href="#todo" data-view="todo">To-do</a>
       <a class="view-tab" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
-      <button type="button" class="view-tour" id="btn-tour" hidden title="Your daily tour: the problem and the claim, full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>Tour</button>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary" id="btn-new-project">+ New<span class="btn-word"> project</span></button>
@@ -4022,7 +4021,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (FOCUS_HASH[view]) lastWork = view;
     focusSync(fo, T);
     var cpl = $('#sb-cp'); if (cpl) { if (view === 'compass') cpl.setAttribute('aria-current', 'page'); else cpl.removeAttribute('aria-current'); }
-    var tbn = $('#btn-tour'); if (tbn) tbn.hidden = !tourPage();   // the tour's button, at the end of the tabs, while a Research note titled Tour exists
     document.body.setAttribute('data-view', view);
     if (view !== lastView) { lastView = view; try { if (view !== 'table') localStorage.setItem(VIEW_KEY, view); } catch (e) {} }
     $$('.view-tab').forEach(function (a) { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -7370,7 +7368,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + ('Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
       (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' + thSkyHTML() +
-      ('<div class="th-head-acts"><button type="button" class="btn btn-sm" data-act="th-edit">Edit</button></div>') + '</div>' +
+      // 20 Dec (the owner's request): the gold Tour button sits here, on Research only, in place of Edit; the title card
+      // needs no editing once it has a title, so Edit shows only while it has none
+      (tourPage() ? '<div class="th-head-acts"><button type="button" class="view-tour" id="btn-tour" data-act="th-tour" title="Your daily tour: the problem and the claim, full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>Tour</button></div>'
+        : !th.title ? '<div class="th-head-acts"><button type="button" class="btn btn-sm" data-act="th-edit">Edit</button></div>' : '') + '</div>' +
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
           (i === si ? ' aria-current="step"' : '') + ' aria-pressed="' + (x.id === vs) + '"><span class="th-dot">' + (i < si ? CK : i + 1) + '</span><span class="th-sname">' + esc(x.name) + '</span></button></li>';
@@ -11996,7 +11997,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     initFnote(); initLater(); initCal(); initResume();
     introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block
     $('#btn-intro').addEventListener('click', introAgain);
-    $('#btn-tour').addEventListener('click', tourOpen);   // the name plays the intro again, with the next scene each time
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
