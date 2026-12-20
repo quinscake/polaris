@@ -5,6 +5,7 @@
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
 # and a Key line on Important and Habits in Compass (20 Dec).
+# and the tour: a Tour note's sim full screen from To-do and a pin (20 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -1105,6 +1106,79 @@ async def live_theme(browser):   # 15 Dec: a theme switched on one device switch
     check('older device: no page errors', not p.errs, p.errs[:2])
     await ctx.close()
 
+TOUR_HTML = (b'<!doctype html><html><head><meta charset="utf-8"></head><body><p id="m">none</p><script>'
+             b'addEventListener("message",function(e){if(e.data&&e.data.polarisTour===1&&typeof e.data.mem==="string")document.getElementById("m").textContent="mem:"+(e.data.mem||"-")});'
+             b'parent.postMessage({polarisTour:1,hello:1},"*");'
+             b'parent.postMessage({polarisTour:1,save:\'{"v":1,"n":2}\'},"*");'
+             b'parent.postMessage({polarisTour:1,save:new Array(9001).join("x")},"*");'
+             b'parent.postMessage({polarisSim:1,h:999},"*");'
+             b'addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage({polarisTour:1,close:1},"*")});'
+             b'var r=[];try{localStorage.setItem("x","1");r.push("storage:open")}catch(e){r.push("storage:blocked")}'
+             b'try{parent.document.title="HACKED";r.push("parent:open")}catch(e){r.push("parent:blocked")}'
+             b'document.body.setAttribute("data-r",r.join(" "));</script></body></html>')
+
+def tour_board(with_note=True):
+    b = board(); th = b['thesis']
+    th['lists']['sims.list'].append({'id': 's9', 'title': 'Daily Tour', 'status': 'ok', 'f': {}, 'created': 3,
+        'links': [{'f': 'sims/daily-tour/abc123-Daily-Tour.html', 'n': 'Daily Tour.html', 's': len(TOUR_HTML), 't': 'text/html', 'sha': 't1'}]})
+    if with_note:
+        th['pages'].append({'id': 'pgt', 'title': 'Tour', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 6, 'updated': 6, 'parked': None, 'card': None, 'ann': [],
+            'blocks': [{'role': 'note', 'text': 'Open it every day.\n\n![Daily tour](<Daily Tour.html>)'}]})
+    return b
+
+async def tour(browser, w):   # the tour: a Research note titled Tour plays its sim full screen from To-do and from a pin; sealed frame; its own memory only
+    for with_note in (False, True):
+        g, route0 = ns['fake_github'](tour_board(with_note))
+        async def route(r, g=g, route0=route0):
+            u, m = r.request.url, r.request.method
+            if '/contents/sims/' in u:
+                if m == 'OPTIONS': return await r.fulfill(status=204, headers=ns['H'])
+                return await r.fulfill(body=TOUR_HTML, headers={'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/octet-stream'})
+            return await route0(r)
+        ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+        p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+        word = await p.evaluate("(() => { const b = document.getElementById('td-tour'); return !!b && !b.hidden && b.offsetParent !== null; })()")
+        await p.goto(SITE + '#research'); await p.wait_for_timeout(1200)
+        if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+        pin = await p.evaluate("!!document.querySelector('#th-list [data-act=\"th-tour\"]')")
+        if not with_note:
+            check('w%d tour: no Tour note, no Tour word and no pin' % w, not word and not pin, [word, pin])
+            await ctx.close(); continue
+        check('w%d tour: a Tour note puts a Tour word on To-do' % w, word)
+        check('w%d tour: and a Tour pin in Research' % w, pin)
+        title0 = await p.title()
+        await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(1500)
+        st = await p.evaluate("(() => { const l = document.getElementById('tour'), f = l && l.querySelector('iframe.tour-f'), r = l && l.getBoundingClientRect(); return { open: !!l && !l.hidden, f: !!f, sb: f ? f.getAttribute('sandbox') : '', full: !!r && r.width >= innerWidth - 1 && r.height >= innerHeight - 1, x: !!(l && l.querySelector('.tour-x')) }; })()")
+        check('w%d tour: the pin plays it full screen, with a close button' % w, st['open'] and st['f'] and st['full'] and st['x'], st)
+        check('w%d tour: its frame allows scripts and nothing else' % w, st['sb'] == 'allow-scripts', st['sb'])
+        tf = await (await p.query_selector('#tour iframe.tour-f')).content_frame()
+        run = await tf.evaluate("() => ({ r: document.body.getAttribute('data-r') || '', m: (document.getElementById('m') || {}).textContent || '' })")
+        check('w%d tour: it runs sealed, away from Polaris and its storage' % w, run['r'] == 'storage:blocked parent:blocked' and await p.title() == title0, [run, await p.title()])
+        check('w%d tour: the page behind it is hidden while it plays' % w, await p.evaluate("getComputedStyle(document.getElementById('app')).visibility") == 'hidden')
+        mem = await p.evaluate("localStorage.getItem('polaris:tour')")
+        check('w%d tour: it keeps its own small memory in this browser, and nothing too long' % w, mem == '{"v":1,"n":2}', mem)
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+        st2 = await p.evaluate("(() => { const l = document.getElementById('tour'); return { open: !l.hidden, f: !!l.querySelector('iframe'), app: getComputedStyle(document.getElementById('app')).visibility }; })()")
+        check('w%d tour: Esc in the tour closes it, the frame goes and the page is back' % w, not st2['open'] and not st2['f'] and st2['app'] == 'visible', st2)
+        await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(900)
+        await p.evaluate("document.querySelector('#tour .tour-x').focus()"); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+        check('w%d tour: Esc on Polaris’s side closes it too' % w, await p.evaluate("document.getElementById('tour').hidden"))
+        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1200)
+        await p.evaluate("document.getElementById('td-tour').click()"); await p.wait_for_timeout(1500)
+        tf = await (await p.query_selector('#tour iframe.tour-f')).content_frame()
+        got = await tf.evaluate("() => (document.getElementById('m') || {}).textContent || ''")
+        check('w%d tour: the To-do word plays it too, and hands it its memory back' % w, got == 'mem:{"v":1,"n":2}', got)
+        await tf.evaluate("() => parent.postMessage({ polarisTour: 1, close: 1 }, '*')")
+        await p.wait_for_timeout(300)
+        check('w%d tour: the tour can ask to be closed' % w, await p.evaluate("document.getElementById('tour').hidden"))
+        await p.wait_for_timeout(800)
+        board_txt = g['file'].decode() if isinstance(g['file'], (bytes, bytearray)) else str(g['file'])
+        check('w%d tour: nothing of it goes on the board' % w, 'polarisTour' not in board_txt and '"n":2' not in board_txt)
+        check('w%d tour: no page errors' % w, not p.errs, p.errs)
+        await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
@@ -1127,6 +1201,7 @@ async def main():
         for w in (1366, 390): await put_away(br, w)
         for w in (1366, 390): await sims_menu(br, w)
         for w in (1366, 390): await sims_in_notes(br, w)
+        for w in (1366, 390): await tour(br, w)
         for w in (1366, 390): await intro_scenes(br, w)
         for w in (1366, 390): await themes(br, w)
         await br.close()

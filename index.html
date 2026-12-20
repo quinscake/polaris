@@ -2588,6 +2588,15 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 .thm-name{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .thm-on{font:500 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:2px 7px;border-radius:999px}
 .thm-note{font-size:13px;color:var(--muted);line-height:1.4}
+/* the tour: a Research note titled Tour plays its sim full screen. The sim brings its own night, so the layer keeps
+   Star Chart's colours under every theme. */
+.tour-l{position:fixed;inset:0;z-index:1950;background:#090c1a;color:#eee7d9}
+.tour-f{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#090c1a}
+.tour-x{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #2a3049;background:rgba(9,12,26,.86);color:#eee7d9;font:400 22px/1 var(--font-body);cursor:pointer}
+.tour-x:hover{border-color:#abb6f3;color:#fff}
+.tour-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#a5a8b9;font:500 15px/1.5 var(--font-body)}
+body.tour-on{overflow:hidden}
+body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim running in a note stops drawing */
 </style>
 </head>
 <body>
@@ -2646,7 +2655,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
-      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
+      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b" data-act="td-tour" id="td-tour" hidden title="Your daily tour, full screen"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M6.7 5.7v4.6L10.3 8z"/></svg>Tour</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
       <section class="nbar" id="nbar" aria-label="Note">
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
@@ -7408,6 +7417,69 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     for (var i = 0; i < ps.length; i++) if (isRsPage(ps[i]) && !ps[i].card && !ps[i].parked && /^habits$/i.test((ps[i].title || '').trim())) return ps[i];
     return null;
   }
+  // The tour (20 Dec, the owner's request: "a separate part in Polaris that I can easily access … always there so that I
+  // don't forget it exists"). A Research note titled "Tour" (capitals don't matter) holds it: the first sim line in it,
+  // ![caption](file.html), names the sim, a file on the note or a sim in the Sims library. While the note exists, To-do has
+  // a quiet Tour word and Research a Tour pin under Important; both play the sim full screen, in a frame sandboxed with
+  // allow-scripts only, as sims in notes are, and Esc or × closes it. The note stays an ordinary note. Nothing new is saved
+  // on the board: the tour may keep a small memory of its own (its drill, its depth) in this browser, under polaris:tour,
+  // through one message from its own frame; it can also ask to be closed. Nothing else it sends is read.
+  var TOUR_KEY = 'polaris:tour', TOUR_MAX = 8000, tourF = null;
+  var TOUR_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M6.7 5.7v4.6L10.3 8z"/></svg>';
+  function tourPage() {
+    var ps = state.thesis.pages;
+    for (var i = 0; i < ps.length; i++) if (isRsPage(ps[i]) && !ps[i].card && !ps[i].parked && /^tour$/i.test((ps[i].title || '').trim())) return ps[i];
+    return null;
+  }
+  function tourSim(pg) {
+    pg = pg || tourPage(); if (!pg) return null;
+    var lines = thPageMd(pg).split('\n'), i, m, x, hs;
+    for (i = 0; i < lines.length; i++) {
+      m = mdPicLine(lines[i]); if (!m || !SIM_EXT.test(m.src)) continue;
+      x = thPicFile(pg, m.src); if (x && thIsSimFile(x)) return { x: x, title: m.alt || pg.title };
+      hs = thSimByFile(m.src); if (hs) return { x: hs.x, title: m.alt || hs.it.title };
+    }
+    return null;
+  }
+  function tourEl() {
+    var el = $('#tour'); if (el) return el;
+    el = document.createElement('div'); el.id = 'tour'; el.className = 'tour-l'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Tour');
+    el.innerHTML = '<p class="tour-msg" id="tour-msg"></p><button type="button" class="tour-x" data-tour="close" aria-label="Close the tour" title="Close (Esc)">×</button>';
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-tour="close"]')) tourClose(); });
+    document.body.appendChild(el);
+    return el;
+  }
+  function tourOpen() {
+    var el = tourEl(), msg = $('#tour-msg'), ts = tourSim();
+    if (!el.hidden) return;
+    el.hidden = false; document.body.classList.add('tour-on'); layerOpen('tour');
+    if (tourF) { tourF.remove(); tourF = null; }
+    var say = function (t) { msg.textContent = t; msg.hidden = !t; };
+    if (!ts) return say('Your note “Tour” has no sim line yet. Add one: ![Tour](file.html).');
+    if (!gh) return say('Connect GitHub to run the tour.');
+    say('Loading the tour…');
+    $('.tour-x', el).focus();
+    thSimFile(ts.x).then(function (f) {
+      if (el.hidden) return;
+      var fr = document.createElement('iframe'); fr.className = 'tour-f'; fr.setAttribute('sandbox', 'allow-scripts'); fr.title = ts.title || 'Tour';
+      tourF = fr; fr.srcdoc = new TextDecoder().decode(f.data);
+      fr.addEventListener('load', function () { say(''); try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} });
+      el.insertBefore(fr, el.firstChild);
+    }, function (e) { if (!el.hidden) say('Couldn’t get the tour from GitHub. ' + e.message); });
+  }
+  function tourClose(fromBack) {
+    var el = $('#tour'); if (!el || el.hidden) return;
+    el.hidden = true; document.body.classList.remove('tour-on');
+    if (tourF) { tourF.remove(); tourF = null; }   // the frame goes, and its drawing stops with it
+    if (!fromBack) layerClosed('tour');
+  }
+  window.addEventListener('message', function (e) {   // only the open tour's own frame, and only these three
+    var d = e.data; if (!tourF || e.source !== tourF.contentWindow || !d || typeof d !== 'object' || d.polarisTour !== 1) return;
+    if (d.hello) { var mem = ''; try { mem = localStorage.getItem(TOUR_KEY) || ''; } catch (er) {} tourF.contentWindow.postMessage({ polarisTour: 1, mem: mem }, '*'); }   // '*': a sandboxed frame's origin is "null"
+    else if (typeof d.save === 'string') { if (d.save.length <= TOUR_MAX) { try { localStorage.setItem(TOUR_KEY, d.save); } catch (er) {} } }
+    else if (d.close) tourClose();
+  });
   // A title written "Group: the name" belongs to that group (a space after the colon, so "10:30" or a link isn't one).
   var NB_GROUP = /^([^:\n]{1,40}?)\s*:\s+(\S[\s\S]*)$/;
   function thNbKey(pg) { var m = NB_GROUP.exec(pg.title || ''); return m && m[1].trim() ? { key: m[1].trim().toLowerCase(), name: m[1].trim(), rest: m[2].trim() } : null; }
@@ -7450,12 +7522,13 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     function pin(id, ico, name, n) {
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
     }
-    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage();
+    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage(), tour = tourPage();
     var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
       '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) +
-      // Habits and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
-      '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
+      // Habits, the Tour and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
+      '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
+      (tour ? '<button type="button" class="th-item th-pin" data-act="th-tour" title="Your daily tour, full screen">' + TOUR_ICO + '<span class="th-iname">Tour</span></button>' : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
     // the Habits note has its pin above, so it isn't listed a second time (a search still finds it)
     var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || !hab || pg.id !== hab.id; }), shown = 0;
     var sort = !q;   // drag to reorder; not while searching
@@ -9373,6 +9446,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
       if (a === 'th-mk-park') { ui.thMkPark = !ui.thMkPark; renderThPage(); return; }
       if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
+      else if (a === 'th-tour') tourOpen();
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
       else if (a === 'th-note') {
@@ -10061,6 +10135,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       (todoFold.next ? '' : '<ul class="task-list" id="td-next-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul>') + '</section>' : '';
     var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // any day of the week, until this week's review is done (5 Dec: it used to hide after Wednesday)
     if (rvB) rvB.hidden = !!fo || hard || state.reviewWeek === addDays(T, -rvOff);   // the review spans every area, so not during focus, and it can wait on a hard day
+    var tourB = $('#td-tour'); if (tourB) tourB.hidden = !!fo || !tourPage();   // the tour shows while a Research note titled Tour exists; To-do focus is work only
     beeUp = hard;
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
@@ -10392,6 +10467,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (popIgnore > 0) { popIgnore--; return; }
     var top = layers.pop(); if (!top) return;
     if (top === 'modal') closeModal(true);
+    else if (top === 'tour') tourClose(true);
     else if (top === 'th') { ui.thReading = false; renderThesis(todayISO()); }
   });
   try { if (history.state && history.state.polaris) history.replaceState(null, ''); } catch (e) {}
@@ -11544,6 +11620,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       else if (a === 'td-rest') { ui.todayAll = todayISO(); render(); }   // the rest of a hard day's list, until Polaris opens again
       else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); if (!b.dataset.place) ui.todayAll = todayISO(); for (var pk in todoFold) if (pk.indexOf('p:') === 0) delete todoFold[pk]; placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }   // picking a place, or Show all, opens the places you'd folded
       else if (a === 'td-review') openReview();
+      else if (a === 'td-tour') tourOpen();
     });
 
     // timeline toolbar
@@ -11842,6 +11919,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     // global keys
     document.addEventListener('keydown', function (e) {
       var calmOn = $('#calm') && !$('#calm').hidden;
+      if (e.key === 'Escape' && $('#tour') && !$('#tour').hidden) { e.preventDefault(); tourClose(); return; }
       if (e.key === 'Escape' && calmOn) { if (!e.defaultPrevented && !calm.leaving) { e.preventDefault(); calmClose(); } return; }
       // Ctrl+Shift+N: N (settle in). Ctrl+Shift+C: Compass. Ctrl+Shift+F: the star's focus, on or off. Cmd on a Mac. By key position, so other keyboard layouts work too.
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.code === 'KeyN' || e.code === 'KeyC' || e.code === 'KeyF')) {
