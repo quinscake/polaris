@@ -7440,6 +7440,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // on the board: the tour may keep a small memory of its own (its drill, its depth) in this browser, under polaris:tour,
   // through one message from its own frame; it can also ask to be closed. Nothing else it sends is read.
   var TOUR_KEY = 'polaris:tour', TOUR_MAX = 8000, tourF = null;
+  // its video (20 Dec, the owner's request: "when I hit play just play the mp4"): the first video file attached to the
+  // Tour note. On hello the tour learns whether there is one; when its Play asks, Polaris reads it from GitHub (once a
+  // session) and hands the frame the file itself, which the frame plays from its own blob: URL. Nothing else is shared.
+  var tourVid = null;
+  function tourVideoFile(pg) {
+    pg = pg || tourPage(); var fs = (pg && pg.files) || [], i;
+    for (i = 0; i < fs.length; i++) if (/^video\//i.test(fs[i].t || '') || /\.(mp4|m4v|webm|mov)$/i.test(fs[i].n || fs[i].f || '')) return fs[i];
+    return null;
+  }
   var TOUR_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M6.7 5.7v4.6L10.3 8z"/></svg>';
   function tourPage() {
     var ps = state.thesis.pages;
@@ -7489,9 +7498,16 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (tourF) { tourF.remove(); tourF = null; }   // the frame goes, and its drawing stops with it
     if (!fromBack) layerClosed('tour');
   }
-  window.addEventListener('message', function (e) {   // only the open tour's own frame, and only these three
+  window.addEventListener('message', function (e) {   // only the open tour's own frame, and only these four
     var d = e.data; if (!tourF || e.source !== tourF.contentWindow || !d || typeof d !== 'object' || d.polarisTour !== 1) return;
-    if (d.hello) { var mem = ''; try { mem = localStorage.getItem(TOUR_KEY) || ''; } catch (er) {} tourF.contentWindow.postMessage({ polarisTour: 1, mem: mem }, '*'); }   // '*': a sandboxed frame's origin is "null"
+    if (d.hello) { var mem = ''; try { mem = localStorage.getItem(TOUR_KEY) || ''; } catch (er) {} tourF.contentWindow.postMessage({ polarisTour: 1, mem: mem, video: !!(gh && tourVideoFile()) }, '*'); }   // '*': a sandboxed frame's origin is "null"
+    else if (d.video === 1) {
+      var fw = tourF.contentWindow, vx = tourVideoFile(), key = vx ? vx.f + '@' + (vx.sha || '') : '';
+      var send = function (m) { if (tourF && tourF.contentWindow === fw) { m.polarisTour = 1; fw.postMessage(m, '*'); } };
+      if (!vx || !gh) { send({ videoErr: 'The Tour note has no video.' }); return; }
+      (tourVid && tourVid.key === key ? Promise.resolve(tourVid.blob) : ghReadFile(gh, vx).then(function (b) { tourVid = { key: key, blob: b }; return b; }))
+        .then(function (b) { send({ video: b }); }, function (er) { send({ videoErr: 'Couldn’t get the video from GitHub. ' + ((er && er.message) || '') }); });
+    }
     else if (typeof d.save === 'string') { if (d.save.length <= TOUR_MAX) { try { localStorage.setItem(TOUR_KEY, d.save); } catch (er) {} } }
     else if (d.close) tourClose();
   });
