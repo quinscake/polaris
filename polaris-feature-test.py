@@ -426,6 +426,53 @@ def imp_board():
                    {'id': 'mk3', 'page': None, 'title': 'Boiling cue', 'text': 'Water boils sooner up a mountain', 'created': week}]   # a week old: Look back
     return b
 
+async def important_park(browser, w):   # Important lines in your own order, and a folded Parked list: drag by the grip, arrow keys, search opens the fold
+    g, route = ns['fake_github'](imp_board())
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
+    look = """() => { const ids = s => Array.from(document.querySelectorAll('#th-page ul[data-mkz="' + s + '"] > .th-mark')).map(e => e.dataset.mk), pz = document.querySelector('#th-page .th-mk-park');
+      return { on: ids('on'), park: ids('park'), pz: pz ? pz.className : '', shown: pz ? getComputedStyle(pz).display : '', op: pz ? +getComputedStyle(pz).opacity : 1, label: (document.querySelector('#th-page .th-mk-park-t') || {}).textContent || '',
+               pin: (document.querySelector('#th-list [data-id="th:important"] .th-n') || {}).textContent || '' }; }"""
+    marks = lambda: p.evaluate("Object.fromEntries(JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.map(m => [m.id, [m.ord, !!m.parked]]))")
+    async def drag(mid, to_y):
+        r = await p.evaluate("(i) => { const r = document.querySelector('#th-page .th-mark[data-mk=\"' + i + '\"] .th-mk-grip').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }", mid)
+        await p.mouse.move(r[0], r[1]); await p.mouse.down()
+        for k in range(1, 9): await p.mouse.move(r[0], r[1] + (to_y - r[1]) * k / 8); await p.wait_for_timeout(30)
+        await p.mouse.up(); await p.wait_for_timeout(400)
+    top = lambda sel: p.evaluate("(s) => document.querySelector(s).getBoundingClientRect().top", sel)
+    a = await p.evaluate(look)
+    check('w%d park: newest first, nothing parked, no Parked box until you drag' % w, a['on'] == ['mk3', 'mk2', 'mk1'] and a['park'] == [] and a['shown'] == 'none', a)
+    await drag('mk1', await top('#th-page .th-mark[data-mk="mk3"]') + 4)
+    a = await p.evaluate(look); m = await marks()
+    check('w%d park: a drag by the grip puts a line where you drop it, and the order is saved' % w, a['on'] == ['mk1', 'mk3', 'mk2'] and [m[k][0] for k in ('mk1', 'mk3', 'mk2')] == [0, 1, 2], (a, m))
+    last = await p.evaluate("document.querySelector('#th-page ul[data-mkz=\"on\"]').getBoundingClientRect().bottom")
+    await drag('mk2', last + 40)
+    a = await p.evaluate(look); m = await marks()
+    check('w%d park: dropped below the list, a line goes into Parked, folded and faint' % w, a['on'] == ['mk1', 'mk3'] and a['park'] == [] and 'Parked' in a['label'] and '1' in a['label'] and a['op'] < 0.6 and m['mk2'][1] and not m['mk1'][1], (a, m))
+    check('w%d park: the Important pin counts the active lines only' % w, a['pin'] == '2', a)
+    await p.focus('#th-page .th-mark[data-mk="mk3"] .th-mk-grip'); await p.keyboard.press('ArrowDown'); await p.wait_for_timeout(400)
+    a = await p.evaluate(look)
+    check('w%d park: ArrowDown past the last active line parks it (on top of Parked)' % w, a['on'] == ['mk1'] and a['park'] == ['mk3', 'mk2'], a)
+    await p.keyboard.press('ArrowUp'); await p.wait_for_timeout(400)
+    a = await p.evaluate(look)
+    check('w%d park: ArrowUp past the first parked line brings it back' % w, a['on'] == ['mk1', 'mk3'] and a['park'] == ['mk2'], a)
+    await drag('mk2', await top('#th-page ul[data-mkz="on"]') + 4)
+    a = await p.evaluate(look); m = await marks()
+    check('w%d park: a parked line dragged up is active again, where you drop it' % w, a['on'] == ['mk2', 'mk1', 'mk3'] and not m['mk2'][1], (a, m))
+    await p.focus('#th-page .th-mark[data-mk="mk3"] .th-mk-grip'); await p.keyboard.press('ArrowDown'); await p.wait_for_timeout(300)
+    await p.click('#th-page [data-act="th-mk-park"]'); await p.wait_for_timeout(300)
+    check('w%d park: a tap folds Parked' % w, (await p.evaluate(look))['park'] == [])
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.fill('#th-q', 'boils sooner'); await p.wait_for_timeout(400)
+    await p.click('#th-list [data-act="th-open"][data-mk="mk3"]'); await p.wait_for_timeout(500)
+    a = await p.evaluate(look)
+    check('w%d park: search opens Parked to show a parked line' % w, a['park'] == ['mk3'], a)
+    check('w%d park: no script errors' % w, not p.errs, p.errs[:2])
+    await ctx.close()
+
 async def important(browser, w):   # Important lines: a title, edit in place (saved as you type), search, Look back, an old mark keeps its place
     g, route = ns['fake_github'](imp_board())
     ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
@@ -749,7 +796,7 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def put_away(browser, w):   # a put-away group sits under the page in one folded, faded dropdown until its day; Deep read or Skim shows on a card and is set with two chips
+async def put_away(browser, w):   # a put-away group is off the page until its day (shown only while one of its cards is open, as from search) and out of the pin's count; Deep read or Skim shows on a card and is set with two chips
     g, route0 = ns['fake_github'](away_board())
     ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route0); await ctx.add_init_script(SEED)
@@ -761,15 +808,17 @@ async def put_away(browser, w):   # a put-away group sits under the page in one 
     await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
     await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(500)
     a = await p.evaluate(look)
-    check('w%d away: a put-away group leaves the list; one whose day has passed is back' % w, a['page'] == ['g1', 'g3', ''] and a['away'] == [] and not a['hidden'], a)
-    check('w%d away: one folded, faded dropdown under the page, named by its day' % w, a['label'].replace('\xa0', ' ') == 'Put away until Jan 1' and a['below'] and a['op'] < 0.5, a)
+    check('w%d away: a put-away group leaves the list; one whose day has passed is back' % w, a['page'] == ['g1', 'g3', ''] and a['away'] == [] and a['hidden'] and a['label'] == '', a)
+    pin = await p.evaluate("(document.querySelector('#th-list [data-id=\"th:stage\"] .th-n') || {}).textContent || ''")
+    check('w%d away: the Reading cards pin counts only the current run' % w, pin == '0/4', pin)
     check('w%d away: the header names no paper to read next' % w, a['next'] == '', a)
     check('w%d depth: the level shows in front of the focus line' % w, a['chips'] == ['c2:Deep read'], a)
-    await p.click('#th-away .th-away-t'); await p.wait_for_timeout(300)
-    await p.click('#th-away [data-act="th-grp-fold"][data-gid="g2"]'); await p.wait_for_timeout(300)
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.fill('#th-q', 'paper for later'); await p.wait_for_timeout(400)
+    await p.click('#th-list [data-act="th-card-go"][data-id="c6"]'); await p.wait_for_timeout(500)
+    if w < 500: await p.evaluate("document.getElementById('th-away').scrollIntoView()")
     a = await p.evaluate(look)
-    check('w%d away: a tap opens it, its groups inside, easier to read' % w, a['away'] == ['g2'] and a['op'] > 0.8 and 'c6:Skim' in a['chips'], a)
-    await p.click('#th-away [data-act="th-card-toggle"][data-id="c6"]'); await p.wait_for_timeout(300)
+    check('w%d away: a card opened from search shows its group under the page, open' % w, a['away'] == ['g2'] and not a['hidden'] and a['below'] and a['op'] > 0.8 and await p.evaluate("!!document.querySelector('#th-away .th-card.is-open[data-cid=\"c6\"]')"), a)
     await p.click('#th-away [data-act="th-card-depth"][data-dp="deep"]'); await p.wait_for_timeout(300)
     await p.click('#th-fc-c6'); await p.keyboard.press('Control+End'); await p.keyboard.type(' first'); await p.wait_for_timeout(1500)
     check('w%d away: typing in a put-away card keeps the box' % w, await p.evaluate("document.activeElement.id") == 'th-fc-c6')
@@ -1071,6 +1120,7 @@ async def main():
         for w in (1366, 390): await fold_sections(br, w)
         for w in (1366, 390): await important(br, w)
         for w in (1366, 390): await key_and_habits(br, w)
+        for w in (1366, 390): await important_park(br, w)
         for w in (1366, 390): await pictures(br, w)
         for w in (1366, 390): await card_box(br, w)
         for w in (1366, 390): await card_focus(br, w)

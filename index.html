@@ -821,6 +821,13 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-item.is-on{background:var(--panel-2);border-left-color:var(--accent)}
 .th-pin{flex-direction:row;align-items:center;gap:9px}
 .th-pin .star,.th-pin .ico{width:14px;height:14px;flex:none;color:var(--accent)}
+/* Habits and the Research canvas: one small, faint row under the two pins that matter (20 Dec) */
+.th-pins-q{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;opacity:.5;transition:opacity .15s}
+.th-pins-q:hover,.th-pins-q:focus-within,.th-pins-q:has(.is-on){opacity:1}
+.th-pins-q .th-pin{width:auto;flex:none;gap:6px;padding:4px 9px}
+.th-pins-q .th-iname{font-size:12px;font-weight:400;color:var(--muted)}
+.th-pins-q .th-pin .ico{width:12px;height:12px;color:var(--muted)}
+.th-pins-q .th-pin.is-on .th-iname{color:var(--ink)}
 .th-iname{font-size:13.5px;font-weight:500;line-height:1.35;flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .th-isub{font:400 11.5px/1.4 var(--font-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .th-isub mark{background:rgba(var(--accent-rgb),.3);color:var(--ink);border-radius:2px}
@@ -1052,6 +1059,30 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-mark-acts .th-mark-pri[aria-pressed="true"],.th-mark-acts .th-mark-pri[aria-pressed="true"]:hover{color:var(--gold)}
 .th-mark{transition:box-shadow .3s}
 .th-mark.is-flash{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
+/* Important lines in your order, and a folded Parked list under them: important, not now (20 Dec). The grip moves a line */
+.th-mark{position:relative}
+.th-mk-grip{position:absolute;top:8px;left:-29px;width:22px;height:30px;margin:0}
+.th-mark:hover .th-mk-grip{opacity:1}
+.th-mk-zone.is-sorting .th-mk-grip{cursor:grabbing}
+.th-mark.is-dragging{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.th-mark.is-dragging .th-mk-grip{opacity:1;color:var(--accent)}
+.th-marks[data-mkz="on"]{min-height:12px}
+.th-mk-park{margin-top:22px;opacity:.5;transition:opacity .15s}
+.th-mk-park:hover,.th-mk-park:focus-within,.th-mk-zone.is-sorting .th-mk-park{opacity:1}
+.th-mk-park.is-open{opacity:.85}
+.th-mk-park-t{margin:0 0 10px;color:var(--muted);font-weight:500}
+.th-mk-park .th-chev{flex:none;width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform:none}
+.th-mk-park.is-open .th-chev{transform:rotate(90deg)}
+.th-mk-park.is-drop-target .th-mk-park-t{color:var(--accent)}
+.th-marks[data-mkz="park"] .th-mark{border-left-color:var(--rule);background:none}
+.th-mk-park.is-empty{display:none}
+.th-mk-zone.is-sorting .th-mk-park.is-empty{display:block}
+.th-mk-park.is-empty .th-mk-park-t{padding:14px;border:1px dashed var(--rule);border-radius:10px;text-align:center;font-size:13px}
+.th-mk-park.is-empty.is-drop-target .th-mk-park-t{border-color:var(--accent)}
+@media (max-width: 640px){
+  .th-mk-grip{left:auto;right:4px;top:6px}
+  .th-mark:has(> .th-mk-grip) .th-mark-t,.th-mark:has(> .th-mk-grip):not(:has(.th-mark-t)) blockquote{padding-right:24px}
+}
 .th-mk-add{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px}
 .th-mk-box{flex:1;min-width:0;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:8px;background:var(--panel-2);transition:border-color .15s}
 .th-mk-box:focus-within{border-color:var(--accent)}
@@ -2436,6 +2467,8 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 :where(html[data-theme="pasadena"]) .md{color:#232842}
 :where(html[data-theme="pasadena"]) .md .md-lead strong,:where(html[data-theme="pasadena"]) .md strong{color:#0e1338}
 :where(html[data-theme="pasadena"]) .md em,:where(html[data-theme="pasadena"]) .md blockquote.md-ours,:where(html[data-theme="pasadena"]) .md .md-math,:where(html[data-theme="pasadena"]) .th-mark blockquote{color:#20253f}
+:where(html[data-theme="pasadena"]) .th-cv textarea::placeholder{color:#bfaa8a}
+:where(html[data-theme="pasadena"]) .th-mark.is-dragging{box-shadow:0 8px 22px rgba(27,33,80,.18)}
 :where(html[data-theme="pasadena"]) .md code{border:1px solid rgba(27,33,80,0.075)}
 :where(html[data-theme="pasadena"]) .md .md-pre,:where(html[data-theme="pasadena"]) .th-run-log{background:#f5ead5}
 :where(html[data-theme="pasadena"]) .md .md-lang,:where(html[data-theme="pasadena"]) .task.is-star .task-meta{color:#7f87ab}
@@ -2476,7 +2509,6 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 :where(html[data-theme="pasadena"]) .th-simmore:hover,:where(html[data-theme="pasadena"]) .th-simmore[aria-expanded="true"],:where(html[data-theme="pasadena"]) .tdp-name:hover{background:rgba(27,33,80,0.05)}
 :where(html[data-theme="pasadena"]) .th-run-log{color:#2e334f}
 :where(html[data-theme="pasadena"]) .th-links li.is-file{border-color:#e3cdac}
-:where(html[data-theme="pasadena"]) .th-cv textarea::placeholder{color:#bfaa8a}
 :where(html[data-theme="pasadena"]) .row.is-dragging{outline:1px solid #d2bd9c}
 :where(html[data-theme="pasadena"]) .task.is-star .tbox,:where(html[data-theme="pasadena"]) .tbox.tstar{color:#828aaf}
 :where(html[data-theme="pasadena"]) .td-waited{color:#495071}
@@ -5894,6 +5926,8 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       var mt = typeof m.title === 'string' ? m.title.replace(/\s+/g, ' ').slice(0, MARK_TITLE_MAX).trim() : '';
       if (mt) mk.title = mt;   // saved only when set
       if (m.pri === true) mk.pri = true;   // a Key line: kept first, with a gold star (20 Dec); saved only when set
+      if (typeof m.ord === 'number' && isFinite(m.ord)) mk.ord = Math.max(0, Math.round(m.ord));   // your order on the Important page (20 Dec)
+      if (m.parked === true) mk.parked = true;   // parked: important, not now (20 Dec)
       if (mk.page && typeof m.q === 'string' && m.q.trim()) { mk.q = m.q.slice(0, 20000); mk.pre = str(m.pre, 40); mk.suf = str(m.suf, 40); }
       out.marks.push(mk);
     });
@@ -7418,10 +7452,10 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     }
     var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage();
     var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
-      '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.length || '') +
-      (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
+      '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) +
-      pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div>';
+      // Habits and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
+      '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
     // the Habits note has its pin above, so it isn't listed a second time (a search still finds it)
     var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || !hab || pg.id !== hab.id; }), shown = 0;
     var sort = !q;   // drag to reorder; not while searching
@@ -7496,7 +7530,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', !!ui.plAll]) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', !!ui.plAll, !!ui.thMkPark]) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -7809,8 +7843,32 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       '<label for="th-mark-new" class="sr-only">Something important</label><textarea id="th-mark-new" class="th-mk-tx" rows="2" data-grow placeholder="Write something important…"></textarea></div>' +
       '<button type="submit" class="btn btn-sm">Add</button></form>';
     if (!th.marks.length) return h;
-    return h + '<ul class="th-marks">' + th.marks.slice().sort(function (a, b) { return (b.pri ? 1 : 0) - (a.pri ? 1 : 0) || b.created - a.created; }).map(function (m) {
+    var park = thMarkOrder(th.marks.filter(function (m) { return m.parked; })), open = !!ui.thMkPark || park.some(function (m) { return m.id === ui.thMarkEd; });
+    return h + '<div class="th-mk-zone"><ul class="th-marks" data-mkz="on">' + thMarkOrder(th.marks.filter(function (m) { return !m.parked; })).map(thMarkLi).join('') + '</ul>' +
+      (park.length ? '<div class="th-mk-park' + (open ? ' is-open' : '') + '"><button type="button" class="th-grp-t th-mk-park-t" data-act="th-mk-park" aria-expanded="' + open + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>Parked</span><span class="th-sec-c">' + park.length + '</span></button>' +
+        (open ? '<ul class="th-marks" data-mkz="park">' + park.map(thMarkLi).join('') + '</ul>' : '') + '</div>'
+        : '<div class="th-mk-park is-empty"><div class="th-mk-park-t" data-mkz="park-drop">Drag a line here to park it</div></div>') + '</div>';
+  }
+  // The Important page's order: Key lines first; then lines you haven't placed yet (new ones), newest on top, then the
+  // ones you've arranged (m.ord), like the notebook's notes. Inside the Key lines the same order holds.
+  function thMarkOrder(list) {
+    var fresh = list.filter(function (m) { return m.ord == null; }).sort(function (a, b) { return b.created - a.created; });
+    var seq = fresh.concat(list.filter(function (m) { return m.ord != null; }).sort(function (a, b) { return a.ord - b.ord || b.created - a.created; }));
+    return seq.filter(function (m) { return m.pri; }).concat(seq.filter(function (m) { return !m.pri; }));
+  }
+  // A drop or an arrow key on the Important page: both lists get their places again, so the order holds on every device.
+  function thMarkSort(on, park) {
+    commit(function (s) {
+      var by = {}; s.thesis.marks.forEach(function (m) { by[m.id] = m; });
+      on.forEach(function (id, i) { var m = by[id]; if (m) { m.ord = i; delete m.parked; } });
+      park.forEach(function (id, i) { var m = by[id]; if (m) { m.ord = i; m.parked = true; } });
+    });
+  }
+  function thMarkIds(parked) { return thMarkOrder(state.thesis.marks.filter(function (m) { return !!m.parked === parked; })).map(function (m) { return m.id; }); }
+  function thMarkLi(m) {
+      var tmax = ' maxlength="' + MARK_TITLE_MAX + '"';
       var pg = m.page && getThPage(m.page), mid = esc(m.id), ed = ui.thMarkEd === m.id;
+      var grip = '<button type="button" class="th-grip th-mk-grip" data-grip="mark" aria-label="Move ' + esc(truncate(m.title || m.text, 60)) + ' (drag, or use the arrow keys; past the end parks it)" title="Drag to move or park">' + GRIP_ICO + '</button>';
       var foot = '<div class="th-mark-foot">' +
         (pg ? '<button type="button" class="link-btn" data-act="th-goto-mark" data-id="' + mid + '">' + esc(truncate(pg.title, 60)) + ' →</button>' : '<span>Your note</span>') +
         '<span class="th-mark-d">' + fmtShort(isoOf(m.created)) + '</span>' +
@@ -7821,10 +7879,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       if (ed) return '<li class="th-mark is-ed' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '"><div class="th-mk-box">' +
         '<label for="th-mk-ti" class="sr-only">Title</label><input id="th-mk-ti" class="th-mk-ti" type="text"' + tmax + ' autocomplete="off" placeholder="Title" data-mk-f="title" data-id="' + mid + '" value="' + esc(m.title || '') + '">' +
         '<label for="th-mk-tx" class="sr-only">Text</label><textarea id="th-mk-tx" class="th-mk-tx" rows="2" data-grow maxlength="3000" data-mk-f="text" data-id="' + mid + '">' + esc(m.text) + '</textarea></div>' + foot + '</li>';
-      return '<li class="th-mark' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '">' + (m.pri ? '<p class="th-mark-k"><span aria-hidden="true">★ </span>Key</p>' : '') +
+      return '<li class="th-mark' + (m.pri ? ' is-key' : '') + '" data-mk="' + mid + '">' + grip + (m.pri ? '<p class="th-mark-k"><span aria-hidden="true">★ </span>Key</p>' : '') +
         (m.title ? '<h3 class="th-mark-t">' + esc(m.title) + '</h3>' : '') +
         '<blockquote>' + esc(m.text).replace(/\n/g, '<br>') + '</blockquote>' + foot + '</li>';
-    }).join('') + '</ul>';
   }
   // An Important line marked on a page before marks were anchored (no q) is found there by its own words. Before those
   // words are edited, keep them as its anchor (the same words the page looks for), so the line stays marked on its page.
@@ -7848,13 +7905,19 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     if (empty) thToast('Empty text isn’t kept. Remove takes a line away.', true);
   }
   function thMarkGo(id) {   // bring one line on the Important page into view (from search or Look back)
-    var li = $('#th-page .th-mark[data-mk="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (!li) return;
+    var sel = '#th-page .th-mark[data-mk="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]', li = $(sel);
+    if (!li && state.thesis.marks.some(function (m) { return m.id === id && m.parked; })) { ui.thMkPark = true; renderThPage(); li = $(sel); }   // a parked line: open the fold
+    if (!li) return;
     li.scrollIntoView({ block: 'center' }); li.classList.add('is-flash'); setTimeout(function () { li.classList.remove('is-flash'); }, 1600);
   }
   function thToolCount(stg) {
     var th = state.thesis;
     if (stg === 'topic') return th.topics.filter(function (t) { return t.status !== 'dropped'; }).length || '';
     var L = TH_TOOLS[stg].lists[0], items = th.lists[stg + '.' + L.key] || [];
+    if (L.archive) {   // reading cards: only the current run counts; groups put away until a day don't (20 Dec)
+      var away = {}; thGroupsFor(stg + '.' + L.key).forEach(function (g) { if (thAway(g)) away[g.id] = true; });
+      items = items.filter(function (it) { return !away[it.g]; });
+    }
     if (!items.length) return '';
     return L.done ? items.filter(function (it) { return it.status === L.done; }).length + '/' + items.length : items.length;
   }
@@ -8766,12 +8829,14 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     
     return h + '</section>';
   }
-  // reading groups put away until a day: one folded, faded dropdown under the page's border, so they don't pull at you (19 Dec)
+  // reading groups put away until a day stay off the page entirely (20 Dec; a folded, faded dropdown from 19 Dec). The
+  // dropdown shows only while a card from one of them is open, as when search or a citation takes you there.
   function thAwayHTML(id) {
     var key = 'lit.papers', L = thListDef(key);
     if (id !== 'th:stage' || thViewStage() !== 'lit' || thSoloCard()) return '';
     var items = state.thesis.lists[key] || [], G = thGroupsFor(key).filter(thAway); if (!G.length) return '';
-    var tog = (ui.thGOpen || {})._away, open = tog === undefined ? items.some(function (it) { return it.id === ui.thCard && G.some(function (g) { return g.id === it.g; }); }) : tog;
+    if (!items.some(function (it) { return it.id === ui.thCard && G.some(function (g) { return g.id === it.g; }); })) return '';
+    var tog = (ui.thGOpen || {})._away, open = tog === undefined ? true : tog;
     return '<button type="button" class="th-grp-t th-away-t" data-act="th-grp-fold" data-gid="_away" aria-expanded="' + open + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
       '<span>Put away until ' + esc(fmtShort(G.map(function (g) { return g.away; }).sort()[0])) + '</span></button>' +
       (open ? G.map(function (g) { return thGroupHTML(L, key, g, items.filter(function (it) { return it.g === g.id; })); }).join('') : '');
@@ -9306,6 +9371,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
       if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
       if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
+      if (a === 'th-mk-park') { ui.thMkPark = !ui.thMkPark; renderThPage(); return; }
       if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
@@ -9687,6 +9753,16 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         if (d.el.nextElementSibling !== ref0) { if (ref0) d.list.insertBefore(d.el, ref0); else d.list.appendChild(d.el); }
         return;
       }
+      if (d.kind === 'mark') {   // an Important line: within the active list, into the open Parked list, or onto Parked while it's folded
+        d.foldPark = false;
+        var pz = d.list.querySelector('.th-mk-park'), pu = d.list.querySelector('ul[data-mkz="park"]');
+        if (pz && !pu && y >= pz.getBoundingClientRect().top - 6) { d.foldPark = true; pz.classList.add('is-drop-target'); return; }
+        var ul = pu && y >= pu.getBoundingClientRect().top - 6 ? pu : d.list.querySelector('ul[data-mkz="on"]'), refm = null;
+        var lis = [].slice.call(ul.querySelectorAll(':scope > .th-mark')).filter(function (n) { return n !== d.el; });
+        for (var mq = 0; mq < lis.length; mq++) { var rm = lis[mq].getBoundingClientRect(); if (y < rm.top + rm.height / 2) { refm = lis[mq]; break; } }
+        if (d.el.parentNode !== ul || d.el.nextElementSibling !== refm) ul.insertBefore(d.el, refm);
+        return;
+      }
       if (d.kind === 'grp') {
         var secs = [].slice.call(d.list.querySelectorAll('.th-grp:not(.is-none)')).filter(function (n) { return n !== d.el; }), before = null;
         for (var i = 0; i < secs.length; i++) { var r = secs[i].getBoundingClientRect(); if (y < r.top + r.height / 2) { before = secs[i]; break; } }
@@ -9713,9 +9789,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
     };
     box.addEventListener('pointerdown', function (e) {
       var g = e.target.closest && e.target.closest('[data-grip]'); if (!g || e.button > 0 || drag) return;
-      var gk = g.dataset.grip, list = gk === 'note' ? g.closest('.th-notelist') : g.closest('.th-list'), el = gk === 'note' ? g.closest('.th-noterow') : gk === 'grp' ? g.closest('.th-grp') : g.closest('.th-card'); if (!list || !el) return;
+      var gk = g.dataset.grip, list = gk === 'note' ? g.closest('.th-notelist') : gk === 'mark' ? g.closest('.th-mk-zone') : g.closest('.th-list'), el = gk === 'note' ? g.closest('.th-noterow') : gk === 'grp' ? g.closest('.th-grp') : gk === 'mark' ? g.closest('.th-mark') : g.closest('.th-card'); if (!list || !el) return;
       e.preventDefault();
-      drag = { kind: gk, grip: g, el: el, list: list, k: list.dataset.k, id: gk === 'note' ? el.dataset.pid : gk === 'grp' ? el.dataset.gid : el.dataset.cid, y0: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, pid: e.pointerId, sb: scrollBox(list), foldG: null };
+      drag = { kind: gk, grip: g, el: el, list: list, k: list.dataset.k, id: gk === 'note' ? el.dataset.pid : gk === 'grp' ? el.dataset.gid : gk === 'mark' ? el.dataset.mk : el.dataset.cid, y0: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, pid: e.pointerId, sb: scrollBox(list), foldG: null };
       try { g.setPointerCapture(e.pointerId); } catch (er) {}
     });
     box.addEventListener('pointermove', function (e) {
@@ -9738,6 +9814,12 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
       d.list.querySelectorAll('.is-drop-target').forEach(function (n) { n.classList.remove('is-drop-target'); });
       if (!d.moved) return;
       ui.thDrag = false;
+      if (d.kind === 'mark') {
+        var mids = function (u) { return u ? [].map.call(u.querySelectorAll(':scope > .th-mark'), function (n) { return n.dataset.mk; }) : null; };
+        var on = mids(d.list.querySelector('ul[data-mkz="on"]')) || [], pk = mids(d.list.querySelector('ul[data-mkz="park"]')) || thMarkIds(true);
+        if (d.foldPark) { on = on.filter(function (x) { return x !== d.id; }); pk = [d.id].concat(pk.filter(function (x) { return x !== d.id; })); }   // parked lines go on top of Parked
+        thMarkSort(on, pk); return;
+      }
       if (d.kind === 'note') { thNoteOrder([].map.call(d.list.querySelectorAll(':scope > .th-noterow'), function (n) { return n.dataset.pid; })); return; }
       if (d.kind === 'grp') {
         var order = [].map.call(d.list.querySelectorAll('.th-grp:not(.is-none)'), function (n) { return n.dataset.gid; });
@@ -9761,6 +9843,15 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
         var all = [].map.call(nl.querySelectorAll(':scope > .th-noterow'), function (n) { return n.dataset.pid; }), ia = all.indexOf(rpid), ib = all.indexOf(oth.dataset.pid);
         all[ia] = oth.dataset.pid; all[ib] = rpid; thNoteOrder(all);
         setTimeout(function () { var n = document.querySelector('.th-noterow[data-pid="' + rpid + '"] [data-grip]'); if (n) n.focus(); }, 0);
+        return;
+      }
+      if (g.dataset.grip === 'mark') {   // arrow keys: one place at a time; down past the last active line parks it, up past the first parked one brings it back
+        var mkid = g.closest('.th-mark').dataset.mk, on = thMarkIds(false), pk = thMarkIds(true), inPk = pk.indexOf(mkid) >= 0, arr = inPk ? pk : on, mi = arr.indexOf(mkid), mup = e.key === 'ArrowUp';
+        if (!inPk && !mup && mi === on.length - 1) { on.pop(); pk.unshift(mkid); ui.thMkPark = true; }
+        else if (inPk && mup && mi === 0) { pk.shift(); on.push(mkid); }
+        else { var mj = mup ? mi - 1 : mi + 1; if (mj < 0 || mj >= arr.length) return; arr[mi] = arr[mj]; arr[mj] = mkid; }
+        thMarkSort(on, pk);
+        setTimeout(function () { var n = document.querySelector('.th-mark[data-mk="' + mkid + '"] [data-grip]'); if (n) n.focus(); }, 0);
         return;
       }
       var list = g.closest('.th-list'), k = list && list.dataset.k, up = e.key === 'ArrowUp'; if (!k) return;
