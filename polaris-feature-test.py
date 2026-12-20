@@ -5,7 +5,7 @@
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
 # and a Key line on Important and Habits in Compass (20 Dec).
-# and the tour: a Tour note's sim full screen from To-do and a pin (20 Dec).
+# and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -1139,14 +1139,16 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         await ctx.route('**/*', route); await ctx.add_init_script(SEED)
         p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
         await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
-        word = await p.evaluate("(() => { const b = document.getElementById('td-tour'); return !!b && !b.hidden && b.offsetParent !== null; })()")
+        word = await p.evaluate("(() => { const b = document.getElementById('btn-tour'), r = b && b.getBoundingClientRect(); return !!b && !b.hidden && b.offsetParent !== null && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth + 1; })()")
         await p.goto(SITE + '#research'); await p.wait_for_timeout(1200)
         if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
         pin = await p.evaluate("!!document.querySelector('#th-list [data-act=\"th-tour\"]')")
         if not with_note:
-            check('w%d tour: no Tour note, no Tour word and no pin' % w, not word and not pin, [word, pin])
+            check('w%d tour: no Tour note, no Tour button and no pin' % w, not word and not pin, [word, pin])
             await ctx.close(); continue
-        check('w%d tour: a Tour note puts a Tour word on To-do' % w, word)
+        check('w%d tour: a Tour note puts a Tour button in the header, in view' % w, word)
+        on_r = await p.evaluate("(() => { const b = document.getElementById('btn-tour'); return !!b && !b.hidden && b.offsetParent !== null; })()")
+        check('w%d tour: the button is there on Research too' % w, on_r)
         check('w%d tour: and a Tour pin in Research' % w, pin)
         title0 = await p.title()
         await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(1500)
@@ -1165,11 +1167,11 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(900)
         await p.evaluate("document.querySelector('#tour .tour-x').focus()"); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
         check('w%d tour: Esc on Polaris’s side closes it too' % w, await p.evaluate("document.getElementById('tour').hidden"))
-        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1200)
-        await p.evaluate("document.getElementById('td-tour').click()"); await p.wait_for_timeout(1500)
+        await p.goto(SITE + '#apply'); await p.wait_for_timeout(1200)
+        await p.evaluate("document.getElementById('btn-tour').click()"); await p.wait_for_timeout(1500)
         tf = await (await p.query_selector('#tour iframe.tour-f')).content_frame()
         got = await tf.evaluate("() => (document.getElementById('m') || {}).textContent || ''")
-        check('w%d tour: the To-do word plays it too, and hands it its memory back' % w, got == 'mem:{"v":1,"n":2}', got)
+        check('w%d tour: the header button plays it from any tab, and hands it its memory back' % w, got == 'mem:{"v":1,"n":2}', got)
         await tf.evaluate("() => parent.postMessage({ polarisTour: 1, close: 1 }, '*')")
         await p.wait_for_timeout(300)
         check('w%d tour: the tour can ask to be closed' % w, await p.evaluate("document.getElementById('tour').hidden"))

@@ -89,6 +89,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .today-stamp{font:500 13px var(--font-mono);color:var(--muted);white-space:nowrap}
 .views{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:999px}
 .view-tab{font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);padding:5px 15px;border-radius:999px;white-space:nowrap}
+.view-tour{display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding:5px 15px 5px 12px;border:0;border-radius:999px;background:var(--gold);color:#1a1405;font:600 14px var(--font-body);white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(240,196,108,.35)}
+.view-tour[hidden]{display:none}
+.view-tour:hover{filter:brightness(1.08)}
+.view-tour svg{width:11px;height:11px;fill:currentColor;flex:none}
 .view-tab:hover{color:var(--ink)}
 .view-tab[aria-current="page"]{color:var(--accent);background:rgba(var(--accent-rgb),.1);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.38)}
 .top-actions{position:relative;margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2039,6 +2043,7 @@ td.c-break{display:none}
   .divider{padding-top:16px}
   .empty{padding:24px 0}
   .view-tab{padding:6px 9px;font-size:13px}
+  .view-tour{padding:6px 11px 6px 9px;font-size:13px}
   .save-status.is-ok,.save-status.is-saving{font-size:0;gap:0}
   .save-status.is-warn,.save-status.is-err{grid-column:1 / -1;grid-row:3;justify-self:end}
   .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
@@ -2611,6 +2616,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       <a class="view-tab" href="#todo" data-view="todo">To-do</a>
       <a class="view-tab" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
+      <button type="button" class="view-tour" id="btn-tour" hidden title="Your daily tour: the problem and the claim, full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>Tour</button>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary" id="btn-new-project">+ New<span class="btn-word"> project</span></button>
@@ -2655,7 +2661,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
-      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b" data-act="td-tour" id="td-tour" hidden title="Your daily tour, full screen"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M6.7 5.7v4.6L10.3 8z"/></svg>Tour</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
+      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
       <section class="nbar" id="nbar" aria-label="Note">
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
@@ -4012,6 +4018,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (FOCUS_HASH[view]) lastWork = view;
     focusSync(fo, T);
     var cpl = $('#sb-cp'); if (cpl) { if (view === 'compass') cpl.setAttribute('aria-current', 'page'); else cpl.removeAttribute('aria-current'); }
+    var tbn = $('#btn-tour'); if (tbn) tbn.hidden = !tourPage();   // the tour's button, at the end of the tabs, while a Research note titled Tour exists
     document.body.setAttribute('data-view', view);
     if (view !== lastView) { lastView = view; try { if (view !== 'table') localStorage.setItem(VIEW_KEY, view); } catch (e) {} }
     $$('.view-tab').forEach(function (a) { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -7419,8 +7426,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // The tour (20 Dec, the owner's request: "a separate part in Polaris that I can easily access … always there so that I
   // don't forget it exists"). A Research note titled "Tour" (capitals don't matter) holds it: the first sim line in it,
-  // ![caption](file.html), names the sim, a file on the note or a sim in the Sims library. While the note exists, To-do has
-  // a quiet Tour word and Research a Tour pin under Important; both play the sim full screen, in a frame sandboxed with
+  // ![caption](file.html), names the sim, a file on the note or a sim in the Sims library. While the note exists, a gold Tour
+  // button ends the tabs (every tab) and Research has a Tour pin under Important; both play the sim full screen, in a frame sandboxed with
   // allow-scripts only, as sims in notes are, and Esc or × closes it. The note stays an ordinary note. Nothing new is saved
   // on the board: the tour may keep a small memory of its own (its drill, its depth) in this browser, under polaris:tour,
   // through one message from its own frame; it can also ask to be closed. Nothing else it sends is read.
@@ -10135,7 +10142,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       (todoFold.next ? '' : '<ul class="task-list" id="td-next-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul>') + '</section>' : '';
     var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // any day of the week, until this week's review is done (5 Dec: it used to hide after Wednesday)
     if (rvB) rvB.hidden = !!fo || hard || state.reviewWeek === addDays(T, -rvOff);   // the review spans every area, so not during focus, and it can wait on a hard day
-    var tourB = $('#td-tour'); if (tourB) tourB.hidden = !!fo || !tourPage();   // the tour shows while a Research note titled Tour exists; To-do focus is work only
     beeUp = hard;
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
     var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
@@ -11620,7 +11626,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'td-rest') { ui.todayAll = todayISO(); render(); }   // the rest of a hard day's list, until Polaris opens again
       else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); if (!b.dataset.place) ui.todayAll = todayISO(); for (var pk in todoFold) if (pk.indexOf('p:') === 0) delete todoFold[pk]; placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }   // picking a place, or Show all, opens the places you'd folded
       else if (a === 'td-review') openReview();
-      else if (a === 'td-tour') tourOpen();
     });
 
     // timeline toolbar
@@ -11986,7 +11991,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     initThesis();
     initFnote(); initLater(); initCal(); initResume();
     introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block
-    $('#btn-intro').addEventListener('click', introAgain);   // the name plays the intro again, with the next scene each time
+    $('#btn-intro').addEventListener('click', introAgain);
+    $('#btn-tour').addEventListener('click', tourOpen);   // the name plays the intro again, with the next scene each time
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
