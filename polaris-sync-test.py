@@ -254,7 +254,8 @@ async def half_written(browser):   # words in an add box you looked away from: a
     p = await ctx.new_page(); p.on('load', lambda: loads.append(1)); await p.goto(SITE + '#research'); await p.wait_for_timeout(2000)
     await p.click('#th-list [data-id="th:important"]'); await p.fill('#th-mark-new', 'Half a thought'); await p.evaluate('document.activeElement.blur()')
     look = "document.dispatchEvent(new Event('visibilitychange'))"
-    another_chat(g, 'One', lambda o: o['thesis']['marks'].append({'id': 'mk2', 'page': None, 'text': 'From another chat', 'created': 2})); await p.evaluate(look); await p.wait_for_timeout(2000)
+    def edit(o): o['rev'] -= 1; o['thesis']['marks'].append({'id': 'mk2', 'page': None, 'text': 'From another chat', 'created': 2})   # by hand, and rev was forgotten: it still shows
+    another_chat(g, 'One', edit); await p.evaluate(look); await p.wait_for_timeout(2000)
     shown, kept = await p.locator('#th-page', has_text='From another chat').count(), await p.input_value('#th-mark-new')
     another_chat(g, 'Two', lambda o: o.update(v=99)); await p.evaluate(look); await p.wait_for_timeout(2500); n = len(loads), await p.input_value('#th-mark-new'); await ctx.close()
     return None if shown and kept == 'Half a thought' and n == (1, kept) else 'half-written words: the other chat shown: %s, the box: %r, then with a newer board (loads, box): %r' % (bool(shown), kept, n)

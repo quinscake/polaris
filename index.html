@@ -3530,12 +3530,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     e.status = status; e.retry = limited;
     return e;
   }
-  // Every request to GitHub. It ends after a minute (10 for a big file) even if GitHub never answers: one that hung used to
-  // hold back every later save. read: how to read a good answer (JSON unless given).
+  // Every request to GitHub. It ends after a minute even if GitHub never answers: one that hung used to hold back every
+  // later save. A big upload gets longer (a slow phone sends about 20 KB a second), a file 10 minutes to come down.
+  // read: how to read a good answer (JSON unless given).
   function ghFetch(c, url, opts, read) {
     opts = opts || {};
     opts.headers = Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + c.token }, opts.headers || {});
-    if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(read || (opts.body || '').length > 4e6 ? 600000 : 60000);
+    if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(read ? 600000 : 60000 + Math.round((opts.body || '').length / 20));
     return fetch(url, opts).then(function (r) {
       if (r.ok) { ghSeenExp(c, r.headers.get('github-authentication-token-expiration')); return read ? read(r) : r.json(); }
       return r.json().catch(function () { return {}; }).then(function (j) { throw ghError(r.status, j); });
@@ -3739,7 +3740,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var was = halfWritten(); render();
     was.forEach(function (x) { var y = document.getElementById(x.id); if (y && y !== x && y.value === x.defaultValue) { y.value = x.value; if (y.hasAttribute('data-grow')) thGrow(y); } });
   }
-  function adoptRemote(res) { into(state, res.data); dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer'); }
+  function adoptRemote(res) {
+    var rev = state.rev + 1; into(state, res.data); state.rev = Math.max(rev, state.rev);   // always a new revision here, even after a hand edit that forgot to raise it: pages and indexes redraw by it
+    dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer');
+  }
 
   // A device left open notices changes made on another one (15 Dec, the owner's request: a theme switched on one device
   // should switch every device). Polaris used to pull only at start, on coming back online and on returning to the tab.
