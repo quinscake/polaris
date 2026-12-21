@@ -619,7 +619,7 @@ For the board, edit `data.json` in the data clone and run the same command there
 | It checks or does | Why |
 |---|---|
 | Runs the four tests, once per version of the code | A broken app never goes live |
-| Searches the added lines for private words and tokens, and leaves out new files you didn't name | The app repo is public: a stray screenshot or copy of the board must not slip out |
+| Searches the added lines for private words, tokens and whole sentences from the board, and leaves out new files you didn't name | The app repo is public: a note's title, a stray screenshot or a copy of the board must not slip out |
 | Refuses a `data.json` with a field the live Polaris would drop or cut, broken JSON, or a board that lost 30% | A mistyped edit used to vanish at the next save, without a word. A new field needs the app saved first, then the board |
 | Raises `rev`, the board's `v`, `BOARD_V` and the offline helper's `CACHE` when they need it | Forgetting one of them lost work, or hid an update |
 | Joins others' work under yours: `data.json` item by item with the app's own `merge3()`, `CHANGELOG.md` by keeping both lines | A line-by-line merge of the board always clashes on `rev` |

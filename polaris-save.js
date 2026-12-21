@@ -2,7 +2,7 @@
 // Save finished work to main, in one step, while other chats, devices and the morning Action are saving too.
 //   node polaris-save.js "What changed, in plain words" [new file ...]          in a clone of the app repo
 //   node ../polaris/polaris-save.js "Polaris: what changed" [new file ...]      in a clone of the data repo
-// 1. Checks: no private word or token goes public, every .json file reads, the live Polaris keeps every field of an edited
+// 1. Checks: no private word, sentence from the board or token goes public, every .json file reads, the live Polaris keeps every field of an edited
 //    data.json, and the app's own tests pass (once per version of the code, so a second run is quick).
 // 2. Commits your edits. A new file goes along only if you name it, so a stray screenshot or copy of the board can't slip out.
 // 3. Brings in what others saved meanwhile, under yours. data.json is merged item by item with the app's own merge3().
@@ -68,6 +68,11 @@ const TOKEN = /github_pat_\w{20,}|gh[pousr]_\w{30,}|AKIA[0-9A-Z]{16}|AIza[\w-]{3
 function badWords(text, words) {   // each hit with the words around it
   return words.map((w) => { const m = new RegExp('(?:^|[^\\p{L}\\p{N}_])(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=$|[^\\p{L}\\p{N}_])', 'iu').exec(text); return m && w + ' in: …' + text.slice(Math.max(0, m.index - 50), m.index + 60).replace(/\s+/g, ' ') + '…'; }).filter(Boolean);
 }
+// The board's own sentences (a title, a line of a note), three words or more, to find one that was copied into a public file.
+function phrases(x) {
+  if (typeof x === 'string') return x.split('\n').map((s) => s.trim()).filter((s) => s.length > 15 && /\S\s+\S+\s+\S/.test(s));
+  return x && typeof x === 'object' ? Object.values(x).flatMap(phrases) : [];
+}
 
 function save(argv) {
   const flag = (n) => { const i = argv.indexOf(n); return i >= 0 && !!argv.splice(i, 1); };
@@ -116,8 +121,14 @@ function save(argv) {
     const list = wordFile || path.join(process.cwd(), '..', 'polaris-data', 'privacy-words.txt');
     if (!fs.existsSync(list)) stop('no private word list to check against. Clone polaris-data next to this repo, or give one with --words FILE.');
     const hits = badWords(added, read(list).split('\n').map((w) => w.replace(/#.*/, '').trim()).filter(Boolean));
+    const board = path.join(path.dirname(list), 'data.json');
+    if (fs.existsSync(board)) {
+      const known = ['index.html'].concat(ok('diff', '--name-only', 'origin/main...HEAD').split('\n').filter(Boolean)).map(main).join('\n');   // public already
+      hits.push(...phrases(JSON.parse(read(board))).filter((s) => added.includes(s) && !known.includes(s)).map((s) => 'from the board: ' + s.slice(0, 80)));
+    }
     if (hits.length && !wordsOk) stop('private words in a public change:\n  ' + hits.join('\n  ') + '\nTake them out. If every one is harmless where it stands, add --words-ok.');
   }
+  if (isApp && ok('diff', '--name-only', 'origin/main...HEAD', '--', 'polaris-save.js').trim() && run(process.execPath, [__filename, '--test']).status) stop('this command’s own test fails. See it with: node polaris-save.js --test');
   const TESTS = ['smoke', 'sync', 'feature', 'attack'], CODE = ['index.html', 'sw.js'].concat(TESTS.map((n) => 'polaris-' + n + '-test.py'));
   const mark = ok('rev-parse', '--git-path', 'polaris-tested').trim(), print = (list) => crypto.createHash('sha1').update(list.map(read).join('\0').replace(BOARD, '').replace(CACHE, '')).digest('hex');
   const test = (names) => {
@@ -183,6 +194,7 @@ function selfTest() {
     assert.strictEqual(raise("var BOARD_V = 3;\n  function normalize(\n new\n  }\n", "var BOARD_V = 3;\n  function normalize(\n old\n  }\n", BOARD, fields).slice(0, 16), 'var BOARD_V = 4;');
     assert.strictEqual(raise('var BOARD_V = 3; more', 'var BOARD_V = 3;', BOARD, fields), 'var BOARD_V = 3; more');
     assert.deepStrictEqual(badWords('A trip to Mars, marsh and more', ['mars', 'venus', 'arsh', 'mar']).map((x) => x.split(' ')[0]), ['mars']); assert.ok(TOKEN.test('x ghp_' + 'a1'.repeat(18)));
+    assert.deepStrictEqual(phrases({ a: [{ t: 'Paper one' }, { t: 'short\n  A line of a private note' }], n: 3 }), ['A line of a private note']);
     assert.ok(fields(read(APP)).length > 15000, 'the parts of index.html that shape a board were not found');
     fs.rmSync(dir, { recursive: true }); console.log('PASS');
   })().catch((e) => { console.error('FAIL', e); process.exit(1); });
