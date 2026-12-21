@@ -1,0 +1,4 @@
+__pycache__/
+# the board and the private word list never belong in this public repo
+/data.json
+/privacy-words.txt

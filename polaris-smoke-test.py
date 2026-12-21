@@ -83,8 +83,9 @@ async def main():
                 if status: problems.append('status line says: ' + status)
                 # N opens, and Leave closes it after its fade (about 2 seconds)
                 await page.click('#sb-n'); await page.wait_for_timeout(800)
-                await page.click('#calm [data-calm="leave"]'); await page.wait_for_timeout(3000)
-                if not await page.evaluate("document.querySelector('#calm').hidden"): problems.append('N did not close after Leave')
+                await page.click('#calm [data-calm="leave"]')
+                try: await page.wait_for_function("document.querySelector('#calm').hidden", timeout=9000)
+                except Exception: problems.append('N did not close after Leave')
                 # Later: park something, check it reaches the fake GitHub, then bring it to today with the sun
                 await page.evaluate("location.hash = '#todo'"); await page.wait_for_timeout(300)
                 if await page.locator('#lbar-body').is_hidden(): await page.click('#lbar-h'); await page.wait_for_timeout(200)

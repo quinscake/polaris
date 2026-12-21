@@ -2,7 +2,7 @@
 // The app: network first, so a new version shows up right away; the saved copy when there's no connection,
 // or when the connection is so slow that waiting would leave you staring at a blank screen.
 // Fonts: the saved copy, refreshed in the background. Everything else (GitHub, Google, CDNs) is never cached here.
-const CACHE = 'polaris-v3';
+const CACHE = 'polaris-v4';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const PAGE_WAIT = 4000;   // ms to wait for the network before showing the saved copy of the app
 const FILE_WAIT = 8000;
@@ -12,8 +12,8 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    const keys = await caches.keys();   // every app on this site shares this list: only Polaris's own old copies go
+    await Promise.all(keys.filter((k) => k.indexOf('polaris-') === 0 && k !== CACHE).map((k) => caches.delete(k)));
     // no navigation preload: it goes through the browser's cache, which GitHub Pages lets keep the page for 10
     // minutes, so a new version could stay hidden that long. The page is fetched with no-cache below instead.
     if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch (err) {} }

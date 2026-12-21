@@ -86,7 +86,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .title-btn{padding:0;margin:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .title-ko{display:block;margin:1px 0 -3px 2px;font:500 10.5px/1.2 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",var(--font-body);letter-spacing:.45em;color:var(--muted);opacity:.8}
-.today-stamp{font:500 13px var(--font-mono);color:var(--muted);white-space:nowrap}
 .views{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:999px}
 .view-tab{font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);padding:5px 15px;border-radius:999px;white-space:nowrap}
 .view-tour{display:inline-flex;align-items:center;gap:6px;padding:5px 15px 5px 12px;border:0;border-radius:999px;background:var(--gold);color:#1a1405;font:600 14px var(--font-body);white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(240,196,108,.35)}
@@ -100,7 +99,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .save-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 .save-status:empty{display:none}
 .save-status.is-ok{color:var(--ok)}
-.save-status.is-saving{color:var(--muted)}
 .save-status.is-warn{color:var(--warn)}
 .save-status.is-err{color:var(--stop)}
 .save-status button{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
@@ -413,7 +411,6 @@ tr.is-archived td{color:var(--muted)}
 .swatch-btn{width:16px;height:16px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--pc),0 0 8px var(--pc);background:var(--pc);cursor:pointer;padding:0;display:block}
 .name-btn{background:none;border:0;padding:0;font-weight:600;cursor:text;text-align:left;overflow-wrap:anywhere}
 .name-btn:hover{text-decoration:underline dotted;text-underline-offset:3px}
-.cell-input{min-width:180px}
 .pill{display:inline-block;font:500 11.5px var(--font-mono);padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
 .pill.active{color:var(--ok)}
 .pill.ended{color:var(--stop)}
@@ -428,7 +425,6 @@ tr.editing td{background:var(--tint-hover)}
 .label-acts .act{position:relative;display:inline-grid;place-items:center;width:24px;height:22px;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
 .label-acts .act:hover{color:var(--ink);background:var(--panel-2);border-color:var(--rule)}
 .label-acts .act.end:hover{color:var(--stop)}
-.label-acts .act.has-n{color:var(--accent)}
 .label-acts .act svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .label-acts .act .n{position:absolute;top:-3px;right:-5px;font:600 9px/1 var(--font-mono);color:var(--space);background:var(--accent);border-radius:999px;padding:2px 4px}
 .label-meta:empty{display:none}
@@ -561,18 +557,8 @@ td.c-open{width:44px}
 /* ---------- pieces: status, rule, steps, progress, points ---------- */
 .task.piece{flex-direction:column;align-items:stretch;gap:4px;padding:7px 8px}
 .piece-top{display:flex;align-items:flex-start;gap:10px;min-width:0}
-.piece-top .st-pill{margin-top:1px}
 .piece-top .task-link,.piece-top .tact{margin-top:1px}
-.st-pill{flex:none;width:84px;appearance:none;-webkit-appearance:none;font:600 11px/1 var(--font-mono);letter-spacing:.02em;text-align:center;text-align-last:center;
-  padding:6px 6px;border-radius:999px;border:1px solid var(--rule);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
-.st-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.st-pill.st-doing{color:var(--accent);border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.1)}
-.st-pill.st-waiting{color:var(--warn);border-color:rgba(var(--warn-rgb),.45);background:rgba(var(--warn-rgb),.08)}
-.st-pill.st-done{color:var(--ok);border-color:rgba(var(--ok-rgb),.45);background:rgba(var(--ok-rgb),.08)}
-.st-pill option{background:#121525;color:var(--ink)}
 .task.piece.st-done .task-title{color:var(--muted)}
-.piece-rule{font-size:12.5px;line-height:1.4;color:#b1b4c4;overflow-wrap:anywhere;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.task.piece.st-done .piece-rule{display:none}
 .task-list.steps{margin:2px 0 0 94px;gap:1px}
 .task.step{padding:3px 6px}
 .task.step .tbox{width:18px;height:18px;border-radius:6px}
@@ -617,7 +603,6 @@ td.c-open{width:44px}
 @media (max-width: 640px){
   .piece-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"main link sun" "pill link sun";column-gap:8px;row-gap:6px}
   .piece-top .task-main{grid-area:main}
-  .piece-top .st-pill{grid-area:pill;justify-self:start;width:auto;padding:5px 12px;margin-top:0}
   .piece-top .task-link{grid-area:link}
   .piece-top .tact{grid-area:sun}
   .task-list.steps{margin-left:10px}
@@ -658,7 +643,6 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .view-compass{display:flex;flex-direction:column;gap:22px;padding-bottom:30px}
 .cp-from{font:500 12px var(--font-mono);color:#868a9e}
 .cp-from::before{content:"— "}
-#cp-idea{width:100%;resize:vertical;font-size:15px;margin-bottom:8px}
 .cp-checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .cp-checks .check{font-size:14px;align-items:flex-start;line-height:1.4}
 .cp-checks .check input{margin-top:2px}
@@ -708,7 +692,6 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .cp-fa{flex:none;display:grid;place-items:center;width:26px;color:var(--accent)}
 .cp-fa svg{display:block;width:24px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cp-bigcard .cp-fb{padding:12px 14px;font-size:15px}
-.cp-empty{margin:0;font-size:13px;color:var(--muted)}
 /* ---------- hot tabs ---------- */
 
 /* ---------- parking: wide windows ---------- */
@@ -747,7 +730,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-plan{margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--rule);display:flex;flex-direction:column;gap:10px}
 .th-plan-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .th-plan-k{margin:0;display:flex;align-items:center;gap:8px;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.th-now-tag{font:700 9.5px var(--font-mono);letter-spacing:.08em;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:1px 7px}
 .th-plan-act{margin-left:auto;font-size:12.5px;padding:0;display:inline-flex;align-items:center;gap:5px}
 .th-plan-act .star{width:12px;height:12px;color:var(--c6)}
 .th-plan-sn,.th-plan.is-bare{display:none}   /* phones only (see the phone rules near .rs-today) */
@@ -775,17 +757,7 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-menu-pop button:hover,.th-menu-pop button:focus-visible{background:rgba(255,255,255,.06)}
 .th-menu-pop button.is-danger{color:var(--stop)}
 .th-plan.is-now .th-plan-h{min-height:0;margin-bottom:-4px}
-.hub-rnotes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.hub-rnote{width:100%;display:flex;align-items:baseline;gap:10px;padding:7px 2px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
-.hub-rnote span:first-child{flex:1;min-width:0}
-.hub-rnote:hover span:first-child{color:var(--c6)}
-.hub-rnote .muted{font:500 11.5px var(--font-mono)}
 .r-color-note{display:flex;align-items:center;gap:8px;font-size:13px;margin:-4px 0 4px}
-.th-proj{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:6px 0 0;background:none;border:0;border-top:1px dashed var(--rule);color:var(--muted);font:500 11.5px var(--font-mono);text-align:left;cursor:pointer}
-.th-proj-n{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3a6b5}
-.th-proj-s{flex:none;white-space:nowrap}
-.th-proj.is-behind .th-proj-s{color:var(--warn)}
-.th-proj:hover .th-proj-n{color:var(--ink)}
 .th-stages li{flex:1;min-width:0;position:relative}
 .th-stages li::before{content:"";position:absolute;top:12px;left:calc(-50% + 14px);right:calc(50% + 14px);height:1px;background:var(--rule)}
 .th-stages li:first-child::before{display:none}
@@ -812,7 +784,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-cbox-list{display:flex;flex-direction:column;gap:2px}
 .th-cbox-list .th-iname{display:flex;align-items:center;gap:6px}
 .th-cbox-list .th-iname svg{width:12px;height:12px;flex:none;color:var(--muted)}
-.th-cbox-none{margin:2px 10px;font-size:13px;color:var(--muted)}
 .th-cbox-add{align-self:flex-start;margin:2px 10px 0}
 .th-cbox .th-simform{margin:4px 0 0}
 .th-index{flex:0 1 auto;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -889,8 +860,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-showall{margin-top:4px;font-size:12.5px}
 .th-b.is-ai,.th-b.is-note{padding:2px 2px 6px}
 .th-b.is-add{margin-top:22px;padding-top:14px;border-top:1px dashed #2a2f43}
-.th-tip{margin:22px 0 0;font-size:12.5px;color:#747789;display:flex;align-items:center;gap:6px}
-.th-tip .star{width:12px;height:12px;color:var(--accent)}
 .th-note{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .th-lbl{font-size:12.5px;color:var(--muted)}
 
@@ -1032,9 +1001,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-pen .ico{width:16px;height:16px}
 .th-pen .pen-clear{color:#ff8f8f}
 @keyframes thflash{0%,40%{background:rgba(var(--accent-rgb),.65)}100%{background:rgba(var(--accent-rgb),.24)}}
-
-.th-markbtn .star{width:13px;height:13px}
-.th-markbtn[hidden]{display:none}
 .th-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#181d37;border:1px solid rgba(var(--accent-rgb),.45);color:var(--accent-hi);font-size:13.5px;transition:opacity .2s,transform .2s}
 .th-toast .star{width:13px;height:13px;color:var(--accent)}
 .th-toast.is-on{opacity:1;transform:translate(-50%,0)}
@@ -1118,10 +1084,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-topic-acts{display:flex;gap:6px;flex-wrap:wrap}
 .th-topic-acts .star{width:12px;height:12px;margin-right:4px;vertical-align:-1px}
 .th-head-acts{display:flex;gap:8px;align-items:center;flex:none}
-.btn.th-hot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
-.btn.th-hot:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
-.btn.th-hot[aria-pressed="true"]{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28)}
-.btn.th-hot .ico{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
 .th-umbs{margin:0 0 18px;padding:14px 14px 12px;border:1px solid var(--rule);border-radius:12px;background:rgba(255,255,255,.015)}
 .th-umb-count{font:500 11px var(--font-mono);letter-spacing:0;text-transform:none;color:var(--muted);background:rgba(255,255,255,.05);border-radius:999px;padding:1px 8px}
 .th-umb-count.is-full{color:var(--warn);background:rgba(var(--warn-rgb),.1)}
@@ -1142,7 +1104,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-group{margin:0 0 6px}
 .th-group-h{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font:600 11.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--uc,var(--muted))}
 .th-group-h i{width:9px;height:9px;border-radius:3px;background:var(--uc,#474e69)}
-.th-none-sm{font-size:12.5px;margin:0 0 8px}
 .th-list{margin:0 0 26px}
 .th-away{grid-column:2;margin:-4px 0 0;padding:0 34px 0 46px;opacity:.4;transition:opacity .15s}
 .th-away[hidden]{display:none}
@@ -1166,7 +1127,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-st.tone-mid{color:var(--accent);border-color:rgba(var(--accent-rgb),.45)}
 .th-st.tone-warn{color:var(--warn);border-color:rgba(var(--warn-rgb),.45)}
 .th-st.tone-bad{color:var(--stop);border-color:rgba(var(--stop-rgb),.45)}
-.th-fill{font:500 11.5px var(--font-mono);color:#6a6d7f}
 .th-card.is-done .th-topic-t{color:#c7bfb1}
 .th-seg{display:flex;gap:6px;flex-wrap:wrap}
 .th-seg .chip.tone-go[aria-pressed="true"]{border-color:var(--ok);background:rgba(var(--ok-rgb),.12)}
@@ -1220,24 +1180,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-cnote-prev .md h1,.th-cnote-prev .md h2{font-size:16px}
 .th-cnote-prev .md h3,.th-cnote-prev .md h4{font-size:15px}
 .th-cnote-prev.is-long::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(14,17,29,0),#101321 85%);pointer-events:none}
-.th-htmlsim{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
-.th-htmlsim-bar{display:flex;align-items:center;gap:14px;padding:6px 12px;background:#121526;border-bottom:1px solid var(--rule)}
-.th-htmlsim-name{flex:1;min-width:0;font:500 12px var(--font-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.th-htmlsim-bar .link-btn{padding:0;font-size:12.5px}
-.th-htmlsim-frame{display:block;width:100%;height:min(560px,70vh);border:0;background:#fff}
-.th-htmlsim.is-max{position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)) 10px;z-index:300;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.th-htmlsim.is-max .th-htmlsim-frame{flex:1;height:auto}
-body.sim-max{overflow:hidden}
-.th-csims-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.th-simchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border:1px solid var(--rule);border-radius:999px;background:rgba(255,255,255,.02);color:var(--ink);font:500 13px var(--font-body);cursor:pointer}
-.th-simchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.th-simchip .ico{width:13px;height:13px;flex:none;color:var(--muted)}
-.th-simchip.tone-mid .ico{color:var(--accent)}
-.th-simchip.tone-go .ico{color:var(--go,var(--ok))}
-.th-simchip:hover{border-color:#39405f}
-.th-simnew{padding:0 4px;font-size:13px}
-.th-simadd{display:flex;gap:8px;flex:1 1 260px}
-.th-simadd input{flex:1;min-width:0}
 .th-run{display:flex;flex-direction:column;gap:8px}
 .th-simform{display:flex;gap:8px;margin:0 0 14px}
 .th-simform input{flex:1;min-width:0}
@@ -1258,7 +1200,6 @@ body.sim-max{overflow:hidden}
 .th-secadd[aria-expanded="true"]{color:var(--ink)}
 .th-csims{display:flex;flex-direction:column;gap:8px}
 .th-cnotes{align-items:stretch}
-.th-cnotes .th-simnew{align-self:flex-start}
 .th-noterow .th-simfile{font:400 12.5px var(--font-body)}
 .th-noterow .th-grip{width:20px;height:30px;margin:0 -4px 0 0}
 .th-noterow:hover .th-grip{opacity:1}
@@ -1291,7 +1232,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-sim-err{margin:0 14px 10px}
 .th-simfiles-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .th-simbody{display:flex;flex-direction:column;gap:12px;padding:12px;border-top:1px dashed var(--rule)}
-.th-run-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .th-run-main{width:auto;max-width:220px;padding:6px 30px 6px 10px;font-size:13px}
 .th-run-st{font:500 12px var(--font-mono);color:var(--muted)}
 .th-run-st.is-busy{color:var(--accent);animation:th-pulse 1.4s ease-in-out infinite}
@@ -1507,8 +1447,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
   .th-pen .pen-imp{padding:0 8px}
   .md .md-sec{padding-left:12px}
   .th-topic-umb{flex:1 1 auto;max-width:none}
-  .th-proj{flex-wrap:wrap;gap:4px 10px}
-  .th-proj-n{max-width:60%}
   .th-head-top{flex-wrap:wrap}
   .th-umb-grid{grid-template-columns:1fr 1fr}
 }
@@ -1541,7 +1479,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .rv-line{margin:0 0 6px;font-size:14px}
 .rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .rv-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-.rv-proj{margin:8px 0 4px}
 .rv-fold{margin:4px 0}
 .rv-fold>summary{display:flex;align-items:center;min-height:32px;cursor:pointer;list-style:none;font-size:13px;font-weight:500;color:var(--ink)}
 .rv-fold>summary::-webkit-details-marker{display:none}
@@ -1550,7 +1487,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .rv-fold>summary .muted{margin-left:6px;font-weight:400}
 .rv-fold.rv-sec>summary{font:600 11.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rv-fold.rv-sec>summary .muted{font:400 13px var(--font-body);letter-spacing:0;text-transform:none}
-.rv-ph{font-size:13px;font-weight:500;margin-bottom:3px}
 .rv-pick{font-size:14px;padding:2px 0 2px 16px}
 .rv-acts{display:inline-flex;gap:12px;margin-left:10px;font-size:13px}
 
@@ -1591,8 +1527,6 @@ body.is-dragging-something .tip{display:none !important}
 .task.just-starred .tstar{animation:starpop 1s ease}
 @keyframes starpop{0%{transform:scale(.3) rotate(-30deg);color:var(--accent);filter:drop-shadow(0 0 8px var(--accent))}45%{transform:scale(1.4);color:var(--accent);filter:drop-shadow(0 0 10px var(--accent))}100%{transform:scale(1);color:#63677a;filter:none}}
 input[type="time"]{width:100%;padding:8px 11px;border:1px solid var(--rule);border-radius:8px;background:var(--panel-2);color:var(--ink)}
-.gc-more{margin-top:12px}
-.gc-more summary{cursor:pointer;color:var(--muted);font-size:13px}
 .modal code{font:12px var(--font-mono);color:var(--ink)}
 
 /* ---------- to-do ---------- */
@@ -1626,12 +1560,10 @@ body[data-view="todo"] #quick-add,body[data-view="table"] #quick-add{display:non
 .tflag .flag{width:14px;height:14px}
 .nstep > .pdot{width:9px;height:9px;margin:0 7px}
 .todo-empty{color:var(--muted);font-size:13.5px;margin:4px 2px}
-.todo-full{font-size:12.5px;color:var(--warn);margin:8px 2px 0}
 
 
 /* icons */
 .dia path,.star path{fill:currentColor}
-.cal rect,.cal path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
 .check path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .orbit circle.p{fill:currentColor;stroke:none}
 .orbit ellipse{fill:none;stroke:currentColor;stroke-width:1.5}
@@ -1978,8 +1910,6 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 /* dialogs */
 .field-label{font-size:13px;font-weight:500;color:var(--muted)}
 .ms-list{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:6px}
-.ms-row{display:grid;grid-template-columns:auto minmax(0,1fr) 152px auto;gap:6px;align-items:center}
-.ms-row input[type="checkbox"]{width:18px;height:18px;margin:0;accent-color:var(--ok)}
 .ar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
 .icon-x{width:34px;height:34px;border-radius:8px;border:1px solid var(--rule);background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
 .icon-x:hover{color:var(--stop);border-color:var(--stop)}
@@ -2000,20 +1930,12 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 /* ---------- shared bits for small screens and touch ---------- */
 .btn-more{display:inline-flex;font-size:18px;line-height:1;padding:7px 12px;position:relative}
 #btn-library{display:none !important}
-.mm-sub{display:block;font:400 11.5px var(--font-mono);color:var(--muted);margin-top:2px}
-.mm-sub:empty{display:none}
-.mm-sub.is-ok{color:var(--ok)}
-.mm-sub.is-warn{color:var(--warn)}
-.mm-sub.is-err{color:var(--stop)}
 .more-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:45;min-width:190px;display:flex;flex-direction:column;padding:6px;background:var(--panel-2);border:1px solid var(--rule);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .more-menu[hidden]{display:none !important}
 .more-menu button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:8px;font-size:15px;color:var(--ink);cursor:pointer}
 .more-menu button:hover{background:var(--panel)}
 td.c-break{display:none}
-.only-touch{display:none}
 @media (pointer: coarse){
-  .only-touch{display:inline}
-  .only-mouse{display:none}
   .kbd-hint{display:none !important}
   .btn{min-height:38px}
   .btn-sm{min-height:32px}
@@ -2034,7 +1956,6 @@ td.c-break{display:none}
   .brand{grid-column:1;grid-row:1;gap:8px;min-width:0;flex-wrap:nowrap}
   .logo{width:28px;height:28px}
   .brand .board-title{font-size:21px;max-width:100%}
-  .today-stamp{display:none}
   .sync-badges{grid-column:2;grid-row:1}
   #btn-new-project{grid-column:3;grid-row:1}
   .btn-more{display:inline-flex;grid-column:4;grid-row:1}
@@ -2080,13 +2001,11 @@ td.c-break{display:none}
   .empty{padding:24px 0}
   .view-tab{padding:6px 9px;font-size:13px}
   .view-tour{padding:6px 11px 6px 9px;font-size:13px}
-  .save-status.is-ok,.save-status.is-saving{font-size:0;gap:0}
+  .save-status.is-ok{font-size:0;gap:0}
   .save-status.is-warn,.save-status.is-err{grid-column:1 / -1;grid-row:3;justify-self:end}
   .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
   .chip{flex:none}
   .label-meta .drift{margin-left:6px}
-  .ms-row{grid-template-columns:auto minmax(0,1fr) auto}
-  .ms-row input[type="date"]{grid-column:2;grid-row:2}
   .reminder{font-size:13.5px;padding:8px 12px;gap:2px 10px}
   .reminder .msg{min-width:0;flex:1 1 calc(100% - 34px)}
   .reminder-acts{width:100%;padding-left:26px;margin-top:2px}
@@ -2295,7 +2214,7 @@ html[data-theme="xmas"] .wrap{padding-top:calc(44px + env(safe-area-inset-top));
 html[data-theme="xmas"] .hsec{background:rgba(8,11,19,.88)}   /* the To-do boards: dark glass, so the hangar shows through them and the words still read (the owner's request; darker since 15 Dec, the owner found .74 hard to read) */
 html[data-theme="xmas"] .todo-add{background:var(--panel)}
 html[data-theme="xmas"] main{text-shadow:0 1px 2px rgba(5,7,12,.85)}   /* a dark edge under every word, for the lines that pass over the hangar with no card behind them */
-html[data-theme="xmas"] main :is(.th-page,mark,.btn,.th-now-tag,.th-dot,.ap-st,.thm-on,.chip){text-shadow:none}   /* but none on the note page (solid, so it only blurred) or on dark words over a light fill (the yellow and red highlighter, buttons, tags), where it smudged the letters (the owner's screenshot, 15 Dec) */
+html[data-theme="xmas"] main :is(.th-page,mark,.btn,.th-dot,.ap-st,.thm-on,.chip){text-shadow:none}   /* but none on the note page (solid, so it only blurred) or on dark words over a light fill (the yellow and red highlighter, buttons, tags), where it smudged the letters (the owner's screenshot, 15 Dec) */
 html[data-theme="xmas"] .th-page{background:linear-gradient(90deg,transparent 21px,rgba(var(--accent-rgb),.12) 21px,rgba(var(--accent-rgb),.12) 22px,transparent 22px),#101521}
 html[data-theme="xmas"] :is(h1,h2,h3,.btn,.view-tab,.more-menu button,.thm-name,.th-title,.th-ptitle,.lib-title,.cp-big-title,.empty p){font-family:var(--font-pixel);font-weight:400;font-synthesis:none;letter-spacing:.03em}   /* one weight, never faked bold */
 html[data-theme="xmas"] :is(.btn,.more-menu button){font-size:17px;line-height:1.1}
@@ -2461,7 +2380,7 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 :where(html[data-theme="pasadena"]) .row.parked .label-box{background:rgba(255,250,240,0.5)}
 :where(html[data-theme="pasadena"]) .row.parked .label-name,:where(html[data-theme="pasadena"]) .th-card.is-done .th-topic-t{color:#393f5b}
 :where(html[data-theme="pasadena"]) .row.parked .label-meta{color:#6c7396}
-:where(html[data-theme="pasadena"]) .pill.parked,:where(html[data-theme="pasadena"]) .hub-parked,:where(html[data-theme="pasadena"]) .th-proj-n{color:#4a5172}
+:where(html[data-theme="pasadena"]) .pill.parked,:where(html[data-theme="pasadena"]) .hub-parked{color:#4a5172}
 :where(html[data-theme="pasadena"]) .axis{border-top:1px solid rgba(27,33,80,.3)}
 :where(html[data-theme="pasadena"]) .tick::before{background:rgba(27,33,80,.45)}
 :where(html[data-theme="pasadena"]) .tooltip{box-shadow:0 12px 32px rgba(27,33,80,0.135)}
@@ -2473,9 +2392,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 :where(html[data-theme="pasadena"]) .ltile.s-folder,:where(html[data-theme="pasadena"]) .ltile.s-file,:where(html[data-theme="pasadena"]) .ltile.s-code,:where(html[data-theme="pasadena"]) .pbar,:where(html[data-theme="pasadena"]) .th-pen button:hover,:where(html[data-theme="pasadena"]) .trk-bar i{background:rgba(27,33,80,0.088)}
 :where(html[data-theme="pasadena"]) .tbox{border:1.5px solid #bda888}
 :where(html[data-theme="pasadena"]) .task.is-done .task-title,:where(html[data-theme="pasadena"]) .pj-slist li.is-done .check span{text-decoration-color:rgba(27,33,80,.35)}
-:where(html[data-theme="pasadena"]) .st-pill,:where(html[data-theme="pasadena"]) .th-edtitle:hover,:where(html[data-theme="pasadena"]) .md .md-mathblock .md-math:not(.is-typeset){background:rgba(27,33,80,0.037)}
-:where(html[data-theme="pasadena"]) .st-pill option,:where(html[data-theme="pasadena"]) .th-menu-pop,:where(html[data-theme="pasadena"]) .th-cmt,:where(html[data-theme="pasadena"]) .th-pen,:where(html[data-theme="pasadena"]) .th-toast{background:var(--panel)}
-:where(html[data-theme="pasadena"]) .piece-rule,:where(html[data-theme="pasadena"]) .pts-key{color:#404667}
+:where(html[data-theme="pasadena"]) .th-edtitle:hover,:where(html[data-theme="pasadena"]) .md .md-mathblock .md-math:not(.is-typeset){background:rgba(27,33,80,0.037)}
+:where(html[data-theme="pasadena"]) .th-menu-pop,:where(html[data-theme="pasadena"]) .th-cmt,:where(html[data-theme="pasadena"]) .th-pen,:where(html[data-theme="pasadena"]) .th-toast{background:var(--panel)}
+:where(html[data-theme="pasadena"]) .pts-key{color:#404667}
 :where(html[data-theme="pasadena"]) .qbar i,:where(html[data-theme="pasadena"]) .mbar{background:rgba(27,33,80,0.125)}
 :where(html[data-theme="pasadena"]) .pts-bar i.is-other,:where(html[data-theme="pasadena"]) .cp-meter{background:rgba(27,33,80,0.1)}
 :where(html[data-theme="pasadena"]) .pts-key span.is-other::before{background:rgba(27,33,80,0.188)}
@@ -2489,13 +2408,13 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 :where(html[data-theme="pasadena"]) .cp-card:hover{border-color:#ccb797}
 :where(html[data-theme="pasadena"]) .cp-card-text,:where(html[data-theme="pasadena"]) .th-ngrp-h{color:#3d4360}
 :where(html[data-theme="pasadena"]) .th-head{border:1px solid #ead4b4}
-:where(html[data-theme="pasadena"]) .th-title.is-empty,:where(html[data-theme="pasadena"]) .th-q.is-empty,:where(html[data-theme="pasadena"]) .th-fill{color:#7c84a7}
+:where(html[data-theme="pasadena"]) .th-title.is-empty,:where(html[data-theme="pasadena"]) .th-q.is-empty{color:#7c84a7}
 :where(html[data-theme="pasadena"]) .th-sec-c,:where(html[data-theme="pasadena"]) .th-page .md[data-ph]:empty::before,:where(html[data-theme="pasadena"]) .th-drop-hint,:where(html[data-theme="pasadena"]) .th-grp-a{color:#868eb2}
 :where(html[data-theme="pasadena"]) .th-menu-pop{box-shadow:0 14px 34px rgba(27,33,80,0.15)}
 :where(html[data-theme="pasadena"]) .th-menu-pop button:hover,:where(html[data-theme="pasadena"]) .th-menu-pop button:focus-visible,:where(html[data-theme="pasadena"]) .md code,:where(html[data-theme="pasadena"]) .th-link-x:hover{background:rgba(27,33,80,0.075)}
 :where(html[data-theme="pasadena"]) .th-dot{border:1px solid #dfc9a9}
 :where(html[data-theme="pasadena"]) .th-n,:where(html[data-theme="pasadena"]) .th-umb-count,:where(html[data-theme="pasadena"]) button.th-npin:hover,:where(html[data-theme="pasadena"]) .th-grp-a:hover,:where(html[data-theme="pasadena"]) .th-grp-a:focus-visible{background:rgba(27,33,80,0.062)}
-:where(html[data-theme="pasadena"]) .th-sec-h,:where(html[data-theme="pasadena"]) .th-tip,:where(html[data-theme="pasadena"]) .ap-td.is-done .ap-td-t{color:#71799c}
+:where(html[data-theme="pasadena"]) .th-sec-h,:where(html[data-theme="pasadena"]) .ap-td.is-done .ap-td-t{color:#71799c}
 :where(html[data-theme="pasadena"]) .th-sec-list .th-item.is-dragging,:where(html[data-theme="pasadena"]) .th-ngrp.is-dragging,:where(html[data-theme="pasadena"]) .th-pen,:where(html[data-theme="pasadena"]) .task.is-dragging,:where(html[data-theme="pasadena"]) .row.is-dragging{box-shadow:0 10px 28px rgba(27,33,80,0.15)}
 :where(html[data-theme="pasadena"]) .th-ph{border-bottom:1px dashed #f1dab9}
 :where(html[data-theme="pasadena"]) .th-page .md[contenteditable="true"]:focus{background:rgba(27,33,80,0.015)}
@@ -2542,9 +2461,9 @@ html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:va
 :where(html[data-theme="pasadena"]) .th-umb-add{border-left:1px dashed #ceb998}
 :where(html[data-theme="pasadena"]) .th-group-h i{background:var(--uc,#bda888)}
 :where(html[data-theme="pasadena"]) .th-card.is-dragging,:where(html[data-theme="pasadena"]) .th-grp.is-dragging,:where(html[data-theme="pasadena"]) .th-noterow.is-dragging{box-shadow:0 10px 28px rgba(27,33,80,0.135),0 0 0 1px rgba(var(--accent-rgb),.35)}
-:where(html[data-theme="pasadena"]) .th-card.is-dragging,:where(html[data-theme="pasadena"]) .th-grp.is-dragging,:where(html[data-theme="pasadena"]) .th-htmlsim-bar,:where(html[data-theme="pasadena"]) .th-noterow.is-dragging{background:var(--panel-2)}
-:where(html[data-theme="pasadena"]) .th-cnote-prev,:where(html[data-theme="pasadena"]) .th-simchip,:where(html[data-theme="pasadena"]) .th-links li,:where(html[data-theme="pasadena"]) .ap-doc{background:rgba(27,33,80,0.025)}
-:where(html[data-theme="pasadena"]) .th-cnote-prev:hover,:where(html[data-theme="pasadena"]) .th-cnote-prev:focus-visible,:where(html[data-theme="pasadena"]) .th-simchip:hover,:where(html[data-theme="pasadena"]) .th-noterow:hover{border-color:#d1bb9b}
+:where(html[data-theme="pasadena"]) .th-card.is-dragging,:where(html[data-theme="pasadena"]) .th-grp.is-dragging,:where(html[data-theme="pasadena"]) .th-noterow.is-dragging{background:var(--panel-2)}
+:where(html[data-theme="pasadena"]) .th-cnote-prev,:where(html[data-theme="pasadena"]) .th-links li,:where(html[data-theme="pasadena"]) .ap-doc{background:rgba(27,33,80,0.025)}
+:where(html[data-theme="pasadena"]) .th-cnote-prev:hover,:where(html[data-theme="pasadena"]) .th-cnote-prev:focus-visible,:where(html[data-theme="pasadena"]) .th-noterow:hover{border-color:#d1bb9b}
 :where(html[data-theme="pasadena"]) .th-cnote-prev.is-long::after{background:linear-gradient(rgba(255,250,240,0),var(--panel) 85%)}
 :where(html[data-theme="pasadena"]) .th-simrow.is-open{border-color:#d9c4a3}
 :where(html[data-theme="pasadena"]) .th-simmore:hover,:where(html[data-theme="pasadena"]) .th-simmore[aria-expanded="true"],:where(html[data-theme="pasadena"]) .tdp-name:hover{background:rgba(27,33,80,0.05)}
@@ -2797,6 +2716,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var NOTE_MAX = 20000;   // the To-do note
   var LATER_MAX = 300;    // the Later list
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
+  // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
+  // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
+  var BOARD_V = 3;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -2965,7 +2887,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
   /* ================= state ================= */
   var state = null;
-  var ui = { range: 7, offset: 0, showArchived: false, filterProject: 'all', search: '', editingUpdate: null, editingProject: null, area: 'all', allReminders: false, hubAllLog: false };
+  var ui = { range: 7, offset: 0, showArchived: false, filterProject: 'all', search: '', editingUpdate: null, area: 'all', allReminders: false, hubAllLog: false };
   var mode = 'pending';        // pending | github | local
   var dirty = false, publishing = false, saveTimer = null;
   var justAdded = null;
@@ -2975,12 +2897,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var DEFAULT_AREAS = [
     { id: 'research', name: 'Research' }, { id: 'application', name: 'Application' }, { id: 'class', name: 'Class' }
   ];
-  // What a new project of each kind starts with. You can rename or delete any of them.
-  var KIND_STAGES = {};
   var ST_ORDER = ['todo', 'doing', 'waiting', 'done'];
   var ST_LABEL = { todo: 'To do', doing: 'Doing', waiting: 'Waiting', done: 'Done' };
-  var WAIT_NUDGE = 7;
-  var DOING_MAX = 3;
+  var WAIT_NUDGE = 7;   // days before a "Waiting" task gets a follow-up in the weekly review
+  var DOING_MAX = 3;    // tasks in Doing across all projects before Polaris suggests finishing one first
   // Compass: the rules you live by, grouped by the moment you need them.
   var COMPASS_STAGES = [
     { id: 'always', name: 'Always', hint: 'How to carry yourself' },
@@ -2992,18 +2912,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     { id: 'feedback', name: 'When feedback comes', hint: 'After you submit' }
   ];
   // Your rules and idea checks live in your private data (state.compass, state.compassTests), not in this public file.
-  var COMPASS_DEFAULT = [];   // stages in Doing across all projects before Polaris suggests finishing one first   // days before a "Waiting" piece gets a follow-up reminder
-  function listLabel() { return 'Tasks'; }
   function numOrNull(v) { var n = Number(v); return v === null || v === '' || v === undefined || !isFinite(n) || n <= 0 ? null : Math.min(100000, Math.round(n * 100) / 100); }
-  // Your North Star starts empty: you name it and add your own goals.
-  function defaultMission() {
-    return { title: 'North Star', goals: [] };
-  }
 
   function normalize(s) {
     if (!s || typeof s !== 'object') return null;
     var out = {
-      v: 2,
+      v: BOARD_V,
       rev: typeof s.rev === 'number' && isFinite(s.rev) ? s.rev : 0,
       title: typeof s.title === 'string' && s.title.trim() && s.title !== 'Work' && s.title !== 'KEPLER' ? s.title.slice(0, 40) : 'Polaris',
       areas: [], mission: null, projects: [], updates: [], tasks: [], kindsV: 3, reviewWeek: isISO(s.reviewWeek) ? s.reviewWeek : null,
@@ -3012,7 +2926,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       dayOrder: s.dayOrder && isISO(s.dayOrder.day) && Array.isArray(s.dayOrder.ids) ? { day: s.dayOrder.day, ids: s.dayOrder.ids.filter(function (k) { return typeof k === 'string'; }).slice(0, 300) } : null   // today's order on To-do, as you dragged it
     };
     var stageIds = {}; COMPASS_STAGES.forEach(function (g) { stageIds[g.id] = true; });
-    out.compass = (Array.isArray(s.compass) ? s.compass : COMPASS_DEFAULT).filter(function (r) { return r && typeof r.title === 'string' && r.title.trim(); }).slice(0, 300).map(function (r, i) {
+    out.compass = (Array.isArray(s.compass) ? s.compass : []).filter(function (r) { return r && typeof r.title === 'string' && r.title.trim(); }).slice(0, 300).map(function (r, i) {
       return { id: typeof r.id === 'string' && r.id ? r.id : 'cp' + i + Math.random().toString(36).slice(2, 7), stage: stageIds[r.stage] ? r.stage : 'always',
         title: r.title.trim().slice(0, 120), text: typeof r.text === 'string' ? r.text.trim().replace('Run an idea through the test at the top.', 'Run each candidate through the checks on the Topic candidates page.').slice(0, 1500) : '', from: typeof r.from === 'string' ? r.from.trim().slice(0, 80) : '' };
     });
@@ -3050,7 +2964,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var rank = { research: 0, application: 1, 'class': 2 };
       out.areas.sort(function (a, b) { return (a.id in rank ? rank[a.id] : 9) - (b.id in rank ? rank[b.id] : 9); });
     }
-    var m = s.mission && typeof s.mission === 'object' ? s.mission : defaultMission();
+    var m = s.mission && typeof s.mission === 'object' ? s.mission : {};
     var goalIds = {};
     out.mission = { title: typeof m.title === 'string' && m.title.trim() ? m.title.trim().slice(0, 50) : 'North Star', goals: [] };
     (Array.isArray(m.goals) ? m.goals : []).forEach(function (g) {
@@ -3483,12 +3397,18 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     saveTimer = setTimeout(trySave, delay == null ? (mode === 'local' ? 0 : mode === 'github' ? 1500 : 1200) : delay);
   }
 
-  function trySave(force) {
+  // What you're still typing goes onto the board now: before you leave, and before a board from GitHub is brought in.
+  function flushEdits() { fnoteFlush(); thQuietFlush(); thEdFlush(false); }
+  // You typed in a box while another chat or device changed the same text (seen: what this box last wrote). Yours stays,
+  // with the lines only the other side wrote.
+  function typedOver(seen, mine, now) { return now === seen || now === mine ? mine : mergeLines(seen, mine, now); }
+
+  function trySave() {
     if (!dirty || mode === 'pending') return;
     if (mode === 'github') {
       clearTimeout(cacheTimer); cacheTimer = 0; cacheLocal();
       if (publishing) { clearTimeout(saveTimer); saveTimer = setTimeout(trySave, 800); return; }
-      ghPush(false, force);
+      ghPush();
       return;
     }
     if (mode === 'local') {
@@ -3517,6 +3437,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       ghLoading: ['', ''],
       ghNewer: ['', ''],
       ghOffline: ['Offline · saved on this device', 'is-warn'],
+      ghOld: ['New version ready', 'is-warn'],
       ghError: ['Not synced', 'is-err']
     };
     var m = map[kind] || map[''];
@@ -3525,9 +3446,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     el.textContent = m[0];
     el.title = detail || '';
     ghLastError = kind === 'ghError' || kind === 'ghOffline' ? (detail || 'Couldn’t sync with GitHub.') : kind === 'gh' || kind === 'ghNewer' ? '' : ghLastError;
-    if (kind === 'ghError') {
-      var fx = document.createElement('button'); fx.type = 'button'; fx.textContent = 'Fix';
-      fx.addEventListener('click', function () { openSync(ghLastError || undefined); });
+    if (kind === 'ghError' || kind === 'ghOld') {
+      var fx = document.createElement('button'); fx.type = 'button'; fx.textContent = kind === 'ghOld' ? 'Reload' : 'Fix';
+      fx.addEventListener('click', function () { if (kind === 'ghOld') { flushEdits(); flushCache(); location.reload(); } else openSync(ghLastError || undefined); });
       el.appendChild(document.createTextNode(' · ')); el.appendChild(fx);
     }
   }
@@ -3546,7 +3467,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     else setStatus('local');
   }
 
-  /* ================= GitHub sync (when Polaris runs outside Claude) ================= */
+  /* ================= GitHub sync ================= */
   // The board is saved as a JSON file in a GitHub repository you own, through the
   // GitHub API, with a fine-grained token kept in this browser's localStorage.
   var GH_KEY = 'kepler:github';
@@ -3609,14 +3530,18 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     e.status = status; e.retry = limited;
     return e;
   }
-  function ghFetch(c, url, opts) {
+  // Every request to GitHub. It ends after a minute (10 for a big file) even if GitHub never answers: one that hung used to
+  // hold back every later save. read: how to read a good answer (JSON unless given).
+  function ghFetch(c, url, opts, read) {
     opts = opts || {};
     opts.headers = Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + c.token }, opts.headers || {});
-    return fetch(url, opts).catch(function () {
-      var e = new Error('Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; throw e;
-    }).then(function (r) {
-      if (r.ok) { ghSeenExp(c, r.headers.get('github-authentication-token-expiration')); return r.json(); }
+    if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(read || (opts.body || '').length > 4e6 ? 600000 : 60000);
+    return fetch(url, opts).then(function (r) {
+      if (r.ok) { ghSeenExp(c, r.headers.get('github-authentication-token-expiration')); return read ? read(r) : r.json(); }
       return r.json().catch(function () { return {}; }).then(function (j) { throw ghError(r.status, j); });
+    }).catch(function (e) {
+      if (!e.status) { e = new Error('Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; }
+      throw e;
     });
   }
   // The token's end date: typed in the GitHub window, or read from GitHub's answer when the browser may see that header.
@@ -3648,10 +3573,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       });
   }
   function ghReadFile(c, x) {
-    return fetch(ghPathUrl(c, x.f) + '?ref=' + encodeURIComponent(c.branch), { headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': 'Bearer ' + c.token }, cache: 'no-store' })
-      .catch(function () { var e = new Error('Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; throw e; })
-      .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw r.status === 404 ? new Error('That file isn’t in your data repository anymore.') : ghError(r.status, j); }); return r.blob(); })
-      .then(function (b) { return new Blob([b], { type: x.t || b.type || 'application/octet-stream' }); });
+    return ghFetch(c, ghPathUrl(c, x.f) + '?ref=' + encodeURIComponent(c.branch), { headers: { 'Accept': 'application/vnd.github.raw+json' }, cache: 'no-cache' }, function (r) { return r.blob(); })
+      .then(function (b) { return new Blob([b], { type: x.t || b.type || 'application/octet-stream' }); },
+        function (e) { throw e.status === 404 ? new Error('That file isn’t in your data repository anymore.') : e; });
   }
   function ghDeleteFile(c, x) {
     var del = function (sha) { return ghFetch(c, ghPathUrl(c, x.f), { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Polaris: remove ' + (x.n || x.f), sha: sha, branch: c.branch }) }); };
@@ -3662,30 +3586,31 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function ghRepoCheck(c) { return ghFetch(c, 'https://api.github.com/repos/' + c.repo, { cache: 'no-store' }); }
   function ghGet(c) {
     // the object media type works up to 100 MB (the default one refuses files over 1 MB); over 1 MB the text comes from git/blobs
-    return ghFetch(c, ghPathUrl(c, c.path) + '?ref=' + encodeURIComponent(c.branch), { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.object+json' } }).then(function (j) {
+    // no-cache: always asks GitHub, and an unchanged board comes back as a tiny "not modified" instead of the whole file
+    return ghFetch(c, ghPathUrl(c, c.path) + '?ref=' + encodeURIComponent(c.branch), { cache: 'no-cache', headers: { 'Accept': 'application/vnd.github.object+json' } }).then(function (j) {
       if (j && !j.content && j.sha && (j.encoding === 'none' || j.size > 0)) {
         return ghFetch(c, 'https://api.github.com/repos/' + c.repo + '/git/blobs/' + j.sha, { cache: 'no-store' }).then(function (b) { return { sha: j.sha, content: b.content || '' }; });
       }
       return j;
     }).then(function (j) {
-      var data = null;
-      try { data = normalize(JSON.parse(b64decode(j.content || ''))); } catch (e) { data = null; }
-      if (!data) { var er = new Error(c.path + ' in that repository isn’t a Polaris board. Use another file name.'); er.status = 0; throw er; }
+      var raw = null, data = null;
+      try { raw = JSON.parse(b64decode(j.content || '')); data = normalize(raw); } catch (e) {}
+      if (!data) throw new Error(c.path + ' in that repository isn’t a Polaris board. Use another file name.');
+      if (raw.v > BOARD_V) { var er = new Error('Your board was saved by a newer Polaris. This one gets it on the next reload; what you change here is kept until then.'); er.newer = raw.v; throw er; }
       return { sha: j.sha, data: data };
     }, function (e) {
       if (e.status === 404) return { missing: true };
       throw e;
     });
   }
-  function ghPut(c, st, sha, keepalive) {
+  function ghPut(c, st, sha) {
     var body = {
       message: 'Polaris: ' + plural(st.projects.length, 'project') + ', ' + plural(st.updates.length, 'update'),
       content: b64encode(JSON.stringify(st, null, 2) + '\n'),
       branch: c.branch
     };
     if (sha) body.sha = sha;
-    var payload = JSON.stringify(body);
-    return ghFetch(c, ghPathUrl(c, c.path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: !!keepalive && payload.length < 60000 })
+    return ghFetch(c, ghPathUrl(c, c.path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (j) { return j && j.content ? j.content.sha : null; });
   }
 
@@ -3723,6 +3648,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return out;
     }
     if (idArr(o) && idArr(t) && (b === undefined || idArr(b))) return mergeList(b || [], o, t, conf);
+    if (key === 'updated' && o > 0 && t > 0) return Math.max(o, t);   // when it was last edited: the later one, not a clash
     if (key === 'blocks' && Array.isArray(o) && Array.isArray(t)) return mergeBlocks(Array.isArray(b) ? b : [], o, t, conf);
     if ((key === 'note' || key === 'text') && typeof o === 'string' && typeof t === 'string') return mergeLines(typeof b === 'string' ? b : '', o, t);
     conf.n++;
@@ -3739,6 +3665,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (no[ln]) { no[ln]--; return; }   // this device has it too
       var at = -1;
       for (var j = i - 1; j >= 0 && at < 0; j--) if (Tl[j].trim()) at = out.lastIndexOf(Tl[j]);
+      if (at < 0) at = Math.min(i, out.length) - 1;   // the lines before it were edited here: the same place, not the top
       out.splice(at + 1, 0, ln);
     });
     return out.join('\n');
@@ -3781,11 +3708,38 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var d = normalize(JSON.parse(b64decode(b.content || ''))); if (!d) throw new Error('Not a Polaris board.'); return d;
     });
   }
+  // A save that didn't land tries again by itself, whatever stopped it, except a token or a name you have to fix first.
+  // Others saving at the same moment (a chat, a device) is normal: it waits a random moment, longer each time, so the
+  // writers spread out (AWS, "Exponential backoff and jitter"), and says something only after five rounds.
+  var ghBusy = 0;
   function ghFail(e) {
-    setStatus(e && e.status === 0 ? 'ghOffline' : 'ghError', (e && e.message) || 'Couldn’t sync with GitHub.');
-    if (dirty && e && (e.status === 0 || e.status >= 500 || e.retry)) { clearTimeout(saveTimer); saveTimer = setTimeout(trySave, 60000); }   // try again by itself
+    var busy = (e.status === 409 || e.status === 422) && ++ghBusy < 5;
+    setStatus(busy ? 'saving' : e.newer ? 'ghOld' : e.status === 0 ? 'ghOffline' : 'ghError', e.message);
+    if (e.newer) updateSelf('board ' + e.newer + ' ' + Math.floor(Date.now() / 600000));   // the new version may take a minute to be live: again in 10
+    if (!dirty || (e.status > 400 && e.status < 405 && !e.retry)) return;
+    clearTimeout(saveTimer); saveTimer = setTimeout(trySave, busy ? Math.random() * 2000 * Math.pow(2, ghBusy) : 60000);
   }
-  function adoptRemote(res) { state = res.data; dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); render(); setStatus('ghNewer'); }
+  // Bring a board in without replacing the objects on the screen: an open window keeps hold of the project or task it was
+  // opened on, so what you save there still counts.
+  function into(a, b) {
+    if (Array.isArray(b)) {
+      var by = {}; a.forEach(function (x) { if (isObj(x) && x.id) by[x.id] = x; });
+      b = b.map(function (x) { return isObj(x) && by[x.id] ? into(by[x.id], x) : x; });
+      a.length = 0; b.forEach(function (x) { a.push(x); });
+      return a;
+    }
+    Object.keys(a).forEach(function (k) { if (!(k in b)) delete a[k]; });
+    Object.keys(b).forEach(function (k) { a[k] = (isObj(a[k]) && isObj(b[k])) || (Array.isArray(a[k]) && Array.isArray(b[k])) ? into(a[k], b[k]) : b[k]; });
+    return a;
+  }
+  // Words typed in a box and not saved yet (an add box you looked away from). The To-do note isn't one: it saves by itself.
+  function halfWritten() { return $$('#app input[id], #app textarea[id]').filter(function (x) { return /^(text|search|url|textarea)$/.test(x.type) && x.value !== x.defaultValue && x.id !== 'fnote-text'; }); }
+  // Redraw for a board that came in: half-written words go back into their box, unless its saved text changed meanwhile.
+  function renderIn() {
+    var was = halfWritten(); render();
+    was.forEach(function (x) { var y = document.getElementById(x.id); if (y && y !== x && y.value === x.defaultValue) { y.value = x.value; if (y.hasAttribute('data-grow')) thGrow(y); } });
+  }
+  function adoptRemote(res) { into(state, res.data); dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer'); }
 
   // A device left open notices changes made on another one (15 Dec, the owner's request: a theme switched on one device
   // should switch every device). Polaris used to pull only at start, on coming back online and on returning to the tab.
@@ -3795,15 +3749,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // saving reports real trouble.
   var GH_LOOK_MS = 30000, ghLooking = false, ghLookedAt = 0;
   function typingNow() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
-  function ghLookOk() {
-    return mode === 'github' && !!gh && document.visibilityState === 'visible' && navigator.onLine !== false && !dirty && !publishing && !pulling &&
-      $('#modal').hidden && !ui.editingUpdate && !ui.editingProject && !ui.thDrag && !drag && !typingNow();
-  }
+  function busyNow() { var c = $('#calm'); return typingNow() || !$('#modal').hidden || !!ui.editingUpdate || !!ui.thDrag || !!drag || !!(c && !c.hidden); }   // typing, a dialog, an open edit, a drag, N
+  function ghLookOk() { return mode === 'github' && !!gh && document.visibilityState === 'visible' && navigator.onLine !== false && !dirty && !publishing && !pulling && !busyNow(); }
   function ghLookUrl(c) { var d = ghRootDir(c).replace(/\/$/, ''); return 'https://api.github.com/repos/' + c.repo + '/contents' + (d ? '/' + d.split('/').map(encodeURIComponent).join('/') : '') + '?ref=' + encodeURIComponent(c.branch); }
   function ghLook() {
     if (ghLooking || !ghLookOk() || Date.now() - ghLookedAt < 1500) return;   // a short gap, so quick window switching can't send a burst
     var c = gh, name = c.path.replace(/^.*\//, ''); ghLooking = true; ghLookedAt = Date.now();
-    ghFetch(c, ghLookUrl(c), { cache: 'no-store' }).then(function (list) {
+    ghFetch(c, ghLookUrl(c), { cache: 'no-cache' }).then(function (list) {
       ghLooking = false;
       var f = Array.isArray(list) ? list.filter(function (x) { return x && x.name === name; })[0] : null;
       if (gh === c && f && f.sha && f.sha !== ghSha && ghLookOk()) ghPull();
@@ -3823,6 +3775,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }).catch(function (e) { pulling = false; ghFail(e); });
   }
   function ghReconcile(c, res, tries) {
+    flushEdits();
     var rec = syncRec(), localMoved = dirty || !rec || state.rev !== rec.rev, ghMoved = !rec || res.sha !== rec.sha;
     ghSha = res.sha;
     if (rec && !dirty && state.rev < rec.rev) { adoptRemote(res); return; }   // this browser's copy is older than what it last synced, so GitHub has all of it: never send it up
@@ -3845,31 +3798,32 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     setStatus('saving');
     return ghBlob(c, rec.sha).then(null, function () { return null; }).then(function (base) {
       if (gh !== c) return;
-      var mine = JSON.parse(JSON.stringify(state)), conf = { n: 0 }, kept = keepCopy(mine, 'merge'), merged = null;
+      var mine = JSON.parse(JSON.stringify(state)), conf = { n: 0 }, merged = null, kept;
       if (base) {   // the revision counter isn't content: line it up before merging, set it after
         var o = JSON.parse(JSON.stringify(mine)), t = JSON.parse(JSON.stringify(res.data)); o.rev = t.rev = base.rev;
         merged = normalize(JSON.parse(JSON.stringify(merge3(base, o, t, conf))));
       }
       if (!merged) {   // the shared version couldn't be read: GitHub's board wins and this browser's is kept
-        adoptRemote(res);
+        kept = keepCopy(mine, 'merge'); adoptRemote(res);
         noticeSet('sync', 'Your board changed on another device too, and Polaris couldn’t combine the two, so it loaded the GitHub version.' + (kept ? ' This browser’s copy is kept. ' + keptBtn() : ''));
         return;
       }
       merged.rev = Math.max(mine.rev || 0, res.data.rev || 0) + 1;
-      state = merged; ghSha = res.sha; dirty = true; cacheLocal(); render();
-      noticeSet('sync', 'Changes from another device were merged with this one’s.' + (conf.n ? ' Where both changed the same thing, this device’s version was kept.' : '') + (kept ? ' A copy from before the merge is kept. ' + keptBtn() : ''));
+      into(state, merged); ghSha = res.sha; dirty = true; cacheLocal(); renderIn();
+      // nothing to say when both sides' work simply went together, which is nearly always
+      if (conf.n) { kept = keepCopy(res.data, 'github'); noticeSet('sync', 'Another chat or device changed the same thing as you did here. This device’s version was kept.' + (kept ? ' The other one is kept too. ' + keptBtn() : '')); }
       return ghPush(tries);
     });
   }
 
   // Save the board to GitHub as one commit.
-  function ghPush(tries, keepalive) {
+  function ghPush(tries) {
     if (!gh || !dirty) return Promise.resolve();
     if (publishing) { clearTimeout(saveTimer); saveTimer = setTimeout(trySave, 800); return Promise.resolve(); }
     var c = gh, snapRev = state.rev;
     publishing = true; dirty = false; setStatus('saving');
-    return ghPut(c, state, ghSha, keepalive).then(function (sha) {
-      publishing = false; pushSeq++;
+    return ghPut(c, state, ghSha).then(function (sha) {
+      publishing = false; pushSeq++; ghBusy = 0;
       if (sha) { ghSha = sha; syncSave(sha, snapRev); }
       if (dirty) scheduleSave(); else setStatus('gh');
     }, function (e) {
@@ -4001,17 +3955,17 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   ];
   var THEMES_OK = { star: 1, xmas: 1, vector: 1, pasadena: 1 }, THEME_SPACE = { star: '#090c1a', xmas: '#0d111c', vector: '#0b1030', pasadena: '#fdf2df' };
   function themeOf(s) { return s && THEMES_OK[s.theme] ? s.theme : 'star'; }
-  // A theme this version doesn't know was chosen on a device running a newer Polaris (15 Dec): reload once, when nothing is
-  // waiting to be saved and you aren't typing, to get that version (the page loads network first). Once per theme per tab,
-  // so an offline reload that brings this version back can't loop. Until then the default look shows and the choice is kept.
-  function themeNewer(id) {
-    if (dirty || publishing || typingNow() || navigator.onLine === false) return;
-    try { if (sessionStorage.getItem('polaris:theme-reload') === id) return; sessionStorage.setItem('polaris:theme-reload', id); } catch (e) { return; }
-    flushCache(); setTimeout(function () { location.reload(); }, 300);
+  // Reload to get a newer Polaris (the page loads network first): the board was saved by one, or has a theme this one doesn't
+  // know. Never in the middle of something or before your changes are in this browser's copy, and once per reason per tab, so it can't loop.
+  function updateSelf(why) {
+    if (publishing || busyNow() || halfWritten().length || navigator.onLine === false) return;
+    flushEdits(); flushCache(); if (localFull) return;
+    try { if (sessionStorage.getItem('polaris:reload') === why) return; sessionStorage.setItem('polaris:reload', why); } catch (e) { return; }
+    setTimeout(function () { location.reload(); }, 300);
   }
   function themeApply() {
     var t = themeOf(state), r = document.documentElement, e, m;
-    if (state && state.theme && !THEMES_OK[state.theme]) themeNewer(state.theme);
+    if (state && state.theme && !THEMES_OK[state.theme]) updateSelf('theme ' + state.theme);
     if ((r.getAttribute('data-theme') || 'star') === t && (t !== 'xmas' || ($('#xfx') && $('#xfloor'))) && (t !== 'vector' || $('#vfx')) && (t !== 'pasadena' || $('#pfx'))) return;
     if (t === 'star') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
     m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_SPACE[t]);
@@ -4302,9 +4256,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         var dlCell;
         if (st === 'active') dlCell = '<button type="button" class="link-btn" data-act="deadline" data-pid="' + esc(p.id) + '" style="padding:0">' + (p.deadline ? fmtShort(p.deadline) + ' · ' + (dl <= DUE_SOON ? dueLabel(dl) : dl + ' days') : 'Set') + '</button>';
         else dlCell = p.deadline ? fmtShort(p.deadline) : '—';
-        var name = ui.editingProject === p.id
-          ? '<input class="cell-input" id="pn-input" type="text" maxlength="80" value="' + esc(p.name) + '" aria-label="Project name">'
-          : '<button type="button" class="name-btn" data-act="project" data-pid="' + esc(p.id) + '" title="Open project">' + esc(p.name) + '</button>';
+        var name = '<button type="button" class="name-btn" data-act="project" data-pid="' + esc(p.id) + '" title="Open project">' + esc(p.name) + '</button>';
         var tc = taskCounts(p);
         var acts = (st === 'active'
           ? '<button type="button" class="link-btn" data-act="end" data-pid="' + esc(p.id) + '">' + (isResearch(p) ? 'Complete' : 'End') + '</button>'
@@ -5589,7 +5541,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["Opportunity was built to last 90 Martian days. It worked for almost 15 years and drove 45 kilometers.", "Opportunity, 2004–2018"],
     ["Voyager 1 was built to last five years. Thirty-five years after launch, it crossed into interstellar space.", "Voyager 1, 2012"],
     ["Before John Glenn’s orbital flight, he asked for Katherine Johnson to check the computer’s numbers by hand. If she said they were good, he was ready to go.", "Friendship 7, 1962"],
-    ["Nine young engineers from UP Diliman and DOST built Diwata-1 while studying in Japan. In 2016 it became the first satellite built by Filipinos.", "Diwata-1, 2016"],
+    ["Nine young engineers built Diwata-1 while studying in Japan. In 2016 it became the first satellite built by Filipinos.", "Diwata-1, 2016"],
     ["", "Filipino proverb", "Kapag may tiyaga, may nilaga.", "fil"],
     ["Fall seven times, stand up eight.", "Japanese proverb", "七転び八起き", "ja"],
     ["To keep going is itself a strength.", "Japanese saying", "継続は力なり", "ja"],
@@ -5859,7 +5811,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thSharing(gk) { var out = [gk]; Object.keys(TH_TOOLS).forEach(function (t) { (TH_TOOLS[t].lists || []).forEach(function (L) { if (L.groupsFrom === gk) out.push(t + '.' + L.key); }); }); return out; }
   function thCardPages(k, id) { var c = k + '|' + id; return state.thesis.pages.filter(function (pg) { return pg.card === c; }).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (a.ord != null ? a.ord : a.created) - (b.ord != null ? b.ord : b.created); }); }
   function thNoteOrder(ids) { commit(function (s) { s.thesis.pages.forEach(function (pg) { var i = ids.indexOf(pg.id); if (i >= 0) pg.ord = i; }); }); }
-  function thCardPage(k, id) { return thCardPages(k, id)[0] || null; }
   function thCardOf(c) { var i = String(c || '').indexOf('|'); if (i < 0) return null; var k = c.slice(0, i), id = c.slice(i + 1); return { k: k, id: id, it: (state.thesis.lists[k] || []).filter(function (x) { return x.id === id; })[0] || null }; }
   // Research is worked in its own tools (reading cards, sections, the chain…), not as a project to manage. A running
   // research project's open tasks become items in its stage's list (fixed ids, so every device does the same), and the
@@ -6002,7 +5953,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           if (L.links) {
             o.links = (Array.isArray(it.links) ? it.links : []).filter(function (x) { return x && ((typeof x.u === 'string' && x.u) || thRepoPath(x.f)); }).slice(0, 12).map(function (x) {
               var nm = typeof x.n === 'string' ? x.n.slice(0, 80) : '';
-              if (x.f) return { f: x.f.slice(0, 300), n: nm, s: Number(x.s) || 0, t: typeof x.t === 'string' ? x.t.slice(0, 100) : '', sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '' };
+              if (thRepoPath(x.f)) return { f: x.f.slice(0, 300), n: nm, s: Number(x.s) || 0, t: typeof x.t === 'string' ? x.t.slice(0, 100) : '', sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '' };
               return { u: x.u.slice(0, 2000), n: nm };
             });
             if (it.f && typeof it.f.link === 'string' && it.f.link.trim() && !o.links.some(function (x) { return x.u === it.f.link.trim(); })) o.links.unshift({ u: it.f.link.trim().slice(0, 2000), n: '' });   // the old single Link field
@@ -6734,7 +6685,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // ================================================================ the To-do note
   // A bar under To-do's add bar: it shows the note's first line and opens into the note. For anything that isn't
   // research. Saved with the board. Folded at start unless you left it open last time.
-  var FNOTE_KEY = 'polaris:fnote-open', fnTimer = 0;
+  var FNOTE_KEY = 'polaris:fnote-open', fnTimer = 0, fnSeen = '';   // fnSeen: what the box last wrote, or was filled with
   function nbarGrow() {
     var t = $('#fnote-text'), bd = $('#nbar-body'); if (!t || !bd || bd.hidden) return;
     t.style.height = 'auto'; t.style.height = Math.max(120, Math.min(t.scrollHeight + 2, Math.round(window.innerHeight * 0.6))) + 'px';
@@ -6750,7 +6701,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function fnoteSync() {   // keep it in step with the saved note, unless you're typing in it
     var t = $('#fnote-text'), h = $('#nbar-h'); if (!t) return;
-    if (document.activeElement !== t && t.value !== (state.note || '')) { t.value = state.note || ''; nbarGrow(); }
+    if (document.activeElement !== t) { fnSeen = state.note || ''; if (t.value !== fnSeen) { t.value = fnSeen; nbarGrow(); } }
     if (h) {
       var first = (state.note || '').split('\n').map(function (l) { return l.replace(/^\s*(#+|[-*•]|\d+[.)])\s+/, '').trim(); }).filter(Boolean)[0] || '';
       h.title = first ? truncate(first, 80) : 'Your note for anything that isn’t research';
@@ -6765,7 +6716,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       e.preventDefault(); e.stopPropagation(); fnoteFlush(); fnoteOpen(false); $('#nbar-h').focus();
     });
     t.addEventListener('input', function () {
-      state.note = t.value.slice(0, NOTE_MAX);
+      state.note = typedOver(fnSeen, t.value, state.note || '').slice(0, NOTE_MAX); fnSeen = t.value;
       nbarGrow();
       clearTimeout(fnTimer); fnTimer = setTimeout(function () { fnTimer = 0; state.rev = (state.rev || 0) + 1; scheduleSave(); }, 500);
     });
@@ -7712,7 +7663,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var awh = thAwayHTML(id); aw.innerHTML = awh; aw.hidden = !awh;
     var sysPg = /^(th|pj):/.test(id);
     if (!sysPg && gh) { el.dataset.drop = '1'; el.dataset.pg = id; } else { delete el.dataset.drop; delete el.dataset.pg; }
-    if (!sysPg) { thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
+    if (!sysPg) {
+      var pg = getThPage(id);
+      $$('[data-ed="b"]', el).forEach(function (x) { x.thSeen = ((pg && pg.blocks[+x.dataset.bi]) || {}).text; });   // the text it's drawn from (typedOver)
+      thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
     else {
       var prevs = el.querySelectorAll('.th-cnote-prev[data-pg]');
       if (prevs.length) {
@@ -9204,8 +9158,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         if (t) pg.title = t; else if (final) el.textContent = pg.title;
       } else {
         var bi = +parts[2], md = htmlToMd(el.innerHTML).slice(0, TH_MAX_BLOCK);
-        if (pg.blocks[bi]) pg.blocks[bi].text = md;
+        if (pg.blocks[bi]) pg.blocks[bi].text = typedOver(el.thSeen || '', md, pg.blocks[bi].text);
         else if (md.trim()) pg.blocks.push({ role: 'note', text: md });
+        el.thSeen = md;
       }
       pg.updated = now; touched[pg.id] = pg;
     });
@@ -9576,7 +9531,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         if (tt) { tt.focus(); try { var rr = document.createRange(); rr.selectNodeContents(tt); var ss = getSelection(); ss.removeAllRanges(); ss.addRange(rr); } catch (er) {} }
       }
       else if (a === 'th-edit') openThesisEdit();
-      else if (a === 'th-stage') { ui.thView = b.dataset.stage; ui.thCard = null; ui.thSolo = null; ui.thGOpen = {}; ui.thSecs = {}; ui.thPast = null; renderThesis(T); }
+      else if (a === 'th-stage') { ui.thView = b.dataset.stage; ui.thCard = null; ui.thSolo = null; ui.thGOpen = {}; ui.thSecs = {}; renderThesis(T); }
       else if (a === 'th-make-now') { var mk0 = b.dataset.stage; commit(function (s) { s.thesis.stage = mk0; }); }
       else if (a === 'th-next') { var nx = TH_STAGES[thStageIndex() + 1]; if (!nx) return; ui.thView = nx.id; ui.thSecs = {}; commit(function (s) { s.thesis.stage = nx.id; }); }
       else if (a === 'th-sec') { var sk = b.dataset.sec, exp = b.getAttribute('aria-expanded') === 'true'; ui.thSecs = ui.thSecs || {}; ui.thSecs[sk] = !exp; renderThList(); }
@@ -9647,26 +9602,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         else gone();
       }
       else if (a === 'th-more') openThEditor('more', thCurrent());
-      else if (a === 'th-card-notes') {
-        var nk = b.dataset.k, nL = thListDef(nk), nit = (state.thesis.lists[nk] || []).filter(function (x) { return x.id === id; })[0]; if (!nit) return;
-        var have = thCardPage(nk, id); if (have) { thOpen(have.id, true); return; }
-        var npid = uid(), now0 = Date.now();
-        commit(function (s) { s.thesis.pages.push({ id: npid, title: nit.title.slice(0, 160), kind: 'note', source: '', stage: nk === 'lit.papers' ? 'lit' : s.thesis.stage, created: now0, updated: now0,
-          blocks: nL && nL.template ? [{ role: 'note', text: nL.template }] : [], parked: null, card: nk + '|' + id, proj: null, ann: [] }); });
-        thOpen(npid, true);
-      }
       else if (a === 'th-card-back') {
         var cb = thCardOf(b.dataset.card); if (!cb) return;
         ui.thCard = cb.id;
         if (cb.k === 'sims.list') thOpen('th:sims', true); else { ui.thView = cb.k.split('.')[0]; thOpen('th:stage', true); }
       }
-      else if (a === 'th-sim-open') { ui.thCard = id; thOpen('th:sims', true); }
       else if (a === 'th-run') thRunSim(b.dataset.k, id);
-      else if (a === 'th-run-close') { if (ui.thRun && ui.thRun.id === id) ui.thRun = null; var ro2 = document.getElementById('th-run-' + id); if (ro2) ro2.innerHTML = ''; document.body.classList.remove('sim-max'); }
-      else if (a === 'th-sim-max') {
-        var box2 = b.closest('.th-htmlsim'); if (!box2) return;
-        var on2 = !box2.classList.contains('is-max'); box2.classList.toggle('is-max', on2); document.body.classList.toggle('sim-max', on2); b.textContent = on2 ? 'Shrink' : 'Expand';
-      }
       else if (a === 'th-run-stop') { pyStop(); if (ui.thRun && ui.thRun.id === id) { ui.thRun.state = 'stopped'; ui.thRun.status = 'Stopped'; thRunPaint(); } }
       else if (a === 'th-fig-keep') {
         rr = ui.thRun; var fi = +b.dataset.i; if (!rr || rr.id !== id || !rr.figs[fi]) return;
@@ -9700,8 +9641,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         copyText(a === 'th-copy-tex' ? mdToTex(md0) : md0).then(function () { if (cmd) cmd.open = false; thToast(a === 'th-copy-tex' ? 'Copied as LaTeX' : 'Copied as Markdown', true); }, function () { thToast('Couldn’t copy. Try Raw text instead.', true); });
       }
       else if (a === 'th-park-page' || a === 'th-unpark-page') {
-        var ppid = thCurrent(), on = a === 'th-park-page';
-        commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === ppid) x.parked = on ? todayISO() : null; }); });
+        var kpid = thCurrent(), on = a === 'th-park-page';
+        commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === kpid) x.parked = on ? todayISO() : null; }); });
       }
       else if (a === 'th-edit-page') openThEditor('edit', thCurrent());
       else if (a === 'th-del-page') {
@@ -9737,7 +9678,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       else if (a === 'th-topic-del') {
         var tp0 = state.thesis.topics.filter(function (x) { return x.id === id; })[0]; if (!tp0) return;
-        confirmDialog({ title: 'Delete this candidate?', body: esc(truncate(tp0.title, 120)), yes: 'Delete', danger: true,
+        confirmDialog({ title: 'Delete this candidate?', body: truncate(tp0.title, 120), yes: 'Delete', danger: true,
           onYes: function () { commit(function (s) { s.thesis.topics = s.thesis.topics.filter(function (x) { return x.id !== id; }); }); } });
       }
     });
@@ -9912,7 +9853,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       setTimeout(function () {
         var ae = document.activeElement, pe = $('#th-page');
         if (ae && pe && pe.contains(ae) && ae.isContentEditable) { thEdFlush(false); return; }
-        if (thEdFlush(true)) renderThPage();
+        thEdFlush(true); renderThPage();   // also when a pause had saved it already: it redraws only if something changed
       }, 0);
     });
     box.addEventListener('keydown', function (e) {
@@ -9931,8 +9872,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       $$('details.th-menu[open]').forEach(function (d) { d.removeAttribute('open'); });
-      $$('.th-htmlsim.is-max').forEach(function (x) { x.classList.remove('is-max'); var mb = x.querySelector('[data-act="th-sim-max"]'); if (mb) mb.textContent = 'Expand'; });
-      document.body.classList.remove('sim-max');
     });
     var drag = null;
     var scrollBox = function (el) { for (var n = el.parentElement; n && n !== document.body; n = n.parentElement) { var cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 2) return n; } return null; };
@@ -10619,7 +10558,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function confirmDialog(o) {
     openModal({
       draw: function () {
-        $('#modal-body').innerHTML = '<h2 id="modal-title">' + esc(o.title) + '</h2><p>' + o.body + '</p>' +
+        $('#modal-body').innerHTML = '<h2 id="modal-title">' + esc(o.title) + '</h2><p>' + esc(o.body) + '</p>' +
           '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button>' +
           '<button type="button" class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-act="yes" autofocus>' + esc(o.yes) + '</button></div>';
       },
@@ -10744,7 +10683,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (isNew ? 'Create project' : 'Save') + '</button></div></form>';
         whenWire('pj-dl');
         var kindUpd = function () {
-          var k = $('#pj-area').value, st = opts.starter && k === opts.area ? opts.starter : KIND_STAGES[k], row = $('#pj-stages-row');
+          var k = $('#pj-area').value, st = k === opts.area && opts.starter, row = $('#pj-stages-row');
           if (row) { row.hidden = !st; if (st) $('#pj-stages-txt').textContent = 'Start with these tasks: ' + st.join(', '); }
           $('#pj-kind-hint').hidden = !(isNew && k === 'application');
           $('#pj-pts-row').hidden = k !== 'application' && !d.pts;
@@ -10780,8 +10719,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
             var np = { id: id, name: name.slice(0, 80), color: col, rstage: rst, start: d.start, ended: null, deadline: null, deadlineAt: 0, deadlineTz: '', endedBy: null,
               area: d.area, goal: d.goal, milestones: [], links: [], notes: '', created: Date.now(), pointsTotal: pts };
             applyDeadline(np, d.when);
-            var stl = opts.starter && d.area === opts.area ? opts.starter : KIND_STAGES[d.area];
-            if (d.stages && stl) stl.forEach(function (t, i) { np.milestones.push(newPiece(t, i)); });
+            if (d.stages && opts.starter && d.area === opts.area) opts.starter.forEach(function (t, i) { np.milestones.push(newPiece(t, i)); });
             s.projects.push(np);
             if (rst) s.thesis.stage = rst;   // starting a research project makes its stage the current one
             if (note) s.updates.push({ id: uid(), projectId: id, date: d.start, text: note, created: Date.now() });
@@ -10935,7 +10873,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     confirmDialog({
       title: 'Delete “' + p.name + '”' + (p.ended ? ' now' : '') + '?', yes: p.ended ? 'Delete now' : 'Delete project', danger: true,
       body: (p.ended ? 'It would leave on its own ' + (left <= 1 ? 'tomorrow' : 'in ' + left + ' days') + '. ' : '') +
-        'Deleting removes the project, its tasks, its notes and its ' + plural(n, 'update') + ' for good.' + (p.ended ? '' : ' To keep the history, use <b>End</b> instead.'),
+        'Deleting removes the project, its tasks, its notes and its ' + plural(n, 'update') + ' for good.' + (p.ended ? '' : ' To keep the history, use End instead.'),
       onYes: function () {
         if (currentView() === 'project' && ui.pj === pid) closeHub();
         var pf = []; pjNotes(pid).forEach(function (pg) { pf = pf.concat(pg.files || []); }); if (pf.length) thDropFiles(pf, null);
@@ -11194,8 +11132,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       onClick: function (e) {
         var b = e.target.closest('[data-act]'); if (!b) return;
         var a = b.dataset.act;
-        if (a === 'li-back') back();
-        else if (a === 'li-del') { $('#li-acts').hidden = true; $('#li-confirm').hidden = false; }
+        if (a === 'li-del') { $('#li-acts').hidden = true; $('#li-confirm').hidden = false; }
         else if (a === 'li-keep') { $('#li-acts').hidden = false; $('#li-confirm').hidden = true; }
         else if (a === 'li-del-yes') {
           ctx.onClose = null;
@@ -11301,8 +11238,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }
 
     // the pieces
-    var LBL = listLabel(p), kindPh = 'Add a task, like “draft the essay dec 10”';
-    var tasksSec = '<section class="pj-sec hsec-tasks" aria-label="' + LBL + '">' +
+    var kindPh = 'Add a task, like “draft the essay dec 10”';
+    var tasksSec = '<section class="pj-sec hsec-tasks" aria-label="Tasks">' +
       ('<form id="task-add" class="task-add" novalidate autocomplete="off">' +
         '<div class="when-chip" id="ta-when" hidden></div>' +
         '<label for="ta-title" class="sr-only">New item</label><input id="ta-title" data-keep data-focus="tasks" type="text" maxlength="2100" placeholder="' + kindPh + '">' +
@@ -11651,17 +11588,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act;
       if (a === 'reopen') openReopen(b.dataset.pid);
-      else if (a === 'wait-done' || a === 'wait-later') {
-        var wp = getProject(b.dataset.pid), wm = wp && taskById(wp, b.dataset.mid), td = todayISO();
-        if (wm) commit(function (s) { if (a === 'wait-done') setTaskDone(s, wp, wm, true, td); else wm.waitSince = td; });
-      }
-      else if (a === 'log-project') openHub(b.dataset.pid, 'log');   // the project window, at Activity
       else if (a === 'more-reminders') { ui.allReminders = !ui.allReminders; render(); }
       else if (a === 'notice-x') { if (b.dataset.key === 'sync') { try { localStorage.removeItem(BACKUP_KEY); } catch (er) {} } noticeClear(b.dataset.key); }
       else if (a === 'tok-renew') openSync('', true);
       else if (a === 'kept-dl') downloadKept(b.dataset.key);
-      else if (a === 'review') openReview();
-      else if (a === 'park-pick') openParking();
       else if (a === 'dismiss') {
         dismissed[b.dataset.key] = true;
         try { localStorage.setItem(LS_KEY + ':dismissed', JSON.stringify(dismissed)); } catch (er) {}
@@ -11811,10 +11741,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var pid = b.dataset.pid, id = b.dataset.id, p = pid ? getProject(pid) : null;
       switch (b.dataset.act) {
         case 'color': commit(function () { p.color = (p.color + 1) % INKS; }); break;
-        case 'rename':
-          ui.editingProject = pid;render();
-          var inp = $('#pn-input');if (inp) { inp.focus(); inp.select(); }
-          break;
         case 'end': openEnd(pid); break;
         case 'reopen': openReopen(pid); break;
         case 'deadline': openDeadline(pid); break;
@@ -11834,32 +11760,16 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           if (!u) return;
           confirmDialog({
             title: 'Delete this update?', yes: 'Delete update', danger: true,
-            body: '“' + esc(truncate(u.text, 140)) + '” from ' + fmtLong(u.date) + '.',
+            body: '“' + truncate(u.text, 140) + '” from ' + fmtLong(u.date) + '.',
             onYes: function () { commit(function (s) { s.updates = s.updates.filter(function (x) { return x.id !== id; }); }); }
           });
           break;
       }
     });
-    var renameDone = false;
     tv.addEventListener('keydown', function (e) {
-      if (e.target.id === 'pn-input') {
-        if (e.key === 'Enter') { e.preventDefault(); finishRename(true); }
-        if (e.key === 'Escape') { e.preventDefault(); finishRename(false); }
-      }
       if (e.target.id === 'ue-text' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveTableUpdate(ui.editingUpdate); }
       if ((e.target.id === 'ue-text' || e.target.id === 'ue-date' || e.target.id === 'ue-project') && e.key === 'Escape') { e.preventDefault(); ui.editingUpdate = null; render(); }
     });
-    tv.addEventListener('focusout', function (e) { if (e.target.id === 'pn-input') setTimeout(function () { finishRename(true); }, 0); });
-    function finishRename(save) {
-      if (!ui.editingProject || renameDone) return;
-      renameDone = true;
-      var inp = $('#pn-input'), pid = ui.editingProject, v = inp ? inp.value.trim() : '';
-      ui.editingProject = null;
-      var p = getProject(pid);
-      if (save && p && v && v !== p.name) commit(function () { p.name = v.slice(0, 80); });
-      else { render(); if (dirty) scheduleSave(); }
-      renameDone = false;
-    }
     function saveTableUpdate(id) {
       var T = todayISO(), d = $('#ue-date').value, pid = $('#ue-project').value, v = $('#ue-text').value.trim(), err = $('#ue-error');
       var p = getProject(pid);
@@ -12007,12 +11917,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (thSpace() !== 'project') return;
       if (e.target.dataset.pf) { pjField(e.target); return; }
       if (e.target.dataset.pagePm) { var cpg = getThPage(thCurrent()), nv = e.target.value || null; if (isPjPage(cpg)) commit(function () { cpg.pm = nv; }); return; }
-            if (e.target.matches && e.target.matches('select[data-act="piece-status"]')) {
-        var p = getProject(ui.pj), m = p && taskById(p, e.target.dataset.mid), v = e.target.value;
-        if (!m) return;
-        if (v === 'done' && !m.done) starPop(m.id);
-        commit(function (s) { setStatus2(s, p, m, v, todayISO()); });
-      }
     });
     hub.addEventListener('keydown', function (e) {
       if (thSpace() !== 'project') return;
@@ -12056,7 +11960,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       // Esc steps out one layer at a time: the box you're typing in, then an open comment card (wide screens), then card
       // focus, then the star's focus. An Esc that something else used (a menu, a fold, a dialog) is marked used or stopped before it gets here.
       var cmtOn = e.key === 'Escape' && $('#th-cmts > .th-cmt.is-on:not(.is-draft)') && thCmtFloats();
-      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open], .th-htmlsim.is-max') && (cmtOn || thSoloCard() || focusId())) {
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !document.querySelector('details.th-menu[open]') && (cmtOn || thSoloCard() || focusId())) {
         var sae = document.activeElement;
         if (sae && sae !== document.body && (sae.isContentEditable || /^(TEXTAREA|SELECT)$/.test(sae.tagName) || (sae.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file)$/.test(sae.type)))) { sae.blur(); return; }
         e.preventDefault();
@@ -12074,14 +11978,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
     // save if the tab is being hidden with unsaved work
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') { fnoteFlush(); thQuietFlush(); flushCache(); if (dirty) trySave(true); return; }
-      if (dirty) { trySave(true); return; }   // changes made while offline go up as soon as you're back
-      if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate && !ui.editingProject) ghPull();
+      if (document.visibilityState === 'hidden') { flushEdits(); flushCache(); trySave(); return; }
+      if (dirty) { trySave(); return; }   // changes made while offline go up as soon as you're back
+      if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate) ghPull();
     });
-    window.addEventListener('pagehide', function () { fnoteFlush(); thQuietFlush(); flushCache(); });
+    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); });
     setInterval(ghLook, GH_LOOK_MS); window.addEventListener('focus', ghLook);   // another device's changes, while this one is open (15 Dec)
     window.addEventListener('online', function () {
-      if (dirty) trySave(true);
+      if (dirty) trySave();
       else if (mode === 'github' && !publishing && $('#modal').hidden) ghPull();
     });
 

@@ -1,5 +1,9 @@
 # Editing Polaris
 
-Start with the [AI editing rules in the Polaris Handbook](POLARIS-HANDBOOK.md#rules-for-ai-assistants). Identify the task that should become easier. If a change adds friction, explain the tradeoff and suggest a simpler way to reach the same goal. Read sections 3 and 4 before editing code and follow [the checks for your change](POLARIS-HANDBOOK.md#10-changing-polaris-safely).
+Three things matter most; the rest is in [the rules](POLARIS-HANDBOOK.md#the-rules) (one screen). After them, read only the handbook parts you touch.
 
-Use synthetic data in this public repository. Keep the private board, files and tokens out of the diff and review materials. Report which checks actually ran and whether the result is on a branch or live.
+1. **Save straight to `main`, with one command:** `node polaris-save.js "What changed, in plain words"`. This is the owner's standing instruction, so don't open a branch or a pull request and don't ask again. It tests, checks for private words, joins what other chats saved meanwhile and pushes. New files go along only if you name them after the message. Allow it up to 10 minutes. For the board, run it from the data repo: `node ../polaris/polaris-save.js "Polaris: what changed"`.
+2. **This repo is public.** Use made-up data. No board content, names, research details, tokens or private screenshots, in files, tests or commit messages.
+3. **Never lose work.** Change saved data only through `commit(fn)` or `thQuiet(fn)`. Touch the owner's board only when they ask.
+
+When you're done, say in a line or two what the owner can do now and what you could not check.

@@ -1,0 +1,2 @@
+# two chats adding a line to the change log at the same time both keep theirs
+CHANGELOG.md merge=union

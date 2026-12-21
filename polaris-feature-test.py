@@ -149,8 +149,8 @@ async def keys(browser):
     await p.keyboard.press('Control+Shift+KeyN'); await p.wait_for_timeout(400)
     check('Ctrl+Shift+N opens N', await p.evaluate("!document.getElementById('calm').hidden"))
     await p.evaluate("document.activeElement && document.activeElement.blur(); document.body.focus()")
-    await p.keyboard.press('Escape'); await p.wait_for_timeout(2500)
-    check('Esc leaves N even when focus is outside it', await p.evaluate("document.getElementById('calm').hidden"))
+    await p.keyboard.press('Escape')
+    check('Esc leaves N even when focus is outside it', await ns['until'](p, "document.getElementById('calm').hidden"))
     star = "document.body.getAttribute('data-focus') || ''"
     await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(400)
     await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
@@ -1032,7 +1032,7 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
             await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 4200)
             a = await p.evaluate(INTRO_NOW)
             await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
-            if a: a['gone'] = await p.evaluate("!document.getElementById('intro')")
+            if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
             seen.append(a)
         sc = [x and x['scene'] for x in seen]
         check(tag + ': each tap on the name plays the film again', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
@@ -1157,8 +1157,8 @@ async def live_theme(browser):   # 15 Dec: a theme switched on one device switch
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     loads = []; p.on('load', lambda: loads.append(1))
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(4000)
-    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), sessionStorage.getItem('polaris:theme-reload')]")
-    check('older device: a theme it doesn\'t know makes it reload once for the newer Polaris (no loop), and it shows the default look meanwhile', st == [False, 'zz-next'] and len(loads) == 2, [st, len(loads)])
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), sessionStorage.getItem('polaris:reload')]")
+    check('older device: a theme it doesn\'t know makes it reload once for the newer Polaris (no loop), and it shows the default look meanwhile', st == [False, 'theme zz-next'] and len(loads) == 2, [st, len(loads)])
     await p.fill('#td-text', 'Made on the older device'); await p.press('#td-text', 'Enter'); await p.wait_for_timeout(3500)
     d = saved(g)
     check('older device: its own changes never reset the newer theme on the board', d.get('theme') == 'zz-next' and 'Made on the older device' in json.dumps(d), d.get('theme'))
@@ -1251,29 +1251,12 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
-        await live_theme(br)
-        for w in (1366, 390): await comments(br, w)
-        await keys(br)
-        for w in (1366, 390): await drags(br, w)
-        await python_sealed(br)
-        await kinds_and_delete(br)
-        for w in (1366, 390): await library(br, w)
-        for w in (1366, 390): await hard_days(br, w)
-        for w in (1366, 390): await priority_star(br, w)
-        for w in (1366, 390): await fold_sections(br, w)
-        for w in (1366, 390): await important(br, w)
-        for w in (1366, 390): await key_and_habits(br, w)
-        for w in (1366, 390): await important_park(br, w)
-        for w in (1366, 390): await important_indent(br, w)
-        for w in (1366, 390): await pictures(br, w)
-        for w in (1366, 390): await card_box(br, w)
-        for w in (1366, 390): await card_focus(br, w)
-        for w in (1366, 390): await put_away(br, w)
-        for w in (1366, 390): await sims_menu(br, w)
-        for w in (1366, 390): await sims_in_notes(br, w)
-        for w in (1366, 390): await tour(br, w)
-        for w in (1366, 390): await intro_scenes(br, w)
-        for w in (1366, 390): await themes(br, w)
+        # they mostly wait, so several run side by side; name one or more after index.html to run only those
+        both = [comments, intro_scenes, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, priority_star, library, important_indent, card_focus, important_park,
+                card_box, fold_sections, sims_menu]
+        once = [live_theme, keys, python_sealed, kinds_and_delete]
+        jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
+        await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
