@@ -1812,70 +1812,68 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .ap-rec:last-child{border-bottom:0}
 .ap-wait{margin-left:auto;font-size:12px;color:var(--muted)}
 .ap-wait.is-late{color:var(--warn)}
-/* Launchpad plan (20 Dec): the overview's banner, the month strip, the steps, school cards, tests and money. Tokens only, so every theme (Pasadena too) needs nothing more */
+/* Launchpad plan (20 Dec; a command center since 21 Dec): the overview's banner, then on the page the whole plan as one line, the next steps, a line of progress per group, the month strip, and the folded parts (every step, schools, tests, money, care). Tokens only, so every theme (Pasadena too) needs nothing more */
 .pl-banner{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 26px;padding:14px 18px;border:1.5px solid rgba(var(--accent-rgb),.55);border-radius:16px;background:rgba(var(--accent-rgb),.09);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
 .pl-banner:hover{background:rgba(var(--accent-rgb),.16)}
-.pl-bt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.pl-bt b{display:flex;align-items:center;gap:7px;font:600 16px var(--font-body);color:var(--ink)}
-.pl-bt b .ico{width:15px;height:15px;color:var(--accent);flex:none}
-.pl-bt span{font-size:13.5px;color:var(--muted);line-height:1.4}
-.pl-bt em,.pl-next span em{font-style:normal;color:var(--accent)}
-.pl-bt em.is-late{color:var(--warn)}
+.pl-bt{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.pl-bh{display:flex;align-items:center;gap:7px;font:600 16px var(--font-body);color:var(--ink)}
+.pl-bh .ico{width:15px;height:15px;color:var(--accent);flex:none}
+.pl-bx{font-size:13.5px;color:var(--muted);line-height:1.4}
+.pl-bx em{font-style:normal;color:var(--accent)}
+.pl-bx em.is-late{color:var(--warn)}
+.pl-bt .pl-whole{flex:none;width:100%;max-width:440px;height:6px}
 .pl-go{margin-left:auto;padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 13px var(--font-body);white-space:nowrap}
-.pl-ring{flex:none;display:block}
 .pl-pin .ico{color:var(--accent)}
-.pl-hero{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin:6px 0 22px}
-.pl-ht{display:flex;flex-direction:column;gap:2px}
-.pl-ht .th-title{margin:0}
+.pl-hero{margin:6px 0 26px}
+.pl-hero .th-title{margin:2px 0 0}
 .pl-kick{margin:0;font:600 10.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.pl-goal{margin:0;font-size:13.5px;color:var(--muted)}
-.pl-next{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;flex:1;min-width:250px;max-width:520px;margin-left:auto;padding:12px 16px;border:1px solid var(--rule);border-left:4px solid var(--dc);border-radius:12px}
-.pl-next .pl-kick{grid-column:1}
-.pl-next b{grid-column:1;font:600 14.5px var(--font-body);color:var(--ink);line-height:1.35}
-.pl-next span:not(.pl-kick){grid-column:1;font-size:12.5px;color:var(--muted)}
-.pl-next .btn{grid-column:2;grid-row:1 / span 3}
-.pl-next.is-late span:not(.pl-kick){color:var(--warn)}
+.pl-goal{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.pl-wrow{display:flex;align-items:center;gap:12px;margin-top:16px}
+.pl-wc,.pl-fn{font:500 11.5px var(--font-mono);letter-spacing:0;color:var(--muted);white-space:nowrap}
+.pl-bh .pl-fn{margin-left:4px}
+/* the whole plan as one line: a stretch per group, each filled as far as it's done */
+.pl-whole{display:flex;flex:1;gap:3px;height:8px;min-width:0}
+.pl-whole i{flex:1 1 0;min-width:6px;height:100%;border-radius:4px;background:var(--rule);background:color-mix(in srgb,var(--dc) 30%,transparent);overflow:hidden}
+.pl-whole b{display:block;height:100%;border-radius:4px;background:var(--dc)}
+/* a line of progress per group, like Projects on To-do; it opens into its steps */
+.pl-trk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pl-trk > li{border-left:3px solid var(--dc);border-radius:4px 10px 10px 4px;background:rgba(var(--accent-rgb),.035)}
+.pl-tb{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(170px,36%);align-items:center;gap:4px 14px;width:100%;padding:11px 12px 11px 10px;border:0;border-radius:inherit;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pl-tb:hover{background:rgba(var(--accent-rgb),.06)}
+.pl-tn{display:flex;align-items:center;gap:8px;font:600 14px var(--font-body);white-space:nowrap}
+.pl-td{min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-tbar{display:flex;align-items:center;gap:9px;font:500 11.5px var(--font-mono);color:var(--muted)}
+.pl-tbar i{flex:1;height:6px;border-radius:3px;background:var(--rule);background:color-mix(in srgb,var(--dc) 30%,transparent);overflow:hidden}
+.pl-tbar b{display:block;height:100%;border-radius:3px;background:var(--dc)}
+.pl-trk .pl-steps{padding:0 8px 10px 4px}
+.pl-trk .pl-step{border-left:0}
+.pl-chev{flex:none;width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:transform .15s}
+.pl-trk > li.is-open .pl-tb .pl-chev,.pl-fold.is-open .pl-fh .pl-chev{transform:rotate(90deg)}
+/* the month strip */
 .pl-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);gap:5px;overflow-x:auto;margin:0 0 8px;padding:0 0 6px}
-.pl-mon{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:108px;padding:9px 2px 10px;border:1px solid var(--rule);border-radius:10px;background:none;color:var(--muted);font:600 11px var(--font-mono);cursor:pointer;overflow:hidden}
+.pl-mon{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:104px;padding:9px 2px 10px;border:1px solid var(--rule);border-radius:10px;background:none;color:var(--muted);font:600 11px var(--font-mono);cursor:pointer;overflow:hidden}
 .pl-mon:hover{border-color:rgba(var(--accent-rgb),.6);color:var(--ink)}
 .pl-mon.is-past{opacity:.55}
 .pl-mon.is-now{border:2px solid var(--accent);color:var(--ink);background:rgba(var(--accent-rgb),.08)}
 .pl-mon.is-busy::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(135deg,var(--warn) 0 4px,transparent 4px 8px)}
+.pl-mon.is-rest::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(135deg,var(--ok) 0 4px,transparent 4px 8px)}
 .pl-ml{letter-spacing:.04em}
 .pl-yr{font-size:9.5px;font-weight:500;opacity:.8}
 .pl-dots{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:6px}
+.pl-more{font-size:9.5px;font-weight:500;line-height:1}
 .pl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dc)}
 .pl-dot.is-sub{width:11px;height:11px;border-radius:2px;transform:rotate(45deg)}
 .pl-dot.is-due{border-radius:2px}
 .pl-dot.is-exp{background:none;box-shadow:inset 0 0 0 2px var(--dc)}
 .pl-dot.is-done{opacity:.3}
 .pl-dot.is-side{width:7px;height:7px}
-.pl-mon.is-rest::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(135deg,var(--ok) 0 4px,transparent 4px 8px)}
-.pl-busy.is-rest{background:repeating-linear-gradient(135deg,var(--ok) 0 3px,transparent 3px 6px)}
-.pl-step.is-rest{background:repeating-linear-gradient(135deg,rgba(var(--ok-rgb),.09) 0 8px,transparent 8px 16px)}
-.pl-step.is-side .pl-st{color:var(--muted)}
-.pl-step.is-side .pl-tag{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--rule)}
-.pl-base{padding:14px 16px;border:1px solid rgba(var(--ok-rgb),.45);border-radius:14px}
-.pl-bpbar{height:6px;margin:0 0 10px}
-.pl-bl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px}
-.pl-b{display:flex;align-items:center;gap:6px;min-height:34px}
-.pl-b .ap-tk{margin-left:-7px}
-.pl-b.is-done .ap-tk i{background:var(--ok);border-color:var(--ok)}
-.pl-b.is-done .ap-tk svg{opacity:1}
-.pl-bt2{flex:1;min-width:0;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl-b.is-done .pl-bt2{color:var(--muted);text-decoration:line-through}
-.pl-b.is-late .pl-sd{color:var(--warn)}
-.pl-care{padding:14px 18px;border-radius:14px;background:rgba(var(--ok-rgb),.07)}
-.pl-rules{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;color:var(--ink)}
-.pl-help{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
-.pl-help b{color:var(--ink);font-weight:600}
-.pl-help span{color:var(--muted)}
-.pl-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 26px;font-size:12px;color:var(--muted)}
+.pl-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 30px;font-size:12px;color:var(--muted)}
 .pl-key span{display:inline-flex;align-items:center;gap:6px}
 .pl-key .pl-dot{width:9px;height:9px}
 .pl-busy{display:inline-block;width:18px;height:6px;background:repeating-linear-gradient(135deg,var(--warn) 0 3px,transparent 3px 6px)}
+.pl-busy.is-rest{background:repeating-linear-gradient(135deg,var(--ok) 0 3px,transparent 3px 6px)}
+/* steps: under Next, inside a group, and by month */
 .pl-mh{margin:18px 0 6px;font:600 11.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);scroll-margin-top:80px}
-.pl-mh:first-of-type{margin-top:4px}
 .pl-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .pl-step{display:grid;grid-template-columns:28px 74px 1fr auto;align-items:center;gap:4px 8px;min-height:38px;padding:3px 8px 3px 6px;border-radius:9px;border-left:3px solid var(--dc)}
 .pl-step:hover{background:rgba(var(--accent-rgb),.05)}
@@ -1883,14 +1881,37 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .pl-step.is-done .ap-tk i{background:var(--ok);border-color:var(--ok)}
 .pl-step.is-done .ap-tk svg{opacity:1}
 .pl-step.is-done .pl-st{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(var(--accent-rgb),.4)}
+.pl-step.is-mark{border-left-color:var(--rule)}
+.pl-step.is-mark .pl-st{color:var(--muted)}
 .pl-step.is-busy{background:repeating-linear-gradient(135deg,rgba(var(--warn-rgb),.09) 0 8px,transparent 8px 16px)}
-.pl-step.is-late .pl-sd{color:var(--warn)}
+.pl-step.is-rest{background:repeating-linear-gradient(135deg,rgba(var(--ok-rgb),.09) 0 8px,transparent 8px 16px)}
+.pl-step.is-busy,.pl-step.is-rest{grid-template-columns:28px auto 1fr auto}
+.pl-step.is-late .pl-sd,.pl-step.is-late .pl-wn{color:var(--warn)}
+.pl-nx .pl-step{min-height:44px;background:rgba(var(--accent-rgb),.035)}
+.pl-nx .pl-step:first-child .pl-st{font-weight:600}
 .pl-sd{font:500 12px var(--font-mono);color:var(--muted);white-space:nowrap}
 .pl-st{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
-.pl-tag{display:inline-block;margin-right:8px;padding:0 7px;border-radius:999px;background:var(--dc);color:var(--on-accent);font:600 10px/17px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;font-style:normal;vertical-align:1px}
-.pl-sf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:260px}
+.pl-tag{display:inline-block;margin-right:8px;padding:0 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted);font:600 10px/17px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;font-style:normal;vertical-align:1px}
+.pl-sf{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;max-width:260px}
 .pl-sn{padding:1px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule);font-size:11.5px;line-height:1.5;color:var(--muted);white-space:nowrap}
+.pl-gn{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.pl-gn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--dc)}
+.pl-wn{min-width:78px;font:500 12px var(--font-mono);color:var(--muted);text-align:right;white-space:nowrap}
 .pl-none{margin:4px 0;font-size:13.5px;color:var(--muted)}
+/* the folded parts */
+.pl-fold{margin:0;border-top:1px solid var(--rule)}
+.pl-fold:last-child{border-bottom:1px solid var(--rule)}
+.pl-fh{display:flex;align-items:center;gap:8px;width:100%;padding:13px 2px;border:0;background:none;cursor:pointer;text-align:left;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pl-fh:hover{color:var(--ink)}
+.pl-fh .pl-fn{margin-left:2px}
+.pl-fold.is-open{padding-bottom:22px}
+.pl-fold .pl-mh:first-of-type{margin-top:2px}
+.pl-care{padding:14px 18px;border-radius:14px;background:rgba(var(--ok-rgb),.07)}
+.pl-rules{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;color:var(--ink)}
+.pl-rules:last-child{margin-bottom:0}
+.pl-help{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.pl-help b{color:var(--ink);font-weight:600}
+.pl-help span{color:var(--muted)}
 .pl-langs{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--rule);border-radius:12px}
 .pl-lang{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)}
 .pl-lf{font-size:18px;line-height:1}
@@ -1919,7 +1940,7 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .pl-pay{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 0;font-size:13px;color:var(--ok)}
 .pl-fee{margin-left:auto;font:500 12px var(--font-mono);color:var(--muted)}
 .pl-gate{margin:0;padding:6px 10px;border-radius:8px;background:rgba(var(--warn-rgb),.1);font-size:12.5px;color:var(--warn)}
-.pl-card .ap-open{margin-top:auto;font-size:12.5px}
+.pl-card .ap-open{margin-top:auto;padding:4px 0;font-size:12.5px}
 .pl-for{display:flex;flex-wrap:wrap;gap:5px;margin:0}
 .pl-fs{padding:2px 9px;border-radius:999px;background:rgba(var(--accent-rgb),.12);font-size:12.5px;color:var(--ink);white-space:nowrap}
 .pl-fs.is-opt{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--muted)}
@@ -1931,11 +1952,13 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .pl-mrow b{margin-left:auto;font:500 13px var(--font-mono)}
 .pl-total{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)}
 .pl-total b{font:600 22px var(--font-mono);color:var(--ink)}
+.pl-total .link-btn{margin-left:auto;padding:5px 4px}
 @media (max-width:640px){
   .pl-banner{flex-wrap:wrap;padding:12px 14px}.pl-bt{flex:1 1 180px}.pl-go{margin-left:auto}
-  .pl-next{margin-left:0;max-width:none}
-  .pl-step{grid-template-columns:28px 1fr;grid-template-areas:"t d" "t s" "t f"}
+  .pl-tb{grid-template-columns:minmax(0,1fr) minmax(120px,45%);grid-template-areas:"n b" "d d"}.pl-tn{grid-area:n}.pl-tbar{grid-area:b}.pl-td{grid-area:d;padding-left:18px}
+  .pl-step,.pl-step.is-busy,.pl-step.is-rest{grid-template-columns:28px 1fr;grid-template-areas:"t d" "t s" "t f"}
   .pl-step > :first-child{grid-area:t;align-self:start}.pl-sd{grid-area:d}.pl-st{grid-area:s}.pl-sf{grid-area:f;justify-content:flex-start;max-width:none}
+  .pl-wn{min-width:0;text-align:left}
 }
 /* the bumblebee: a quiet line at the end of every tab; on hard days it sits at the top of To-do */
 .bee{margin:44px auto 0;max-width:68ch;padding:0 8px;text-align:center;font-size:12.5px;line-height:1.55;font-style:italic;color:var(--muted);text-wrap:balance}
@@ -6578,11 +6601,23 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var id = b.dataset.id;
     if (a === 'ap-app-open') { openHub(id); return; }
     if (a === 'ap-plan-open') { thOpen('th:plan', true); if (isPhone()) window.scrollTo(0, 0); return; }
-    if (a === 'ap-plan-all') { ui.plAll = !ui.plAll; $('#th-page').dataset.key = ''; renderThPage(); return; }
-    if (a === 'ap-plan-mon') {   // a month in the strip: show its steps
+    if (a === 'ap-plan-group') {   // a line of progress: open its steps, one group at a time (the redraw keeps the keyboard's place)
+      var pg = b.dataset.g || ''; if (!plHas(PLAN_GROUP, pg)) return;
+      ui.plG = ui.plG === pg ? '' : pg; $('#th-page').dataset.key = ''; renderThPage();
+      var pb = $('#th-page .pl-tb[data-g="' + pg + '"]'); if (pb) pb.focus({ preventScroll: true });
+      return;
+    }
+    if (a === 'ap-plan-sec') {   // a folded part: every step, schools, tests, money, care
+      var ps = b.dataset.sec || ''; if (!/^[a-z]{1,12}$/.test(ps)) return;
+      ui.plOpen = ui.plOpen || {}; ui.plOpen[ps] = !ui.plOpen[ps]; $('#th-page').dataset.key = ''; renderThPage();
+      var fb = $('#pl-f-' + ps + ' .pl-fh'); if (fb) fb.focus({ preventScroll: true });
+      return;
+    }
+    if (a === 'ap-plan-mon') {   // a month in the strip: open every step and go to that month (or the fold, if the month has none)
       var mm = b.dataset.m || '';
-      if (!$('#pl-m-' + mm) && !ui.plAll) { ui.plAll = true; $('#th-page').dataset.key = ''; renderThPage(); }
-      var mh = $('#pl-m-' + mm); if (mh && mh.scrollIntoView) mh.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      ui.plOpen = ui.plOpen || {};
+      if (!ui.plOpen.steps) { ui.plOpen.steps = true; $('#th-page').dataset.key = ''; renderThPage(); }
+      var mh = $('#pl-m-' + mm) || $('#pl-f-steps'); if (mh && mh.scrollIntoView) mh.scrollIntoView({ block: 'start', behavior: 'smooth' });
       return;
     }
     if (a === 'ap-plan-tick') {
@@ -6999,15 +7034,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return '<section class="ap-sec" aria-labelledby="ap-coming-h"><div class="ap-sec-h"><h3 id="ap-coming-h">Coming up</h3><button type="button" class="link-btn" data-act="opp-cal" data-d="' + (L[0] ? L[0].date : T) + '">Calendar</button></div>' +
       (L.length ? '<ul class="ap-coming">' + L.map(function (o) { return oppRow(o, T); }).join('') + '</ul>' : '') + '</section>';
   }
-  // ================================================================ Launchpad plan (20 Dec)
-  // The owner's request: a Plan page in Launchpad, obvious, with pictures, not a wall of text. A strip of months shows the
-  // year at a glance; then the steps (this month and the next three, or the whole plan), the schools as cards (lab,
-  // advisers, language, dates, what each needs, what it pays, the condition for saying yes), the tests and the schools
-  // each one serves, and the money, in pesos. The content is the data repo's mail/plan.json, read only like the
+  // ================================================================ Launchpad plan (20 Dec; a command center since 21 Dec)
+  // The owner's requests: one application season on one page, obvious, with pictures, not a wall of text (20 Dec); then
+  // "simplify … a command center", with progress as lines "building up to the whole goal" (21 Dec). So the top is the
+  // whole plan as one line and the next three steps; then a line per group of steps (language, general, school-specific,
+  // waivers), each opening into its steps; then the months. The reference parts (every step by month, schools, tests,
+  // money, care) stay folded until asked for. The content is the data repo's mail/plan.json, read only like the
   // grad-school schedule (oppxLoad), so nothing personal is in this file. Only the ticks are saved: apply.planDone.
   var PLAN_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8.6l-1.7 2.7 1.7 2.7H3.5"/></svg>';
-  var PLAN_KIND = { base: ['Baseline', 'var(--c4)'], prep: ['Write', 'var(--c2)'], test: ['Test', 'var(--c1)'], outreach: ['Email', 'var(--c6)'], letters: ['Letters', 'var(--c3)'], submit: ['Submit', 'var(--accent)'],
-    due: ['Deadline', 'var(--stop)'], open: ['Opens', 'var(--muted)'], decide: ['Decide', 'var(--c5)'], info: ['Info', 'var(--muted)'], busy: ['Busy', 'var(--warn)'], rest: ['Rest', 'var(--ok)'] };
+  var PLAN_CHEV = '<svg class="pl-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>';
+  // a step's kind, and its word on the row where the title alone doesn't say it
+  var PLAN_KIND = { base: '', prep: '', test: 'Test', outreach: '', letters: '', submit: 'Submit', due: 'Deadline', open: 'Opens', decide: 'Decide', info: '', busy: '', rest: '' };
+  // the four lines of progress: every step you tick belongs to one, and together they are the whole plan
+  var PLAN_GROUPS = ['lang', 'gen', 'school', 'waiver'];
+  var PLAN_GROUP = { lang: ['Language', 'var(--c6)'], gen: ['General', 'var(--c4)'], school: ['School-specific', 'var(--c2)'], waiver: ['Waivers', 'var(--c5)'] };
   function plSpan(s) { return s.kind === 'busy' || s.kind === 'rest'; }   // a stretch of days, drawn as stripes, never ticked
   var PLAN_TEST = { required: 'needed', optional: 'optional', waivable: 'waivable', check: 'check' };
   function plHas(o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }   // a word from the file, never a built-in name
@@ -7024,12 +7064,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return { id: plStr(s.id, 40), name: plStr(s.name, 60), flag: plStr(s.flag, 16), tier: s.tier === 'goal' ? 'goal' : 'backup', program: plStr(s.program, 120), lab: plStr(s.lab, 120),
         advisers: (Array.isArray(s.advisers) ? s.advisers : []).map(function (a) { return plStr(a, 60); }).filter(Boolean).slice(0, 4), lang: plStr(s.lang, 8),
         submit: isISO(s.submit) ? s.submit : '', due: isISO(s.due) ? s.due : '', dueExp: !!s.due_exp, needs: (Array.isArray(s.needs) ? s.needs : []).map(function (a) { return plStr(a, 50); }).filter(Boolean).slice(0, 8),
-        req: tests.reduce(function (o, t) { if (plHas(PLAN_TEST, s[t.id])) o[t.id] = { st: s[t.id], min: plStr(s[t.id + '_min'], 40) }; return o; }, {}), fee: plNum(s.fee_php), pays: plStr(s.pays, 80), paysPhp: plNum(s.pays_php), gate: plStr(s.gate, 120),
+        req: tests.reduce(function (o, t) { if (plHas(PLAN_TEST, s[t.id])) o[t.id] = { st: s[t.id], min: plStr(s[t.id + '_min'], 40) }; return o; }, {}), fee: plNum(s.fee_php), waiver: plStr(s.waiver, 80), pays: plStr(s.pays, 80), paysPhp: plNum(s.pays_php), gate: plStr(s.gate, 120),
         link: (typeof s.link === 'string' && cleanUrl(s.link)) || '' };
     });
     var st = p.steps.filter(function (s) { return s && plStr(s.id, 40) && isISO(s.date) && plStr(s.title, 200); }).slice(0, 120).map(function (s) {
-      return { id: plStr(s.id, 40), date: s.date, end: isISO(s.end) && s.end >= s.date ? s.end : '', kind: plHas(PLAN_KIND, s.kind) ? s.kind : 'info', title: plStr(s.title, 200), exp: !!s.exp,
-        side: !!s.side, short: plStr(s.short, 40),   // side: not an application (a grant, say), drawn quieter; short: its name on the Baselines strip
+      var kind = plHas(PLAN_KIND, s.kind) ? s.kind : 'info';
+      return { id: plStr(s.id, 40), date: s.date, end: isISO(s.end) && s.end >= s.date ? s.end : '', kind: kind, title: plStr(s.title, 200), exp: !!s.exp,
+        group: plHas(PLAN_GROUP, s.group) ? s.group : kind === 'base' || kind === 'test' ? 'gen' : 'school',   // a file from before the groups: baselines and tests are general, the rest school-specific
+        side: !!s.side, short: plStr(s.short, 40),   // side: not an application (a grant, say), drawn quieter and never counted; short: its name where room is tight
         schools: (Array.isArray(s.schools) ? s.schools : []).filter(function (x) { return typeof x === 'string'; }).slice(0, 12) };
     }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     if (!sc.length || !st.length) return null;
@@ -7043,20 +7085,19 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         help: (Array.isArray(p.care.help) ? p.care.help : []).filter(function (x) { return x && plStr(x.name, 80); }).slice(0, 6).map(function (x) { return { name: plStr(x.name, 80), how: plStr(x.how, 80), url: (typeof x.url === 'string' && cleanUrl(x.url)) || '' }; }) } : null };
   }
   function plDone(id) { var d = (state.apply.planDone || {})[id]; return isISO(d) ? d : ''; }
-  function plTickable(s) { return !plSpan(s) && s.kind !== 'info'; }
-  // the next thing to do: the first application step not ticked, late ones included (a side item only when nothing else is left)
-  function plNext(P, T) {
-    var L = P.steps.filter(function (s) { return plTickable(s) && !plDone(s.id); }), A = L.filter(function (s) { return !s.side; });
-    if (A.length) L = A;
-    return L.filter(function (s) { return s.date < T; })[0] || L[0] || null;
-  }
-  function plCount(P) { var L = P.steps.filter(plTickable); return { d: L.filter(function (s) { return plDone(s.id); }).length, n: L.length }; }
-  function plRing(d, n, big) {
-    var r = 15, c = 2 * Math.PI * r, f = n ? d / n : 0, z = big ? 56 : 42;
-    return '<svg class="pl-ring" width="' + z + '" height="' + z + '" viewBox="0 0 40 40" role="img" aria-label="' + d + ' of ' + n + ' steps done"><title>' + d + ' of ' + n + ' steps done</title>' +
-      '<circle cx="20" cy="20" r="' + r + '" style="fill:none;stroke:var(--rule);stroke-width:4"/>' +
-      '<circle cx="20" cy="20" r="' + r + '" transform="rotate(-90 20 20)" style="fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '"/>' +
-      '<text x="20" y="24" text-anchor="middle" style="fill:var(--ink);font:600 10px var(--font-mono)">' + Math.round(f * 100) + '%</text></svg>';
+  // a step is something you do. A deadline, an opening, a note, a busy or rest stretch and a side item are dates: shown, never counted
+  function plTickable(s) { return !plSpan(s) && !s.side && s.kind !== 'info' && s.kind !== 'due' && s.kind !== 'open'; }
+  function plSteps(P, g) { return P.steps.filter(function (s) { return plTickable(s) && (!g || s.group === g); }); }
+  function plTodo(P, g) { return plSteps(P, g).filter(function (s) { return !plDone(s.id); }); }   // by date, so a late one leads
+  function plCount(P, g) { var n = plSteps(P, g).length; return { d: n - plTodo(P, g).length, n: n }; }
+  function plColor(s) { return plTickable(s) ? PLAN_GROUP[s.group][1] : 'var(--muted)'; }
+  // the whole plan as one line: a stretch per group, as long as its share of the steps and filled as far as it's done
+  function plWhole(P) {
+    var k = plCount(P);
+    return '<span class="pl-whole" role="img" aria-label="' + k.d + ' of ' + k.n + ' steps done">' + PLAN_GROUPS.map(function (g) {
+      var c = plCount(P, g);
+      return c.n ? '<i style="flex-grow:' + c.n + ';--dc:' + PLAN_GROUP[g][1] + '" title="' + PLAN_GROUP[g][0] + ': ' + c.d + ' of ' + c.n + '"><b style="width:' + Math.round(c.d / c.n * 100) + '%"></b></i>' : '';
+    }).join('') + '</span>';
   }
   function plWhen(iso, T) { var n = diffDays(T, iso); return n < 0 ? plural(-n, 'day') + ' late' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + plural(n, 'day'); }
   // which schools a step is for, by name (flags alone repeat: three schools share one country); every school: "All"
@@ -7067,23 +7108,50 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (L.length === P.schools.length) return '<span class="pl-sn">All schools</span>';
     return L.map(function (s) { return '<span class="pl-sn">' + esc(s.name.replace(/\s*\(.*\)$/, '')) + '</span>'; }).join('');
   }
+  // one step as a row: its box, date, words, and on the right its schools (or, under Next, its line of progress and how soon)
+  function plRow(P, s, T, nx) {
+    var dn = plDone(s.id), tick = plTickable(s), late = tick && !dn && s.date < T, tag = s.side ? 'Other' : PLAN_KIND[s.kind];
+    return '<li class="pl-step' + (dn ? ' is-done' : '') + (late ? ' is-late' : '') + (s.kind === 'busy' ? ' is-busy' : '') + (s.kind === 'rest' ? ' is-rest' : '') + (tick ? '' : ' is-mark') + '" style="--dc:' + plColor(s) + '">' +
+      (tick ? '<button type="button" class="ap-tk" data-act="ap-plan-tick" data-id="' + esc(s.id) + '" aria-pressed="' + !!dn + '" aria-label="' + (dn ? 'Not done: ' : 'Done: ') + esc(s.title) + '"><i>' + AP_TICK + '</i></button>' : '<span></span>') +
+      '<span class="pl-sd">' + esc(fmtShort(s.date)) + (s.end ? '–' + (s.end.slice(0, 7) === s.date.slice(0, 7) ? +s.end.slice(8) : esc(fmtShort(s.end))) : '') + '</span>' +
+      '<span class="pl-st">' + (tag ? '<em class="pl-tag">' + tag + '</em>' : '') + esc(s.title) + (s.exp ? ' <span class="cal-tag is-exp">projected</span>' : '') + '</span>' +
+      '<span class="pl-sf">' + (nx ? '<span class="pl-gn">' + PLAN_GROUP[s.group][0] + '</span><span class="pl-wn">' + plWhen(s.date, T) + '</span>' : plFlags(P, s.schools)) + '</span></li>';
+  }
+  // a part that stays folded until its heading is tapped; its body is built only while open
+  function plFold(key, label, n, body) {
+    var on = !!(ui.plOpen || {})[key];
+    return '<section class="pl-fold' + (on ? ' is-open' : '') + '" id="pl-f-' + key + '"><button type="button" class="pl-fh" data-act="ap-plan-sec" data-sec="' + key + '" aria-expanded="' + on + '">' + PLAN_CHEV + label +
+      (n ? '<span class="pl-fn">' + n + '</span>' : '') + '</button>' + (on ? body() : '') + '</section>';
+  }
   // Launchpad's overview: one card that can't be missed, the way into the plan
   function apPlanBanner(T) {
     var P = planGet(); if (!P) return '';
-    var nx = plNext(P, T), k = plCount(P);
-    return '<button type="button" class="pl-banner" data-act="ap-plan-open">' + plRing(k.d, k.n) + '<span class="pl-bt"><b>' + PLAN_ICO + 'Plan · ' + esc(P.title) + '</b>' +
-      (nx ? '<span>Next: ' + esc(truncate(nx.title, 80)) + ' · ' + esc(fmtShort(nx.date)) + ' <em class="' + (nx.date < T ? 'is-late' : '') + '">' + plWhen(nx.date, T) + '</em></span>' : '<span>Every step is done.</span>') +
+    var nx = plTodo(P)[0], k = plCount(P);
+    return '<button type="button" class="pl-banner" data-act="ap-plan-open"><span class="pl-bt"><span class="pl-bh">' + PLAN_ICO + 'Plan · ' + esc(P.title) + '<span class="pl-fn">' + k.d + ' of ' + k.n + '</span></span>' + plWhole(P) +
+      (nx ? '<span class="pl-bx">Next: ' + esc(nx.short || truncate(nx.title, 80)) + ' · ' + esc(fmtShort(nx.date)) + ' <em class="' + (nx.date < T ? 'is-late' : '') + '">' + plWhen(nx.date, T) + '</em></span>' : '<span class="pl-bx">Every step is done.</span>') +
       '</span><span class="pl-go">Open →</span></button>';
   }
   function apPlanHTML(T) {
     var P = planGet();
     if (!P) return '<h2 class="th-title">Plan</h2><p class="pl-none">No plan yet. Add <code>mail/plan.json</code> to your data repository and it shows here.</p>';
-    var k = plCount(P), nx = plNext(P, T), h = '';
-    // the top: where you are and what's next
-    h += '<div class="pl-hero">' + plRing(k.d, k.n, true) + '<div class="pl-ht"><p class="pl-kick">Plan</p><h2 class="th-title">' + esc(P.title) + '</h2>' + (P.goal ? '<p class="pl-goal">' + esc(P.goal) + '</p>' : '') + '</div>' +
-      (nx ? '<div class="pl-next' + (nx.date < T ? ' is-late' : '') + '" style="--dc:' + PLAN_KIND[nx.kind][1] + '"><span class="pl-kick">Next</span><b>' + esc(nx.title) + '</b><span>' + esc(fmtLong(nx.date)) + ' · ' + plWhen(nx.date, T) + '</span>' +
-        '<button type="button" class="btn btn-sm" data-act="ap-plan-tick" data-id="' + esc(nx.id) + '">Done</button></div>' : '') + '</div>';
-    // the picture: every month as a column, a dot per step (a diamond to submit, a ring if the date is projected), stripes when busy
+    var k = plCount(P), todo = plTodo(P), h = '';
+    // the top: the goal, and the whole plan as one line
+    h += '<div class="pl-hero"><p class="pl-kick">Plan</p><h2 class="th-title">' + esc(P.title) + '</h2>' + (P.goal ? '<p class="pl-goal">' + esc(P.goal) + '</p>' : '') +
+      '<div class="pl-wrow">' + plWhole(P) + '<span class="pl-wc">' + k.d + ' of ' + k.n + ' steps</span></div></div>';
+    // next: the three steps to do now, soonest first
+    h += '<section class="ap-sec" aria-labelledby="pl-next-h"><div class="ap-sec-h"><h3 id="pl-next-h">Next</h3></div>' +
+      (todo.length ? '<ul class="pl-steps pl-nx">' + todo.slice(0, 3).map(function (s) { return plRow(P, s, T, true); }).join('') + '</ul>' : '<p class="pl-none">Every step is done.</p>') + '</section>';
+    // progress: a line per group; tap one for its steps (one open at a time)
+    h += '<section class="ap-sec" aria-labelledby="pl-prog-h"><div class="ap-sec-h"><h3 id="pl-prog-h">Progress</h3></div><ul class="pl-trk">' + PLAN_GROUPS.map(function (g) {
+      var c = plCount(P, g); if (!c.n) return '';
+      var nx = plTodo(P, g)[0], on = ui.plG === g;
+      return '<li class="' + (on ? 'is-open' : '') + '" style="--dc:' + PLAN_GROUP[g][1] + '"><button type="button" class="pl-tb" data-act="ap-plan-group" data-g="' + g + '" aria-expanded="' + on + '">' +
+        '<span class="pl-tn">' + PLAN_CHEV + PLAN_GROUP[g][0] + '</span>' +
+        '<span class="pl-td">' + (nx ? 'Next: ' + esc(nx.short || truncate(nx.title, 44)) + ' · ' + esc(fmtShort(nx.date)) : 'All done') + '</span>' +
+        '<span class="pl-tbar" role="img" aria-label="' + c.d + ' of ' + c.n + ' steps done"><i><b style="width:' + Math.round(c.d / c.n * 100) + '%"></b></i>' + c.d + '/' + c.n + '</span></button>' +
+        (on ? '<ul class="pl-steps">' + plSteps(P, g).map(function (s) { return plRow(P, s, T); }).join('') + '</ul>' : '') + '</li>';
+    }).join('') + '</ul></section>';
+    // the picture: every month as a column, a dot per step in its group's colour (a diamond to submit, a square for a deadline, a ring if the date is projected), stripes when busy or resting
     var first = P.steps[0].date.slice(0, 7), last = P.steps[P.steps.length - 1].date.slice(0, 7), mons = [], m = first;
     if (T.slice(0, 7) < first && diffDays(T, P.steps[0].date) <= 200) m = first = T.slice(0, 7);   // start at this month, so "now" is on the strip
     while (m <= last && mons.length < 36) { mons.push(m); var y = +m.slice(0, 4), mo = +m.slice(5, 7) + 1; if (mo > 12) { mo = 1; y++; } m = y + '-' + (mo < 10 ? '0' : '') + mo; }
@@ -7094,83 +7162,66 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var lab = MONTHS[+mm.slice(5, 7) - 1], yr = i === 0 || mm.slice(5, 7) === '01' ? '<span class="pl-yr">' + mm.slice(0, 4) + '</span>' : '';
       return '<button type="button" role="listitem" class="pl-mon' + (mm === nowM ? ' is-now' : '') + (mm < nowM ? ' is-past' : '') + (busy ? ' is-busy' : '') + (rest ? ' is-rest' : '') + '" data-act="ap-plan-mon" data-m="' + mm + '" title="' + esc(MONTHS_LONG[+mm.slice(5, 7) - 1] + ' ' + mm.slice(0, 4) + (L.length ? ': ' + L.map(function (s) { return s.title; }).join(' · ') : '')) + '">' +
         '<span class="pl-ml">' + lab + '</span>' + yr + '<span class="pl-dots">' + L.slice(0, 5).map(function (s) {
-          return '<i class="pl-dot' + (s.kind === 'submit' ? ' is-sub' : s.kind === 'due' ? ' is-due' : '') + (s.exp ? ' is-exp' : '') + (s.side ? ' is-side' : '') + (plDone(s.id) ? ' is-done' : '') + '" style="--dc:' + (s.side ? 'var(--muted)' : PLAN_KIND[s.kind][1]) + '"></i>'; }).join('') + '</span></button>';
+          return '<i class="pl-dot' + (s.kind === 'submit' ? ' is-sub' : s.kind === 'due' ? ' is-due' : '') + (s.exp ? ' is-exp' : '') + (s.side ? ' is-side' : '') + (plDone(s.id) ? ' is-done' : '') + '" style="--dc:' + plColor(s) + '"></i>'; }).join('') +
+        (L.length > 5 ? '<span class="pl-more">+' + (L.length - 5) + '</span>' : '') + '</span></button>';
     }).join('') + '</div>';
-    h += '<p class="pl-key" aria-hidden="true">' + ['base', 'prep', 'test', 'outreach', 'letters', 'submit', 'due'].map(function (q) { return '<span><i class="pl-dot' + (q === 'submit' ? ' is-sub' : q === 'due' ? ' is-due' : '') + '" style="--dc:' + PLAN_KIND[q][1] + '"></i>' + PLAN_KIND[q][0] + '</span>'; }).join('') +
+    h += '<p class="pl-key" aria-hidden="true"><span><i class="pl-dot is-sub" style="--dc:var(--muted)"></i>Submit</span><span><i class="pl-dot is-due" style="--dc:var(--muted)"></i>Deadline</span>' +
       '<span><i class="pl-dot is-exp" style="--dc:var(--muted)"></i>Projected</span><span><i class="pl-busy"></i>Busy</span><span><i class="pl-busy is-rest"></i>Rest</span></p>';
-    // the baselines: pass-or-fail requirements that decide little, done early so they stop being a worry
-    var B = P.steps.filter(function (s) { return s.kind === 'base'; });
-    if (B.length) {
-      var bd = B.filter(function (s) { return plDone(s.id); }).length;
-      h += '<section class="ap-sec pl-base" aria-labelledby="pl-base-h"><div class="ap-sec-h"><h3 id="pl-base-h">Baselines: get them out of the way</h3><span class="ap-todo-n">' + bd + ' of ' + B.length + '</span></div>' +
-        '<div class="pbar pl-bpbar" role="img" aria-label="' + bd + ' of ' + B.length + ' done"><i style="width:' + Math.round(bd / B.length * 100) + '%"></i></div><ul class="pl-bl">' + B.map(function (s) {
-          var dn = plDone(s.id), late = !dn && s.date < T;
-          return '<li class="pl-b' + (dn ? ' is-done' : '') + (late ? ' is-late' : '') + '"><button type="button" class="ap-tk" data-act="ap-plan-tick" data-id="' + esc(s.id) + '" aria-pressed="' + !!dn + '" aria-label="' + (dn ? 'Not done: ' : 'Done: ') + esc(s.title) + '"><i>' + AP_TICK + '</i></button>' +
-            '<span class="pl-bt2" title="' + esc(s.title) + '">' + esc(s.short || truncate(s.title, 40)) + '</span><span class="pl-sd">by ' + esc(fmtShort(s.date)) + '</span></li>';
-        }).join('') + '</ul></section>';
-    }
-    // the steps: this month and the next three (late ones too), or the whole plan
-    var to = addDays(T, 120).slice(0, 7), all = !!ui.plAll;
-    var shown = P.steps.filter(function (s) { return all || (s.date.slice(0, 7) >= nowM && s.date.slice(0, 7) <= to) || (plTickable(s) && s.date < T && !plDone(s.id)); });
-    var byM = [], cur = '';
-    shown.forEach(function (s) { var mm = s.date.slice(0, 7); if (mm !== cur) { byM.push({ m: mm, L: [] }); cur = mm; } byM[byM.length - 1].L.push(s); });
-    h += '<section class="ap-sec" aria-labelledby="pl-steps-h"><div class="ap-sec-h"><h3 id="pl-steps-h">' + (all ? 'Whole plan' : 'Now and the next three months') + '</h3><button type="button" class="link-btn" data-act="ap-plan-all">' + (all ? 'Just the next months' : 'Whole plan') + '</button></div>';
-    h += byM.length ? byM.map(function (g) {
-      return '<h4 class="pl-mh" id="pl-m-' + g.m + '">' + MONTHS_LONG[+g.m.slice(5, 7) - 1] + ' ' + g.m.slice(0, 4) + '</h4><ul class="pl-steps">' + g.L.map(function (s) {
-        var dn = plDone(s.id), late = plTickable(s) && !dn && s.date < T, tick = plTickable(s);
-        return '<li class="pl-step' + (dn ? ' is-done' : '') + (late ? ' is-late' : '') + (s.kind === 'busy' ? ' is-busy' : '') + (s.kind === 'rest' ? ' is-rest' : '') + (s.side ? ' is-side' : '') + '" style="--dc:' + (s.side ? 'var(--muted)' : PLAN_KIND[s.kind][1]) + '">' +
-          (tick ? '<button type="button" class="ap-tk" data-act="ap-plan-tick" data-id="' + esc(s.id) + '" aria-pressed="' + !!dn + '" aria-label="' + (dn ? 'Not done: ' : 'Done: ') + esc(s.title) + '"><i>' + AP_TICK + '</i></button>' : '<span></span>') +
-          '<span class="pl-sd">' + esc(fmtShort(s.date)) + (s.end ? '–' + esc(fmtShort(s.end)) : '') + '</span>' +
-          '<span class="pl-st"><em class="pl-tag">' + (s.side ? 'Other' : PLAN_KIND[s.kind][0]) + '</em>' + esc(s.title) + (s.exp ? ' <span class="cal-tag is-exp">projected</span>' : '') + '</span>' +
-          '<span class="pl-sf">' + plFlags(P, s.schools) + '</span></li>';
-      }).join('') + '</ul>';
-    }).join('') : '<p class="pl-none">Nothing in the next three months.</p>';
-    h += '</section>';
-    // the schools
-    var LG = {}; P.langs.forEach(function (l) { LG[l.id] = l; });
-    h += '<section class="ap-sec" aria-labelledby="pl-sch-h"><div class="ap-sec-h"><h3 id="pl-sch-h">Schools and advisers</h3></div>';
-    if (P.langs.length) h += '<div class="pl-langs">' + P.langs.map(function (l) {
-      return '<span class="pl-lang"><span class="pl-lf">' + esc(l.flag) + '</span>' + esc(l.name) + ' <span class="pl-lv" title="' + esc(l.level) + '">' + [1, 2, 3].map(function (d) { return '<i' + (d <= l.dots ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="pl-lvl">' + esc(l.level) + '</span></span>'; }).join('') + '</div>';
-    h += '<div class="pl-schools">' + P.schools.map(function (s) {
-      var lg = LG[s.lang], chip = function (t, on) { return '<span class="pl-chip' + (on ? ' is-on' : '') + '">' + esc(t) + '</span>'; };
-      var tests = P.tests.filter(function (t) { return s.req[t.id]; }).map(function (t) { var q = s.req[t.id]; return chip(t.short + ' ' + (q.min || PLAN_TEST[q.st]), q.st === 'required'); }).join('');
-      return '<article class="pl-card' + (s.tier === 'goal' ? ' is-goal' : '') + '"><div class="pl-ch"><span class="pl-flag" aria-hidden="true">' + esc(s.flag) + '</span><span class="pl-cn">' + esc(s.name) + '</span>' +
-        '<span class="pl-tier' + (s.tier === 'goal' ? '' : ' is-backup') + '">' + (s.tier === 'goal' ? 'Goal' : 'Backup') + '</span></div>' +
-        (s.program ? '<p class="pl-cl">' + esc(s.program) + '</p>' : '') +
-        (s.advisers.length ? '<p class="pl-adv"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>' + esc(s.advisers.join(' · ')) + '</p>' : '') +
-        (s.lab ? '<p class="pl-cl">' + esc(s.lab) + '</p>' : '') +
-        '<div class="pl-dates">' + (s.submit ? '<span>Submit <b>' + esc(fmtShort(s.submit)) + ', ' + s.submit.slice(0, 4) + '</b></span>' : '') + (s.due ? '<span class="pl-due">Due <b>' + esc(fmtShort(s.due)) + '</b>' + (s.dueExp ? ' <em>projected</em>' : '') + (s.due >= T ? ' · ' + plWhen(s.due, T) : '') + '</span>' : '') + '</div>' +
-        '<div class="pl-chips">' + (lg ? '<span class="pl-chip is-lang">' + esc(lg.flag) + ' ' + esc(lg.name) + ' · ' + esc(lg.level) + '</span>' : '') + tests + s.needs.map(function (n) { return chip(n); }).join('') + '</div>' +
-        '<p class="pl-pay">' + (s.paysPhp ? '≈ ' + plPeso(s.paysPhp) + ' a month · ' : '') + esc(s.pays) + (s.fee ? '<span class="pl-fee">Fee ' + plPeso(s.fee) + '</span>' : '') + '</p>' +
-        (s.gate ? '<p class="pl-gate">' + esc(s.gate) + '</p>' : '') +
-        (s.link ? '<a class="ap-open" href="' + esc(s.link) + '" target="_blank" rel="noopener">Apply page ↗</a>' : '') + '</article>';
-    }).join('') + '</div></section>';
-    // one test, many schools
-    if (P.tests.length) {
-      h += '<section class="ap-sec" aria-labelledby="pl-tests-h"><div class="ap-sec-h"><h3 id="pl-tests-h">Tests: one sitting, many schools</h3><span class="pl-cl">filled: needed · outlined: optional, waivable or to check</span></div><div class="pl-tests">' + P.tests.map(function (t) {
+    // everything below is reference: folded until asked for
+    h += plFold('steps', 'Every step, by month', 0, function () {
+      var byM = [], cur = '';
+      P.steps.forEach(function (s) { var mm = s.date.slice(0, 7); if (mm !== cur) { byM.push({ m: mm, L: [] }); cur = mm; } byM[byM.length - 1].L.push(s); });
+      return byM.map(function (g) {
+        return '<h4 class="pl-mh" id="pl-m-' + g.m + '">' + MONTHS_LONG[+g.m.slice(5, 7) - 1] + ' ' + g.m.slice(0, 4) + '</h4><ul class="pl-steps">' + g.L.map(function (s) { return plRow(P, s, T); }).join('') + '</ul>';
+      }).join('');
+    });
+    h += plFold('schools', 'Schools and advisers', P.schools.length, function () {
+      var LG = {}; P.langs.forEach(function (l) { LG[l.id] = l; });
+      var b = P.langs.length ? '<div class="pl-langs">' + P.langs.map(function (l) {
+        return '<span class="pl-lang"><span class="pl-lf">' + esc(l.flag) + '</span>' + esc(l.name) + ' <span class="pl-lv" title="' + esc(l.level) + '">' + [1, 2, 3].map(function (d) { return '<i' + (d <= l.dots ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="pl-lvl">' + esc(l.level) + '</span></span>'; }).join('') + '</div>' : '';
+      return b + '<div class="pl-schools">' + P.schools.map(function (s) {
+        var lg = LG[s.lang], chip = function (t, on) { return '<span class="pl-chip' + (on ? ' is-on' : '') + '">' + esc(t) + '</span>'; };
+        var tests = P.tests.filter(function (t) { return s.req[t.id]; }).map(function (t) { var q = s.req[t.id]; return chip(t.short + ' ' + (q.min || PLAN_TEST[q.st]), q.st === 'required'); }).join('');
+        return '<article class="pl-card' + (s.tier === 'goal' ? ' is-goal' : '') + '"><div class="pl-ch"><span class="pl-flag" aria-hidden="true">' + esc(s.flag) + '</span><span class="pl-cn">' + esc(s.name) + '</span>' +
+          '<span class="pl-tier' + (s.tier === 'goal' ? '' : ' is-backup') + '">' + (s.tier === 'goal' ? 'Goal' : 'Backup') + '</span></div>' +
+          (s.program ? '<p class="pl-cl">' + esc(s.program) + '</p>' : '') +
+          (s.advisers.length ? '<p class="pl-adv"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>' + esc(s.advisers.join(' · ')) + '</p>' : '') +
+          (s.lab ? '<p class="pl-cl">' + esc(s.lab) + '</p>' : '') +
+          '<div class="pl-dates">' + (s.submit ? '<span>Submit <b>' + esc(fmtShort(s.submit)) + ', ' + s.submit.slice(0, 4) + '</b></span>' : '') + (s.due ? '<span class="pl-due">Due <b>' + esc(fmtShort(s.due)) + '</b>' + (s.dueExp ? ' <em>projected</em>' : '') + (s.due >= T ? ' · ' + plWhen(s.due, T) : '') + '</span>' : '') + '</div>' +
+          '<div class="pl-chips">' + (lg ? '<span class="pl-chip is-lang">' + esc(lg.flag) + ' ' + esc(lg.name) + ' · ' + esc(lg.level) + '</span>' : '') + tests + s.needs.map(function (n) { return chip(n); }).join('') + '</div>' +
+          '<p class="pl-pay">' + (s.paysPhp ? '≈ ' + plPeso(s.paysPhp) + ' a month · ' : '') + esc(s.pays) + (s.fee ? '<span class="pl-fee">Fee ' + plPeso(s.fee) + '</span>' : '') + '</p>' +
+          (s.waiver ? '<p class="pl-cl">Fee waiver: ' + esc(s.waiver) + '</p>' : '') +
+          (s.gate ? '<p class="pl-gate">' + esc(s.gate) + '</p>' : '') +
+          (s.link ? '<a class="ap-open" href="' + esc(s.link) + '" target="_blank" rel="noopener">Apply page ↗</a>' : '') + '</article>';
+      }).join('') + '</div>';
+    });
+    // one test, many schools (filled: needed; outlined: optional, waivable or to check)
+    if (P.tests.length) h += plFold('tests', 'Tests', P.tests.length, function () {
+      return '<div class="pl-tests">' + P.tests.map(function (t) {
         var need = P.schools.filter(function (s) { return s.req[t.id] && s.req[t.id].st === 'required'; }), opt = P.schools.filter(function (s) { return s.req[t.id] && s.req[t.id].st !== 'required'; });
         return '<article class="pl-test"><div class="pl-ch"><span class="pl-cn">' + esc(t.name) + '</span>' + (t.php ? '<span class="pl-fee">' + plPeso(t.php) + '</span>' : '') + '</div>' +
           (t.date ? '<p class="pl-cl">' + esc(fmtLong(t.date)) + ', ' + t.date.slice(0, 4) + (t.date >= T ? ' · ' + plWhen(t.date, T) : '') + '</p>' : '') +
           '<p class="pl-for">' + need.map(function (s) { return '<span class="pl-fs" title="Needed">' + esc(s.flag) + ' ' + esc(s.name) + '</span>'; }).join('') + opt.map(function (s) { return '<span class="pl-fs is-opt" title="' + PLAN_TEST[s.req[t.id].st] + '">' + esc(s.flag) + ' ' + esc(s.name) + '</span>'; }).join('') + '</p>' +
           (t.note ? '<p class="pl-cl">' + esc(t.note) + '</p>' : '') + '</article>';
-      }).join('') + '</div></section>';
-    }
+      }).join('') + '</div>';
+    });
     // the money, in pesos
     if (P.costs.length) {
       var tot = P.costs.reduce(function (a, c) { return a + c.php; }, 0), cols = ['var(--c0)', 'var(--c1)', 'var(--c3)', 'var(--c5)', 'var(--c2)', 'var(--c4)', 'var(--c6)'];
-      h += '<section class="ap-sec" aria-labelledby="pl-money-h"><div class="ap-sec-h"><h3 id="pl-money-h">Money you need</h3>' + (P.budget ? '<a class="link-btn ap-open" href="' + esc(P.budget) + '" target="_blank" rel="noopener">Budget sheet ↗</a>' : '') + '</div>' +
-        '<div class="pl-bar" role="img" aria-label="' + esc(P.costs.map(function (c) { return c.what + ' ' + plPeso(c.php); }).join(', ')) + '">' + P.costs.map(function (c, i) { return '<i style="width:' + (c.php / tot * 100).toFixed(2) + '%;--dc:' + cols[i % cols.length] + '"></i>'; }).join('') + '</div>' +
-        '<ul class="pl-money">' + P.costs.map(function (c, i) { return '<li class="pl-mrow"><i style="--dc:' + cols[i % cols.length] + '"></i>' + esc(c.what) + '<b>' + plPeso(c.php) + '</b></li>'; }).join('') + '</ul>' +
-        '<p class="pl-total"><span>Total</span><b>' + plPeso(tot) + '</b>' + (P.target ? '<span class="pl-cl">save ' + plPeso(P.target) + ' to be safe</span>' : '') + '</p></section>';
+      h += plFold('money', 'Money', plPeso(tot), function () {
+        return '<div class="pl-bar" role="img" aria-label="' + esc(P.costs.map(function (c) { return c.what + ' ' + plPeso(c.php); }).join(', ')) + '">' + P.costs.map(function (c, i) { return '<i style="width:' + (c.php / tot * 100).toFixed(2) + '%;--dc:' + cols[i % cols.length] + '"></i>'; }).join('') + '</div>' +
+          '<ul class="pl-money">' + P.costs.map(function (c, i) { return '<li class="pl-mrow"><i style="--dc:' + cols[i % cols.length] + '"></i>' + esc(c.what) + '<b>' + plPeso(c.php) + '</b></li>'; }).join('') + '</ul>' +
+          '<p class="pl-total"><span>Total</span><b>' + plPeso(tot) + '</b>' + (P.target ? '<span class="pl-cl">save ' + plPeso(P.target) + ' to be safe</span>' : '') +
+          (P.budget ? '<a class="link-btn ap-open" href="' + esc(P.budget) + '" target="_blank" rel="noopener">Budget sheet ↗</a>' : '') + '</p>';
+      });
     }
     // taking care of yourself through it: a few rules, and who to call
-    if (P.care && (P.care.rules.length || P.care.help.length)) {
-      h += '<section class="ap-sec pl-care" aria-labelledby="pl-care-h"><div class="ap-sec-h"><h3 id="pl-care-h">You, through all of this</h3></div>' +
-        (P.care.rules.length ? '<ul class="pl-rules">' + P.care.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') +
+    if (P.care && (P.care.rules.length || P.care.help.length)) h += plFold('care', 'You, through all of this', 0, function () {
+      return '<div class="pl-care">' + (P.care.rules.length ? '<ul class="pl-rules">' + P.care.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') +
         (P.care.help.length ? '<p class="pl-help"><b>If it gets heavy:</b> ' + P.care.help.map(function (x) {
           var t = esc(x.name) + (x.how ? ' <span>' + esc(x.how) + '</span>' : '');
-          return x.url ? '<a class="ap-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + t + '</a>' : '<span class="pl-hl">' + t + '</span>'; }).join(' · ') + '</p>' : '') + '</section>';
-    }
+          return x.url ? '<a class="ap-open" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + t + '</a>' : '<span class="pl-hl">' + t + '</span>'; }).join(' · ') + '</p>' : '') + '</div>';
+    });
     return h;
   }
 
@@ -7634,7 +7685,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', !!ui.plAll, !!ui.thMkPark]) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark]) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
