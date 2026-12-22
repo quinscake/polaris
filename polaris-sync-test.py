@@ -200,6 +200,21 @@ async def important_two_devices(browser):   # the phone gives an Important line 
     ok = len(mk) == 1 and mk[0].get('title') == 'Written on the phone' and mk[0]['text'] == 'Sensors drift with temperature, seen on the laptop'
     return None if ok else 'Important line on two devices: the title or the text was lost: %r' % mk
 
+async def intro_two_devices(browser):   # the phone, offline, and the laptop each show lines of the intro: all of them stay locked, with no notice
+    g, route = fake_github(dict(tasks_board(1), quotes=[{'id': 'old1', 'round': 1}]))
+    async def device():
+        c = await browser.new_context(viewport={'width': 1366, 'height': 900}, reduced_motion='reduce'); await c.route('**/*', route); await c.add_init_script(SEED)
+        p = await c.new_page(); await p.goto(SITE + '#todo'); return c, p
+    async def play(p): await p.click('#btn-intro'); await p.wait_for_timeout(3900); await p.click('#intro'); await p.wait_for_timeout(200)
+    async def seen(p): await p.evaluate("window.dispatchEvent(new Event('pagehide'))"); return {x['id'] for x in json.loads(await p.evaluate("localStorage.getItem('kepler:v1')"))['quotes']}
+    A, a = await device(); B, b = await device(); await a.wait_for_timeout(2500)
+    g['down'] = True; await play(b); await play(b); await b.wait_for_timeout(2500); mine = await seen(b)
+    g['down'] = False; await play(a); await play(a); await a.wait_for_timeout(3000); theirs = {x['id'] for x in json.loads(g['file'])['quotes']}
+    await b.evaluate("window.dispatchEvent(new Event('online')); document.dispatchEvent(new Event('visibilitychange'))"); await b.wait_for_timeout(5000)
+    q = json.loads(g['file'])['quotes']; quiet = await b.locator('.reminder').count() == 0; await A.close(); await B.close()
+    ok = len(mine) == len(theirs) == 3 and {x['id'] for x in q} == mine | theirs and len(q) == len(mine | theirs) and all(x['round'] == 1 for x in q) and quiet
+    return None if ok else 'intro on two devices: phone %r, laptop %r, saved %r, no notice: %s' % (mine, theirs, q, quiet)
+
 def note_board():
     b = tasks_board(1); b['note'] = 'Errands'
     b['thesis'] = {'v': 2, 'pages': [{'id': 'n1', 'title': 'My note', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 1, 'blocks': [{'role': 'note', 'text': 'First line.'}], 'parked': None, 'card': None, 'ann': []}]}
@@ -314,6 +329,7 @@ async def real_round_trip(browser):   # your board: one new task, nothing else c
     await add_task(p, 'Round trip check'); await p.wait_for_timeout(3500)
     out = json.loads(g['file']); await ctx.close()
     a, b = dict(REAL), dict(out); [x.pop(k, None) for x in (a, b) for k in ('rev', 'v')]; ta, tb = a.pop('tasks'), b.pop('tasks')
+    for k in [k for k in b if k not in a and not b[k]]: del b[k]   # a field this version adds, still empty, is no change
     ok = json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True) and len(tb) == len(ta) + 1
     return None if ok else 'real board: one new task changed something else too'
 
@@ -329,7 +345,7 @@ async def real_two_devices(browser):   # your board on two devices (separate sto
 async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
-        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices,
+        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
                  leaving_while_typing, typing_while_loading, same_note_while_typing, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in await together([lambda t=t: t(browser) for t in tests if not ONLY or t.__name__ in ONLY]) if x]
         await browser.close()

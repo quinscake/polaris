@@ -178,6 +178,8 @@ body.calm-on{overflow:hidden}
 @keyframes intro-word{from{opacity:0;transform:translateY(.4em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .intro-q{animation:calm-in 1.8s ease-out 1.5s both}
 .intro.is-long .intro-q{font-size:clamp(19px,.9vw + 14px,27px)}
+.intro-by{font-size:clamp(13.5px,.25vw + 11.5px,16px);color:rgba(186,190,210,.84);animation:calm-in 1.6s ease-out 2.1s both}   /* who said it: back since 22 Dec */
+.intro.has-ns .intro-by{margin-top:16px}
 .intro.has-ns .intro-fig{position:relative;max-width:30em;padding-bottom:28px}
 .intro.has-ns .intro-fig::before{content:"";position:absolute;bottom:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(171,182,243,.5),transparent);animation:calm-in 1.6s ease-out 2.6s both}
 .intro.has-ns .intro-q{color:rgba(250,244,233,.94);animation-delay:1.3s}
@@ -190,8 +192,10 @@ body.calm-on{overflow:hidden}
 .intro.is-lead .intro-q{animation:calm-in .3s ease-out calc(var(--ld,3.6s) + .60s) both}   /* 20 Dec, the owner's request: the light writes the quote. Its words arrive one by one out of the star's glow (delays set in introOpen) */
 .intro.is-lead .intro-q .w{display:inline-block;animation:intro-light 1.3s cubic-bezier(.2,.7,.2,1) both}
 @keyframes intro-light{0%{opacity:0;transform:translateY(-.32em);filter:blur(5px);color:#FFE9B0}40%{opacity:1;filter:none;color:#FFF3D2}100%{opacity:1;transform:none;filter:none}}   /* warm light that cools to the page's own colour */
+.intro.is-lead .intro-by{animation-delay:calc(var(--ld,3.6s) + 2.3s)}   /* once its last word is written */
 .intro.is-lead.has-ns .intro-fig::before{animation-delay:calc(var(--ld,3.6s) + 2.6s)}
-@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro-q .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
+@media (max-height:430px){.intro .intro-c,.intro.has-ns .intro-c{gap:16px}.intro.has-ns .intro-fig{padding-bottom:18px}}   /* a phone on its side: the longest lines still fit */
+@media (prefers-reduced-motion:reduce){.intro,.intro .intro-sky,.intro-star,.intro-q,.intro-by,.intro-sb,.intro-sb::before,.intro-ns::before,.intro-ns .w,.intro-q .w,.intro.has-ns .intro-fig::before{animation:none;transition:none}}
 .sb.is-on{color:var(--ok);border-color:rgba(var(--ok-rgb),.5);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 9px rgba(var(--ok-rgb),.28)}
 .sb.is-on:hover{color:var(--ok);border-color:rgba(var(--ok-rgb),.75)}
 
@@ -2718,7 +2722,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 3;
+  var BOARD_V = 4;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -2923,8 +2927,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       areas: [], mission: null, projects: [], updates: [], tasks: [], kindsV: 3, reviewWeek: isISO(s.reviewWeek) ? s.reviewWeek : null,
       focus: s.focus === 'todo' || s.focus === 'thesis' || s.focus === 'apply' ? s.focus : '',   // the tab you're focused on, until you tap the star again
       theme: typeof s.theme === 'string' && /^[a-z0-9-]{1,24}$/.test(s.theme) ? s.theme : 'star',   // the look, from the theme library (14 Dec); the same on every device. A theme this version doesn't know is kept, not reset (15 Dec): an older device must never save the default over a newer theme
-      dayOrder: s.dayOrder && isISO(s.dayOrder.day) && Array.isArray(s.dayOrder.ids) ? { day: s.dayOrder.day, ids: s.dayOrder.ids.filter(function (k) { return typeof k === 'string'; }).slice(0, 300) } : null   // today's order on To-do, as you dragged it
+      dayOrder: s.dayOrder && isISO(s.dayOrder.day) && Array.isArray(s.dayOrder.ids) ? { day: s.dayOrder.day, ids: s.dayOrder.ids.filter(function (k) { return typeof k === 'string'; }).slice(0, 300) } : null,   // today's order on To-do, as you dragged it
+      quotes: []   // the intro's lines you've seen, newest last: { id, round } (see introDeck)
     };
+    var qIds = {};
+    (Array.isArray(s.quotes) ? s.quotes : []).forEach(function (x) {
+      if (!x || typeof x.id !== 'string' || !x.id || x.id.length > 12 || qIds[x.id]) return;
+      qIds[x.id] = true; out.quotes.push({ id: x.id, round: x.round > 0 && x.round < 1e5 ? Math.ceil(x.round) : 1 });
+    });
+    out.quotes = out.quotes.slice(-2000);
     var stageIds = {}; COMPASS_STAGES.forEach(function (g) { stageIds[g.id] = true; });
     out.compass = (Array.isArray(s.compass) ? s.compass : []).filter(function (r) { return r && typeof r.title === 'string' && r.title.trim(); }).slice(0, 300).map(function (r, i) {
       return { id: typeof r.id === 'string' && r.id ? r.id : 'cp' + i + Math.random().toString(36).slice(2, 7), stage: stageIds[r.stage] ? r.stage : 'always',
@@ -4500,7 +4511,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // ===== N: settle in before work ==================================================================================
   // Deep space with one quote, a 10-minute timer (5 if you're short on time) and an optional playlist.
   // The quote is fixed for each clock hour and walks through all of them before any repeats.
-  var CALM_Q = [["The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself.", "Carl Sagan"], ["Imagination will often carry us to worlds that never were. But without it we go nowhere.", "Carl Sagan"], ["Science is a way of thinking much more than it is a body of knowledge.", "Carl Sagan"], ["Exploration is in our nature. We began as wanderers, and we are wanderers still.", "Carl Sagan"], ["Understanding is a kind of ecstasy.", "Carl Sagan"], ["It is far better to grasp the universe as it really is than to persist in delusion, however satisfying and reassuring.", "Carl Sagan"], ["We are the local embodiment of a Cosmos grown to self-awareness. We have begun to contemplate our origins: starstuff pondering the stars.", "Carl Sagan"], ["The sky calls to us. If we do not destroy ourselves, we will one day venture to the stars.", "Carl Sagan"], ["We make our world significant by the courage of our questions and by the depth of our answers.", "Carl Sagan"], ["Every kid starts out as a natural-born scientist.", "Carl Sagan"], ["The universe is under no obligation to make sense to you.", "Neil deGrasse Tyson"], ["Not only do we live among the stars, the stars live within us.", "Neil deGrasse Tyson"], ["There is no greater education than one that is self-driven.", "Neil deGrasse Tyson"], ["That’s one small step for man, one giant leap for mankind.", "Neil Armstrong"], ["It suddenly struck me that that tiny pea, pretty and blue, was the Earth. I put up my thumb and shut one eye, and my thumb blotted out the planet Earth.", "Neil Armstrong"], ["Research is creating new knowledge.", "Neil Armstrong"], ["Mars is there, waiting to be reached.", "Buzz Aldrin", 1], ["It’s human nature to stretch, to go, to see, to understand. Exploration is not a choice, really; it’s an imperative.", "Michael Collins"], ["We came all this way to explore the Moon, and the most important thing is that we discovered the Earth.", "Bill Anders"], ["Exploration is really the essence of the human spirit.", "Frank Borman"], ["Curiosity is the essence of human existence.", "Gene Cernan"], ["We went to the Moon as technicians; we returned as humanitarians.", "Edgar Mitchell"], ["Tough and competent.", "Gene Kranz"], ["Failure is not an option.", "Gene Kranz"], ["Spaceflight will never tolerate carelessness, incapacity, and neglect.", "Gene Kranz"], ["We choose to go to the Moon in this decade and do the other things, not because they are easy, but because they are hard.", "John F. Kennedy"], ["We set sail on this new sea because there is new knowledge to be gained.", "John F. Kennedy"], ["This is the new ocean, and I believe the United States must sail on it.", "John F. Kennedy"], ["Poyekhali! Let’s go!", "Yuri Gagarin"], ["Orbiting Earth in the spaceship, I saw how beautiful our planet is. People, let us preserve and increase this beauty, not destroy it!", "Yuri Gagarin"], ["Hey sky, take off your hat, I’m on my way!", "Valentina Tereshkova"], ["The Earth was small, light blue, and so touchingly alone, our home that must be defended like a holy relic.", "Alexei Leonov"], ["The first day or so we all pointed to our countries. The third or fourth day we were pointing to our continents. By the fifth day, we were aware of only one Earth.", "Sultan bin Salman Al Saud"], ["When you go around the Earth in an hour and a half, you begin to recognize that your identity is with that whole thing.", "Russell Schweickart"], ["When you look at the stars and the galaxy, you feel that you are not just from any particular piece of land, but from the solar system.", "Kalpana Chawla"], ["The path from dreams to success does exist. May you have the vision to find it, the courage to get on to it, and the perseverance to follow it.", "Kalpana Chawla", 1], ["Reach for it. Push yourself as far as you can.", "Christa McAuliffe", 1], ["Space is for everybody. It’s not just for a few people in science or math, or for a select group of astronauts. That’s our new frontier out there.", "Christa McAuliffe"], ["The stars don’t look bigger, but they do look brighter.", "Sally Ride"], ["All adventures, especially into new territory, are scary.", "Sally Ride", 1], ["I would like to be remembered as someone who was not afraid to do what she wanted to do, and someone who took risks along the way.", "Sally Ride", 1], ["Never be limited by other people’s limited imaginations.", "Mae Jemison", 1], ["Don’t let anyone rob you of your imagination, your creativity, or your curiosity. It’s your place in the world; it’s your life.", "Mae Jemison"], ["Decide in your heart of hearts what really excites and challenges you, and start moving your life in that direction.", "Chris Hadfield", 1], ["Fear comes from not knowing what’s going to happen next.", "Chris Hadfield"], ["Sweat the small stuff.", "Chris Hadfield"], ["Prepare for the worst — and enjoy every moment of it.", "Chris Hadfield"], ["If we can go to space, we can do anything.", "Scott Kelly"], ["Earth is the cradle of humanity, but one cannot remain in the cradle forever.", "Konstantin Tsiolkovsky", 1], ["The impossible today will become possible tomorrow.", "Konstantin Tsiolkovsky"], ["It is difficult to say what is impossible, for the dream of yesterday is the hope of today and the reality of tomorrow.", "Robert H. Goddard", 1], ["Every vision is a joke until the first man accomplishes it; once realized, it becomes commonplace.", "Robert H. Goddard", 1], ["It is possible to fly without motors, but not without knowledge and skill.", "Wilbur Wright"], ["A ship in harbor is safe, but that is not what ships are built for.", "John A. Shedd"], ["The diversity of the phenomena of nature is so great, and the treasures hidden in the heavens so rich, precisely in order that the human mind shall never be lacking in fresh nourishment.", "Johannes Kepler"], ["All truths are easy to understand once they are discovered; the point is to discover them.", "Galileo Galilei"], ["And yet it moves.", "Galileo Galilei"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["I seem to have been only like a boy playing on the seashore, whilst the great ocean of truth lay all undiscovered before me.", "Isaac Newton"], ["If I have ever made any valuable discoveries, it has been due more to patient attention than to any other talent.", "Isaac Newton"], ["Equipped with his five senses, man explores the universe around him and calls the adventure Science.", "Edwin Hubble"], ["The history of astronomy is a history of receding horizons.", "Edwin Hubble"], ["We especially need imagination in science. It is not all mathematics, nor all logic, but it is somewhat beauty and poetry.", "Maria Mitchell"], ["The reward of the young scientist is the emotional thrill of being the first person in the history of the world to see something or to understand something.", "Cecilia Payne-Gaposchkin"], ["Science progresses best when observations force us to alter our preconceptions.", "Vera Rubin"], ["Like what you do, and then you will do your best.", "Katherine Johnson"], ["The important thing is not to stop questioning. Curiosity has its own reason for existing.", "Albert Einstein"], ["Imagination is more important than knowledge.", "Albert Einstein"], ["Remember to look up at the stars and not down at your feet.", "Stephen Hawking"], ["However difficult life may seem, there is always something you can do and succeed at.", "Stephen Hawking", 1], ["My goal is simple. It is a complete understanding of the universe, why it is as it is and why it exists at all.", "Stephen Hawking"], ["The first principle is that you must not fool yourself — and you are the easiest person to fool.", "Richard Feynman"], ["Study hard what interests you the most in the most undisciplined, irreverent and original manner possible.", "Richard Feynman"], ["What I cannot create, I do not understand.", "Richard Feynman"], ["Nearly everything is really interesting if you go into it deeply enough.", "Richard Feynman"], ["Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.", "Marie Curie"], ["I was taught that the way of progress was neither swift nor easy.", "Marie Curie", 1], ["One never notices what has been done; one can only see what remains to be done.", "Marie Curie"], ["Chance favors only the prepared mind.", "Louis Pasteur"], ["Let me tell you the secret that has led me to my goal. My strength lies solely in my tenacity.", "Louis Pasteur", 1], ["The only way of discovering the limits of the possible is to venture a little way past them into the impossible.", "Arthur C. Clarke", 1], ["It is good to have an end to journey toward; but it is the journey that matters, in the end.", "Ursula K. Le Guin"], ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde"], ["Hitch your wagon to a star.", "Ralph Waldo Emerson", 1], ["There is no easy way from the earth to the stars.", "Seneca", 1], ["To strive, to seek, to find, and not to yield.", "Alfred, Lord Tennyson", 1], ["There was no choice but to be pioneers; no time to be beginners.", "Margaret Hamilton"], ["Dare mighty things.", "Theodore Roosevelt", 1], ["Keep your eyes on the stars, and your feet on the ground.", "Theodore Roosevelt", 1], ["Once you get to Earth orbit, you’re halfway to anywhere in the solar system.", "Robert A. Heinlein"], ["Do not undertake a scientific career in quest of fame or money. Undertake it only if nothing else will satisfy you.", "Cecilia Payne-Gaposchkin"], ["A journey of a thousand miles begins with a single step.", "Laozi", 1], ["What saves a man is to take a step. Then another step.", "Antoine de Saint-Exupéry"], ["Adventure is worthwhile in itself.", "Amelia Earhart"], ["The most effective way to do it, is to do it.", "Amelia Earhart"], ["Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?", "Robert Browning", 1], ["It is not the mountain we conquer but ourselves.", "Edmund Hillary"], ["By endurance we conquer.", "Ernest Shackleton", 1], ["As I stand out here in the wonders of the unknown at Hadley, I sort of realize there’s a fundamental truth to our nature: man must explore.", "David Scott"], ["While we are postponing, life speeds by.", "Seneca"]];
+  var CALM_Q = [["The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself.", "Carl Sagan"], ["Imagination will often carry us to worlds that never were. But without it we go nowhere.", "Carl Sagan"], ["Science is a way of thinking much more than it is a body of knowledge.", "Carl Sagan"], ["Exploration is in our nature. We began as wanderers, and we are wanderers still.", "Carl Sagan"], ["Understanding is a kind of ecstasy.", "Carl Sagan"], ["It is far better to grasp the universe as it really is than to persist in delusion, however satisfying and reassuring.", "Carl Sagan"], ["We are the local embodiment of a Cosmos grown to self-awareness. We have begun to contemplate our origins: starstuff pondering the stars.", "Carl Sagan"], ["The sky calls to us. If we do not destroy ourselves, we will one day venture to the stars.", "Carl Sagan"], ["We make our world significant by the courage of our questions and by the depth of our answers.", "Carl Sagan"], ["Every kid starts out as a natural-born scientist.", "Carl Sagan"], ["The universe is under no obligation to make sense to you.", "Neil deGrasse Tyson"], ["Not only do we live among the stars, the stars live within us.", "Neil deGrasse Tyson"], ["There is no greater education than one that is self-driven.", "Neil deGrasse Tyson"], ["That’s one small step for man, one giant leap for mankind.", "Neil Armstrong"], ["It suddenly struck me that that tiny pea, pretty and blue, was the Earth. I put up my thumb and shut one eye, and my thumb blotted out the planet Earth.", "Neil Armstrong"], ["Research is creating new knowledge.", "Neil Armstrong"], ["Mars is there, waiting to be reached.", "Buzz Aldrin"], ["It’s human nature to stretch, to go, to see, to understand. Exploration is not a choice, really; it’s an imperative.", "Michael Collins"], ["We came all this way to explore the Moon, and the most important thing is that we discovered the Earth.", "Bill Anders"], ["Exploration is really the essence of the human spirit.", "Frank Borman"], ["Curiosity is the essence of human existence.", "Gene Cernan"], ["We went to the Moon as technicians; we returned as humanitarians.", "Edgar Mitchell"], ["Tough and competent.", "Gene Kranz"], ["Failure is not an option.", "Gene Kranz"], ["Spaceflight will never tolerate carelessness, incapacity, and neglect.", "Gene Kranz"], ["We choose to go to the Moon in this decade and do the other things, not because they are easy, but because they are hard.", "John F. Kennedy"], ["We set sail on this new sea because there is new knowledge to be gained.", "John F. Kennedy"], ["This is the new ocean, and I believe the United States must sail on it.", "John F. Kennedy"], ["Poyekhali! Let’s go!", "Yuri Gagarin"], ["Orbiting Earth in the spaceship, I saw how beautiful our planet is. People, let us preserve and increase this beauty, not destroy it!", "Yuri Gagarin"], ["Hey sky, take off your hat, I’m on my way!", "Valentina Tereshkova"], ["The Earth was small, light blue, and so touchingly alone, our home that must be defended like a holy relic.", "Alexei Leonov"], ["The first day or so we all pointed to our countries. The third or fourth day we were pointing to our continents. By the fifth day, we were aware of only one Earth.", "Sultan bin Salman Al Saud"], ["When you go around the Earth in an hour and a half, you begin to recognize that your identity is with that whole thing.", "Russell Schweickart"], ["When you look at the stars and the galaxy, you feel that you are not just from any particular piece of land, but from the solar system.", "Kalpana Chawla"], ["The path from dreams to success does exist. May you have the vision to find it, the courage to get on to it, and the perseverance to follow it.", "Kalpana Chawla"], ["Reach for it. Push yourself as far as you can.", "Christa McAuliffe"], ["Space is for everybody. It’s not just for a few people in science or math, or for a select group of astronauts. That’s our new frontier out there.", "Christa McAuliffe"], ["The stars don’t look bigger, but they do look brighter.", "Sally Ride"], ["All adventures, especially into new territory, are scary.", "Sally Ride"], ["I would like to be remembered as someone who was not afraid to do what she wanted to do, and someone who took risks along the way.", "Sally Ride"], ["Never be limited by other people’s limited imaginations.", "Mae Jemison"], ["Don’t let anyone rob you of your imagination, your creativity, or your curiosity. It’s your place in the world; it’s your life.", "Mae Jemison"], ["Decide in your heart of hearts what really excites and challenges you, and start moving your life in that direction.", "Chris Hadfield"], ["Fear comes from not knowing what’s going to happen next.", "Chris Hadfield"], ["Sweat the small stuff.", "Chris Hadfield"], ["Prepare for the worst — and enjoy every moment of it.", "Chris Hadfield"], ["If we can go to space, we can do anything.", "Scott Kelly"], ["Earth is the cradle of humanity, but one cannot remain in the cradle forever.", "Konstantin Tsiolkovsky"], ["The impossible today will become possible tomorrow.", "Konstantin Tsiolkovsky"], ["It is difficult to say what is impossible, for the dream of yesterday is the hope of today and the reality of tomorrow.", "Robert H. Goddard"], ["Every vision is a joke until the first man accomplishes it; once realized, it becomes commonplace.", "Robert H. Goddard"], ["It is possible to fly without motors, but not without knowledge and skill.", "Wilbur Wright"], ["A ship in harbor is safe, but that is not what ships are built for.", "John A. Shedd"], ["The diversity of the phenomena of nature is so great, and the treasures hidden in the heavens so rich, precisely in order that the human mind shall never be lacking in fresh nourishment.", "Johannes Kepler"], ["All truths are easy to understand once they are discovered; the point is to discover them.", "Galileo Galilei"], ["And yet it moves.", "Galileo Galilei"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["I seem to have been only like a boy playing on the seashore, whilst the great ocean of truth lay all undiscovered before me.", "Isaac Newton"], ["If I have ever made any valuable discoveries, it has been due more to patient attention than to any other talent.", "Isaac Newton"], ["Equipped with his five senses, man explores the universe around him and calls the adventure Science.", "Edwin Hubble"], ["The history of astronomy is a history of receding horizons.", "Edwin Hubble"], ["We especially need imagination in science. It is not all mathematics, nor all logic, but it is somewhat beauty and poetry.", "Maria Mitchell"], ["The reward of the young scientist is the emotional thrill of being the first person in the history of the world to see something or to understand something.", "Cecilia Payne-Gaposchkin"], ["Science progresses best when observations force us to alter our preconceptions.", "Vera Rubin"], ["Like what you do, and then you will do your best.", "Katherine Johnson"], ["The important thing is not to stop questioning. Curiosity has its own reason for existing.", "Albert Einstein"], ["Imagination is more important than knowledge.", "Albert Einstein"], ["Remember to look up at the stars and not down at your feet.", "Stephen Hawking"], ["However difficult life may seem, there is always something you can do and succeed at.", "Stephen Hawking"], ["My goal is simple. It is a complete understanding of the universe, why it is as it is and why it exists at all.", "Stephen Hawking"], ["The first principle is that you must not fool yourself — and you are the easiest person to fool.", "Richard Feynman"], ["Study hard what interests you the most in the most undisciplined, irreverent and original manner possible.", "Richard Feynman"], ["What I cannot create, I do not understand.", "Richard Feynman"], ["Nearly everything is really interesting if you go into it deeply enough.", "Richard Feynman"], ["Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.", "Marie Curie"], ["I was taught that the way of progress was neither swift nor easy.", "Marie Curie"], ["One never notices what has been done; one can only see what remains to be done.", "Marie Curie"], ["Chance favors only the prepared mind.", "Louis Pasteur"], ["Let me tell you the secret that has led me to my goal. My strength lies solely in my tenacity.", "Louis Pasteur"], ["The only way of discovering the limits of the possible is to venture a little way past them into the impossible.", "Arthur C. Clarke"], ["It is good to have an end to journey toward; but it is the journey that matters, in the end.", "Ursula K. Le Guin"], ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde"], ["Hitch your wagon to a star.", "Ralph Waldo Emerson"], ["There is no easy way from the earth to the stars.", "Seneca"], ["To strive, to seek, to find, and not to yield.", "Alfred, Lord Tennyson"], ["There was no choice but to be pioneers; no time to be beginners.", "Margaret Hamilton"], ["Dare mighty things.", "Theodore Roosevelt"], ["Keep your eyes on the stars, and your feet on the ground.", "Theodore Roosevelt"], ["Once you get to Earth orbit, you’re halfway to anywhere in the solar system.", "Robert A. Heinlein"], ["Do not undertake a scientific career in quest of fame or money. Undertake it only if nothing else will satisfy you.", "Cecilia Payne-Gaposchkin"], ["A journey of a thousand miles begins with a single step.", "Laozi"], ["What saves a man is to take a step. Then another step.", "Antoine de Saint-Exupéry"], ["Adventure is worthwhile in itself.", "Amelia Earhart"], ["The most effective way to do it, is to do it.", "Amelia Earhart"], ["Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?", "Robert Browning"], ["It is not the mountain we conquer but ourselves.", "Edmund Hillary"], ["By endurance we conquer.", "Ernest Shackleton"], ["As I stand out here in the wonders of the unknown at Hadley, I sort of realize there’s a fundamental truth to our nature: man must explore.", "David Scott"], ["While we are postponing, life speeds by.", "Seneca"]];
   var CALM_PLAYLIST = '0EZDx2Z50mhp9SkimvZlOC';   // a public Spotify playlist called "destimulate"
   var CALM_KEY = 'polaris:calm-min', CALM_MIN = [5, 10], calm = { tick: 0, end: 0, total: 0, idle: 0, lock: null, audio: null, fs: false, leaving: false };
   function calmQuote(at) {
@@ -5516,55 +5527,315 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // ===== the intro ==================================================================================================
   // Play once per four-hour block, starting at local midnight.
   // The star releases the block’s quote, with an optional smaller North Star line below it.
-  // Each block opens with the launch film (INTRO_SC, see the sky code above; one scene since 14 Dec) and has its own line, from the quotes marked 1 in CALM_Q and the stories and sayings in INTRO_X, walking through
-  // all of them before any repeats. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header
-  // plays it again, with this block's line. Never by itself under automated tests
-  // (navigator.webdriver), so they aren't blocked.
-  // INTRO_X: true stories of missions that kept going when they shouldn't have, and a few sayings. Written on 11 Dec for
-  // the bee line, with the facts checked then against NASA, JAXA, ESA and university sources; keep any new story to what a
-  // source says. Keep the credit as metadata. Each is [text, credit], or for a saying in its own words and script, [meaning, credit, saying, lang].
-  var INTRO_X = [
-    ["Hayabusa lost two of its three reaction wheels, contact for seven weeks and most of its ion engines. Its team wired two half-broken engines into one and brought it home.", "Hayabusa, 2010"],
-    ["When Kepler’s second reaction wheel failed, engineers balanced it against the pressure of sunlight, and it kept finding planets for five more years.", "K2, 2014–2018"],
-    ["Hubble reached orbit with a mirror ground wrong by about two microns. Three years later, astronauts flew up and fitted it with corrective optics.", "STS-61, 1993"],
-    ["Apollo 13’s crew made square carbon dioxide filters fit round sockets with cardboard, plastic bags, hoses and tape. All three came home.", "Apollo 13, 1970"],
-    ["During Apollo 11’s landing, the guidance computer flashed 1202 alarms: too much to do. Its software dropped the lesser jobs, kept the vital ones, and they landed.", "Apollo 11, 1969"],
-    ["A stuck thruster spun Gemini 8 at about a turn a second. Armstrong and Scott shut that system off and steadied the craft with the reentry thrusters.", "Gemini 8, 1966"],
-    ["SOHO tumbled out of contact in 1998. Arecibo found it by radar, the team brought it back, and when its last gyro failed, they taught it to point without one.", "SOHO, 1999"],
-    ["Akatsuki’s main engine failed at Venus in 2010. Five years later, its team put it in orbit with the small attitude thrusters alone.", "Akatsuki, 2015"],
-    ["Galileo’s main antenna never opened. Engineers rewrote its software to send the science through a small backup antenna, and it explored Jupiter for almost eight years.", "Galileo, 1995–2003"],
-    ["Mars Pathfinder kept resetting itself on Mars. Engineers reproduced the bug on a copy on Earth, found it and fixed it by radio.", "Mars Pathfinder, 1997"],
-    ["Apollo 12 was struck by lightning twice in its first minute. A flight controller remembered one obscure switch, SCE to AUX, and they went on to the Moon.", "Apollo 12, 1969"],
-    ["José Hernández, son of migrant farmworkers, was turned down by NASA eleven times. The twelfth time he was picked, and in 2009 he flew.", "STS-128, 2009"],
-    ["India’s Vikram lander crashed on the Moon in 2019. Four years later, its successor landed near the south pole.", "Chandrayaan-3, 2023"],
-    ["Falcon 1 failed on its first three launches. The fourth reached orbit.", "Falcon 1, 2008"],
-    ["The first liquid-fuel rocket flew for two and a half seconds and landed in a cabbage field. Forty-three years later, Saturn V.", "Robert Goddard, 1926"],
-    ["In 1920 The New York Times scoffed that a rocket couldn’t work in a vacuum. It printed a correction on July 17, 1969, with Apollo 11 on its way to the Moon.", "The New York Times"],
-    ["The first powered airplane flight lasted 12 seconds. Sixty-six years later, people walked on the Moon.", "Wright brothers, 1903"],
-    ["Ingenuity was built to try up to five flights on Mars. It flew 72.", "Ingenuity, 2021–2024"],
-    ["Opportunity was built to last 90 Martian days. It worked for almost 15 years and drove 45 kilometers.", "Opportunity, 2004–2018"],
-    ["Voyager 1 was built to last five years. Thirty-five years after launch, it crossed into interstellar space.", "Voyager 1, 2012"],
-    ["Before John Glenn’s orbital flight, he asked for Katherine Johnson to check the computer’s numbers by hand. If she said they were good, he was ready to go.", "Friendship 7, 1962"],
-    ["Nine young engineers built Diwata-1 while studying in Japan. In 2016 it became the first satellite built by Filipinos.", "Diwata-1, 2016"],
-    ["", "Filipino proverb", "Kapag may tiyaga, may nilaga.", "fil"],
+  // Each block opens with the launch film (INTRO_SC, see the sky code above; one scene since 14 Dec), then one line of INTRO_Q and
+  // who said it. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header plays the film again,
+  // with the next line. Never by itself under automated tests (navigator.webdriver), so they aren't blocked.
+  // INTRO_Q (22 Dec, the owner's request: lines that help on a hard day, in place of the mission stories). Where each one comes
+  // from, and how to choose more: docs/intro-quotes.md. Each is [text, who said it], or for a saying in its own words and
+  // script, [what it means, who, saying, lang]. One line each, plain JSON: a test reads it.
+  var INTRO_Q = [
+    // When it goes wrong
+    ["Bad times have a scientific value. These are occasions a good learner would not miss.", "Ralph Waldo Emerson"],
+    ["All life is an experiment. The more experiments you make the better.", "Ralph Waldo Emerson"],
+    ["The voyage of the best ship is a zigzag line of a hundred tacks.", "Ralph Waldo Emerson"],
+    ["Our strength grows out of our weakness.", "Ralph Waldo Emerson"],
+    ["Results! Why, man, I have gotten a lot of results! I know several thousand things that won’t work.", "Thomas Edison"],
+    ["The most important of my discoveries have been suggested to me by failures.", "Humphry Davy"],
+    ["We learn wisdom from failure much more than from success. We often discover what will do, by finding out what will not do.", "Samuel Smiles"],
+    ["One word characterises the most strenuous of the efforts for the advancement of science that I have made perseveringly through fifty-five years; that word is failure.", "Lord Kelvin"],
+    ["Science, my lad, has been built upon many errors; but they are errors which it was good to fall into, for they led to the truth.", "Jules Verne"],
+    ["Failure after long perseverance is much grander than never to have a striving good enough to be called a failure.", "George Eliot"],
+    ["Next to trying and winning, the best thing is trying and failing.", "L. M. Montgomery"],
+    ["If the first calculation is wrong, we make a second better.", "Jane Austen"],
+    ["Our business in this world is not to succeed, but to continue to fail, in good spirits.", "Robert Louis Stevenson"],
+    ["If a thing is worth doing, it is worth doing badly.", "G. K. Chesterton"],
+    ["If the fool would persist in his folly he would become wise.", "William Blake"],
+    ["If you shut your door to all errors truth will be shut out.", "Rabindranath Tagore"],
+    ["For as long as we strive, we will make mistakes.", "Goethe", "Es irrt der Mensch, solang er strebt.", "de"],
+    ["If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.", "Henry David Thoreau"],
+    ["I have been bent and broken, but—I hope—into a better shape.", "Charles Dickens"],
+    ["Nor deem the irrevocable Past as wholly wasted, wholly vain, if, rising on its wrecks, at last to something nobler we attain.", "Henry Wadsworth Longfellow"],
+    ["We fall to rise, are baffled to fight better, sleep to wake.", "Robert Browning"],
+    ["Then, welcome each rebuff that turns earth’s smoothness rough.", "Robert Browning"],
+    ["I leaped headlong into the sea, and thereby have become better acquainted with the soundings, the quicksands, and the rocks, than if I had stayed upon the green shore.", "John Keats"],
+    ["Do you not see how necessary a world of pains and troubles is to school an intelligence and make it a soul?", "John Keats"],
+    ["Do not be disgusted or discouraged or dissatisfied if you do not get everything right. When you are thrown off, come back again.", "Marcus Aurelius"],
+    ["Do not think of today’s failures, but of the success that may come tomorrow.", "Helen Keller"],
+    ["I slip back many times, I fall, I stand still … I trudge on, I gain a little, I feel encouraged, I get more eager and climb higher and begin to see the widening horizon. Every struggle is a victory.", "Helen Keller"],
+    ["Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.", "Samuel Beckett"],
+    ["We had to give it up for that day, and went to bed much discouraged. However, after a night’s rest, we got up the next morning in better spirits and resolved to try again.", "Orville Wright"],
+    ["I am very poorly today, and very stupid, and hate everybody and everything. One lives only to make blunders.", "Charles Darwin"],
+    ["Let’s solve the problem, but let’s not make it any worse by guessing.", "Gene Kranz"],
+    ["Have you heard that it was good to gain the day? I also say it is good to fall, battles are lost in the same spirit in which they are won.", "Walt Whitman"],
+    ["Failing to fetch me at first keep encouraged, missing me one place search another.", "Walt Whitman"],
+    ["I’se still climbin’, and life for me ain’t been no crystal stair.", "Langston Hughes"],
+    ["If there is no struggle there is no progress.", "Frederick Douglass"],
+    ["Your pain is the breaking of the shell that encloses your understanding.", "Kahlil Gibran"],
+    ["Sweet are the uses of adversity.", "William Shakespeare"],
+    ["The best way out is always through.", "Robert Frost"],
+    ["When Heaven is about to confer a great office on any man, it first exercises his mind with suffering, and his sinews and bones with toil.", "Mencius"],
+    ["Bear it and hold firm; someday this pain will be useful to you.", "Ovid", "Perfer et obdura; dolor hic tibi proderit olim.", "la"],
     ["Fall seven times, stand up eight.", "Japanese proverb", "七転び八起き", "ja"],
+    ["Failure is where success begins.", "Japanese proverb", "失敗は成功のもと", "ja"],
+    ["Even monkeys fall from trees.", "Japanese proverb", "猿も木から落ちる", "ja"],
+    ["Mend the pen even after the sheep is gone. It is not too late.", "Chinese saying", "亡羊而補牢，未為遲也", "zh-Hant"],
+    ["By falling we learn to walk safely.", "Dutch proverb", "Met vallen leert men zeker gaan.", "nl"],
+    ["Whoever stumbles and does not fall gets further along the road.", "French proverb", "Qui trébuche et ne tombe pas, avance son chemin.", "fr"],
+    // When it is slow
+    ["I was taught that the way of progress is neither swift nor easy.", "Marie Curie"],
+    ["Great works are performed not by strength, but perseverance.", "Samuel Johnson"],
+    ["Nothing great is produced suddenly, since not even the grape or the fig is.", "Epictetus"],
+    ["Little strokes fell great oaks.", "Benjamin Franklin"],
+    ["I keep the subject constantly before me, and wait till the first dawnings open slowly by little and little into a full and clear light.", "Isaac Newton"],
+    ["If this wearisome method tires you, pity me: I went through it at least seventy times.", "Johannes Kepler"],
+    ["Sometimes I find [the problems] difficult, but my old obstinacy remains, for if I do not succeed today, I attack them again on the morrow.", "Mary Somerville"],
+    ["To climb steep hills requires slow pace at first.", "William Shakespeare"],
+    ["Wisely and slow; they stumble that run fast.", "William Shakespeare"],
+    ["How poor are they that have not patience! What wound did ever heal but by degrees?", "William Shakespeare"],
+    ["Though patience be a tired mare, yet she will plod.", "William Shakespeare"],
+    ["For while the tired waves, vainly breaking, seem here no painful inch to gain, far back, through creeks and inlets making, comes silent, flooding in, the main.", "Arthur Hugh Clough"],
+    ["I never lose an opportunity of urging a practical beginning, however small, for it is wonderful how often in such matters the mustard-seed germinates and roots itself.", "Florence Nightingale"],
+    ["Habit is habit, and not to be flung out of the window by any man, but coaxed down-stairs a step at a time.", "Mark Twain"],
+    ["Let no youth have any anxiety about the upshot of his education … If he keep faithfully busy each hour of the working day, he may safely leave the final result to itself.", "William James"],
+    ["What saves a man is to take a step. Then another step.", "Antoine de Saint-Exupéry"],
+    ["It’s the job that’s never started as takes longest to finish.", "J. R. R. Tolkien"],
+    ["“Begin at the beginning,” the King said gravely, “and go on till you come to the end: then stop.”", "Lewis Carroll"],
+    ["Great things do not happen by impulse alone; they are a chain of small things brought together.", "Vincent van Gogh"],
+    ["Even by the falling of water-drops a water-pot is filled.", "The Dhammapada"],
+    ["If the hills are high before and the paths are hard to climb, keep a-pluggin’ away.", "Paul Laurence Dunbar"],
+    ["By endurance we conquer.", "Ernest Shackleton"],
+    ["The beauty of mathematics only shows itself to more patient followers.", "Maryam Mirzakhani"],
+    ["For who hath despised the day of small things?", "Zechariah 4:10"],
+    ["Whoever has begun has half done it. Dare to be wise. Begin!", "Horace", "Dimidium facti qui coepit habet; sapere aude; incipe!", "la"],
+    ["Dripping water hollows out a stone.", "Ovid", "Gutta cavat lapidem.", "la"],
+    ["Make haste slowly.", "Augustus", "Festina lente.", "la"],
+    ["Traveler, there is no road; you make the road by walking.", "Antonio Machado", "Caminante, no hay camino, se hace camino al andar.", "es"],
+    ["A journey of a thousand miles begins with a single step.", "Laozi", "千里之行，始於足下", "zh-Hant"],
+    ["A great vessel takes long to make.", "Laozi", "大器晚成", "zh-Hant"],
+    ["Hurry, and you will not arrive.", "Confucius", "欲速則不達", "zh-Hant"],
+    ["Keep carving and do not stop, and even metal and stone can be engraved.", "Xunzi", "鍥而不舍，金石可鏤", "zh-Hant"],
+    ["The road is long and far; I will go up and down it, searching.", "Qu Yuan", "路漫漫其修遠兮，吾將上下而求索", "zh-Hant"],
+    ["Little by little, snail, climb Mount Fuji.", "Kobayashi Issa", "蝸牛そろそろ登れ富士の山", "ja"],
     ["To keep going is itself a strength.", "Japanese saying", "継続は力なり", "ja"],
+    ["Sit three years on a cold stone and it grows warm.", "Japanese proverb", "石の上にも三年", "ja"],
+    ["If you are in a hurry, take the long way round.", "Japanese proverb", "急がば回れ", "ja"],
     ["Gather specks of dust and you get a mountain.", "Korean proverb", "티끌 모아 태산", "ko"],
+    ["Starting is half of it.", "Korean proverb", "시작이 반이다", "ko"],
+    ["Who is full after the first spoonful?", "Korean proverb", "첫술에 배부르랴", "ko"],
+    ["A tower built with care does not come down.", "Korean proverb", "공든 탑이 무너지랴", "ko"],
     ["Grind an iron rod long enough and it becomes a needle.", "Chinese idiom", "鐵杵磨成針", "zh-Hant"],
-    ["Through hardships to the stars.", "Latin motto", "Per aspera ad astra", "la"],
+    ["The foolish old man moved the mountains.", "Chinese idiom", "愚公移山", "zh-Hant"],
+    ["", "Filipino proverb", "Kapag may tiyaga, may nilaga.", "fil"],
+    ["", "Filipino proverb", "Huli man daw at magaling, naihahabol din.", "fil"],
+    ["", "Filipino proverb", "Pagkahaba-haba man daw ng prusisyon, sa simbahan din ang tuloy.", "fil"],
+    ["Little by little, the bird builds its nest.", "French proverb", "Petit à petit, l’oiseau fait son nid.", "fr"],
+    ["Who goes softly goes safely, and who goes safely goes far.", "Italian proverb", "Chi va piano, va sano, e chi va sano, va lontano.", "it"],
+    ["With patience and time the mulberry leaf becomes a silk gown.", "German proverb", "Mit Geduld und Zeit wird’s Maulbeerblatt zum Atlaskleid.", "de"],
+    ["Every beginning is hard.", "German proverb", "Aller Anfang ist schwer.", "de"],
+    ["The highest mountain to cross is the doorstep.", "Danish proverb", "Det højeste bjerg at komme over er dørtærskelen.", "da"],
+    // When it is dark
+    ["Come what come may, time and the hour runs through the roughest day.", "William Shakespeare"],
+    ["The night is long that never finds the day.", "William Shakespeare"],
+    ["You are feeling badly. “And this too shall pass away,” never fear.", "Abraham Lincoln"],
+    ["The darkest day, live till tomorrow, will have pass’d away.", "William Cowper"],
+    ["If Winter comes, can Spring be far behind?", "Percy Bysshe Shelley"],
+    ["To hope till Hope creates from its own wreck the thing it contemplates.", "Percy Bysshe Shelley"],
+    ["Defeat may be victory in disguise; the lowest ebb is the turn of the tide.", "Henry Wadsworth Longfellow"],
+    ["Be still, sad heart! and cease repining; behind the clouds is the sun still shining.", "Henry Wadsworth Longfellow"],
+    ["In front the sun climbs slow, how slowly! But westward, look, the land is bright!", "Arthur Hugh Clough"],
+    ["If hopes were dupes, fears may be liars.", "Arthur Hugh Clough"],
+    ["Long is the way and hard, that out of Hell leads up to light.", "John Milton"],
+    ["Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all.", "Emily Dickinson"],
+    ["Not knowing when the dawn will come I open every door.", "Emily Dickinson"],
+    ["Although the world is full of suffering, it is full also of the overcoming of it.", "Helen Keller"],
+    ["Though my soul may set in darkness, it will rise in perfect light; I have loved the stars too truly to be fearful of the night.", "Sarah Williams"],
+    ["Only when it is dark enough can you see the stars.", "Martin Luther King Jr."],
+    ["If you shed tears when you miss the sun, you also miss the stars.", "Rabindranath Tagore"],
+    ["The storm of the last night has crowned this morning with golden peace.", "Rabindranath Tagore"],
+    ["Weeping may endure for a night, but joy cometh in the morning.", "Psalm 30:5"],
+    ["Verily along with trouble cometh ease.", "Quran 94:5"],
+    ["There is more day to dawn. The sun is but a morning star.", "Henry David Thoreau"],
+    ["All human wisdom is summed up in these two words: “Wait and hope.”", "Alexandre Dumas"],
+    ["However difficult life may seem, there is always something you can do …", "Stephen Hawking"],
+    ["Bear up, my heart; you have borne worse than this.", "Homer", "Τέτλαθι δή, κραδίη· καὶ κύντερον ἄλλο ποτ’ ἔτλης.", "grc"],
+    ["Perhaps one day it will be a joy to remember even this.", "Virgil", "Forsan et haec olim meminisse iuvabit.", "la"],
+    ["Hold on, and save yourselves for better days.", "Virgil", "Durate, et vosmet rebus servate secundis.", "la"],
+    ["If things are bad now, they will not always be so.", "Horace", "Non, si male nunc, et olim sic erit.", "la"],
+    ["And then we came out, to see the stars again.", "Dante Alighieri", "E quindi uscimmo a riveder le stelle.", "it"],
+    ["Let it all happen to you: beauty and terror. You need only go on: no feeling is the last one.", "Rainer Maria Rilke"],
+    ["All these squalls are signs that the weather will soon clear.", "Miguel de Cervantes"],
+    ["A violent wind does not last for a whole morning; a sudden rain does not last for the whole day.", "Laozi", "飄風不終朝，驟雨不終日", "zh-Hant"],
+    ["When the year becomes cold, then we know how the pine and the cypress are the last to lose their leaves.", "Confucius", "歲寒，然後知松柏之後彫也", "zh-Hant"],
+    ["Mountains on mountains, rivers on rivers, and no road in sight; then dark willows, bright flowers, and one more village.", "Lu You", "山重水複疑無路，柳暗花明又一村", "zh-Hant"],
+    ["The day will come to ride the long wind and break the waves. I will hoist my cloud-white sail and cross the wide sea.", "Li Bai", "長風破浪會有時，直掛雲帆濟滄海", "zh-Hant"],
+    ["Wildfire cannot burn the grass away. The spring wind blows, and it grows again.", "Bai Juyi", "野火燒不盡，春風吹又生", "zh-Hant"],
+    ["After the rain, the ground is firmer.", "Japanese proverb", "雨降って地固まる", "ja"],
+    ["There is no night without a dawn.", "Japanese proverb", "明けない夜はない", "ja"],
+    ["Even if the sky falls, there is a hole to climb out of.", "Korean proverb", "하늘이 무너져도 솟아날 구멍이 있다", "ko"],
+    ["Even a mouse hole has its sunny day.", "Korean proverb", "쥐구멍에도 볕 들 날 있다", "ko"],
+    ["Even if a tiger carries you off, keep your wits and you will live.", "Korean proverb", "호랑이에게 물려 가도 정신만 차리면 산다", "ko"],
+    ["When things are at their worst, they begin to turn.", "Chinese idiom", "否極泰來", "zh-Hant"],
+    ["The old man lost his horse. Who knows? It may be a blessing.", "Chinese saying", "塞翁失馬，焉知非福", "zh-Hant"],
+    ["Heaven never closes every road.", "Chinese proverb", "天無絕人之路", "zh-Hant"],
+    ["The boat will straighten by itself when it reaches the bridge.", "Chinese proverb", "船到橋頭自然直", "zh-Hant"],
+    ["For every blade of grass, a drop of dew.", "Hokkien proverb", "一枝草，一點露", "zh-Hant"],
+    ["", "Filipino proverb", "Habang may buhay, may pag-asa.", "fil"],
+    ["Even the sea, great as it is, grows calm.", "Italian proverb", "Anche il mar, che è sì grande, si pacifica.", "it"],
+    ["Long is not forever.", "German proverb", "Lange ist nicht ewig.", "de"],
+    ["The wind does not always blow from the same side.", "German proverb", "Es weht nicht allezeit derselbe Wind.", "de"],
+    ["Not every cloud brings rain.", "Dutch proverb", "Alle wolken regenen niet.", "nl"],
+    ["Stoop, and let it pass; the storm will have its way.", "Danish proverb", "Duk dig, lad gå over; vejret vil have sin vilje.", "da"],
+    ["Tomorrow will be another day.", "Spanish proverb", "Mañana será otro día.", "es"],
+    ["Tossed by the waves, it does not sink.", "The motto of Paris", "Fluctuat nec mergitur.", "la"],
+    // When you are afraid, or doubted
+    ["All adventures, especially into new territory, are scary.", "Sally Ride"],
+    ["Never be limited by other people’s limited imaginations.", "Mae Jemison"],
+    ["The path from dreams to success does exist.", "Kalpana Chawla"],
+    ["It’s in the nature of the human being to face challenges.", "Neil Armstrong"],
+    ["You must do the thing you think you cannot do.", "Eleanor Roosevelt"],
+    ["I don’t feel frightened by not knowing things.", "Richard Feynman"],
+    ["Do not worry about your difficulties in mathematics … mine are still greater.", "Albert Einstein"],
+    ["Every vision is a joke until the first man accomplishes it; once realized, it becomes commonplace.", "Robert H. Goddard"],
+    ["It is difficult to say what is impossible, for the dream of yesterday is the hope of today and the reality of tomorrow.", "Robert H. Goddard"],
+    ["Courage is resistance to fear, mastery of fear—not absence of fear.", "Mark Twain"],
+    ["True courage is in facing danger when you are afraid, and that kind of courage you have in plenty.", "L. Frank Baum"],
+    ["Our doubts are traitors, and make us lose the good we oft might win by fearing to attempt.", "William Shakespeare"],
+    ["It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.", "Seneca"],
+    ["There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.", "Seneca"],
+    ["Do not let the thought of your whole life overwhelm you.", "Marcus Aurelius"],
+    ["Do not let the future trouble you. You will come to it, if you must, with the same reason you bring to the present.", "Marcus Aurelius"],
     ["That which is an obstacle on the road helps us on this road.", "Marcus Aurelius"],
-    ["No great thing is produced suddenly, since not even the grape or the fig is.", "Epictetus"],
-    ["Make haste slowly.", "Augustus"],
-    ["For a successful technology, reality must take precedence over public relations, for nature cannot be fooled.", "Richard Feynman"]
+    ["Be like the headland the waves keep breaking on: it stands, and the wild water around it falls asleep.", "Marcus Aurelius"],
+    ["Whatever happens to you, remember to turn to yourself and ask what power you have for making use of it.", "Epictetus"],
+    ["Make the best of what is in your power, and take the rest as it comes.", "Epictetus"],
+    ["If a man does not keep pace with his companions, perhaps it is because he hears a different drummer. Let him step to the music which he hears, however measured or far away.", "Henry David Thoreau"],
+    ["Every artist was first an amateur.", "Ralph Waldo Emerson"],
+    ["Trust thyself: every heart vibrates to that iron string.", "Ralph Waldo Emerson"],
+    ["Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.", "Booker T. Washington"],
+    ["Far better it is to dare mighty things, to win glorious triumphs, even though checkered by failure, than to take rank with those poor spirits who neither enjoy much nor suffer much.", "Theodore Roosevelt"],
+    ["I am the master of my fate: I am the captain of my soul.", "William Ernest Henley"],
+    ["No coward soul is mine, no trembler in the world’s storm-troubled sphere.", "Emily Brontë"],
+    ["I’m not afraid of storms, for I’m learning how to sail my ship.", "Louisa May Alcott"],
+    ["Let me not pray to be sheltered from dangers but to be fearless in facing them.", "Rabindranath Tagore"],
+    ["I will boldly meet my fate, never shall it succeed in crushing me.", "Ludwig van Beethoven"],
+    ["What would life be if we had no courage to attempt anything?", "Vincent van Gogh"],
+    ["Nothing will ever be attempted if all possible objections must be first overcome.", "Samuel Johnson"],
+    ["I love the man that can smile in trouble, that can gather strength from distress, and grow brave by reflection.", "Thomas Paine"],
+    ["At first people refuse to believe that a strange new thing can be done, then they begin to hope it can be done, then they see it can be done—then it is done and all the world wonders why it was not done centuries ago.", "Frances Hodgson Burnett"],
+    ["We never know how high we are till we are called to rise.", "Emily Dickinson"],
+    ["What is now proved was once only imagined.", "William Blake"],
+    ["No bird soars too high if he soars with his own wings.", "William Blake"],
+    ["Resolve to be thyself; and know that he, who finds himself, loses his misery!", "Matthew Arnold"],
+    ["Not I, not any one else can travel that road for you, you must travel it for yourself. It is not far, it is within reach.", "Walt Whitman"],
+    ["I don’t know what lies around the bend, but I’m going to believe that the best does.", "L. M. Montgomery"],
+    ["One ship drives east and another drives west, with the self-same winds that blow. ’Tis the set of the sails and not the gales that tell them the way to go.", "Ella Wheeler Wilcox"],
+    ["Be patient with everything unsolved in your heart, and try to love the questions themselves.", "Rainer Maria Rilke"],
+    ["You must still have chaos in you to give birth to a dancing star.", "Friedrich Nietzsche"],
+    ["Whoever wants to learn to fly one day must first learn to stand and walk and run and climb and dance: you cannot fly into flying.", "Friedrich Nietzsche"],
+    ["They can, because they think they can.", "Virgil", "Possunt, quia posse videntur.", "la"],
+    ["When the way is steep, remember to keep a level mind.", "Horace", "Aequam memento rebus in arduis servare mentem.", "la"],
+    ["Heaven gave me gifts, and they will surely find their use.", "Li Bai", "天生我材必有用", "zh-Hant"],
+    ["Doing it is easier than worrying about it.", "Japanese proverb", "案ずるより産むが易し", "ja"],
+    ["If one god lets you go, another picks you up.", "Japanese proverb", "捨てる神あれば拾う神あり", "ja"],
+    ["A deep-rooted tree does not mind the drought.", "Korean proverb", "뿌리 깊은 나무 가뭄 안 탄다", "ko"],
+    ["", "Filipino proverb", "Matibay ang walis, palibhasa’y magkabigkis.", "fil"],
+    ["Not everything that shakes falls.", "Italian proverb", "Tutto quello che crolla non cade.", "it"],
+    ["The pilot cannot stop the wind from blowing.", "Spanish proverb", "No es en mano del piloto que deje el viento su soplo.", "es"],
+    ["Today must borrow nothing of tomorrow.", "German proverb", "Heute muß dem Morgen nichts borgen.", "de"],
+    // When you are tired
+    ["Finish every day and be done with it. … You have done what you could; some blunders and absurdities no doubt crept in; forget them as soon as you can.", "Ralph Waldo Emerson"],
+    ["I have worked as hard and as well as I could, and no man can do more than this.", "Charles Darwin"],
+    ["Whether our efforts are, or not, favoured by life, let us be able to say, when we come near the great goal, “I have done what I could.”", "Louis Pasteur"],
+    ["The load of tomorrow, added to that of yesterday, carried today makes the strongest falter.", "William Osler"],
+    ["Our main business is not to see what lies dimly at a distance, but to do what lies clearly at hand.", "Thomas Carlyle"],
+    ["What progress, you ask, have I made? I have begun to be a friend to myself.", "Hecato, quoted by Seneca"],
+    ["We must humour our minds and grant them rest from time to time, which acts upon them like food, and restores their strength.", "Seneca"],
+    ["Who can make the muddy water clear? Let it be still, and it will gradually become clear.", "Laozi"],
+    ["Quiet minds cannot be perplexed or frightened, but go on in fortune or misfortune at their own private pace, like a clock during a thunderstorm.", "Robert Louis Stevenson"],
+    ["They also serve who only stand and wait.", "John Milton"],
+    ["Climb the mountains and get their good tidings. Nature’s peace will flow into you as sunshine flows into trees.", "John Muir"],
+    ["In every walk with Nature one receives far more than he seeks.", "John Muir"],
+    ["There is something infinitely healing in the repeated refrains of nature.", "Rachel Carson"],
+    ["Isn’t it nice to think that tomorrow is a new day with no mistakes in it yet?", "L. M. Montgomery"],
+    ["It’s no use going back to yesterday, because I was a different person then.", "Lewis Carroll"],
+    ["Heaven knows we need never be ashamed of our tears, for they are rain upon the blinding dust of earth, overlying our hard hearts.", "Charles Dickens"],
+    ["Hope and keep busy.", "Louisa May Alcott"],
+    ["Angels can fly because they can take themselves lightly.", "G. K. Chesterton"],
+    ["An adventure is only an inconvenience rightly considered. An inconvenience is only an adventure wrongly considered.", "G. K. Chesterton"],
+    ["Do what you can, with what you’ve got, where you are.", "Bill Widener, quoted by Theodore Roosevelt"],
+    ["Let right deeds be thy motive, not the fruit which comes from them.", "The Bhagavad Gita"],
+    ["Let us not be weary in well doing: for in due season we shall reap, if we faint not.", "Galatians 6:9"],
+    ["Where you tend a rose, my lad, a thistle cannot grow.", "Frances Hodgson Burnett"],
+    ["Tomorrow we set out again on the vast sea.", "Horace", "Cras ingens iterabimus aequor.", "la"],
+    ["Patience, and shuffle the cards.", "Miguel de Cervantes", "Paciencia y barajar.", "es"],
+    ["I walk to where the water ends, then sit and watch the clouds rise.", "Wang Wei", "行到水窮處，坐看雲起時", "zh-Hant"],
+    ["Wait, and a day fit for sailing will come.", "Japanese proverb", "待てば海路の日和あり", "ja"],
+    ["Good news comes while you sleep. Lie down and wait for it.", "Japanese proverb", "果報は寝て待て", "ja"],
+    ["Good fortune comes to the house that laughs.", "Japanese proverb", "笑う門には福来る", "ja"],
+    ["As long as the green hills are there, there will be wood to burn.", "Chinese proverb", "留得青山在，不怕沒柴燒", "zh-Hant"],
+    ["The night brings counsel.", "French proverb", "La nuit porte conseil.", "fr"],
+    ["Every tomorrow brings its own bread.", "French proverb", "Chaque demain apporte son pain.", "fr"],
+    ["Go softly over the bad bits of road.", "Italian proverb", "Adagio a’ mal passi.", "it"],
+    ["You need not fish up every bucket that falls into the well.", "Italian proverb", "Non bisogna ripescare tutte le secchie che cascano.", "it"],
+    ["Do not pull so hard that you break the rope.", "Portuguese proverb", "Nem tanto puxar, que se quebre a corda.", "pt"],
+    ["The fertile field, without rest, becomes barren.", "Spanish proverb", "El campo fértil, no descansando, tórnase estéril.", "es"],
+    ["A short rest is always good.", "Danish proverb", "Liden hvile er altid god.", "da"],
+    ["Go softly and look afar.", "Dutch proverb", "Zacht gaan en verre zien.", "nl"],
+    // Why go on
+    ["Obstacles cannot crush me. Every obstacle yields to stern resolve. He who is fixed to a star does not change his mind.", "Leonardo da Vinci"],
+    ["If you follow your star, you cannot fail to reach a glorious harbor.", "Dante Alighieri", "Se tu segui tua stella, non puoi fallire a glorioso porto.", "it"],
+    ["No pessimist ever discovered the secrets of the stars, or sailed to an uncharted land, or opened a new heaven to the human spirit.", "Helen Keller"],
+    ["Watch the courses of the stars as if you were running beside them.", "Marcus Aurelius"],
+    ["Up in the blue of the cupola shine the stars, speaking peace, as they always do, those unchanging friends.", "Fridtjof Nansen"],
+    ["A night upon the housetop, with the stars … a calm to the troubled spirit, and a hope to the desponding.", "Maria Mitchell"],
+    ["Unaffrighted by the silence round them, undistracted by the sights they see … with joy the stars perform their shining.", "Matthew Arnold"],
+    ["Hitch your wagon to a star.", "Ralph Waldo Emerson"],
+    ["If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.", "Henry David Thoreau"],
+    ["It was in this miserable old shed that we passed the best and happiest years of our life, devoting our entire days to our work.", "Marie Curie"],
+    ["To travel hopefully is a better thing than to arrive, and the true success is to labour.", "Robert Louis Stevenson"],
+    ["To strive, to seek, to find, and not to yield.", "Alfred, Lord Tennyson"],
+    ["’Tis not too late to seek a newer world.", "Alfred, Lord Tennyson"],
+    ["Tho’ much is taken, much abides.", "Alfred, Lord Tennyson"],
+    ["Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?", "Robert Browning"],
+    ["One who never turned his back but marched breast forward, never doubted clouds would break.", "Robert Browning"],
+    ["There is always the thrill of just beginning.", "Robert H. Goddard"],
+    ["Thought is only a gleam in the midst of a long night. But it is this gleam which is everything.", "Henri Poincaré"],
+    ["Nothing is too wonderful to be true, if it be consistent with the laws of nature.", "Michael Faraday"],
+    ["Be not afraid of life. Believe that life is worth living, and your belief will help create the fact.", "William James"],
+    ["What do we live for, if it is not to make life less difficult to each other?", "George Eliot"],
+    ["Work is love made visible.", "Kahlil Gibran"],
+    ["Things won are done; joy’s soul lies in the doing.", "William Shakespeare"],
+    ["The world stands out on either side no wider than the heart is wide; above the world is stretched the sky, no higher than the soul is high.", "Edna St. Vincent Millay"],
+    ["To have faith is to have wings.", "J. M. Barrie"],
+    ["I live my life in growing rings … Perhaps I will not complete the last one, but I will try.", "Rainer Maria Rilke"],
+    ["There is no easy way from the earth to the stars.", "Seneca", "Non est ad astra mollis e terris via.", "la"],
+    ["This is the way to the stars.", "Virgil", "Sic itur ad astra.", "la"],
+    ["Through hardships to the stars.", "Latin motto", "Per aspera ad astra", "la"],
+    ["To see a thousand miles, climb one more floor.", "Wang Zhihuan", "欲窮千里目，更上一層樓", "zh-Hant"],
+    ["One day I will stand on the highest peak, and all the other mountains will look small.", "Du Fu", "會當凌絕頂，一覽眾山小", "zh-Hant"],
+    ["Never forget the beginner’s heart.", "Zeami", "初心忘るべからず", "ja"]
   ];
-  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, out: false, n: 0 };   // n: replays in this block, for the next scene
+  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, seen: 0, out: false, n: 0 };   // t: the timer for its line, then for its end; seen: the one that locks the line; n: replays in this block, for the next scene
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
   function introK(slot) { return Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * (24 / INTRO_H) + (Number(slot.slice(11)) || 0); }   // the block's number since 1970
-  function introQuote(slot) {
-    var pool = CALM_Q.filter(function (q) { return q[2]; }).concat(INTRO_X), n = pool.length, step = 7;
-    var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
-    while (gcd(step, n) !== 1) step++;
-    return pool[((introK(slot) * step) % n + n) % n];
+  // The lines are a shuffled deck (22 Dec, the owner's request): one you've seen is locked away until every other has had its
+  // turn, in a random order; then a new round starts. The board keeps which ones you've seen, so all your devices share the deck.
+  function quoteId(q) { return thHash(q[2] || q[0]).toString(36); }   // from its own words: a line that's reworded counts as new
+  function introDeck() {   // the round you're in, and the lines still to come in it
+    var seen = {}, n = 1, left;
+    state.quotes.forEach(function (x) { seen[x.id] = x.round; n = Math.max(n, x.round); });
+    left = INTRO_Q.filter(function (q) { return seen[quoteId(q)] !== n; });
+    return left.length ? { round: n, left: left } : { round: n + 1, left: INTRO_Q };
+  }
+  function introQuote() {   // any line still to come; a new round doesn't open with one of the last 30 you saw
+    var left = introDeck().left, last = {}, far;
+    state.quotes.slice(-30).forEach(function (x) { last[x.id] = true; });
+    far = left.filter(function (q) { return !last[quoteId(q)]; }); if (far.length) left = far;
+    return left[Math.floor(Math.random() * left.length)];
+  }
+  function introSeen(q) {
+    var id = quoteId(q), n = introDeck().round;
+    thQuiet(function (s) { s.quotes = s.quotes.filter(function (x) { return x.id !== id; }); s.quotes.push({ id: id, round: n }); });   // no redraw: nothing on the page shows it
   }
   function introScene(slot, next) { var n = INTRO_SC.length, k = introK(slot) + Math.round(Date.parse(slot.slice(0, 10)) / 864e5); return INTRO_SC[((k + (next || 0)) % n + n) % n]; }   // + the day: six blocks a day would otherwise give each hour the same scene every day
   function introMaybe() {
@@ -5572,41 +5843,49 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var c = $('#calm'); if (c && !c.hidden) return;   // N is open: no intro on top of it
     var slot = introSlot();
     try { if (localStorage.getItem(INTRO_KEY) === slot) return; localStorage.setItem(INTRO_KEY, slot); } catch (e) { return; }   // no storage: it would show on every load
-    intro.n = 0; introOpen(introQuote(slot), introScene(slot));
+    intro.n = 0; introOpen(introScene(slot));
   }
-  function introAgain() {   // a tap on the name: the film and this block's line again
+  function introAgain() {   // a tap on the name: the film again, with the next line
     var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return;
-    var slot = introSlot(); intro.n++; introOpen(introQuote(slot), introScene(slot, intro.n));
+    var slot = introSlot(); intro.n++; introOpen(introScene(slot, intro.n));
   }
   function introWords(s) { return s.split(' ').map(function (w) { return '<span class="w">' + esc(w) + '</span>'; }).join(' '); }   // the quote word by word, for the light to write
-  function introOpen(q, scene) {
-    var ns = northStar(), el = document.createElement('div'), say = typeof q[2] === 'string' ? q[2] : '', len = q[0].length + say.length;
+  function introOpen(scene) {
+    var ns = northStar(), el = document.createElement('div');
     el.id = 'intro'; el.className = 'intro'; el.tabIndex = -1;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Polaris');
     var ws = ns ? ns.split(' ') : [], st = Math.min(0.12, 1.8 / Math.max(1, ws.length - 1));   // the words rise one after another
     el.innerHTML = '<canvas class="calm-sky intro-sky" aria-hidden="true"></canvas><div class="intro-c">' +
       '<span class="intro-sb" aria-hidden="true"><svg class="intro-star" viewBox="0 0 24 24"><path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z"/><circle class="ember" cx="12" cy="12" r="1.7"/></svg></span>' +
-      '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q">' + (say ? '<span class="intro-n" lang="' + esc(q[3] || '') + '">' + introWords(say) + '</span>' : '') + introWords(q[0]) +
-      '</blockquote></figure>' +
+      '<figure class="calm-fig intro-fig"><blockquote class="calm-q intro-q"></blockquote><figcaption class="calm-by intro-by"></figcaption></figure>' +
       (ns ? '<p class="intro-ns">' + ws.map(function (w, i) { return '<span class="w" style="animation-delay:' + (2.9 + i * st).toFixed(2) + 's">' + esc(w) + '</span>'; }).join(' ') + '</p>' : '') + '</div>';   // the block's line large, then the North Star line small (14 Dec)
-    el.classList.toggle('is-long', len > 150); el.classList.toggle('has-ns', !!ns);
+    el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;
     skyStart(el.querySelector('canvas'), scene || true); el.dataset.scene = sky.fx ? sky.fx.k : 'deep';   // the scene it got: if the film can't be built, deep space
     var lead = calmStill() ? 0 : sky.fx && sky.fx.own ? LF_LEAD : 0;   // the film plays first, then the star and the words (.intro.is-lead)
-    if (lead) {   // the light writes the quote: about 1.6 s for all its words, however long it is (lfWrite follows it)
-      var qw = el.querySelectorAll('.intro-q .w'), qs = Math.min(0.085, 1.6 / Math.max(1, qw.length - 1));
-      Array.prototype.forEach.call(qw, function (w, i) { w.style.animationDelay = (lead + 0.6 + i * qs).toFixed(2) + 's'; });
-      el.dataset.qw = ((qw.length - 1) * qs).toFixed(2);
-    }
     if (lead) { el.classList.add('is-lead'); el.style.setProperty('--ld', lead + 's'); Array.prototype.forEach.call(el.querySelectorAll('.intro-ns .w'), function (w) { w.style.animationDelay = (parseFloat(w.style.animationDelay) + lead).toFixed(2) + 's'; }); }
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work
     try { el.focus({ preventScroll: true }); } catch (e) {}
-    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (len > 110 ? 2000 : 0) + lead * 1000);   // all of it on screen together for about 11.5 s
+    // With the film, the line is picked 2 s before it ends: by then the board has come in from GitHub, so a line another
+    // device just showed isn't picked again. The film needs the star's place on the page (skyPole) only after that.
+    if (lead) intro.t = setTimeout(function () { introLine(el, 2); }, (lead - 2) * 1000); else introLine(el, 0);
+  }
+  function introLine(el, wait) {   // the quote and who said it; wait: seconds until the words may come up
+    var q = introQuote(), say = q[2] || '', len = q[0].length + say.length;
+    el.querySelector('.intro-q').innerHTML = (say ? '<span class="intro-n" lang="' + esc(q[3] || '') + '">' + introWords(say) + '</span>' : '') + introWords(q[0]);
+    el.querySelector('.intro-by').textContent = q[1]; el.classList.toggle('is-long', len > 150);
+    if (wait) {   // the light writes the quote: about 1.6 s for all its words, however long it is (lfWrite follows it)
+      var qw = el.querySelectorAll('.intro-q .w'), qs = Math.min(0.085, 1.6 / Math.max(1, qw.length - 1));
+      Array.prototype.forEach.call(qw, function (w, i) { w.style.animationDelay = (wait + 0.6 + i * qs).toFixed(2) + 's'; });
+      el.dataset.qw = ((qw.length - 1) * qs).toFixed(2);
+    }
+    intro.seen = setTimeout(function () { if (document.visibilityState === 'visible') introSeen(q); }, (wait + 3) * 1000);   // its words are up: now it's locked. Skipped before that, it stays in the deck
+    intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (len > 110 ? 2000 : 0) + wait * 1000);   // all of it on screen together for about 11.5 s
   }
   function introClose() {
     var el = $('#intro'); if (!el || intro.out) return;
-    intro.out = true; clearTimeout(intro.t);
+    intro.out = true; clearTimeout(intro.t); clearTimeout(intro.seen);
     var done = function () { if (sky.cv && el.contains(sky.cv)) { skyStop(); sky.cv = null; sky.fx = null; } el.remove(); };
     if (calmStill()) return done();
     el.classList.add('is-out'); setTimeout(done, 1200);
@@ -10049,7 +10328,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
   // The bumblebee line. Always at the end of the page; on a hard day (something overdue, a final deadline within
   // 3 days, or the research project behind) it moves to the top of To-do. No box, no buttons. One fixed line (12 Dec,
-  // the owner's request: it rotated for a day; the changing now happens in the intro, see INTRO_X and the scenes).
+  // the owner's request: it rotated for a day; the changing now happens in the intro, see INTRO_Q).
   var beeUp = false;
   var BEE_HTML = '<svg class="bee-ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="7.2" cy="5.2" rx="1.6" ry="2.6" transform="rotate(-20 7.2 5.2)"/><ellipse cx="10.2" cy="5.6" rx="1.4" ry="2.3" transform="rotate(25 10.2 5.6)"/>' +
     '<ellipse cx="9" cy="10.4" rx="4.3" ry="3"/><circle cx="3.6" cy="9.9" r="1.6"/><path d="M8 7.5v5.8M10.4 7.6v5.6M13.3 10.4h1.4"/></svg>' +

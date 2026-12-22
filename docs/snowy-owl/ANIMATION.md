@@ -8,7 +8,7 @@ The editable source is the **launch film** block in [index.html](../../index.htm
 
 Keep the pilot recognizable through the white feather brows, seven crown marks and gold eyes. Show only the head inside the round window. Preserve the [full suit](README.md#flight-suit-and-vehicle) for scenes outside the cockpit.
 
-Keep a single, unlettered Saturn V with black roll markings, no flag and no separation. The centerline stays vertical. Show the jump to hyperspeed while the camera is still on the owl. Keep the brightest streaks outside the eyes. The rocket stretches nose first into the black hole. Once the exhaust disappears, the rim bursts outward. The light gathers back into one star above the quote. Leave the words free of any credit line.
+Keep a single, unlettered Saturn V with black roll markings, no flag and no separation. The centerline stays vertical. Show the jump to hyperspeed while the camera is still on the owl. Keep the brightest streaks outside the eyes. The rocket stretches nose first into the black hole. Once the exhaust disappears, the rim bursts outward. The light gathers back into one star above the quote. Who said it comes up under the words once they are written.
 
 ## Timing sheet
 
@@ -38,7 +38,7 @@ All times are seconds after playback begins. The storyboard shows selected frame
 | Stretch | `lfTideY`, `lfTideW` | Map the nose, hull, roll bands, window and escape tower together. |
 | Infall | `lfDraw`, `lfHole` | Draw the far disk first. Clip the rocket at the disk midplane. Draw the shadow and near disk last. |
 | Burst and return | `lfBurst`, `skyPole` | The outgoing ring starts at the rim. Return to the measured page star even when text wraps. |
-| Quote | `introQuote`, `introOpen`, `introWords`, `lfWrite`, `.intro.is-lead .intro-q .w` | Keep source data, translated sayings and optional North Star text. Render the quote as page text. Each word arrives warm out of the star's glow and cools to the page colour; `lfWrite` moves a faint band of light down the lines in step. |
+| Quote | `introQuote`, `introLine`, `introWords`, `lfWrite`, `.intro.is-lead .intro-q .w`, `.intro-by` | Keep source data, translated sayings and optional North Star text. Render the quote as page text. Each word arrives warm out of the star's glow and cools to the page colour; `lfWrite` moves a faint band of light down the lines in step. |
 
 The stretch is an artistic approximation of tidal forces. The nose gains more distance than the skirt, and the width falls as the local stretch increases. The explosion and reversal are a fictional transition.
 
