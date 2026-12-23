@@ -1336,7 +1336,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
   .pj-head .th-head-acts{order:2;width:100%;justify-content:flex-start}
   .pj-body{margin:10px 0 2px}
 }
-/* ---------- the paper library, reading flow and constellation ---------- */
+/* ---------- the paper library and reading flow ---------- */
 .th-bib{margin-left:auto;padding:0;font-size:13px}
 .th-bib + .th-grp-new{margin-left:14px}
 .th-by{font:500 11.5px var(--font-mono);color:var(--muted);white-space:nowrap;letter-spacing:.01em}
@@ -1360,20 +1360,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-ref-hand:hover{color:var(--accent)}
 .th-ref-msg{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--warn)}
 .th-cf input.is-ask{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
-.th-sky{flex:none;width:280px;height:72px;margin:-10px 6px -22px;overflow:visible}
-.sky-dust circle{fill:#fff;opacity:.2}
-.sky-lines polyline{fill:none;stroke:rgba(var(--accent-rgb),.3);stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
-.sky-star{cursor:pointer;outline:none}
-.sky-hit{fill:transparent}
-.sky-glow,.sky-core{transform-box:fill-box;transform-origin:center}
-.sky-glow{fill:url(#sky-g);transition:transform .35s ease}
-.sky-core{fill:#dfe7ff}
-.sky-star.is-bright .sky-core{fill:#fff}
-.sky-star:hover .sky-glow,.sky-star:focus-visible .sky-glow{transform:scale(1.7)}
-.sky-star:focus-visible .sky-hit{stroke:var(--accent);stroke-width:.8}
-.sky-star.is-new .sky-glow,.sky-star.is-new .sky-core{animation:sky-pop 1.9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes sky-pop{0%{opacity:0;transform:scale(.2)}45%{opacity:1;transform:scale(2.3)}100%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.sky-star.is-new .sky-glow,.sky-star.is-new .sky-core{animation:none}.sky-glow{transition:none}}
 .md-cite{white-space:nowrap}
 .md-cite-k{margin:0 1px;padding:0 6px;border:1px solid rgba(var(--accent-rgb),.3);border-radius:6px;background:rgba(var(--accent-rgb),.09);color:var(--accent-hi);font:500 .86em/1.55 var(--font-body);cursor:pointer;vertical-align:baseline}
 .md-cite-k:hover{background:rgba(var(--accent-rgb),.18)}
@@ -1396,8 +1382,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-outline button{display:block;width:100%;padding:3px 0;background:none;border:0;color:#cdc5b7;font:inherit;font-size:13.5px;line-height:1.45;text-align:left;cursor:pointer}
 .th-outline button:hover{color:var(--accent);text-decoration:underline}
 @media (max-width: 640px){
-  .th-head-acts{order:2}
-  .th-sky{order:3;flex-basis:100%;width:100%;height:54px;margin:4px 0 -4px}
   .th-list-h:has(.th-bib) .th-prog{flex-basis:100%}
   .ct-k{width:auto}
   .ct-row{flex-wrap:wrap}
@@ -2129,7 +2113,6 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   .th-title{font-size:18px}
   .rs-head{flex-wrap:wrap;gap:2px 10px}
   .rs-head .rs-k{flex-basis:100%}
-  .th-sky{height:36px;margin:-4px 0 -8px}
   .th-stages{overflow:visible;margin-top:4px}
   .th-stages .th-sname{display:none}
   .th-stages li,.th-stages li.is-view{flex:1 1 0}
@@ -2370,10 +2353,6 @@ html[data-theme="pasadena"] .logo-btn[aria-pressed="true"] .logo{color:#f0a200;f
 html[data-theme="pasadena"] .logo-btn[aria-pressed="true"] .logo .core{fill:#fff7dd}
 html[data-theme="pasadena"] .logo-btn::before{display:none}
 html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
-/* the reading constellation by day: navy stars, each on a small flat sun */
-html[data-theme="pasadena"] .sky-dust circle{fill:var(--ink)}
-html[data-theme="pasadena"] .sky-glow{fill:rgba(255,201,51,.5)}
-html[data-theme="pasadena"] :is(.sky-core,.sky-star.is-bright .sky-core){fill:var(--ink)}
 :where(html[data-theme="pasadena"]) .sb{color:#8088ac}
 :where(html[data-theme="pasadena"]) .sb:hover,:where(html[data-theme="pasadena"]) .task.is-dragging,:where(html[data-theme="pasadena"]) .row.is-dragging .label-box{border-color:#d2bd9c}
 :where(html[data-theme="pasadena"]) .sb-n,:where(html[data-theme="pasadena"]) .gnc .sb-c{color:#545b7c}
@@ -6296,6 +6275,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
   // The lines are a shuffled deck (22 Dec, the owner's request): one you've seen is locked away until every other has had its
   // turn, in a random order; then a new round starts. The board keeps which ones you've seen, so all your devices share the deck.
+  function thHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function quoteId(q) { return thHash(q[2] || q[0]).toString(36); }   // from its own words: a line that's reworded counts as new
   function introDeck() {   // the round you're in, and the lines still to come in it
     var seen = {}, n = 1, left;
@@ -8136,7 +8116,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     head.innerHTML = '<div class="th-head-top"><div class="th-head-main">' +
       (th.title ? '<h2 class="th-title">' + esc(th.title) + '</h2>' : '<h2 class="th-title is-empty">' + ('Name your research') + '</h2>') +
       (th.question ? '<p class="th-q">' + esc(th.question) + '</p>' : '') +
-      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' + thSkyHTML() +
+      (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' +
       // 20 Dec (the owner's request): the gold Tour button sits here, on Research only, in place of Edit; the title card
       // needs no editing once it has a title, so Edit shows only while it has none
       (tourPage() ? '<div class="th-head-acts"><button type="button" class="view-tour" id="btn-tour" data-act="th-tour" title="Your daily tour: the problem and the claim, full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>Tour</button></div>'
@@ -8881,7 +8861,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The working page for stages 2 to 7: lists of cards, each with a status and a few short fields
   function thSt(L, id) { for (var i = 0; i < L.st.length; i++) if (L.st[i][0] === id) return L.st[i]; return L.st[0]; }
   function thProgress(L, items) {
-    if (!items.length || L.archive) return '';   // the reading list is an archive that grows: the constellation shows progress, not a count
+    if (!items.length || L.archive) return '';   // the reading list is an archive that grows: no count
     var cap = L.showCap ? ' · ' + items.length + ' of ' + L.cap : '';
     if (L.done) {
       var d = items.filter(function (it) { return it.status === L.done; }).length;
@@ -9189,37 +9169,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return out.concat(L.filter(function (it) { return !it.g || !ids[it.g]; }));
   }
   function thNextRead() { var L = thReadOrder(); return L.filter(function (it) { return it.status === 'reading'; })[0] || L.filter(function (x) { return x.status === 'toread'; })[0] || null; }
-
-  // ---- your constellation: a star for every paper you've read, gathered by reading group ----
-  function thHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function thSkyHTML() {
-    var read = thPapers().filter(function (it) { return it.status === 'carded'; }); if (!read.length) return '';
-    var G = thGroupsFor('lit.papers'), W = 280, H = 72, n = G.length + 1, sw = W / n, R = Math.max(8, Math.min(sw / 2 - 4, H / 2 - 8)), gi = {}, cl = {}, dust = '', lines = '', stars = '';
-    G.forEach(function (g, i) { gi[g.id] = i; });
-    for (var d = 0; d < 16; d++) { var hd = thHash('dust' + d); dust += '<circle cx="' + (hd % W) + '" cy="' + ((hd >>> 9) % H) + '" r="' + (0.35 + ((hd >>> 18) % 5) / 10) + '"/>'; }
-    read.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }).forEach(function (it) {   // each star's place comes from its own id, so the sky only ever grows
-      var s = Object.prototype.hasOwnProperty.call(gi, it.g) ? gi[it.g] : G.length, c = cl[s] = cl[s] || [], h = thHash(it.id);
-      var cx = sw * (s + 0.5), cy = H / 2 + ((thHash('g' + s) % 13) - 6), x = cx, y = cy, ang = (h % 628) / 100, rad = R * (0.3 + 0.7 * ((h >>> 10) % 100) / 100);
-      for (var t = 0; t < 10; t++) {
-        x = Math.max(5, Math.min(W - 5, cx + Math.cos(ang) * rad)); y = Math.max(6, Math.min(H - 6, cy + Math.sin(ang) * rad * 0.8));
-        if (!c.some(function (p) { return Math.abs(p.x - x) + Math.abs(p.y - y) < 9; })) break;
-        ang += 2.4; rad = R * (0.25 + 0.75 * (((h >>> (t + 3)) % 100) / 100));
-      }
-      c.push({ x: x, y: y, it: it });
-    });
-    Object.keys(cl).forEach(function (s) {
-      var c = cl[s].slice().sort(function (a, b) { return a.x - b.x; });
-      if (c.length > 1) lines += '<polyline points="' + c.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '"/>';
-      c.forEach(function (p) {
-        var it = p.it, gn = G[s] ? ' · ' + G[s].name : '';
-        stars += '<g class="sky-star' + (ui.thSkyNew === it.id ? ' is-new' : '') + (it.take ? ' is-bright' : '') + '" data-act="th-sim-reading" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.title) + '" transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')">' +
-          '<title>' + esc(it.title + gn + (it.take ? '\n' + it.take : '')) + '</title><circle class="sky-hit" r="7"/><circle class="sky-glow" r="' + (it.take ? 6 : 4.6) + '"/><circle class="sky-core" r="' + (it.take ? 1.8 : 1.35) + '"/></g>';
-      });
-    });
-    ui.thSkyNew = null;
-    return '<svg class="th-sky" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Your constellation: a star for each paper you’ve read"><defs><radialGradient id="sky-g"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#c9d6ff" stop-opacity="0"/></radialGradient></defs>' +
-      '<g class="sky-dust" aria-hidden="true">' + dust + '</g><g class="sky-lines" aria-hidden="true">' + lines + '</g>' + stars + '</svg>';
-  }
 
   /* ---- writing help: a page as clean Markdown or LaTeX, and its outline ---- */
   function thPageMd(pg) {
@@ -10339,7 +10288,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'th-card-status' || a === 'th-card-check') {
         var L0 = thListDef(b.dataset.k), nst = a === 'th-card-check' ? (b.checked ? L0.done : L0.st[0][0]) : b.dataset.st; if (!L0) return;
         var was0 = (state.thesis.lists[b.dataset.k] || []).filter(function (it) { return it.id === id; })[0], lit = L0.ref && was0 && nst === L0.done && was0.status !== nst;
-        if (lit) { ui.thSkyNew = id; ui.thTakeAsk = was0.take ? null : id; }   // a new star, and the one thing to remember
+        if (lit) ui.thTakeAsk = was0.take ? null : id;   // read: ask for the one thing to remember
         commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) it.status = nst; }); });
         var tk0 = lit && ui.thTakeAsk === id && document.getElementById('th-tk-' + id); if (tk0) tk0.focus();
       }
@@ -10533,7 +10482,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         if (e.key === 'Tab') { e.preventDefault(); thMarkTab(tg, e.shiftKey); }
         else if (e.key === 'Enter' && !e.shiftKey && thMarkEnter(tg)) e.preventDefault();
       }
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sky-star')) { e.preventDefault(); thGoCard(e.target.getAttribute('data-id')); }
     });
     box.addEventListener('input', function (e) {
       var t = e.target;

@@ -827,11 +827,12 @@ async def card_focus(browser, w):   # card focus: the viewfinder shows one readi
     await p.click('#th-page [data-act="th-solo"][data-id="c3"]'); await p.wait_for_timeout(300)
     await p.click('#th-page .th-solo-btn[aria-pressed="true"]'); await p.wait_for_timeout(300)
     check('w%d focus: the lit viewfinder on the card leaves too' % w, (await p.evaluate(look))['bar'] == 0)
-    if w > 500:   # no other paper waits in the header; going to another card (a star, a citation, search) focuses that card
+    if w > 500:   # no other paper waits in the header; going to another card (a citation, search) focuses that card
         await p.click('#th-page [data-act="th-solo"][data-id="c2"]'); await p.wait_for_timeout(300)
-        check('w%d focus: no other paper waits in the header' % w, not await p.evaluate("!!document.querySelector('#th-head .th-nowread')"))
-        await p.focus('.sky-star[data-id="c3"]'); await p.keyboard.press('Enter'); await p.wait_for_timeout(400)
+        check('w%d focus: no other paper waits in the header' % w, not await p.evaluate("!!document.querySelector('#th-head .th-nowread, #th-head svg [data-act]')"))
+        await p.fill('#th-q', 'sleep'); await p.click('#th-list [data-act="th-card-go"][data-id="c3"]'); await p.wait_for_timeout(400)
         check('w%d focus: going to another card while in focus focuses that card' % w, (await p.evaluate(look))['cards'] == ['c3*'])
+        await p.fill('#th-q', ''); await p.wait_for_timeout(200)
         await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
         check('w%d focus: the Reading cards pin shows the whole list' % w, (await p.evaluate(look))['bar'] == 0)
         star = "document.body.getAttribute('data-focus') || ''"   # nested: card focus inside the star's focus; Esc leaves the card first, then the star
