@@ -2,7 +2,7 @@
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
 # (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
-# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (Pixel Christmas on and off, saved on the board). Fake GitHub, Python and Crossref;
+# kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (each theme on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
 # and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
@@ -1144,40 +1144,28 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(Q) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
     check('w%d intro deck: no page errors' % w, not errs and not p.errs, (errs + p.errs)[:2]); await ctx.close()
 
-async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pixel Christmas, Kurz Space and back, saved on the board, taps still reach the page
+async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kurz Space, Pasadena and back, saved on the board, taps still reach the page
     h = 900 if w > 500 else 844
     g, route = ns['fake_github'](board())
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
-    check('w%d themes: Korean Space by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('xfx') && !document.getElementById('vfx') && !document.getElementById('pfx')"))
+    check('w%d themes: Korean Space by default, nothing added' % w, await p.evaluate("!document.documentElement.hasAttribute('data-theme') && !document.getElementById('vfx') && !document.getElementById('pfx')"))
     await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     cards = await p.evaluate("Array.from(document.querySelectorAll('.thm-card')).map(b => [b.dataset.k, b.getAttribute('aria-pressed'), b.querySelector('.thm-name').firstChild.textContent])")
-    check('w%d themes: the library lists all four, Korean Space in use, by those names' % w, cards == [['star', 'true', 'Korean Space'], ['xmas', 'false', 'Pixel Christmas'], ['vector', 'false', 'Kurz Space'], ['pasadena', 'false', 'Pasadena']], cards)
-    await p.click('.thm-card[data-k="xmas"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.querySelector('body > #xfloor .x-scene'), !!document.querySelector('#app > #xfx .x-lights'),
-      getComputedStyle(document.getElementById('xfloor')).pointerEvents, document.querySelector('.thm-card[data-k="xmas"]').getAttribute('aria-pressed'), document.querySelector('meta[name="theme-color"]').content,
-      document.getElementById('xmas-font').href.indexOf('Jersey+20') > -1]""")
-    check('w%d themes: Pixel Christmas goes on, with its roof lights, its hangar floor and its pixel type, and its bar colour' % w, st == ['xmas', True, True, 'none', 'true', '#0d111c', True], st)
-    xb = await p.evaluate("""(() => { const f = document.getElementById('xfloor'), r = f.getBoundingClientRect(), o = f.querySelector('.x-out').getBoundingClientRect(), h = document.querySelector('.hsec');
-      return [getComputedStyle(f).zIndex, getComputedStyle(document.getElementById('xfx')).zIndex, getComputedStyle(f).position, f.querySelectorAll('.x-out i').length, Math.round(r.bottom) - innerHeight >= 60,
-        document.querySelectorAll('#xfx-front, .x-snow-a, .x-snow-b').length, o.width > 100 && Math.abs(o.left + o.width / 2 - document.documentElement.clientWidth / 2) < 2,
-        !h || getComputedStyle(h).backgroundColor.indexOf('rgba') === 0, getComputedStyle(document.body, '::before').backgroundImage.indexOf('url(') < 0]; })()""")
-    check('w%d themes: its art is all behind the page and none over it: the hangar floor stays at the bottom of the screen and runs on past the edge, it snows only in the open door, in the middle, the To-do boards are see-through, and the wall has no stripes' % w, xb == ['-1', '-1', 'fixed', 2, True, 0, True, True, True], xb)
-    check('w%d themes: the choice is saved on the board' % w, saved(g).get('theme') == 'xmas', saved(g).get('theme'))
-    await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300)
-    await p.click('#btn-more'); await p.wait_for_timeout(200)
-    check('w%d themes: taps reach the page through the decorations' % w, await p.evaluate("!document.getElementById('more-menu').hidden"))
-    await p.click('#mm-themes'); await p.wait_for_timeout(300); await p.click('.thm-card[data-k="vector"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfloor'), !!document.querySelector('#vfx .v-flag'), !!document.querySelector('#vfx .v-ground'),
+    check('w%d themes: the library lists all three, Korean Space in use, by those names' % w, cards == [['star', 'true', 'Korean Space'], ['vector', 'false', 'Kurz Space'], ['pasadena', 'false', 'Pasadena']], cards)
+    await p.click('.thm-card[data-k="vector"]'); await p.wait_for_timeout(2500)
+    st = await p.evaluate("""[document.documentElement.getAttribute('data-theme'), document.querySelector('.thm-card[data-k="vector"]').getAttribute('aria-pressed'), !!document.querySelector('#vfx .v-flag'), !!document.querySelector('#vfx .v-ground'),
       getComputedStyle(document.getElementById('vfx')).pointerEvents, getComputedStyle(document.getElementById('vfx')).zIndex, getComputedStyle(document.querySelector('#vfx .v-flag')).backgroundImage.indexOf('data:image/svg') > -1,
       getComputedStyle(document.querySelector('#vfx .v-flag')).animationName, document.querySelector('meta[name="theme-color"]').content]""")
-    check('w%d themes: Kurz Space goes on: the Christmas decorations go, its stars, moon surface and flag come in behind the page, still, and its bar colour' % w, st == ['vector', False, False, True, True, 'none', '-1', True, 'none', '#0b1030'], st)
-    check('w%d themes: that choice is saved on the board too' % w, saved(g).get('theme') == 'vector', saved(g).get('theme'))
+    check('w%d themes: Kurz Space goes on: its stars, moon surface and flag come in behind the page, still, and its bar colour' % w, st == ['vector', 'true', True, True, 'none', '-1', True, 'none', '#0b1030'], st)
+    check('w%d themes: the choice is saved on the board' % w, saved(g).get('theme') == 'vector', saved(g).get('theme'))
     bv = await p.evaluate("(() => { const v = document.getElementById('vfx'), f = v.querySelector('.v-fill').getBoundingClientRect(); return [v.children.length, Math.round(f.bottom) - innerHeight]; })()")
     check('w%d themes: Kurz Space is stars, ground, craters and the flag, and the moon ground runs on past the bottom edge' % w, bv[0] == 5 and bv[1] >= 60, bv)
-    await p.click('.thm-card[data-k="pasadena"]'); await p.wait_for_timeout(2500)
+    await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300); await p.click('#btn-more'); await p.wait_for_timeout(200)
+    check('w%d themes: taps reach the page through the decorations' % w, await p.evaluate("!document.getElementById('more-menu').hidden"))
+    await p.click('#mm-themes'); await p.wait_for_timeout(300); await p.click('.thm-card[data-k="pasadena"]'); await p.wait_for_timeout(2500)
     st = await p.evaluate("""(() => { const v = document.getElementById('pfx'), cs = getComputedStyle, lum = c => { const m = c.match(/[\\d.]+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
       return [document.documentElement.getAttribute('data-theme'), !!document.getElementById('vfx'), !!v && v.children.length, cs(v).pointerEvents, cs(v).zIndex, cs(v).position,
         Array.from(v.children).every(d => cs(d).animationName === 'none'), cs(v.querySelector('.pa-flag')).backgroundImage.indexOf('data:image/svg') > -1, Math.round(v.querySelector('.pa-fill').getBoundingClientRect().bottom) - innerHeight >= 60,
@@ -1194,13 +1182,13 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Pix
     if await p.locator('.calm').count(): await p.keyboard.press('Escape'); await p.wait_for_timeout(2600)
     await p.click('#btn-more'); await p.wait_for_timeout(200); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
-    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('xfx'), !!document.getElementById('xfloor'), !!document.getElementById('vfx'), !!document.getElementById('pfx')]")
-    check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('vfx'), !!document.getElementById('pfx')]")
+    check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
     check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
 async def live_theme(browser):   # 15 Dec: a theme switched on one device switches every device, and an older device keeps a newer theme
-    b = board(); b['theme'] = 'xmas'
+    b = board(); b['theme'] = 'pasadena'
     g, route = ns['fake_github'](b)
     ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
@@ -1209,7 +1197,7 @@ async def live_theme(browser):   # 15 Dec: a theme switched on one device switch
     def other_device(theme):
         d = saved(g); d['theme'] = theme; d['rev'] = d['rev'] + 1; g['store'](json.dumps(d).encode())
     async def th(): return await p.evaluate("document.documentElement.getAttribute('data-theme')")
-    check('live theme: the board\'s theme shows at start', await th() == 'xmas', await th())
+    check('live theme: the board\'s theme shows at start', await th() == 'pasadena', await th())
     other_device('vector'); await p.evaluate("window.dispatchEvent(new Event('focus'))"); await p.wait_for_timeout(2000)
     check('live theme: a switch made on another device reaches this open one as soon as its window gets focus', await th() == 'vector', await th())
     looks = g.get('looks', 0)
@@ -1241,6 +1229,17 @@ async def live_theme(browser):   # 15 Dec: a theme switched on one device switch
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
     check('older device: Korean Space can still be chosen there, and that choice is saved', saved(g).get('theme') == 'star', saved(g).get('theme'))
     check('older device: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+    # a board still on a theme that was taken out (Pixel Christmas, 23 Dec): the default look, with no reload
+    b = board(); b['theme'] = 'xmas'
+    g, route = ns['fake_github'](b)
+    ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    loads = []; p.on('load', lambda: loads.append(1))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(4000)
+    st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), sessionStorage.getItem('polaris:reload')]")
+    check('retired theme: a board still on it opens in Korean Space, with no reload', st == [False, None] and len(loads) == 1 and not p.errs, [st, len(loads), p.errs[:2]])
     await ctx.close()
 
 TOUR_HTML = (b'<!doctype html><html><head><meta charset="utf-8"></head><body><p id="m">none</p><script>'
