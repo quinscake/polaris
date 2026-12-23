@@ -69,7 +69,7 @@ They are short on purpose: what a tool or a test can guard is no longer a rule t
 | [AGENTS.md](AGENTS.md) | Starting point for coding assistants: the save command and the three rules that matter most | Public app repo |
 | `POLARIS-HANDBOOK.md` | The rules, how the code and data work, and what each feature does | Public app repo |
 | [docs/intro-quotes.md](docs/intro-quotes.md) | Where each line of the intro comes from, and how to choose a new one. A test checks that none is missing | Public app repo |
-| [docs/snowy-owl/](docs/snowy-owl/) | Character guide, reference sheets and reusable illustrations. The app draws the owl in its own canvas. | Public app repo |
+| [docs/snowy-owl/](docs/snowy-owl/) | Character guide, reference sheets and reusable illustrations. The app draws the owl in its own canvas. The [painted edition](docs/snowy-owl/painted/README.md) is for covers, posters and slides. | Public app repo |
 | `data.json` | The board: every project, task, note and setting | **Private** data repo only |
 | `files/YYYY-MM/xxxxxx-name.ext` | Files attached to reading cards, notes and chats (up to 25 MB each) | **Private** data repo |
 | `sims/<sim-name>/xxxxxx-name.ext` | Sim files (HTML, or Python and its data) | **Private** data repo |
