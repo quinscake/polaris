@@ -186,7 +186,7 @@ When he uses a wing it is still the folded wing: the same leaf of feathers, bent
 
 | State | Pose |
 |---|---|
-| Idle | One of his studies after the other, in random order, with 15 to 40 seconds between two of them (see *Props and studies*). In between he breathes, blinks, glances around, tilts his head by 13 degrees, or fluffs up and shakes his feathers into place. He does not follow the mouse |
+| Idle | One of his studies every two to three minutes, in random order (see *Props and studies*). In between he breathes, blinks, glances around, tilts his head by 13 degrees, or fluffs up and shakes his feathers into place. He does not follow the mouse |
 | The 25 minutes | He holds the slate in both wings. On it, in chalk, the minutes left, and below them a line that gets shorter. He breathes, blinks, and rarely glances aside |
 | A new minute | He looks down at the slate, the old digit falls off as dust, and the new one is written stroke by stroke |
 | You point at him | Looks at you |
