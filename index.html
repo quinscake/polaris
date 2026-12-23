@@ -184,7 +184,7 @@ body.calm-on{overflow:hidden}
 .intro.has-ns .intro-fig::before{content:"";position:absolute;bottom:0;left:50%;width:96px;height:1px;margin-left:-48px;background:linear-gradient(90deg,transparent,rgba(171,182,243,.5),transparent);animation:calm-in 1.6s ease-out 2.6s both}
 .intro.has-ns .intro-q{color:rgba(250,244,233,.94);animation-delay:1.3s}
 .intro-n{display:block;margin-bottom:.3em;font-size:1.15em;line-height:1.35;color:rgba(250,244,233,.92)}   /* a saying in its own words and script, above what it means */
-.intro.is-lead .intro-sky{animation-duration:.35s;animation-delay:0s}   /* the launch film: the film first (--ld: LF_LEAD), then the star and the words */
+.intro.is-lead .intro-sky{animation-duration:.35s;animation-delay:0s}   /* a film plays first (--ld: its lead), then the star and the words */
 .intro.is-lead .intro-sb,.intro.is-lead .intro-star,.intro.is-lead .intro-sb::before{animation-delay:calc(var(--ld,3.6s) + .35s)}
 .intro.is-lead .intro-star{animation:intro-pop .75s cubic-bezier(.2,1.5,.4,1) calc(var(--ld,3.6s) + .35s) both}   /* the returning light meets the star that releases the quote */
 @keyframes intro-pop{from{opacity:0;transform:scale(.15)}60%{opacity:1;transform:scale(1.3)}to{opacity:.9;transform:none}}
@@ -4594,7 +4594,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr), sec = t / 1000, i, s, k, x, y, dx, dy, q, rx = Math.min(W * 0.36, 300), ry = Math.min(H * 0.32, 260);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
-    if (f && f.own) return lfDraw(ctx, f, sec, W, H);   // the launch film draws its own sky and stars
+    if (f && f.own) return (f.k === 'coffee' ? cfDraw : lfDraw)(ctx, f, sec, W, H);   // the films draw their own sky and stars
     if (f && f.k === 'deep') skyNebula(ctx, sec, W, H);
     for (i = 0; i < sky.stars.length; i++) {
       s = sky.stars[i]; k = SKY_V[s.d] * sec;
@@ -4672,14 +4672,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (sky.glow) { ctx.globalAlpha = a; ctx.drawImage(sky.glow, hx - 7, hy - 7, 14, 14); }
     }
   }
-  // The intro's scene. Since 14 Dec (the owner's request) there is one: the launch film below. Earlier ones (the five sky
-  // scenes of 12 Dec, then two astronaut scenes, as 2D drawings and then as 3D films) are in the app repo's history.
-  // Deep space stays as the fallback: if the film can't be built, the intro shows it instead.
-  var INTRO_SC = ['launch'];   // the intro's scenes: one now, the launch film (below)
+  // The intro's scenes: two films that take turns, the coffee film (23 Dec) and the launch film (14 Dec). Earlier ones (the
+  // five sky scenes of 12 Dec, then two astronaut scenes, as 2D drawings and then as 3D films) are in the app repo's history.
+  // Deep space stays as the fallback: if a film can't be built, the intro shows it instead.
+  var INTRO_SC = ['coffee', 'launch'];
   function skyFx(k) {
     var W = innerWidth, H = innerHeight, f = null;
     try {
-      if (k === 'launch') f = lfFx(W, H);
+      if (k === 'launch') f = lfFx(W, H); else if (k === 'coffee') f = cfFx(W, H);
     } catch (e) { f = null; }   // a scene that fails to build must not stop the intro
     return f || skyDeepFx();
   }
@@ -4699,7 +4699,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     dive: 7.97, swallowed: 9.34, burst: 9.58, reverse: 10.72, release: 11.54
   };
   var LF_ART = { streaks: 156, stream: 216, shadow: 0.31, twist: 0.92, y: 0.335 };
-  var LF_LEAD = LF_CUES.release - 0.35;   // the page star pops 0.35 s after this CSS offset
   function lfC(a) { return a < 0 ? 0 : a > 1 ? 1 : a; }
   function lfOut(a) { a = lfC(a); return 1 - Math.pow(1 - a, 3); }
   function lfL(a, b, k) { return a + (b - a) * k; }
@@ -4744,7 +4743,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The pilot and the standing bird share the eyes, feathers and seven crown dashes. See docs/snowy-owl.
   function owlHead(g, o, bare) {
     var ink = '#121C51', aw = o.awe || 0, lid = lfC(o.lid || 0), brow = o.brow || 0, look = o.look || [0, 0];
-    var rise = 12 * brow - 5 * lid;
+    var rise = 12 * brow - 5 * lid, bow = o.arch || 0, tip = function (d) { if (bow) { g.translate(d > 0 ? 118 + 70 * bow : 118, -58); g.rotate(d * bow); g.translate(d > 0 ? -118 : -118 - 70 * bow, 58); } };   // o.arch opens the brows, for wonder
     var i, x, y, pupil = 39 * (o.pup || 1), scale = bare ? 0.00324 : 0.00245;
     var face = 'M0 -218 C147 -218 229 -149 229 -20 Q229 -5 226 13 Q247 19 265 12 Q263 47 225 54 Q251 68 248 85 Q230 90 210 83 Q214 112 187 107 Q175 150 119 149 Q98 201 42 185 Q0 226 -42 185 Q-98 201 -119 149 Q-175 150 -187 107 Q-214 112 -210 83 Q-230 90 -248 85 Q-251 68 -225 54 Q-263 47 -265 12 Q-247 19 -226 13 Q-229 -5 -229 -20 C-229 -149 -147 -218 0 -218Z';
     g.save();
@@ -4754,7 +4753,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var white = g.createLinearGradient(0, -218, 0, 186);
     white.addColorStop(0, '#E8EBFF'); white.addColorStop(0.58, '#FFFFFF'); white.addColorStop(1, '#F5F6FF');
     owlFill(g, face, white);
-    g.translate(8 * look[0], 6 * look[1]);
+    g.translate(8 * look[0] + 14 * (o.turn || 0), 6 * look[1]);
     // Seven crown dashes, in rows of four and three.
     g.fillStyle = '#454FAE';
     for (i = -3; i <= 3; i++) {
@@ -4763,7 +4762,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     for (i = -1; i <= 1; i += 2) {
       // Keep the eye rim behind the moving brow, even at full focus.
       g.save(); g.scale(i, 1); g.translate(0, rise);
-      g.clip(new Path2D('M0 18 C56 -47 115 -60 186 -56 V100 H0Z'));
+      tip(1); g.clip(lfPath('M0 18 C56 -47 115 -60 186 -56 ' + (bow ? 'H240 V170 H-30Z' : 'V100 H0Z'))); tip(-1);
       g.translate(99, 6 - rise); g.scale(i, 1);
       x = look[0] * 22 - i * 5; y = look[1] * 21 - 6;
       // The lid clips the entire eye, including its reflection.
@@ -4786,7 +4785,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     owlFill(g, 'M-3 34Q0 31 3 34L28 63Q31 66 28 71L3 120Q0 126 -3 120L-28 71Q-31 66 -28 63Z', ink);
     // The white feather brows sweep up at the ends. Lift them for wonder and lower them for focus.
     for (i = -1; i <= 1; i += 2) {
-      g.save(); g.scale(i, 1); g.translate(0, rise);
+      g.save(); g.scale(i, 1); g.translate(0, rise); tip(1);
       owlFill(g, 'M0 23 C68 -107 149 -82 195 -76 Q230 -69 246 -102 C244 -61 218 -48 186 -51 C115 -55 56 -42 0 23Z', '#A4B5FC');
       owlFill(g, 'M0 14 C50 -122 158 -133 197 -117 Q228 -105 237 -137 C261 -78 215 -73 177 -79 C107 -87 52 -59 0 14Z', '#FFFFFF');
       g.restore();
@@ -5331,17 +5330,17 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     g.restore();
   }
   // The light writes the quote: a soft warm band moves down from the star over the lines as their words arrive.
-  function lfWrite(g, T, P) {
+  function lfWrite(g, T, P, from) {   // from: when that film meets the page star
     var el = sky.cv && sky.cv.parentNode, q = el && el.querySelector ? el.querySelector('.intro-q') : null, r, a, d;
     if (!q) return;
-    d = Number(el.dataset.qw) || 0; a = (T - LF_CUES.release - 0.25) / (d + 0.9);
+    d = Number(el.dataset.qw) || 0; a = (T - from - 0.25) / (d + 0.9);
     if (a <= 0 || a >= 1) return;
     r = q.getBoundingClientRect(); if (!r.width) return;
     lfGlow(g, P[0], lfL(P[1], r.bottom, lfOut(a * 1.15)), r.width * 0.55, Math.max(16, (r.bottom - r.top) * 0.24), '214,214,255', 0.13 * Math.sin(Math.PI * a));
   }
   function lfFx(W, H) {   // what's made once: where the stars and the clouds are
     if (typeof Path2D !== 'function') return null;
-    var f = { k: 'launch', own: 1, act: LF_CUES.release + 1.2, st: [], cl: [] }, i;
+    var f = { k: 'launch', own: 1, act: LF_CUES.release + 1.2, lead: LF_CUES.release - 0.35, st: [], cl: [] }, i;   // lead: when the page may start; its star pops 0.35 s later
     for (i = 0; i < 120; i++) f.st.push([lfH(i * 3.1), lfH(i * 7.3 + 1), 0.1 + 0.32 * Math.pow(lfH(i * 5.7 + 2), 2.4), Math.floor(lfH(i * 9.1) * 4), lfH(i * 1.7 + 4)]);
     for (i = 0; i < 11; i++) f.cl.push({ x: lfH(i * 4.3 + 5), h: 22 + 17 * i + 10 * lfH(i * 2.9), d: 0.42 + 1.2 * lfH(i * 6.1 + 3), w: 18 + 24 * lfH(i * 8.7) });
     return f;
@@ -5474,7 +5473,404 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     lfTunnel(g, bx, A[1], LF_WR * r * zr, W, H, T, tunnel);
     if (K && T >= c.dive) lfHole(g, K, u, T, true);
     lfBurst(g, P, W, H, u, T);
-    if (sky.raf) lfWrite(g, T, P);
+    if (sky.raf) lfWrite(g, T, P, c.release);
+    g.restore();
+  }
+  // ===== the coffee film ============================================================================================
+  // The second intro (23 Dec, the owner's request; from a sketch made in another chat, redrawn here). A coffee break in
+  // space, in one take: a drop drifts out of a floating mug, the owl throws up its wings, catches the drop on its feathers
+  // and sends it home, and the coffee opens into a galaxy whose light becomes the page's star.
+  // It moves by physics, worked out once before it plays (cfPlan, cfSim), so any moment can be drawn on its own. The notes,
+  // and what to change where, are in docs/snowy-owl/ANIMATION.md.
+  var CF_CUES = { pinch: 0.46, touch: 1.72, leave: 2.42, land: 3.45, inside: 4.65, shine: 5.15, release: 5.75 };
+  function cfK(t, a) {   // [time, value, time, value, ...], easing in and out between them
+    for (var i = 2; i < a.length; i += 2) if (t < a[i]) return lfL(a[i - 1], a[i + 1], skyEase((t - a[i - 2]) / (a[i] - a[i - 2])));
+    return a[a.length - 1];
+  }
+  // --- the owl's skeleton, in the units of its head (about 460 wide) ---
+  // The trunk is an egg on a spine that bends. Joint angles are measured from "straight down", outward is positive.
+  // q: 0 bend, 1 neck, 2 3 4 right shoulder, elbow, wrist, 5 6 7 left, 8 9 right hip, ankle, 10 11 left, 12 tail, 13 neck length.
+  function cfAt(b, s, x) { var k = b * s / 2, m = Math.sqrt(1 + k * k); return [54 * b * s * s + x / m, 215 * s - x * k / m]; }   // a point on the trunk: s along the spine (-1 to 1), x across it
+  function cfGo(p, s, a, d) { return [p[0] + s * d * Math.sin(a), p[1] + d * Math.cos(a)]; }
+  function cfHead(q) { var a = Math.atan(0.43 * q[0]) + q[1], n = cfAt(q[0], -0.86, 0), d = 146 + q[13]; return [n[0] + d * Math.sin(a), n[1] - d * Math.cos(a), a]; }
+  function cfArm(q, i) {   // i: 0 right, 1 left. Shoulder, elbow, wrist, knuckle and their angles
+    var s = i ? -1 : 1, k = 2 + 3 * i, a = q[k], b = a + q[k + 1], c = b + q[k + 2], S = cfAt(q[0], -0.52, s * 142), E = cfGo(S, s, a, 104), W = cfGo(E, s, b, 108);
+    return { s: s, S: S, E: E, W: W, K: cfGo(W, s, c, 62), a: a, b: b, c: c };
+  }
+  function cfLeg(q, i) { var s = i ? -1 : 1, k = 8 + 2 * i, H = cfAt(q[0], 0.80, s * 84); return { s: s, H: H, A: cfGo(H, s, q[k], 92), a: q[k], b: q[k] + q[k + 1] }; }
+  function cfLinks(q) {   // every part: mass (the trunk is 1), place and turn in the trunk's frame, inertia
+    var h = cfHead(q), o = [[1, 0, 0, 0, 20700], [0.4, h[0], h[1], h[2], 13000]], i, w, p;
+    for (i = 0; i < 2; i++) {
+      w = cfArm(q, i); p = cfGo(w.S, w.s, w.a, 52); o.push([0.05, p[0], p[1], -w.s * w.a, 120]);
+      p = cfGo(w.E, w.s, w.b - 0.5, 80); o.push([0.055, p[0], p[1], -w.s * w.b, 220]);
+      p = cfGo(w.W, w.s, w.c - 0.25, 105); o.push([0.05, p[0], p[1], -w.s * w.c, 380]);
+      w = cfLeg(q, i); p = cfGo(w.H, w.s, w.a, 50); o.push([0.045, p[0], p[1], -w.s * w.a, 60]);
+      p = cfGo(w.A, w.s, w.b, 26); o.push([0.03, p[0], p[1], -w.s * w.b, 30]);
+    }
+    p = cfAt(q[0], 0.9, 0); o.push([0.035, p[0] - 78 * Math.sin(q[12]), p[1] + 78 * Math.cos(q[12]), q[12], 90]);
+    return o;
+  }
+  // What the muscles aim for: [time, value, ...] for each joint of q, in degrees. Everything else follows from momentum.
+  var CF_D = Math.PI / 180, CF_AIM = [
+    [0, 26, 0.24, 26, 0.7, -20, 1.2, 6, 1.75, 34, 2.0, 36, 2.45, -34, 3.1, 4, 4, 14],
+    null,
+    [0, 58, 0.24, 58, 0.66, 134, 0.95, 130, 1.6, 104, 2.3, 92, 2.8, 44, 3.5, 58],
+    [0, -12, 0.24, -12, 0.74, 18, 1.0, 14, 1.6, 8, 2.4, 0, 2.9, -18, 3.6, -8],
+    [0, -8, 0.32, -14, 0.8, 14, 1.4, 6, 2.4, -4, 2.9, -20, 3.6, -6],
+    [0, 50, 0.26, 50, 0.72, 116, 1.0, 110, 1.7, 44, 2.0, 44, 2.45, 86, 3.05, 56, 3.6, 54],
+    [0, -14, 0.26, -14, 0.8, 18, 1.75, -18, 2.45, 12, 3.1, -14],
+    [0, -10, 0.34, -16, 0.84, 14, 1.8, -16, 2.5, 10, 3.1, -12],
+    [0, 30, 0.3, 30, 0.7, 52, 1.25, 30, 1.9, 42, 2.4, 18, 3.2, 30],
+    [0, -36, 0.34, -36, 0.7, 8, 1.35, -30, 3, -34],
+    [0, 36, 0.3, 36, 0.7, 56, 1.25, 36, 1.9, 24, 2.4, 50, 3.2, 36],
+    [0, -34, 0.34, -34, 0.7, 10, 1.35, -26, 3, -32],
+    [0, 0, 4, 0],
+    [0, -12, 0.26, -12, 0.68, 20, 1.9, 6, 2.6, 0]
+  ], CF_HEAD = [0, 8, 0.28, 8, 0.7, 2, 1.35, -15, 1.9, -12, 2.6, 9, 3.4, 13],   // how the head is held in space: a bird keeps it steady while the body turns under it
+    CF_FAN = [0, 0.42, 0.24, 0.42, 0.7, 1, 1.0, 1, 1.65, 0.55, 2.3, 0.55, 2.6, 0.8, 3.2, 0.45], CF_FAN2 = [0, 0.4, 0.26, 0.4, 0.74, 0.95, 1.7, 0.45, 2.4, 0.85, 3.2, 0.42],
+    CF_W = [9, 12, 12, 13, 12, 11, 12, 11, 7, 8, 7, 8, 6, 12], CF_Z = [0.85, 0.95, 1, 0.8, 0.55, 1, 0.8, 0.55, 0.5, 0.45, 0.5, 0.45, 0.42, 0.9], CF_R = 46;
+  function cfTurn(c, fan, q) { return 0.12 + c - (0.30 + 1.30 * fan) * Math.pow(1 - q, 1.15); }   // which way each long feather points (q: 0 inner, 1 outer), from straight down
+  function cfPalm(q, fan) {   // where the right wing meets the drop: on the lower edge of its fifth feather
+    var w = cfArm(q, 0), p = cfBend(w, 0.694), r = Math.PI / 2 - cfTurn(w.c, fan, 0.571), x = Math.cos(r), y = Math.sin(r);
+    return [p[0] + 178 * x - 27 * y, p[1] + 178 * y + 27 * x];
+  }
+  // The whole scene as numbers, made once: where the mug drifts, the drop's straight lines, the catch, and the owl's motion.
+  function cfPlan(tall) {
+    var c = CF_CUES, D = CF_D, d = c.leave - c.touch, o = { mug: [lfL(640, 426, tall), lfL(238, 444, tall)], drift: [lfL(7, 4, tall), lfL(9, 10, tall)], roll: lfL(-14, -6, tall) * D, size: lfL(1.1, 1.0, tall) };
+    o.pitch = function (t) { return (19 + 15.6 * t) * D; };   // it turns toward us at one steady rate: nothing in space slows it down
+    o.at = function (t) { var k = o.v1 ? Math.max(0, t - c.land) / 13 : 0; return [0, 1].map(function (i) { return o.mug[i] + o.drift[i] * t + (k ? (o.v1[i] - o.drift[i]) * k : 0); }); };   // the mug drifts in a straight line until the drop lands in it and nudges it
+    o.cup = function (t, up) { var y = (18 - (up || 0)) * Math.cos(o.pitch(t)) * o.size, m = o.at(t); return [m[0] - Math.sin(o.roll) * y, m[1] + Math.cos(o.roll) * y]; };   // the middle of the coffee
+    var C = [lfL(552, 512, tall), lfL(-80, -2, tall)], A = o.cup(0, 34), v0 = [(C[0] - A[0]) / c.touch, (C[1] - A[1]) / c.touch], Z = o.cup(c.land), k = c.land - c.leave;
+    var v1 = [0, 1].map(function (i) { return (Z[i] - C[i] - v0[i] * d / 2) / (k + d / 2); }), dv = [v1[0] - v0[0], v1[1] - v0[1]], m = Math.sqrt(dv[0] * dv[0] + dv[1] * dv[1]), N = [dv[0] / m, dv[1] / m];
+    o.N = N; o.v0 = v0; o.v1 = v1;
+    // The drop: a straight line at a steady speed, a soft push along N while it lies on the feathers, and a straight line again.
+    o.drop = function (t) {
+      var s = lfC((t - c.touch) / d), a = t < c.touch ? t - c.touch : 0, b = Math.max(0, t - c.leave), i, p = [];
+      for (i = 0; i < 2; i++) p[i] = C[i] + v0[i] * (a + d * s) + dv[i] * d * (s * s / 2 + (Math.cos(6.28319 * s) - 1) / 39.478) + v1[i] * b;
+      p[2] = -0.30 * Math.pow(Math.sin(Math.PI * s), 2); return p;   // [2]: how flat the push makes it
+    };
+    var L = o.drop(c.leave), fly = o.drop; o.drop = function (t) { var p = fly(t), q; if (t > c.land) { q = o.cup(t); p[0] = q[0]; p[1] = q[1]; } return p; };
+    o.hand = function (t) {   // where the feathers must be for that
+      var e = t - c.touch, i, p, f;
+      if (e < 0) { f = -0.2 * (1 - Math.exp(e / 0.2)); return [0, 1].map(function (i) { return C[i] - N[i] * CF_R + v0[i] * f; }); }
+      e = t - c.leave; if (e > 0) { f = 0.15 * (1 - Math.exp(-e / 0.15)); return [0, 1].map(function (i) { return L[i] - N[i] * CF_R + v1[i] * f; }); }
+      p = o.drop(t); return [0, 1].map(function (i) { return p[i] - N[i] * CF_R * (1 + p[2]); });
+    };
+    o.owl = cfSim(o); return o;
+  }
+  // The owl floats: nothing holds it. Its middle keeps its speed and the whole of it keeps its turn, so when the wings swing
+  // one way the trunk must turn the other way by itself. The only push from outside is the drop's.
+  function cfSim(o) {
+    var c = CF_CUES, dt = 1 / 240, n = Math.round(4.8 / dt), q = [], v = [], a = [], th = 15 * CF_D, thd = 0, thp = 0, M = 0, X, V = [9, -8], out = [], i, j, t, p0, p1, c0, c1, h, I, L, f, s, dx, dy, ux, uy, k, u, z, e, w, F, al, ik = [100 * CF_D, 30 * CF_D], g = [], x0, y0, P;
+    var aim = function (j, t) { return cfK(t, CF_AIM[j]) * (j === 0 ? 0.02 : j === 13 ? 1 : CF_D); };
+    var mid = function (p) { var i, x = 0, y = 0; for (i = 0; i < p.length; i++) { x += p[i][0] * p[i][1]; y += p[i][0] * p[i][2]; } return [x / M, y / M]; };
+    for (j = 0; j < 14; j++) { v[j] = a[j] = 0; q[j] = j === 1 ? 0 : aim(j, 0); }
+    q[1] = CF_HEAD[1] * CF_D - th - Math.atan(0.43 * q[0]); g = q.slice();
+    p0 = cfLinks(q); for (i = 0; i < p0.length; i++) M += p0[i][0];
+    c0 = mid(p0); X = [Math.cos(th) * c0[0] - Math.sin(th) * c0[1], Math.sin(th) * c0[0] + Math.cos(th) * c0[1]];
+    for (i = I = 0; i < p0.length; i++) { dx = p0[i][1] - c0[0]; dy = p0[i][2] - c0[1]; I += p0[i][0] * (dx * dx + dy * dy) + p0[i][4]; }
+    L = -5 * CF_D * I;   // a slow turn of its own to begin with. It keeps exactly that much turn until something pushes it
+    for (i = 0; i <= n; i++) {
+      t = i * dt; k = Math.cos(th); z = Math.sin(th); x0 = X[0] - k * c0[0] + z * c0[1]; y0 = X[1] - z * c0[0] - k * c0[1];
+      out.push({ x: x0, y: y0, th: th, q: q.slice() });
+      al = (thd - thp) / dt; thp = thd;
+      for (j = 0; j < 14; j++) {
+        f = j === 1 ? cfK(t, CF_HEAD) * CF_D - th - Math.atan(0.43 * g[0]) : aim(j, t); s = 0;
+        if (j === 4 || j === 7) s = 0.9 * (a[j - 1] + a[j - 2] - (j === 4 ? 1 : -1) * al);   // the loose ends lag behind what carries them
+        else if (j === 8 || j === 10) s = -0.8 * (j === 8 ? 1 : -1) * al;
+        else if (j === 9 || j === 11) s = 0.7 * (a[j - 1] - (j === 9 ? 1 : -1) * al);
+        else if (j === 12) s = al;
+        a[j] = CF_W[j] * CF_W[j] * (f - g[j]) - 2 * CF_Z[j] * CF_W[j] * v[j] - s;
+      }
+      for (j = 0; j < 14; j++) { v[j] += a[j] * dt; g[j] += v[j] * dt; q[j] = g[j]; }
+      w = lfEase(t, c.touch - 0.62, c.touch - 0.04) * (1 - lfEase(t, c.leave + 0.04, c.leave + 0.62));
+      if (w > 0) {   // the right wing reaches for the drop: shoulder, elbow and wrist that put the feathers there, square to the push
+        P = [o.hand(t + dt), o.hand(c.touch)].map(function (p) { return [k * (p[0] - x0) + z * (p[1] - y0), k * (p[1] - y0) - z * (p[0] - x0)]; }); F = cfK(t, CF_FAN); p1 = cfAt(q[0], -0.52, 142);
+        u = Math.atan2(-o.N[0], o.N[1]) - th - 0.6 * (Math.atan2(P[0][0] - p1[0], P[0][1] - p1[1]) - Math.atan2(P[1][0] - p1[0], P[1][1] - p1[1])); P = P[0];   // which way the feathers run: square to the push, tilting a little as the wing swings
+        e = Math.PI / 2 - u - cfTurn(0, F, 0.571);   // the hand's angle for that; then two bones reach the rest of the way (cfPalm turned around)
+        ux = P[0] - 178 * Math.cos(u) + 27 * Math.sin(u) - 20.7 * Math.sin(e) - p1[0]; uy = P[1] - 178 * Math.sin(u) - 27 * Math.cos(u) - 20.7 * Math.cos(e) - p1[1]; dx = Math.sqrt(ux * ux + uy * uy);
+        dy = Math.acos(Math.max(-1, Math.min(1, (dx * dx - 17236) / 16941))); ik[0] = Math.atan2(ux, uy) - Math.atan2(83.85 * Math.sin(dy), 101 + 83.85 * Math.cos(dy)); ik[1] = dy;
+        q[2] = lfL(q[2], ik[0], w); q[3] = lfL(q[3], ik[1], w); q[4] = lfL(q[4], e - ik[0] - ik[1], w);
+      }
+      p1 = cfLinks(q); c1 = mid(p1); h = I = 0;
+      for (j = 0; j < p1.length; j++) {
+        dx = p1[j][1] - c1[0]; dy = p1[j][2] - c1[1]; ux = (dx - (p0[j][1] - c0[0])) / dt; uy = (dy - (p0[j][2] - c0[1])) / dt;
+        h += p1[j][0] * (dx * uy - dy * ux) + p1[j][4] * (p1[j][3] - p0[j][3]) / dt; I += p1[j][0] * (dx * dx + dy * dy) + p1[j][4];
+      }
+      if (t > c.touch && t < c.leave) {   // the push it gives the drop comes back to the owl
+        P = o.drop(t); s = o.drop(t - dt); e = o.drop(t + dt); ux = -0.014 * (e[0] - 2 * P[0] + s[0]) / dt; uy = -0.014 * (e[1] - 2 * P[1] + s[1]) / dt;
+        L += (P[0] - X[0]) * uy - (P[1] - X[1]) * ux; V[0] += ux / M; V[1] += uy / M;
+      }
+      thd = (L - h) / I; th += thd * dt; X[0] += V[0] * dt; X[1] += V[1] * dt; p0 = p1; c0 = c1;
+    }
+    return out;
+  }
+  // --- drawing the owl ---
+  function cfBlob(g, p) {   // a smooth closed outline
+    var i, n = p.length, a = p[n - 1], b = p[0]; g.beginPath(); g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    for (i = 0; i < n; i++) { a = p[i]; b = p[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+    g.closePath();
+  }
+  function cfEgg(g, b, at, half, w, dx, c) {   // an egg on the bent spine
+    var i, a, p = []; for (i = 0; i < 26; i++) { a = i * 0.24166; p.push(cfAt(b, at - half * Math.cos(a), dx + w * Math.sin(a) * (1 - 0.13 * Math.cos(a)))); }
+    cfBlob(g, p); g.fillStyle = c; g.fill();
+  }
+  var CF_BLADE = 'M0 -.30 C.22 -.50 .56 -.56 .8 -.46 C.94 -.39 1 -.18 1 .02 C1 .22 .92 .40 .78 .46 C.55 .54 .22 .46 0 .30Z';
+  function cfFeather(g, x, y, rot, L, w, c) {   // c: [colour, share of the length, ...], the longest first
+    for (var i = 0; i < c.length; i += 2) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(L * c[i + 1], w); owlFill(g, CF_BLADE, c[i]); g.restore(); }
+  }
+  function cfBend(w, u) {   // a point on the wing's arm (one soft curve through its joints), and which way it runs there
+    var v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u, x = [w.S, w.E, w.W, w.K], f = function (i) { return a * x[0][i] + b * x[1][i] + c * x[2][i] + d * x[3][i]; };
+    var h = function (i) { return v * v * (x[1][i] - x[0][i]) + 2 * v * u * (x[2][i] - x[1][i]) + u * u * (x[3][i] - x[2][i]); }, dx = h(0), dy = h(1), m = Math.sqrt(dx * dx + dy * dy) || 1;
+    return [f(0), f(1), dx / m, dy / m];
+  }
+  function cfWing(g, w, fan, far) {
+    var i, q, a, p, r, H = Math.PI / 2, s = w.s, L = [], R = [], tip = far ? '#3F4CA3' : '#4653AC', pale = far ? '#94A4F4' : '#A4B5FC', light = far ? '#A3B2F8' : '#B6C3FE', white = far ? '#E9EDFF' : '#FBFCFF', shade = far ? '#7F8DE4' : '#8F9DF0';
+    var turn = function (q) { return H - s * cfTurn(w.c, fan, q); };
+    for (i = 0; i < 8; i++) {   // the long feathers, inner ones first; each is hinged on the arm and spreads with the hand
+      q = i / 7; p = cfBend(w, 0.34 + 0.62 * q);
+      cfFeather(g, p[0], p[1], turn(q), 172 + 96 * Math.sin(Math.min(1, q * 1.15) * H) - 44 * lfC((q - 0.8) / 0.2), 60, [tip, 1, i % 2 ? pale : light, 0.73]);
+    }
+    for (i = 0; i < 5; i++) {   // the white ones that cover their roots, with the scalloped edge
+      q = i / 4; p = cfBend(w, 0.20 + 0.70 * q);
+      cfFeather(g, p[0], p[1], turn(q * 0.96), 128 - 14 * q, 88 - 16 * q, [shade, 1.07, white, 1]);
+    }
+    for (i = 0; i <= 8; i++) { q = i / 8; p = cfBend(w, q); r = 62 - 40 * q; L.push([p[0] - p[3] * r, p[1] + p[2] * r]); R.unshift([p[0] + p[3] * r, p[1] - p[2] * r]); }
+    p = cfBend(w, 1); L.push([p[0] + p[2] * 30, p[1] + p[3] * 30]); p = cfBend(w, 0); R.push([p[0] - p[2] * 60, p[1] - p[3] * 60]);
+    cfBlob(g, L.concat(R)); g.fillStyle = white; g.fill();
+  }
+  function cfFoot(g, l, spread) {   // three soft toes, and feathered trousers with a scalloped hem over them
+    var i;
+    g.save(); g.translate(l.A[0], l.A[1]); g.rotate(-l.s * l.b);
+    for (i = -1; i < 2; i++) {
+      g.save(); g.translate(28 * i, 8); g.rotate(-i * (0.14 + 0.36 * spread)); lfOval(g, 0, 24, 25, 32, '#C3CEFF'); lfOval(g, -1, 20, 24, 30, '#F9F9FF');
+      owlFill(g, 'M-12 36 C-16 22 9 21 12 34 Q18 46 2 57 Q-3 57 -4 53 Q-8 42 -12 36Z', '#121C51'); g.restore();
+    }
+    owlFill(g, 'M-44 -40 C-60 -20 -58 14 -46 20 Q-30 32 -15 20 Q2 34 17 20 Q35 30 47 18 C58 10 56 -24 44 -40Z', '#C3CEFF');
+    owlFill(g, 'M-44 -44 C-60 -24 -58 6 -46 11 Q-30 23 -15 12 Q2 26 17 12 Q35 21 47 9 C58 0 56 -28 44 -44Z', '#F4F6FF');
+    g.restore();
+    g.save(); g.translate(l.H[0], l.H[1]); g.rotate(-l.s * l.a); owlFill(g, 'M-56 -40 C-64 14 -56 60 -46 84 Q0 104 46 84 C56 60 62 14 54 -40Z', '#F4F6FF'); g.restore();
+  }
+  function cfArc(g, r, a, b, c, w) { g.beginPath(); g.arc(0, 0, r, a, b); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); }
+  function cfGlass(g, front, k) {   // the bubble; k: how far its reflections have slid
+    g.save(); g.translate(0, -15); g.scale(1, 0.96);
+    if (!front) {
+      lfDisc(g, 0, 0, 300, lfTint(g, -130, -300, 110, 280, ['rgba(97,233,255,.37)', 'rgba(64,138,255,.19)', 'rgba(132,102,255,.25)', 'rgba(133,141,255,.42)']));
+      g.beginPath(); g.arc(0, 0, 298, 0, 6.2832); g.clip();
+      owlFill(g, 'M-350 56 Q-261 -197 -65 -175 Q39 -159 180 -258 L-152 -351 L-350 -190Z', 'rgba(136,237,255,.14)');
+      owlFill(g, 'M-312 148 Q-125 243 85 191 Q263 143 339 -64 L327 330 L-320 330Z', 'rgba(95,84,233,.29)');
+      owlFill(g, 'M80 325 Q244 219 309 24 L350 325Z', 'rgba(233,134,255,.43)');
+    } else {
+      cfArc(g, 297, 0, 6.2832, lfTint(g, -207, -253, 128, 298, ['#F3FFFF', '#63ECFF', '#5497FF', '#B28FFF', '#8CE5FF']), 10);
+      cfArc(g, 298, 3.26, 4.96, '#C1FAFF', 5); cfArc(g, 280, 0.66, 2.62, 'rgba(88,225,255,.42)', 9); cfArc(g, 300, 0.47, 1.07, '#FCA6EF', 5);
+      cfArc(g, 272, 3.94 + k, 4.58 + k, '#FAFEFF', 21); lfDisc(g, 275 * Math.cos(3.8 + k), 275 * Math.sin(3.8 + k), 10, '#FFFFFF'); cfArc(g, 272, 4.72 + k, 4.91 + k, 'rgba(255,255,255,.57)', 9);
+      cfArc(g, 278, 0.19 - k, 0.51 - k, 'rgba(255,255,255,.84)', 10); cfArc(g, 268, 2.18, 2.47, 'rgba(194,242,255,.83)', 6);
+    }
+    g.restore();
+  }
+  function cfOwl(g, o, f) {   // o: the pose, f: the face
+    var q = o.q, h = cfHead(q), p = cfAt(q[0], 0.86, 0), i, j, s, k, R = cfArm(q, 0), L = cfArm(q, 1);
+    g.save(); g.translate(o.x, o.y); g.rotate(o.th);
+    for (i = 0; i < 5; i++) { j = [0, 4, 1, 3, 2][i] - 2; cfFeather(g, p[0], p[1], Math.PI / 2 + q[12] - j * 0.23, 232 - 16 * Math.abs(j), 70, ['#C3CEFF', 1.02, '#F4F6FF', 0.98, '#A4B5FC', 0.62]); }
+    cfWing(g, R, f.fan, true);
+    cfFoot(g, cfLeg(q, 0), f.toes); cfFoot(g, cfLeg(q, 1), f.toes);
+    cfEgg(g, q[0], 0, 1, 224, 0, '#A5B5FB'); cfEgg(g, q[0], 0, 0.97, 204, -12, '#DBE2FF'); cfEgg(g, q[0], 0.03, 0.93, 160, 16 + 12 * f.turn, '#FFFFFF');
+    for (i = -1; i < 2; i += 2) for (j = 0; j < 3; j++) {
+      s = 0.06 + 0.27 * j; k = 1 - 0.155 * j; p = cfAt(q[0], s, i * (56 - 5 * j) + 16 + 24 * f.turn);
+      g.save(); g.translate(p[0], p[1]); g.rotate(-Math.atan(q[0] * s / 2)); g.scale(k, k); owlFill(g, 'M-29 -6 Q-29 -11 -21 -11 H22 C42 -11 29 12 4 12 Q-23 15 -29 -6Z', '#6575C9'); g.restore();
+    }
+    cfWing(g, L, f.fan2, false);
+    g.translate(h[0], h[1]); g.rotate(-o.th); cfGlass(g, false, 0);
+    g.save(); g.rotate(o.th + h[2]); g.scale(294, 294); g.translate(0, 0.265); owlHead(g, f, true); g.restore();
+    cfGlass(g, true, 0.25 * (o.th + h[2]));
+    if (f.shine > 0) { g.translate(0, -15); g.rotate(f.side); lfGlow(g, 258, 0, 20, 74, '255,160,64', 0.7 * f.shine); lfOval(g, 262, 0, 7, 26, 'rgba(255,214,150,' + 0.8 * f.shine + ')'); }   // the drop's reflection slides along the glass
+    g.restore();
+  }
+  // --- the mug, turned for real: every ring is an ellipse, and from above the handle is seen edge on ---
+  var CF_CUP = [[0, 109], [30, 108], [60, 105], [88, 98], [112, 86], [132, 68], [147, 46], [156, 18]];   // depth below the rim, radius
+  function cfMug(g, a, top) {   // a: how far its opening has turned toward us; top(g): what is in it, drawn flat with radius 97
+    var C = Math.cos(a), S = Math.sin(a), i, j, n, m, x, y, e, p = [];
+    for (i = 0; i < 40; i++) {   // the outline: the outermost point of all the rings, in 40 directions
+      x = Math.cos(i * 0.15708); y = Math.sin(i * 0.15708); n = -1;
+      for (j = 0; j < CF_CUP.length; j++) { e = CF_CUP[j]; m = Math.sqrt(x * x + S * S * y * y) || 1; if (y * e[0] * C + e[1] * m > n) { n = y * e[0] * C + e[1] * m; p[i] = [e[1] * x / m, e[0] * C + e[1] * S * S * y / m]; } }
+    }
+    var loop = function (dy, c, w) { g.beginPath(); g.moveTo(81, 26 * C + dy); g.bezierCurveTo(190, -12 * C + dy, 178, 121 * C + dy, 72, 114 * C + dy); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); };
+    loop(4, '#C23E52', 33); loop(0, '#FF9B31', 27); g.save(); g.translate(0, -5); g.beginPath(); g.moveTo(118, 13 * C); g.quadraticCurveTo(142, 12 * C, 150, 34 * C); g.strokeStyle = '#FFE28A'; g.lineWidth = 6; g.stroke(); g.restore();
+    var shape = function (dx, dy, c) { g.save(); g.translate(dx, dy); cfBlob(g, p); g.restore(); g.fillStyle = c; g.fill(); };
+    shape(0, 0, '#DF3B56'); g.save(); g.clip(); shape(-14, -12, '#FA6033'); shape(-44, -24 * C - 4, '#FF9E25');
+    g.beginPath(); for (i = 0; i < 6; i++) { e = [26, 38, 50, 62, 74, 84][i]; n = [108, 107.5, 106.5, 104.5, 102, 99][i]; g.lineTo(-0.80 * n, e * C + 0.60 * n * S); } g.strokeStyle = '#FFE296'; g.lineWidth = 11; g.lineCap = g.lineJoin = 'round'; g.stroke();
+    g.translate(-4, 84 * C + 99 * S); g.scale(1, C); lfStar(g, 0, 0, 43, '#FFF4BE'); lfStar(g, 0, 0, 19, '#FFFFFF'); g.restore();
+    lfOval(g, 0, 0, 109, 109 * S, '#FFDF8A'); lfOval(g, 0, 1.5 * C, 97, 97 * S, '#A13527');
+    g.save(); g.beginPath(); g.ellipse(0, 1.5 * C, 97, 97 * S, 0, 0, 6.2832); g.clip(); g.translate(0, 18 * C); g.scale(1, S); top(g); g.restore();
+    g.save(); g.scale(1, S); g.beginPath(); g.arc(0, 0, 103, 3.45, 4.75); g.restore(); g.strokeStyle = '#FFFBDF'; g.lineWidth = 7; g.lineCap = 'round'; g.stroke();
+  }
+  // Two arms of a logarithmic spiral: the cream in the coffee, and later the arms of the galaxy. cols: widest first.
+  function cfSwirl(g, turn, r0, r1, wide, cols) {
+    var i, k, h, r, a, w, n = 30, side, m = Math.log(r1 / r0), p;
+    for (h = 0; h < 2; h++) for (k = 0; k < cols.length; k++) {
+      p = [];
+      for (side = 1; side > -2; side -= 2) for (i = 0; i <= n; i++) { r = (side > 0 ? i : n - i) / n; w = wide * (1 - k / cols.length) * Math.sin(Math.PI * Math.pow(r, 0.7)); r = r0 * Math.exp(m * r); a = turn + h * Math.PI + Math.log(r / r0) / 0.36; r *= 1 + side * w; p.push([r * Math.cos(a), r * Math.sin(a)]); }
+      cfBlob(g, p); g.fillStyle = cols[k]; g.fill();
+    }
+  }
+  function cfCoffee(g, t, spin) {   // the coffee: a dark pool with cream turning in it
+    var i, r, a, s = t - CF_CUES.land;
+    lfDisc(g, 0, 0, 98, '#7A3226'); lfDisc(g, 0, 0, 91, '#5A1F2D'); lfDisc(g, 0, 0, 72, '#4A1A2C');
+    cfSwirl(g, spin, 6, 90, 0.34, ['#84312B', '#B24B20', '#EC7627', '#FFC163']);
+    for (i = 0; i < 26; i++) { r = 20 + 66 * lfH(i * 1.99 + 0.77); a = 6.2832 * lfH(i + 1.93) + spin * (0.7 + 14 / r); g.beginPath(); g.arc(0, 0, r, a, a + 0.1 + 0.25 * lfH(i + 77)); g.strokeStyle = i % 3 ? '#C25A22' : '#FFB861'; g.lineWidth = 1 + 1.6 * lfH(i + 601); g.lineCap = 'round'; g.stroke(); }
+    if (s < 0) s = t - CF_CUES.pinch;   // rings where the drop snapped off, and where it comes home
+    if (s > 0 && s < 1.3) for (i = 0; i < 3; i++) { r = 100 * lfOut((s - 0.11 * i) / 1.0); a = 1 - lfC((s - 0.11 * i) / 1.0); if (r > 0 && a > 0) { g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.strokeStyle = 'rgba(255,206,130,' + 0.75 * a * a + ')'; g.lineWidth = 0.8 + 3.2 * a; g.stroke(); } }
+  }
+  // --- the drop: surface tension pulls it round, and it rings like a bell while it settles ---
+  function cfBead(g, x, y, r, ax, flat) {   // flat: stretched along ax (positive) or flattened (negative); the volume stays the same
+    if (r < 0.5) return;
+    g.save(); g.translate(x, y); g.rotate(ax); g.scale(r * (1 + flat), r / Math.sqrt(1 + flat)); g.rotate(-ax);
+    lfDisc(g, 0, 0, 1, '#FFB349'); lfDisc(g, 0, -0.03, 0.93, lfTint(g, -0.5, -0.92, 0.3, 0.87, ['#FFB437', '#D05A1D', '#7C2C27', '#401C35']));
+    owlFill(g, 'M-.92 -.04 C-.89 .38 -.15 .52 .21 .34 C.66 .15 .79 -.33 .58 -.68 Q1 -.33 .79 .35 C.51 1.18 -.89 1.07 -.92 -.04Z', '#67212B');
+    cfArc(g, 0.77, 0.12, 1.23, '#EA6D20', 0.12); cfArc(g, 0.71, 3.72, 4.65, '#FFF1AD', 0.17); lfDisc(g, -0.74, -0.16, 0.09, '#FFFFFF');
+    if (r > 20) lfStar(g, 0.22, 0.02, 0.26, '#FFF3C4');
+    g.restore();
+  }
+  function cfRing(t) { return t < 0 ? 0 : Math.exp(-t / 0.62) * Math.sin(12.6 * t); }   // two swings a second, dying away
+  function cfDrops(g, P, t) {
+    var c = CF_CUES, d = P.drop(t), b = P.cup(t), up = Math.atan2(P.v0[1], P.v0[0]), ax = t < c.touch ? up : Math.atan2(P.N[1], P.N[0]), k, i, x, y, w, h, L, S = Math.sin(P.pitch(t)), n = [], m = [];
+    var r = CF_R * (t < c.leave ? 1 + 0.14 * lfEase(t, 0.3, c.touch) : lfL(1.14, 0.9, lfC((t - c.leave) / (c.land - c.leave)))), flat = d[2] + (t < c.touch ? (t < c.pinch ? 0.16 * lfEase(t, 0, c.pinch) : 0.16 * Math.exp(-(t - c.pinch) / 0.62) * Math.cos(12.6 * (t - c.pinch))) : 0.15 * cfRing(t - c.leave));
+    k = t < c.pinch ? 1 : 1 - (t - c.pinch) / 0.2;
+    if (k > 0) {   // the neck between them thins with time to the power 2/3, as real ones do, and snaps
+      x = d[0] - b[0]; y = d[1] - b[1]; L = Math.sqrt(x * x + y * y); x /= L; y /= L; h = t < c.pinch ? L - r * 0.5 : (0.42 * L) * k * k; w = t < c.pinch ? 27 * Math.pow(1 - t / c.pinch, 0.667) + 1.2 : 1;
+      for (i = 0; i <= 12; i++) { k = i / 12; S = w + 36 * Math.pow(1 - k, 4) + (t < c.pinch ? 22 * Math.pow(k, 5) : 0); n.push([b[0] + x * h * k - y * S, b[1] + y * h * k + x * S]); m.unshift([b[0] + x * h * k + y * S, b[1] + y * h * k - x * S]); }
+      cfBlob(g, n.concat(m)); g.fillStyle = lfTint(g, b[0], b[1], b[0] + x * L, b[1] + y * L, ['#5A1F2D', '#A84A20', '#D8702A']); g.fill();
+    }
+    if (t > c.pinch) {   // two crumbs of coffee left over from the neck go their own way, in straight lines too
+      k = t - c.pinch; L = P.drop(c.pinch); i = P.cup(c.pinch); S = lfEase(k, 0, 0.16);
+      cfBead(g, lfL(i[0], L[0], 0.62) + P.v0[0] * 0.62 * k + 15 * k, lfL(i[1], L[1], 0.62) + P.v0[1] * 0.62 * k, 11 * S, up, 0.3 * Math.exp(-k / 0.3) * Math.cos(22 * k));
+      cfBead(g, lfL(i[0], L[0], 0.42) + P.v0[0] * 0.36 * k + 34 * k, lfL(i[1], L[1], 0.42) + P.v0[1] * 0.36 * k, 6.5 * S, up, 0);
+    }
+    k = lfC((t - c.land + 0.05) / 0.2); if (k < 1) cfBead(g, d[0], d[1], r * (1 - 0.5 * k), ax, flat - 0.2 * k);
+  }
+  // --- the sky behind, painted once on two sheets; the nearer one moves more when the camera does ---
+  var CF_EDGE = 0.13;
+  function cfBack(W, H) {
+    var d = Math.min(2, window.devicePixelRatio || 1), out = [], k, c, g, i, n, x, y, r, w = 1000 * W / H, z, q, cols;
+    for (k = 0; k < 2; k++) {
+      c = document.createElement('canvas'); c.width = Math.ceil(W * (1 + 2 * CF_EDGE) * d); c.height = Math.ceil(H * (1 + 2 * CF_EDGE) * d); g = c.getContext('2d'); out.push(c);
+      g.scale(d * H / 1000, d * H / 1000); g.translate(CF_EDGE * w, CF_EDGE * 1000);
+      if (!k) {
+        g.fillStyle = lfTint(g, 0, 0, 0.35 * w, 1050, ['#0E0A36', '#080B2E', '#0E103A']); g.fillRect(-w, -1000, 3 * w, 3000);
+        lfGlow(g, w * 0.45, 560, w * 0.66, 660, '63,45,187', 0.30); lfGlow(g, w * 0.86, 310, 510, 430, '28,74,192', 0.24);
+        for (i = 0; i < 90 + w * 0.09; i++) { r = lfH(i + 0.9); lfDisc(g, (1.26 * lfH(i) - 0.13) * w, 1260 * lfH(i + 2.1) - 130, 0.8 + 2.6 * r * r, ['#5146C2', '#622CB9', '#3194E7', '#5275F3', '#A3ABFF', '#E1D2FF', '#FFFFFF'][Math.floor(7 * lfH(i + 0.5))]); }
+        continue;
+      }
+      for (n = 0; n < 2; n++) {   // banks of cloud in two corners
+        cols = n ? ['#16134F', '#261564', '#421999', '#6D24BF', '#AE33CC'] : ['#15124B', '#201763', '#322298', '#5B21BB', '#9729DE'];
+        g.save(); if (n) { g.translate(w, 1000); g.rotate(Math.PI); } z = Math.min(1.3, 0.24 + w / 1600); g.scale(z, Math.pow(z, 0.3)); g.translate(-30, 26);
+        for (i = 0; i < 5; i++) {
+          g.save(); g.translate(-74 * i, -34 * i); q = 'M-550 -420 H1080 V-103 C881 -135 815 -7 728 6 C645 21 593 -13 489 25 C399 58 504 74 454 116 C385 174 263 113 194 168 C144 208 266 209 199 264 C133 315 -13 251 -64 350 Q-70 441 -273 478 L-550 490Z';
+          owlFill(g, q, cols[i]); g.clip(lfPath(q)); for (x = 0; x < 34; x++) { y = 100 * i + x + 701; lfDisc(g, lfH(y + 3.3) * 760, lfH(y + 7.3) * 325, 1.4 + 5.4 * lfH(y + 0.12), lfH(y) > 0.85 ? 'rgba(245,123,255,.4)' : 'rgba(116,122,255,.23)'); } g.restore();
+        }
+        g.restore();
+      }
+      // the blue planet below, and a ringed one far off
+      g.save(); z = Math.min(1, w / 1670); g.translate(0.03 * w, 1000 + 828 * z); g.scale(z, z);
+      cfArc(g, 1044, 4, 5.8, 'rgba(41,77,232,.12)', 63); cfArc(g, 1018, 4, 5.8, 'rgba(24,109,250,.2)', 36); cfArc(g, 1007, 4, 5.8, '#116BD9', 16); lfDisc(g, 0, 0, 1000, lfTint(g, 0, -1000, 0, -788, ['#127CEB', '#183CC2', '#251375']));
+      g.beginPath(); g.arc(0, 0, 1000, 0, 6.2832); g.save(); g.clip();
+      owlFill(g, 'M-320 -1010 Q-102 -1001 75 -956 C232 -915 20 -932 123 -905 C233 -873 275 -921 423 -857 Q555 -784 635 -755 L600 -837 L338 -982 L30 -1041Z', '#289AFE'); owlFill(g, 'M-240 -938 Q-210 -895 -12 -867 C96 -854 -87 -802 161 -821 Q279 -824 283 -803 L14 -731 L-292 -741Z', '#1834AB');
+      lfStroke(g, 'M-60 -970 Q44 -975 176 -947 T314 -897', '#59D3FC', 10); lfStroke(g, 'M33 -907 Q98 -900 153 -881', '#22A7FE', 6);
+      for (i = 0; i < 16; i++) { x = 4.6 + lfH(42.1 + i) * 0.8; cfArc(g, 965 - 147 * lfH(i + 423), x, x + 0.011 + lfH(i + 0.07) * 0.06, 'rgba(129,210,255,.4)', 3 + 4 * lfH(i + 0.07)); } g.restore();
+      cfArc(g, 1003, 4.3, 5.4, '#7FE8FF', 5); g.restore();
+      r = 62 * Math.min(1, 0.45 + w / 2400); g.save(); g.translate(0.86 * w, w < 980 ? 118 : 196); g.scale(r, r); g.rotate(-0.36);
+      for (i = 0; i < 2; i++) {
+        g.save(); g.beginPath(); g.rect(-3, i ? 0 : -2, 6, 2); g.clip(); g.scale(1, 0.22); cfArc(g, 1.51, 0, 6.2832, '#823EAC', 0.58); cfArc(g, 1.64, 0, 6.2832, '#EF6898', 0.36); cfArc(g, 1.75, 0, 6.2832, '#FFB265', 0.17); g.restore();
+        if (!i) { lfDisc(g, 0, 0, 1, lfTint(g, -0.5, -0.94, 0.4, 0.9, ['#FFDB70', '#FF743E', '#E73480', '#7229B3'])); g.save(); g.beginPath(); g.arc(0, 0, 1, 0, 6.2832); g.clip(); lfStroke(g, 'M-1.12 -.75 Q0 -.45 1.05 -.73', '#FFA751', 0.12); lfStroke(g, 'M-.45 -.24 Q.55 -.15 1.2 -.38', '#FF9656', 0.13); owlFill(g, 'M-.95 .69 C.3 .96 1.01 -.21 .36 -1.1 H1.4 V1.4 H-.95Z', 'rgba(68,19,138,.42)'); g.restore(); }
+      }
+      g.restore();
+      for (i = 0; i < 18 + w * 0.012; i++) lfStar(g, (1.2 * lfH(i + 1300) - 0.1) * w, 1200 * lfH(i + 1302.1) - 100, 5 + 10 * lfH(i + 1300.9), ['#A9FBFF', '#E1D2FF', '#FFFFFF'][i % 3]);
+    }
+    return out;
+  }
+  // --- the universe in the cup: the same sky the words appear on, and the cream turned to stars ---
+  var CF_HUE = ['#FFF3C8', '#FFD36B', '#FF9D45', '#FF6F7D', '#E14FC4', '#9A5CFF', '#5B8CFF', '#A9E8FF'];
+  function cfGalaxy(g, turn, a, out, sq) {   // drawn with radius 97, like the coffee it grows out of; a: how bright, out: how far it has drifted apart, sq: how flat it is seen
+    var i, k, r, w, q, d, h, wide = 1 + 0.35 * out, arm = function (r) { return turn + Math.log(r / 5) / 0.36; };
+    g.globalAlpha = a; lfGlow(g, 0, 0, 150, 150, '96,58,226', 0.60); lfGlow(g, 0, 0, 80, 80, '255,72,150', 0.40);
+    cfSwirl(g, turn, 5, 125 * wide, 0.44, ['rgba(96,64,232,.34)', 'rgba(190,64,216,.30)', 'rgba(255,96,140,.28)']); g.lineCap = 'round';
+    for (k = 0; k < 16; k++) {   // short strokes of light that run along the arms: gold in the middle, then rose, violet and blue
+      g.beginPath(); h = k >> 1;
+      for (i = k * 40; i < k * 40 + 5 + 2 * h; i++) {
+        q = lfC((h + 2.2 * lfH(i * 1.37 + 2) - 0.6) / 8); r = 7 + 110 * q; d = (lfH(i * 2.3 + 1) - 0.5) * (i % 6 ? 0.95 : 2.8); w = arm(r) + (i % 2) * Math.PI + d; r *= wide; q = 0.10 + 0.30 * lfH(i * 5.3) * (1 - 0.4 * q);
+        g.moveTo(r * Math.cos(w), r * Math.sin(w)); d = r * Math.exp(0.18 * q) / Math.cos(q / 2); g.quadraticCurveTo(d * Math.cos(w + q / 2), d * Math.sin(w + q / 2), r * Math.exp(0.36 * q) * Math.cos(w + q), r * Math.exp(0.36 * q) * Math.sin(w + q));
+      }
+      g.strokeStyle = CF_HUE[h]; g.lineWidth = (0.6 + 0.13 * h) * (k & 1 ? 1.7 : 0.8); g.stroke();
+    }
+    for (i = 0; i < 90; i++) { r = (9 + 108 * Math.sqrt(lfH(i * 1.7 + 3))) * wide; w = arm(r / wide) + (i % 2) * Math.PI + (lfH(i * 2.3) - 0.5) * (i % 3 ? 1.2 : 3.1); d = 0.2 + 0.6 * Math.pow(lfH(i + 0.4), 3); lfOval(g, r * Math.cos(w), r * Math.sin(w), d, d / sq, i % 4 ? '#FFFFFF' : i % 8 ? '#8FE4FF' : '#FFB3DC'); }
+    lfGlow(g, 0, 0, 38, 38, '255,196,104', 0.95); lfGlow(g, 0, 0, 15, 15, '255,250,226', 1); g.globalAlpha = 1;
+  }
+  function cfNight(g, f, T, W, H, u, P, z, dim) {   // the calm sky of both intros; z: how far into it we are (1: there), dim: darker behind the words
+    var i, e, k, x, y, q, drift = Math.max(0, T - CF_CUES.release);
+    g.fillStyle = '#0A0E2E'; g.fillRect(0, 0, W, H); lfGlow(g, W * 0.11, H * 0.73, 89 * u, 53 * u, '118,63,225', 0.38 - 0.19 * dim); lfGlow(g, W * 0.86, H * 0.15, 66 * u, 61 * u, '28,84,193', 0.38);
+    for (i = 0; i < f.st.length; i++) {
+      e = f.st[i]; k = Math.pow(z, 0.5 + 1.4 * e[4]); x = P[0] + ((e[0] * W + drift * (0.5 + 2.2 * e[2])) % W - P[0]) * k; y = P[1] + ((e[1] * H + drift * 0.25 * (0.5 + 2.2 * e[2])) % H - P[1]) * k;
+      q = Math.pow((x - W / 2) / (0.4 * W), 2) + Math.pow((y - H / 2) / (H * 0.39), 2); g.globalAlpha = 1 - dim * 0.8 * (1 - lfC(q));
+      if (i < 10) lfStar(g, x, y, u * (0.51 + e[4]), '#E9E7FF'); else lfDisc(g, x, y, e[2] * u * 0.75, 'rgb(' + LF_STC[e[3]] + ')');
+    }
+    g.globalAlpha = 1;
+  }
+  // --- one take: from the pair, in to the catch, along with the drop, and down into the cup ---
+  function cfCam(f, T, W, H, P) {
+    var c = CF_CUES, n = f.tall, p = f.plan, k1 = lfEase(T, 0.3, 1.85), k2 = lfEase(T, 2.12, 3.34), k3 = lfEase(T, 2.62, c.inside + 0.25), k4 = lfEase(T, 3.45, c.inside + 0.1), b = p.cup(T - 0.16 * (1 - k4));   // it follows the mug a moment late, so the nudge shows
+    var s0 = Math.exp(lfL(Math.log(Math.min(H / 1230, W / 1180)), Math.log(W / 1120), n)), s1 = s0 * lfL(1.26, 1.06, n), far = Math.sqrt(W * W / 4 + 0.52 * H * H), s2 = 1.1 * far / (97 * p.size);
+    var s = Math.exp(lfL(lfL(Math.log(s0), Math.log(s1), k1), Math.log(s2), k3) + 0.10 * lfC((T - c.inside) / 1.2));
+    return { s: s, x: lfL(lfL(lfL(205, 66, n), lfL(262, 122, n), k1), b[0], k2), y: lfL(lfL(lfL(-72, 4, n), lfL(-170, -130, n), k1), b[1], k2), sx: lfL(W / 2, P[0], k4), sy: lfL(H / 2, P[1], k4), k: k1, dive: k3 };
+  }
+  function cfFace(P, o, t) {   // eyes first, then the head, then the body
+    var i, j, k, d = P.drop(t + 0.05), b = P.drop(t - 0.09), m = cfHead(o.q), a = o.th + m[2], x = o.x + Math.cos(o.th) * m[0] - Math.sin(o.th) * m[1], y = o.y + Math.sin(o.th) * m[0] + Math.cos(o.th) * m[1];
+    var see = function (p) { var X = p[0] - x, Y = p[1] - y, r = 1 / Math.sqrt(X * X + Y * Y + 7e4); return [(Math.cos(a) * X + Math.sin(a) * Y) * r, (Math.cos(a) * Y - Math.sin(a) * X) * r]; }, e = see(d), h = see(b), w = lfEase(t, 0.08, 0.3);
+    k = d[0] - x; j = d[1] - y; i = Math.sqrt(k * k + j * j);
+    return { side: Math.atan2(j, k), shine: lfC((620 - i) / 300), look: [lfL(0.1, e[0], w), lfL(0.35, e[1], w)], turn: h[0] * lfEase(t, 0.2, 0.6), lid: cfK(t, [0, 0, 0.06, 0, 0.17, 1, 0.23, 1, 0.37, 0]), brow: cfK(t, [0, -0.5, 0.2, -0.3, 0.5, -2.2, 1.2, -1.6, 1.75, -0.6, 2.3, -0.6, 2.8, -1.9]), arch: cfK(t, [0, 0.1, 0.2, 0.08, 0.5, 0.24, 1.2, 0.18, 1.75, 0.09, 2.3, 0.09, 2.8, 0.22]),
+      awe: 0, pup: cfK(t, [0, 0.95, 0.24, 0.95, 0.5, 1.16, 1.7, 1.04, 2.8, 1.14]), toes: cfK(t, [0, 0.2, 0.3, 0.2, 0.6, 1, 1.3, 0.3, 2.4, 0.6, 3.2, 0.2]), fan: cfK(t, CF_FAN), fan2: cfK(t, CF_FAN2) };
+  }
+  function cfReady(f, W, H, T) {   // worked out and painted once, before it plays (and again if the window changes size)
+    var key = W + 'x' + H; if (f.key === key) return;
+    f.key = key; f.tall = lfEase(-W / H, -1.25, -0.62); f.plan = cfPlan(f.tall); f.back = T < CF_CUES.inside + 0.2 ? cfBack(W, H) : null;
+  }
+  function cfFx(W, H) {
+    var f = lfFx(W, H), cv = sky.cv; if (!f) return null;
+    f.k = 'coffee'; f.act = CF_CUES.release + 1.2; f.lead = CF_CUES.release - 0.35;
+    if (!calmStill()) cfReady(f, cv && cv.clientWidth || W, cv && cv.clientHeight || H, 0);
+    return f;
+  }
+  function cfDraw(g, f, sec, W, H) {
+    var c = CF_CUES, T = sky.raf ? sec : c.release + 1.3, u = Math.min(W, H) / 100, P = skyPole(W, H), p, C, o, i, b, x, y, r, a, s = T - c.land, k, S, spin = -0.62 * T;
+    if (T > c.release + 1) { cfNight(g, f, T, W, H, u, P, 1, 1); if (sky.raf) lfWrite(g, T, P, c.release); return; }
+    cfReady(f, W, H, T);
+    p = f.plan; C = cfCam(f, T, W, H, P); b = p.cup(T); x = C.sx + (b[0] - C.x) * C.s; y = C.sy + (b[1] - C.y) * C.s; r = 97 * p.size * C.s; S = Math.sin(p.pitch(T));
+    k = 99 * Math.pow(lfEase(T, c.land + 0.02, c.land + 1.05), 0.8);   // how far the sky has spread in the coffee
+    var open = k * p.size * C.s, full = T >= c.inside + 0.2;   // full: the rim has gone past the edges of the screen
+    g.save(); if (full) f.back = null;
+    if (!full && f.back) {
+      for (i = 0; i < 2; i++) {
+        a = 1 + (0.03 + 0.05 * i) * C.k + (0.10 + 0.10 * i) * C.dive; g.save(); g.translate(W / 2, H / 2); g.scale(a, a); g.translate(-W / 2 - (C.x - lfL(205, 66, f.tall)) * (0.03 + 0.05 * i) * W / 1000, -H / 2 - (C.y - lfL(-72, 4, f.tall)) * (0.03 + 0.05 * i) * W / 1000);
+        g.drawImage(f.back[i], -CF_EDGE * W, -CF_EDGE * H, W * (1 + 2 * CF_EDGE), H * (1 + 2 * CF_EDGE)); g.restore();
+      }
+      g.save(); g.translate(C.sx, C.sy); g.scale(C.s, C.s); g.translate(-C.x, -C.y);
+      o = p.owl[Math.min(p.owl.length - 1, Math.max(0, Math.round(T * 240)))]; if (T < 4) cfOwl(g, o, cfFace(p, o, T));
+      o = p.at(T); g.save(); g.translate(o[0], o[1]); g.rotate(p.roll); g.scale(p.size, p.size); cfMug(g, p.pitch(T), function (g) { if (open < r) cfCoffee(g, T, spin); }); g.restore();
+      cfDrops(g, p, T); g.restore();
+    }
+    if (s > 0) {
+      g.save();
+      if (!full) { g.beginPath(); g.ellipse(x, y, Math.min(open, r), Math.min(open, r) * S, p.roll, 0, 6.2832); g.clip(); }
+      var z = Math.exp(-1.5 * (1 - lfEase(T, c.land, c.release))), dim = lfEase(T, c.shine, c.release + 0.6), glow = lfEase(T, c.inside - 0.45, c.shine) * (1 - lfEase(T, c.shine, c.release + 0.15)), rest = lfEase(T, c.inside - 0.2, c.shine) * (1 - lfEase(T, c.release + 0.04, c.release + 0.95));
+      cfNight(g, f, T, W, H, u, P, z, dim);
+      a = 1 - lfEase(T, c.shine + 0.05, c.release + 0.6);
+      if (a > 0) { g.save(); g.translate(x, y); g.rotate(p.roll); k = lfL(S, 0.66, lfEase(T, c.land + 0.5, c.inside + 0.3)); g.scale(p.size * C.s, p.size * C.s * k); cfGalaxy(g, spin, a, 1 - a, k); g.restore(); }
+      lfGlow(g, x, y, (60 + 60 * glow) * u, (46 + 44 * glow) * u, '255,140,90', 0.62 * glow); lfGlow(g, x, y, 41 * u, 41 * u, '137,170,255', 0.6 * rest * (1 - glow)); lfGlow(g, x, y, (12 + 34 * glow) * u, (12 + 34 * glow) * u, '255,240,200', 0.95 * rest);
+      lfGlow(g, x, y, (57 + 40 * glow) * u, (0.72 + 0.8 * glow) * u, '255,226,170', rest); g.globalAlpha = lfC(rest * 1.4);
+      a = (3 + 9 * rest + 20 * glow) * u; lfStar(g, x, y, a, '#FFFBEA'); g.globalAlpha = 1;
+      g.restore();
+      if (!full && open < r) { g.beginPath(); g.ellipse(x, y, open, open * S, p.roll, 0, 6.2832); g.strokeStyle = 'rgba(255,196,110,' + 0.85 * (1 - open / r) + ')'; g.lineWidth = 5 * C.s * (1.1 - open / r); g.stroke(); }
+    }
+    if (sky.raf) lfWrite(g, T, P, c.release);
     g.restore();
   }
   function skyFrame(now) {
@@ -5608,8 +6004,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // ===== the intro ==================================================================================================
   // Play once per four-hour block, starting at local midnight.
   // The star releases the block’s quote, with an optional smaller North Star line below it.
-  // Each block opens with the launch film (INTRO_SC, see the sky code above; one scene since 14 Dec), then one line of INTRO_Q and
-  // who said it. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header plays the film again,
+  // Each block opens with a film (INTRO_SC, see the sky code above; two since 23 Dec, taking turns), then one line of INTRO_Q and
+  // who said it. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header plays the other film,
   // with the next line. Never by itself under automated tests (navigator.webdriver), so they aren't blocked.
   // INTRO_Q (22 Dec, the owner's request: lines that help on a hard day, in place of the mission stories). Where each one comes
   // from, and how to choose more: docs/intro-quotes.md. Each is [text, who said it], or for a saying in its own words and
@@ -5896,9 +6292,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["One day I will stand on the highest peak, and all the other mountains will look small.", "Du Fu", "會當凌絕頂，一覽眾山小", "zh-Hant"],
     ["Never forget the beginner’s heart.", "Zeami", "初心忘るべからず", "ja"]
   ];
-  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, intro = { t: 0, seen: 0, out: false, n: 0 };   // t: the timer for its line, then for its end; seen: the one that locks the line; n: replays in this block, for the next scene
+  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, INTRO_FILM = 'polaris:intro-film', intro = { t: 0, seen: 0, out: false, film: '' };   // t: the timer for its line, then for its end; seen: the one that locks the line; film: the one that played last
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
-  function introK(slot) { return Math.round(Date.parse(slot.slice(0, 10)) / 864e5) * (24 / INTRO_H) + (Number(slot.slice(11)) || 0); }   // the block's number since 1970
   // The lines are a shuffled deck (22 Dec, the owner's request): one you've seen is locked away until every other has had its
   // turn, in a random order; then a new round starts. The board keeps which ones you've seen, so all your devices share the deck.
   function quoteId(q) { return thHash(q[2] || q[0]).toString(36); }   // from its own words: a line that's reworded counts as new
@@ -5918,17 +6313,21 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var id = quoteId(q), n = introDeck().round;
     thQuiet(function (s) { s.quotes = s.quotes.filter(function (x) { return x.id !== id; }); s.quotes.push({ id: id, round: n }); });   // no redraw: nothing on the page shows it
   }
-  function introScene(slot, next) { var n = INTRO_SC.length, k = introK(slot) + Math.round(Date.parse(slot.slice(0, 10)) / 864e5); return INTRO_SC[((k + (next || 0)) % n + n) % n]; }   // + the day: six blocks a day would otherwise give each hour the same scene every day
+  function introScene() {   // the films take turns: this time the one that didn't play last on this device (the block's number would show the same one twice when you skip a block)
+    var i = intro.film; try { i = localStorage.getItem(INTRO_FILM) || i; } catch (e) {}
+    i = INTRO_SC[(INTRO_SC.indexOf(i) + 1) % INTRO_SC.length]; intro.film = i; try { localStorage.setItem(INTRO_FILM, i); } catch (e) {}
+    return i;
+  }
   function introMaybe() {
     if (navigator.webdriver || document.visibilityState === 'hidden' || $('#intro')) return;
     var c = $('#calm'); if (c && !c.hidden) return;   // N is open: no intro on top of it
     var slot = introSlot();
     try { if (localStorage.getItem(INTRO_KEY) === slot) return; localStorage.setItem(INTRO_KEY, slot); } catch (e) { return; }   // no storage: it would show on every load
-    intro.n = 0; introOpen(introScene(slot));
+    introOpen(introScene());
   }
-  function introAgain() {   // a tap on the name: the film again, with the next line
+  function introAgain() {   // a tap on the name: the other film, with the next line
     var c = $('#calm'); if ($('#intro') || (c && !c.hidden)) return;
-    var slot = introSlot(); intro.n++; introOpen(introScene(slot, intro.n));
+    introOpen(introScene());
   }
   function introWords(s) { return s.split(' ').map(function (w) { return '<span class="w">' + esc(w) + '</span>'; }).join(' '); }   // the quote word by word, for the light to write
   function introOpen(scene) {
@@ -5943,7 +6342,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     el.classList.toggle('has-ns', !!ns);
     document.body.appendChild(el); intro.out = false;
     skyStart(el.querySelector('canvas'), scene || true); el.dataset.scene = sky.fx ? sky.fx.k : 'deep';   // the scene it got: if the film can't be built, deep space
-    var lead = calmStill() ? 0 : sky.fx && sky.fx.own ? LF_LEAD : 0;   // the film plays first, then the star and the words (.intro.is-lead)
+    var lead = calmStill() ? 0 : sky.fx && sky.fx.lead || 0;   // the film plays first, then the star and the words (.intro.is-lead)
     if (lead) { el.classList.add('is-lead'); el.style.setProperty('--ld', lead + 's'); Array.prototype.forEach.call(el.querySelectorAll('.intro-ns .w'), function (w) { w.style.animationDelay = (parseFloat(w.style.animationDelay) + lead).toFixed(2) + 's'; }); }
     el.addEventListener('click', introClose);
     el.addEventListener('keydown', function (e) { e.stopPropagation(); if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault(); introClose(); });   // a key skips it; Ctrl/Cmd combos still work

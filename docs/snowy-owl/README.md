@@ -2,7 +2,7 @@
 
 ![The Polaris canvas drawing in four poses, ready, curious, suited for launch and floating on a tether](polaris.png)
 
-These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To replay the launch, tap the Polaris name with reduced motion off. The star still switches focus.
+These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To see the two films in turn, tap the Polaris name with reduced motion off. The star still switches focus.
 
 For a new illustration or simulation, start with the [transparent PNG](ready.png) or [scalable SVG](ready.svg). For a flight scene, use the [transparent suited pose](flight-suit.png). The sheets below show how to turn the character and open the wings. These files are references only. The app draws the owl locally without fetching these images.
 
@@ -61,6 +61,12 @@ Use the host’s observations to select a response. Never invent a reading or an
 | Repeated miss | Study again. Change the observation or ask for help. |
 | Confirmed result | Found. Brighten the star reflections briefly, nod once, then relax. |
 
+## In the bubble, without the suit
+
+![The owl on a coffee break in space, from the drop drifting out of its mug to the galaxy in the cup](coffee.jpg)
+
+In the [coffee film](ANIMATION.md#the-coffee-film) the owl keeps its own feathers and wears only a clear glass bubble: a thin blue and lilac rim, two white reflections at the upper left and a lavender tint at the bottom. The wings open into long feathers with indigo tips. In free fall nothing hangs: the wings float out, the legs draw up and the toes relax. `cfOwl` draws it from a pose and a face.
+
 ## Flight suit and vehicle
 
 ![From the window through launch, hyperspeed, the black hole and the quote](flight.jpg)
@@ -104,6 +110,7 @@ g.restore();
 | `lid` | 0 for open, 1 for shut. Blink once between observations. |
 | `brow` | −1 for raised, 0 for resting, 1 for focused. |
 | `awe`, `pup` | Raise `awe` from 0 to 1 to brighten the glints. `pup` is a scale, normally 1. |
+| `arch`, `turn` | `arch` from 0 to 0.25 opens the brows, for wonder. `turn` from −1 to 1 slides the face as the head turns. |
 | `suit` | Pass `true` for the white suit and bubble helmet. |
 | `float` | Move from 0 for a seated or standing pose to 1 for open wings and bent knees. |
 | `kick` | Vary from −1 to 1 to swing the boots and wings as the owl floats. |
@@ -128,4 +135,4 @@ function drawFloatingPilot(g, t) {
 }
 ```
 
-For a still image, choose a single pose. Preserve the launch film's reduced-motion ending. For changes to the drawing, compare a blink, focus and wonder at phone and laptop sizes. Check that each glint stays within a pupil and both eyes follow the same lamp.
+For a still image, choose a single pose. Preserve the films' reduced-motion ending. For changes to the drawing, compare a blink, focus and wonder at phone and laptop sizes. Check that each glint stays within a pupil and both eyes follow the same lamp.

@@ -1,16 +1,22 @@
-# Polaris launch animation
+# Polaris intro films
 
-The editable source is the **launch film** block in [index.html](../../index.html). Start with `LF_CUES` for timing and `LF_ART` for appearance. The app draws each frame from paths and elapsed seconds. There is no media asset to replace or player to maintain.
+Two silent films take turns before the quote: [the launch](#the-launch-film) and [the coffee break](#the-coffee-film). Both are code in [index.html](../../index.html), drawn from paths and elapsed seconds. There is no media asset to replace or player to maintain.
+
+Each time the intro plays, this device shows the film it didn't play last (`introScene`). Both end on the same calm sky with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
+
+## The launch film
+
+The editable source is the **launch film** block. Start with `LF_CUES` for timing and `LF_ART` for appearance.
 
 ![Twelve frames from the launch with timestamps](flight.jpg)
 
-## Brief for the next animator
+### Brief for the next animator
 
 Keep the pilot recognizable through the white feather brows, seven crown marks and gold eyes. Show only the head inside the round window. Preserve the [full suit](README.md#flight-suit-and-vehicle) for scenes outside the cockpit.
 
 Keep a single, unlettered Saturn V with black roll markings, no flag and no separation. The centerline stays vertical until the fall. Show the jump to hyperspeed while the camera is still on the owl. Keep the brightest streaks outside the eyes. From there it runs straight into the black hole with no pause: the rocket is already wrapped in light when the camera pulls back, space is wound up around the hole, and the same current draws in the light, the rocket and its wake, nose first and faster all the way. The hole closes to one point, and the burst floods the whole screen. The light gathers back into one star above the quote. Who said it comes up under the words once they are written.
 
-## Timing sheet
+### Timing sheet
 
 All times are seconds after playback begins. The storyboard shows selected frames. The code sets the exact timings.
 
@@ -28,7 +34,7 @@ All times are seconds after playback begins. The storyboard shows selected frame
 | `reverse` | 10.72 | The dust turns and runs back. |
 | `release` | 11.54 | Meet the page star. 0.25 seconds later the light starts writing the quote, one word at a time, over about 1.6 seconds. |
 
-## Editing map
+### Editing map
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
@@ -54,10 +60,62 @@ The burst is one flash. Web guidelines allow at most three in a second ([WCAG 2.
 - `LF_ART.shadow` sets how large the hole gets, as a fraction of the shorter screen side (in landscape, of 0.62 of the height). Start at 0.31.
 - `LF_ART.y` sets how far down the screen the hole ends up and bursts. Start at 0.335 of the height.
 
-For a longer close-up, move `pullBack`, `wide` and all subsequent cues later by the same amount. Leave `fast` in place. Keep `dive` 0.51 seconds after `pullBack`: that is when the nose clears the hole's edge, and earlier the tower would jump behind it. The derived `LF_LEAD` moves the page star and quote with `release`. Keep motion a function of time so replay, resizing and dropped frames all land on the same pose.
+For a longer close-up, move `pullBack`, `wide` and all subsequent cues later by the same amount. Leave `fast` in place. Keep `dive` 0.51 seconds after `pullBack`: that is when the nose clears the hole's edge, and earlier the tower would jump behind it. Each film's `lead` moves the page star and quote with its `release`. Keep motion a function of time so replay, resizing and dropped frames all land on the same pose.
+
+## The coffee film
+
+![Twelve frames from the coffee break with timestamps](coffee.jpg)
+
+The editable source is the **coffee film** block (`cf…`, `CF_…`). It lasts 5.75 seconds, half as long as the launch.
+
+### Brief for the next animator
+
+A coffee break in space, in one take with no cuts. The owl wears its own feathers and a clear glass bubble, no suit; the mug floats by itself. A drop drifts out. The owl is startled, then curious, then careful: it catches the drop on its feathers, gives way with it, and sends it home. The coffee opens into a galaxy, and the galaxy's light becomes the page's star.
+
+Keep it gentle. The launch film ends in a flash; this one swells once and settles. Eyes move first, then the head, then the body.
+
+### Timing sheet
+
+| Cue in `CF_CUES` | Time | Action |
+| --- | ---: | --- |
+| Start | 0.00 | The owl floats beside its mug and blinks. A drop is already halfway out of the coffee. |
+| `pinch` | 0.46 | The neck of coffee snaps. The owl has seen it: from 0.24 both wings fly up. |
+| `touch` | 1.72 | The right wing has come down to meet the drop, and gives way with it. |
+| `leave` | 2.42 | The push ends and the drop flies home. The camera has been turning with it since 2.1. |
+| `land` | 3.45 | The drop lands in the middle of the coffee, which opens into sky from there. |
+| `inside` | 4.65 | The rim passes the edges of the screen, gone by 4.85. |
+| `shine` | 5.15 | The star in the middle is at its brightest. |
+| `release` | 5.75 | Meet the page star. 0.25 seconds later the light starts writing the quote. |
+
+### How it moves
+
+Nothing holds the owl, the mug or the drop, so each keeps doing what it was doing until something touches it. `cfPlan` works the whole scene out once, before the film starts.
+
+- **The owl turns itself.** Its skeleton is a trunk that bends, a head, two wings of three bones, two legs and a tail, each with a mass and a moment of inertia. `CF_AIM` says where the muscles want each joint. The trunk's own turning is never animated: 240 times a second `cfSim` works it out from the owl's total turn staying the same. A wing that swings one way turns the body the other way, which is how astronauts turn around without touching anything ([Kane and Scher, 1970](https://doi.org/10.1016/0021-9290%2870%2990049-7)).
+- **The loose ends lag.** Hands, feet and tail hang on springs, so they trail behind what carries them and swing a little past.
+- **The head stays steady** while the body turns under it, as birds' heads do ([Pete and others, 2015](https://doi.org/10.1098/rsif.2015.0508)).
+- **The drop flies in straight lines** at a steady speed. On the feathers it gets one soft push, and the owl gets the same push back. Feathers do repel water ([Bormashenko and others, 2007](https://doi.org/10.1016/j.jcis.2007.02.049), on pigeons), and an astronaut has played ping-pong with a ball of water and two water-repellent paddles ([Space.com, 2016](https://www.space.com/31733-weightless-water-ping-pong-astronaut-video.html)).
+- **The neck of coffee** thins with the time left to the power 2/3, as a neck of water does just before it breaks (see [arXiv 2206.00180](https://arxiv.org/abs/2206.00180)). It leaves two crumbs, which go their own way.
+- **The drop rings** twice a second. That is what surface tension gives a ball of water about 3 cm across: one swing takes π√(ρR³/2σ), from Rayleigh's work of 1879 (as given in [arXiv 1701.02672](https://arxiv.org/abs/1701.02672)). A real one would go on for many seconds; this one settles in about two.
+- **The mug** turns toward us at one steady rate. It is drawn from its rings at every angle, so the handle is edge on when we look straight in. The landing drop nudges it.
+
+What isn't real: everything but the mug moves in the plane of the picture, the wings are a little heavier than an owl's, and the galaxy is fiction. `intro_coffee` in the feature test measures the first four points from the drawn poses.
+
+### Editing map
+
+| Change | Where to edit | What to preserve |
+| --- | --- | --- |
+| A gesture | `CF_AIM` (a row per joint: time, degrees, time, degrees…), `CF_HEAD`, `CF_FAN` | Aim the joints, never the trunk. Two wings moving together keep the body level; one alone rolls it. |
+| The face | `cfFace` | `arch` and a negative `brow` open the brows for wonder. Both eyes follow the drop. |
+| Where things are | `mug` and `C` (where the drop meets the feathers) in `cfPlan`. The first number is for a wide screen, the second for a tall one | The arm reaches 185 units. If the feathers can't get to the drop, `intro_coffee` says so. |
+| Wings, body, feet | `cfWing`, `cfFeather`, `cfEgg`, `cfFoot` | Long feathers with indigo tips, white ones over their roots, as on the [character sheet](Model.png). |
+| Mug and drop | `cfMug`, `cfCoffee`, `cfDrops`, `cfBead` | One volume of coffee: what stretches one way gets thinner the other way. |
+| Camera | `cfCam` | One take. The star's place on the page is final from 3.4 seconds, when the quote goes in; don't aim at it earlier. |
+| Sky and planets | `cfBack` (painted once on two sheets), `cfNight` (the calm sky) | `cfNight` must match the launch film's last frame. |
+| Galaxy | `cfGalaxy`, `cfSwirl` | The cream and the galaxy's arms are the same spiral, so one can turn into the other. |
 
 ## Review before committing
 
-Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to replay. Inspect portrait and landscape, short and long quotes, and a translated saying. Verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
+Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to see the other film. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the coffee film, check that the feathers sit on the drop, that nothing pokes through the glass, and that the galaxy's star ends on the page's star. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
 
-The last storyboard frame illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.
+The last frame of each storyboard illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.

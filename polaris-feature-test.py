@@ -7,6 +7,7 @@
 # and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
+# and the intro's two films taking turns, and the coffee film's physics, read off the poses it draws (23 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -1005,7 +1006,8 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
-INTRO_SCENES = ['launch']   # one scene since 14 Dec: the launch film
+INTRO_SCENES = ['coffee', 'launch']   # two films since 23 Dec, taking turns
+INTRO_LEAD = {'coffee': 5.4, 'launch': 11.19}   # seconds of film before the page's star
 N_SC = len(INTRO_SCENES)
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
 INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; let lit = 0;
@@ -1026,7 +1028,7 @@ def quote_id(q):   # the same id the app gives it (quoteId, thHash)
 def shown(q): return ((q[2:3] or [''])[0] + q[0], q[1])   # its words on the screen, and who said it
 def all_but(ids, rest, round=1): return [{'id': i, 'round': round} for i in ids if i not in rest]
 
-async def intro_scenes(browser, w):   # the intro: the launch film, again on each tap of the name; the bee line stays one line
+async def intro_scenes(browser, w):   # the intro: the other film on each tap of the name; the bee line stays one line
     lines = [shown(q) for q in intro_lines()]
     h = 900 if w > 500 else 844
     for still in (False, True):
@@ -1041,22 +1043,22 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
             check(tag + ': the bee line is the one bumblebee line again', bee == [1, BEE_LINE], bee)
         seen = []
         for i in range(N_SC + 1):
-            await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 4200)
+            await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 2600)
             a = await p.evaluate(INTRO_NOW)
             await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
             if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
             seen.append(a)
         sc = [x and x['scene'] for x in seen]
-        check(tag + ': each tap on the name plays the film again', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
+        check(tag + ': each tap on the name plays the other film', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
         if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 3.5 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
-        else: check(tag + ': the film plays first, then the star, the line, who said it, and the North Star line under it', all(x and x['lead'] and 6.9 <= x['qd'] < x['bd'] < x['w0'] for x in seen), [x and [x['lead'], x['qd'], x['bd'], x['w0']] for x in seen])
+        else: check(tag + ': the film plays first, then the star, the line, who said it, and the North Star line under it', all(x and x['lead'] and abs(x['qd'] - 0.6 - INTRO_LEAD[x['scene']]) < 0.02 and x['qd'] < x['bd'] < x['w0'] for x in seen), [x and [x['lead'], x['qd'], x['bd'], x['w0']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
         if still: check(tag + ': a line, and who said it', all(x and (x['q'], x['by']) in lines for x in seen), [x and [x['q'], x['by']] for x in seen])
         else: check(tag + ': no line while the film plays', all(x and x['q'] == x['by'] == '' for x in seen), [x and [x['q'], x['by']] for x in seen])
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
         check(tag + ': no page errors', not p.errs, p.errs[:2])
         await ctx.close()
-    # by itself: once in each 4-hour block, with the block's own scene (tests normally keep it away, so this one pretends not to be a test)
+    # by itself: once in each 4-hour block (tests normally keep it away, so this one pretends not to be a test)
     b0 = ns_board(); b0['quotes'] = all_but([quote_id(q) for q in intro_lines()][1:], [])   # one line left in this round
     g, route = ns['fake_github'](b0)
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
@@ -1070,7 +1072,7 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
     check('w%d intro: not again in the same block' % w, not await p.evaluate("!!document.getElementById('intro')"))
     await p.click('#btn-intro'); await p.wait_for_timeout(1500)
     b = await p.evaluate(INTRO_NOW)
-    check('w%d intro: then the name plays it again' % w, a and b and INTRO_SCENES[(INTRO_SCENES.index(a['scene']) + 1) % N_SC] == b['scene'], [a and a['scene'], b and b['scene']])
+    check('w%d intro: then the name plays the other film' % w, a and b and INTRO_SCENES[(INTRO_SCENES.index(a['scene']) + 1) % N_SC] == b['scene'], [a and a['scene'], b and b['scene']])
     await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
     # The line is picked at the end of the film, from the board as it is by then. This browser's copy has one line left; meanwhile
     # another device saw that one and all the rest of the next round but the Japanese proverb, so the proverb must come.
@@ -1078,11 +1080,35 @@ async def intro_scenes(browser, w):   # the intro: the launch film, again on eac
     o = saved(g); o['rev'] += 1; o['quotes'] = all_but(ids, ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
     await p.evaluate("localStorage.removeItem('polaris:intro')"); await p.reload()
     await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
+    check('w%d intro: in the next block it is the other film’s turn' % w, a and b and a['scene'] in INTRO_SCENES and a['scene'] != b['scene'], [b and b['scene'], a and a['scene']])
     check('w%d intro: a line another device just showed is skipped, and a saying shows in its own script above what it means' % w, a and a['n'] == ['七転び八起き', 'ja'] and (a['q'], a['by']) == ('七転び八起きFall seven times, stand up eight.', 'Japanese proverb'), a and [a['n'], a['q'], a['by']])
     await p.wait_for_timeout(9000); s = [x for x in saved(g).get('quotes', []) if x['id'] == ids[say]]
     check('w%d intro: once shown, it is locked on the board' % w, s == [{'id': ids[say], 'round': 2}], s)
     check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
     await ctx.close()
+
+async def intro_coffee(browser):   # the coffee film's physics, measured from the poses it draws, on a wide screen, a square one and a tall one
+    src = open(APP, encoding='utf-8').read(); one = lambda f: re.search(r'^  function ' + f + r'\(.*$', src, re.M).group(0)
+    code = '\n'.join(one(f) for f in ('skyEase', 'lfC', 'lfL', 'lfEase')) + src[src.index('  var CF_CUES = {'):src.index('  function cfWing(')] + 'return { plan: cfPlan, links: cfLinks, palm: cfPalm, k: cfK, fan: CF_FAN, c: CF_CUES, R: CF_R };'
+    p = await browser.new_page()
+    for tall in (0, 0.5, 1):
+        r = await p.evaluate("""([code, tall]) => { const F = new Function(code)(), P = F.plan(tall), c = F.c, O = P.owl, H = 240, D = 0.014, hyp = Math.hypot;
+          const at = (o, x, y) => [o.x + Math.cos(o.th) * x - Math.sin(o.th) * y, o.y + Math.sin(o.th) * x + Math.cos(o.th) * y];
+          const parts = i => F.links(O[i].q).map(p => { const w = at(O[i], p[1], p[2]); return [p[0], w[0], w[1], O[i].th + p[3], p[4]]; }), M = parts(0).reduce((s, p) => s + p[0], 0);
+          const mid = ps => [1, 2].map(k => ps.reduce((s, p) => s + p[0] * p[k], 0) / M);
+          const now = i => { const a = parts(i - 1), b = parts(i + 1), m = parts(i), C = mid(m), A = mid(a), B = mid(b), v = [0, 1].map(k => (B[k] - A[k]) * H / 2); let L = 0;   // its speed and its turn, from three poses in a row
+            m.forEach((q, j) => { L += q[0] * ((q[1] - C[0]) * ((b[j][2] - a[j][2]) * H / 2 - v[1]) - (q[2] - C[1]) * ((b[j][1] - a[j][1]) * H / 2 - v[0])) + q[4] * (b[j][3] - a[j][3]) * H / 2; }); return [v[0], v[1], L]; };
+          const span = (t0, t1) => { const r = []; for (let i = Math.ceil(t0 * H); i < t1 * H; i++) r.push(now(i)); return [0, 1, 2].map(k => [Math.min(...r.map(x => x[k])), Math.max(...r.map(x => x[k]))]); };
+          const a = span(0.02, c.touch - 0.02), b = span(c.leave + 0.02, 4.6), drift = s => Math.max(s[0][1] - s[0][0], s[1][1] - s[1][0]), turn = s => (s[2][1] - s[2][0]) / Math.abs(s[2][0]);
+          let gap = 0, slip = 0, jerk = 0, tips = []; for (let t = c.touch; t <= c.leave; t += 1 / 60) { const o = O[Math.round(t * H)], q = F.palm(o.q, F.k(t, F.fan)), w = at(o, q[0], q[1]), d = P.drop(t), x = d[0] - w[0], y = d[1] - w[1]; gap = Math.max(gap, Math.abs(x * P.N[0] + y * P.N[1] - F.R * (1 + d[2]))); slip = Math.max(slip, Math.abs(y * P.N[0] - x * P.N[1])); }
+          for (let i = 0; i < O.length; i += 4) { const q = F.palm(O[i].q, F.k(i / H, F.fan)); tips.push(at(O[i], q[0], q[1])); } for (let i = 1; i < tips.length - 1; i++) jerk = Math.max(jerk, hyp(tips[i - 1][0] - 2 * tips[i][0] + tips[i + 1][0], tips[i - 1][1] - 2 * tips[i][1] + tips[i + 1][1]));
+          return { drift: [drift(a), drift(b)], turn: [turn(a), turn(b)], owl: [0, 1].map(k => M * (b[k][0] - a[k][0])), drop: [0, 1].map(k => D * (P.v1[k] - P.v0[k])), gap, slip, jerk, home: hyp(...[0, 1].map(k => P.drop(c.land - 1e-6)[k] - P.cup(c.land)[k])) }; }""", [code, tall])
+        check('coffee film %s: until the drop touches it, and after, the owl’s middle keeps its speed' % tall, max(r['drift']) < 0.01, r['drift'])
+        check('coffee film %s: and the owl keeps its turn, however it moves its wings' % tall, max(r['turn']) < 0.02, r['turn'])
+        check('coffee film %s: what the drop gains, the owl loses' % tall, all(abs(a + b) < 0.02 for a, b in zip(r['owl'], r['drop'])) and abs(r['drop'][1]) > 5, [r['owl'], r['drop']])
+        check('coffee film %s: the feathers stay on the drop while they push it, and it lands in the mug' % tall, r['gap'] < 1.5 and r['slip'] < 1.5 and r['home'] < 0.5, [r['gap'], r['slip'], r['home']])
+        check('coffee film %s: the wing never jerks' % tall, r['jerk'] < 5, r['jerk'])
+    await p.close()
 
 async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: none comes back until all the others have been shown, on any device
     Q = intro_lines(); ids = [quote_id(q) for q in Q]; h = 900 if w > 500 else 844
@@ -1302,7 +1328,7 @@ async def main():
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, priority_star, library, important_indent, card_focus, important_park,
                 card_box, fold_sections, sims_menu]
-        once = [live_theme, keys, python_sealed, kinds_and_delete]
+        once = [live_theme, keys, python_sealed, kinds_and_delete, intro_coffee]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
         await br.close()

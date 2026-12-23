@@ -117,7 +117,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= saving =` | The change and save loop, and the status line | `commit`, `scheduleSave`, `trySave`, `flushEdits` (what you're still typing goes onto the board now), `typedOver` (your text plus the lines another chat wrote), `setStatus`, `cacheLocal` |
 | `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghFetch` (every request, with its time limit), `ghGet` (refuses a board from a newer Polaris), `ghPut`, `ghLook` (another device's changes, while open), `ghLookOk`, `busyNow` (typing, a dialog, a drag, N), `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `mergeLines`, `mergeBlocks`, `into` (a new board goes into the objects on the screen), `renderIn` (its redraw keeps half-written words, `halfWritten`), `ghPush`, `ghFail` (tries again by itself), `syncSave`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
-| `= to-do =` | Today's lists, Projects at a glance, places on Today, focus, the waited line and its Sort window, the bumblebee line, N, and Compass (the To-do note and the Later list live next to the Research header code: search for `the To-do note` and `= Later`) | `todoLists`, `renderTodo` (with `ui.todayAll` and the `td-rest` action for hard days), `quickDone`, `waitAct`, `openSortWaited`, `freshStart`, `openQuickTask`, `hardDay`, `laterSync`, `initLater`, `openLaterItem`, `BEE_HTML`, `calmOpen`, `calmClose`, `skyStart`, `skyFx`, `INTRO_SC`, the launch film (`LF_LEAD`, `lfFx`, `lfDraw`, `lfPilot`, `lfRocket`, `lfFallen`, `lfBurst`), `INTRO_Q` (its quotes), `introDeck` (which are still to come), `introScene`, `introAgain`, `introOpen`, `introLine`, `renderCompass`, `focusSync`, `focusTarget` |
+| `= to-do =` | Today's lists, Projects at a glance, places on Today, focus, the waited line and its Sort window, the bumblebee line, N, and Compass (the To-do note and the Later list live next to the Research header code: search for `the To-do note` and `= Later`) | `todoLists`, `renderTodo` (with `ui.todayAll` and the `td-rest` action for hard days), `quickDone`, `waitAct`, `openSortWaited`, `freshStart`, `openQuickTask`, `hardDay`, `laterSync`, `initLater`, `openLaterItem`, `BEE_HTML`, `calmOpen`, `calmClose`, `skyStart`, `skyFx`, `INTRO_SC` (its two films), the launch film (`lfFx`, `lfDraw`, `lfPilot`, `lfRocket`, `lfFallen`, `lfBurst`), the coffee film (`cfFx`, `cfPlan`, `cfSim`, `cfOwl`, `cfMug`, `cfCam`, `cfDraw`), `INTRO_Q` (its quotes), `introDeck` (which are still to come), `introScene`, `introAgain`, `introOpen`, `introLine`, `renderCompass`, `focusSync`, `focusTarget` |
 | `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Look back), the notebook, Markdown, marks, cards, sims; also the Launchpad tab (`apply` in the code), which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `lbToday`, `renderThList`, `thHit` (search), `thImportantHTML` (the Important page), `thMarkEdit`, `thMarkDone`, `thMarkKeep`, `thNbOrder`, `thNbSort`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML`, `thRefByTitle`, `thBib`, `texSym` |
 | `run a sim's Python` | The Pyodide worker inside a sandboxed frame, and sealed HTML pages | `pyFrame`, `pyPost`, `thRunSim`, `thRunMsg`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones), and quick tasks between Today and Later | `dragDown`, `dragZones`, `dragOver`, `applySort` |
@@ -233,6 +233,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `polaris:tour` | The tour's own memory in this browser (its drill and its depth), a string it sends from its frame (8,000 characters at most); never synced, never read by anything but the tour |
 | `polaris:reload` (sessionStorage) | Why this tab last reloaded itself for a newer Polaris (a newer board, or a theme it didn't know), so it does that once per reason |
 | `polaris:intro` | The 4-hour block the intro last showed (`YYYY-MM-DD-b`, where `b` is 0 for midnight to 3:59 up to 5 for 8 pm to 11:59) |
+| `polaris:intro-film` | The film the intro played last on this device (`coffee` or `launch`), so that the other one is next |
 | `polaris:lookback` | `{day, ref, off, seen{}}`: today's Look back item (`p:<pageId>`, `m:<markId>` or `c:<cardId>` for a reading-card takeaway), whether it was put away, and the day each item last came back (kept 60 days) |
 
 ---
@@ -283,9 +284,9 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 ### The intro and the snowy owl
 
-Tap **Polaris** in the header to replay the launch with the next quote. Tap anywhere or press a key to skip it. The star still switches focus. Polaris also plays the intro on first opening or returning to the app in each four-hour block of local time, starting at midnight. It stays out of the way while N is open and skips automatic playback in browser automation.
+Tap **Polaris** in the header for the other film, with the next quote. Tap anywhere or press a key to skip it. The star still switches focus. Polaris also plays the intro on first opening or returning to the app in each four-hour block of local time, starting at midnight. It stays out of the way while N is open and skips automatic playback in browser automation.
 
-The same silent film plays each time. After the burst, light returns to the star above the quotation, and who said it comes up under it. If the owner has set a North Star line in Compass, it appears beneath. That line stays on the private board. Reduced motion goes straight to a still sky and the words, with no film or delay.
+Two silent films take turns (23 Dec, the owner's request): the coffee film, 5.75 seconds, and the launch film, 11.5 seconds. Each device remembers which one it played last, so a skipped block never shows you the same one twice. Both end the same way: the light gathers in the star above the quotation, and who said it comes up under it. If the owner has set a North Star line in Compass, it appears beneath. That line stays on the private board. Reduced motion goes straight to a still sky and the words, with no film or delay.
 
 #### The quotes
 
@@ -299,11 +300,25 @@ The same silent film plays each time. After the burst, light returns to the star
 
 Use the [snowy owl guide](docs/snowy-owl/README.md) for proportions, colors, poses and the [flight suit](docs/snowy-owl/flight-suit.png). Intellect comes through in the way the owl follows a clue with its eyes. Persistence shows in the pause before it adjusts its approach. Give the viewer time to read both.
 
-Inside the window, `lfPilot()` draws only `owlHead()`. Keep both eyes and the seven crown marks clear. For full-body art, call `owlDraw(g, {})` for natural plumage or `owlDraw(g, { suit: true })` for the white suit with blue boots.
+In the coffee film the owl wears its own feathers and a glass bubble, and `cfOwl()` draws it from a pose. Inside the launch film's window, `lfPilot()` draws only `owlHead()`. Keep both eyes and the seven crown marks clear. For full-body art, call `owlDraw(g, {})` for natural plumage or `owlDraw(g, { suit: true })` for the white suit with blue boots.
+
+#### Coffee break
+
+The source is the coffee film block of `index.html`. The [film notes](docs/snowy-owl/ANIMATION.md#the-coffee-film) have its [twelve frames](docs/snowy-owl/coffee.jpg), timing sheet, physics with sources and editing map. One take, no cuts.
+
+| Time in seconds | What to watch for |
+| --- | --- |
+| 0–0.46 | The owl floats beside its mug. A drop stretches out of the coffee and snaps off. |
+| 0.24–1.72 | Startled, it throws both wings up, then brings the right one down to meet the drop. Its body turns against its wings by itself: that part is worked out from momentum, not drawn. |
+| 1.72–2.42 | The drop flattens softly on the feathers. The wing gives way, then sends it back. |
+| 2.42–3.45 | The camera follows the drop to the mug, which has been turning its open side toward us all along. |
+| 3.45–4.85 | It lands. The coffee opens into a galaxy, and the rim passes the edges of the screen. |
+| 4.85–5.75 | The galaxy shines once and gathers into the page star. |
+| 6.00 onward | The light writes the quotation, as in the launch film. |
 
 #### Flight sequence
 
-Use the [animation baseline](docs/snowy-owl/ANIMATION.md) and [twelve reference frames](docs/snowy-owl/flight.jpg) for edits. The source lives in the launch film block of `index.html`. The film needs no external assets or playback controls.
+Use the [animation baseline](docs/snowy-owl/ANIMATION.md#the-launch-film) and [twelve reference frames](docs/snowy-owl/flight.jpg) for edits. The source lives in the launch film block of `index.html`. Neither film needs external assets or playback controls.
 
 | Time in seconds | What to watch for |
 | --- | --- |
@@ -319,10 +334,10 @@ Use the [animation baseline](docs/snowy-owl/ANIMATION.md) and [twelve reference 
 
 #### Editing or testing the intro
 
-- `introMaybe()` checks the four-hour block. `introAgain()` handles replay. `introOpen()` sets the scene and the delays, `introLine()` puts in the quote and starts its timers, and `introClose()` handles dismissal. `introDeck()` says which lines are still to come, `introQuote()` picks one and `introSeen()` locks it. In `INTRO_Q`, use `[text, who]`, or `[meaning, who, saying, lang]` for a saying in its own words; keep it plain JSON, one line each.
-- Change timings in `LF_CUES` and appearance in `LF_ART`. Keep `lfDraw()` tied to elapsed time. `LF_LEAD` follows the release cue, so the star and text stay synchronized.
+- `introMaybe()` checks the four-hour block. `introAgain()` handles a tap on the name. `introScene()` picks the film whose turn it is (`INTRO_SC`; to add one, give it a `lead` and an `act` like `lfFx()` and a draw function in `skyDraw()`). `introOpen()` sets the scene and the delays, `introLine()` puts in the quote and starts its timers, and `introClose()` handles dismissal. `introDeck()` says which lines are still to come, `introQuote()` picks one and `introSeen()` locks it. In `INTRO_Q`, use `[text, who]`, or `[meaning, who, saying, lang]` for a saying in its own words; keep it plain JSON, one line each.
+- Launch film: change timings in `LF_CUES` and appearance in `LF_ART`. Coffee film: timings in `CF_CUES`, gestures in `CF_AIM`; never animate the owl's trunk directly. Keep both tied to elapsed time. Each film's `lead` follows its release cue, so the star and text stay synchronized.
 - Keep the quote as page text so it can wrap and screen readers can read it. If the film cannot initialize, the intro falls back to deep space.
-- Check portrait and landscape with short and long quotes, a translated saying, and a board with and without a North Star line. Verify that each quote has its name under it, the rocket never shows over the hole and the burst clears before the words appear. Try skip, replay and reduced motion. Leave N’s separate sky and credit display unchanged.
+- Check portrait and landscape with short and long quotes, a translated saying, and a board with and without a North Star line. Verify that each quote has its name under it, the films take turns, the rocket never shows over the hole, the feathers sit on the drop, and the light clears before the words appear. Try skip, replay and reduced motion. Leave N’s separate sky and credit display unchanged.
 
 **The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, or a final deadline is within 3 days, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. It's one fixed line: on 11 Dec it was made to rotate through 33 lines, and on 12 Dec the owner asked for the one line back and for the changing to happen in the intro instead, so its stories and sayings moved there (the intro got a list of its own on 22 Dec, above). Code: `BEE_HTML`, `hardDay()`, `#bee`.
 
