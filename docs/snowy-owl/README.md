@@ -93,7 +93,7 @@ For the launch, show only the owl’s head in the round blue window. Use a white
 
 ## Drawing the owl inside Polaris
 
-The cockpit in `lfPilot` calls `owlHead` directly. Use `owlDraw` for the full body. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. Both versions share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
+The cockpit in `lfPilot` calls `owlHead` directly. For the full body, paste [owl-body.js](owl-body.js) into the app script after `owlHead` and call `owlDraw`. Set `suit: true` to include `owlBodySuit` and `owlHelmet`. Both versions share `owlHead`. See the [flight sequence](../../POLARIS-HANDBOOK.md#flight-sequence) for shot timing.
 
 The following example runs within the app script where the drawing functions are in scope. It assumes a 360 × 480 canvas with a 2D context named `g`.
 

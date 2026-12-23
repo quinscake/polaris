@@ -89,7 +89,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .views{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:999px}
 .view-tab{font-weight:500;font-size:14px;text-decoration:none;color:var(--muted);padding:5px 15px;border-radius:999px;white-space:nowrap}
 .view-tour{display:inline-flex;align-items:center;gap:6px;padding:5px 15px 5px 12px;border:0;border-radius:999px;background:var(--gold);color:#1a1405;font:600 14px var(--font-body);white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(240,196,108,.35)}
-.view-tour[hidden]{display:none}
 .view-tour:hover{filter:brightness(1.08)}
 .view-tour svg{width:11px;height:11px;fill:currentColor;flex:none}
 .view-tab:hover{color:var(--ink)}
@@ -98,12 +97,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .save-status{font:500 12px var(--font-mono);color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .save-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 .save-status:empty{display:none}
-.save-status.is-ok{color:var(--ok)}
 .save-status.is-warn{color:var(--warn)}
 .save-status.is-err{color:var(--stop)}
 .save-status button{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .sync-badges{display:inline-flex;align-items:center;gap:5px}
-.sync-badges[hidden]{display:none}
 .sb{width:23px;height:23px;display:grid;place-items:center;padding:0;border-radius:7px;border:1px solid var(--rule);background:transparent;
   color:#65697c;font:600 11.5px/1 var(--font-mono);cursor:pointer;transition:color .25s,border-color .25s,background .25s,box-shadow .25s}
 .sb:hover{border-color:#393f5b;color:var(--muted)}
@@ -219,7 +216,7 @@ body.calm-on{overflow:hidden}
 .link-btn:hover{text-decoration:underline;text-underline-offset:3px}
 .link-btn.danger{color:var(--stop)}
 
-input[type="text"],input[type="date"],input[type="time"],input[type="search"],input[type="number"],input[type="url"],input[type="email"],input[type="password"],input:not([type]),select,textarea{
+input[type="text"],input[type="date"],input[type="time"],input[type="search"],input[type="number"],input[type="url"],input[type="password"],input:not([type]),select,textarea{
   width:100%;min-width:0;max-width:100%;padding:8px 11px;border:1px solid var(--rule);border-radius:8px;background:var(--panel-2);color:var(--ink);
 }
 input::placeholder,textarea::placeholder{color:#4d5369}
@@ -239,10 +236,6 @@ label{font-size:13px;font-weight:500;color:var(--muted)}
 
 /* ---------- timeline ---------- */
 .tl-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;background:var(--panel)}
-.seg button{border:0;background:transparent;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
 .tl-nav{display:inline-flex;gap:6px}
 .range-label{font:500 13px var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 
@@ -430,7 +423,6 @@ tr.editing td{background:var(--tint-hover)}
 .label-acts .act:hover{color:var(--ink);background:var(--panel-2);border-color:var(--rule)}
 .label-acts .act.end:hover{color:var(--stop)}
 .label-acts .act svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.label-acts .act .n{position:absolute;top:-3px;right:-5px;font:600 9px/1 var(--font-mono);color:var(--space);background:var(--accent);border-radius:999px;padding:2px 4px}
 .label-meta:empty{display:none}
 
 /* deadlines */
@@ -446,7 +438,6 @@ tr.editing td{background:var(--tint-hover)}
 .flag-mark{position:absolute;top:50%;z-index:2;width:22px;height:22px;padding:0;border:0;background:none;color:var(--pc);cursor:pointer;transform:translate(-22%,-88%)}
 .flag-mark .flag{width:100%;height:100%}
 .flag-mark.is-soon{color:var(--warn);filter:drop-shadow(0 0 5px rgba(var(--warn-rgb),.6))}
-span.flag-mark{cursor:default}
 .due-off{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:2;font:500 11px var(--font-mono);color:var(--muted);background:var(--space);padding:1px 7px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap;pointer-events:none}
 .due-off.is-soon{color:var(--warn);border-color:rgba(var(--warn-rgb),.45)}
 .label-meta .due{display:inline-flex;align-items:center;gap:5px;color:#d0c8b9}
@@ -459,7 +450,6 @@ span.flag-mark{cursor:default}
 .reminder.is-forced{border-color:rgba(var(--stop-rgb),.35);background:rgba(var(--stop-rgb),.06)}
 .reminder .msg{flex:1;min-width:220px}
 .reminder .flag,.reminder .xico{width:16px;height:16px;flex:none}
-.reminder .flag{color:var(--warn)}
 .reminder .xico{color:var(--stop)}
 .reminder-acts{display:flex;flex-wrap:wrap;gap:2px}
 
@@ -655,7 +645,6 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .cp-meter i{display:block;height:100%;background:var(--muted);border-radius:3px;transition:width .25s}
 .cp-verdict.is-go{color:var(--ok)}.cp-verdict.is-go .cp-meter i{background:var(--ok)}
 .cp-verdict.is-close{color:var(--warn)}.cp-verdict.is-close .cp-meter i{background:var(--warn)}
-.cp-verdict .link-btn{margin-left:auto;font-size:12.5px}
 .cp-north{margin:0 0 24px}
 .cp-north-b{display:flex;align-items:center;gap:12px;max-width:100%;padding:2px 0;border:0;background:none;color:#ece4d5;font:500 clamp(16px,1.7vw,19px)/1.4 var(--font-display);letter-spacing:-.005em;text-align:left;cursor:pointer}
 .cp-north-b:hover .cp-north-t{color:#fff}
@@ -680,7 +669,6 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .cp-stage{position:relative;padding-left:46px}
 .cp-stage-h{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}
 .cp-node{position:absolute;left:0;top:-1px;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--space);border:1px solid #353c5b;color:var(--accent);font:600 13px var(--font-mono)}
-.cp-node .star{width:14px;height:14px}
 .cp-stage-h h3{margin:6px 0 0;font:600 15px var(--font-display);color:var(--ink)}
 .cp-add{margin-left:auto;margin-top:4px;font-size:12.5px}
 .cp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -708,13 +696,12 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .view-thesis{display:flex;flex-direction:column;gap:16px;padding-bottom:30px}
 .th-kicker{margin:0 0 8px;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
 .th-kicker .th-ksel{flex:none;max-width:100%}
-.th-kicker .star,.th-kicker .ico{width:12px;height:12px;color:var(--accent)}
 .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .th-head{background:radial-gradient(110% 160% at 0% 0%,rgba(var(--accent-rgb),.09),transparent 55%),var(--panel);border:1px solid #292f4a;border-radius:16px;padding:20px 22px 16px}
 .th-head-top{display:flex;align-items:flex-start;gap:14px}
 .th-head-main{flex:1;min-width:0}
 .th-title{margin:0;font:600 clamp(20px,2.6vw,28px)/1.2 var(--font-display);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
-.th-title.is-empty,.th-q.is-empty{color:#6a6d7f}
+.th-title.is-empty{color:#6a6d7f}
 .th-q{margin:8px 0 0;font-size:9px;line-height:1.5;color:#d7cfc0;max-width:80ch}
 .th-meta{margin:8px 0 0;font:500 12.5px var(--font-mono);color:var(--muted)}
 .th-meta b{color:var(--ink);font-weight:600}
@@ -726,7 +713,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-plan-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .th-plan-k{margin:0;display:flex;align-items:center;gap:8px;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .th-plan-act{margin-left:auto;font-size:12.5px;padding:0;display:inline-flex;align-items:center;gap:5px}
-.th-plan-act .star{width:12px;height:12px;color:var(--c6)}
 .th-plan-sn,.th-plan.is-bare{display:none}   /* phones only (see the phone rules near .rs-today) */
 .th-sec-h{display:flex !important;align-items:center;gap:6px;width:100%;background:none;border:0;cursor:pointer;text-align:left}
 .th-sec-h:hover{color:var(--ink)}
@@ -734,15 +720,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-chev{width:10px !important;height:10px !important;transition:transform .15s;transform:rotate(90deg)}
 .th-sec.is-folded .th-chev{transform:none}
 .th-sec-c{margin-left:auto;font:500 10.5px var(--font-mono);letter-spacing:0;color:#606476}
-.row.research.active .label-box{background:linear-gradient(90deg,rgba(var(--accent-rgb),.08),transparent 70%),var(--panel)}
-.row.research.ended{opacity:.6}
-.row.research.ended .label-box{border-left-color:var(--c6)}
-.row.research.ended .line{background:var(--c6);opacity:.35}
-.row.research.ended .label-meta .star{width:11px;height:11px;color:var(--c6);margin-right:4px;vertical-align:-1px}
-.r-star{position:absolute;top:50%;z-index:2;width:16px;height:16px;transform:translate(-50%,-50%);color:var(--c6);pointer-events:none}
-.r-star .star{width:100%;height:100%;display:block}
-.r-divider span{display:inline-flex;align-items:center;gap:6px;color:var(--c6)}
-.r-divider .star{width:11px;height:11px}
 .th-menu{position:relative;display:inline-block}
 .th-menu > summary{list-style:none;cursor:pointer;min-width:34px;text-align:center;letter-spacing:.06em}
 .th-menu > summary::-webkit-details-marker{display:none}
@@ -752,7 +729,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-menu-pop button:hover,.th-menu-pop button:focus-visible{background:rgba(255,255,255,.06)}
 .th-menu-pop button.is-danger{color:var(--stop)}
 .th-plan.is-now .th-plan-h{min-height:0;margin-bottom:-4px}
-.r-color-note{display:flex;align-items:center;gap:8px;font-size:13px;margin:-4px 0 4px}
 .th-stages li{flex:1;min-width:0;position:relative}
 .th-stages li::before{content:"";position:absolute;top:12px;left:calc(-50% + 14px);right:calc(50% + 14px);height:1px;background:var(--rule)}
 .th-stages li:first-child::before{display:none}
@@ -855,7 +831,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-showall{margin-top:4px;font-size:12.5px}
 .th-b.is-ai,.th-b.is-note{padding:2px 2px 6px}
 .th-b.is-add{margin-top:22px;padding-top:14px;border-top:1px dashed #2a2f43}
-.th-note{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .th-lbl{font-size:12.5px;color:var(--muted)}
 
 /* rendered Markdown */
@@ -1002,7 +977,7 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 
 /* Important, topics, canvas */
 .th-quick{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px}
-.th-quick textarea,.th-quick input{flex:1;min-width:0}
+.th-quick input{flex:1;min-width:0}
 .th-marks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .th-mark{padding:12px 16px 10px;border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:10px;background:rgba(var(--accent-rgb),.035)}
 .th-mark blockquote{margin:0;font-size:15.5px;line-height:1.6;color:#efe9dc}
@@ -1042,11 +1017,7 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-mk-park.is-open .th-chev{transform:rotate(90deg)}
 .th-mk-park.is-drop-target .th-mk-park-t{color:var(--accent)}
 .th-marks[data-mkz="park"] .th-mark{border-left-color:var(--rule);background:none}
-.th-mk-park.is-empty{display:none}
-.th-mk-zone.is-sorting .th-mk-park.is-empty{display:block}
-.th-mk-park.is-empty .th-mk-park-t{padding:14px;border:1px dashed var(--rule);border-radius:10px;text-align:center;font-size:13px}
 .th-mk-none{margin:0 0 8px;font-size:13px;color:var(--muted)}
-.th-mk-park.is-empty.is-drop-target .th-mk-park-t{border-color:var(--accent)}
 @media (max-width: 640px){
   .th-mk-grip{left:auto;right:4px;top:6px}
   .th-mark:has(> .th-mk-grip) .th-mark-t,.th-mark:has(> .th-mk-grip):not(:has(.th-mark-t)) blockquote{padding-right:24px}
@@ -1169,13 +1140,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-card-p{margin-left:auto}
 .th-card-p + .th-card-g{margin-left:0}
 .th-cnotes{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.th-cnote-prev{position:relative;width:100%;max-height:340px;overflow:hidden;padding:14px 16px 4px;border:1px solid var(--rule);border-radius:12px;background:rgba(255,255,255,.02);cursor:pointer}
-.th-cnote-prev:hover,.th-cnote-prev:focus-visible{border-color:#39405f}
-.th-cnote-prev .md{font-size:14.5px;line-height:1.6;max-width:none}
-.th-cnote-prev .md h1,.th-cnote-prev .md h2{font-size:16px}
-.th-cnote-prev .md h3,.th-cnote-prev .md h4{font-size:15px}
-.th-cnote-prev.is-long::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(14,17,29,0),#101321 85%);pointer-events:none}
-.th-run{display:flex;flex-direction:column;gap:8px}
 .th-simform{display:flex;gap:8px;margin:0 0 14px}
 .th-simform input{flex:1;min-width:0}
 .th-simlist{display:flex;flex-direction:column;gap:6px}
@@ -1569,7 +1533,6 @@ button.label-box:hover{border-color:#363c54;border-left-color:var(--pc)}
 .ms-mark:hover{transform:translate(-50%,-150%) scale(1.25)}
 
 /* reminder variants */
-.reminder .dia,.reminder .star{width:14px;height:14px;flex:none;color:var(--warn)}
 .reminder .orbit{width:18px;height:18px;flex:none;color:var(--warn)}
 .reminder.is-recap{border-color:rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.07)}
 .reminder.is-recap .orbit{color:var(--accent)}
@@ -1957,11 +1920,10 @@ td.c-break{display:none}
   .quick-add #qa-date{display:none}
   .quick-add #qa-text,.quick-add button[type="submit"]{grid-column:auto}
   .quick-add .qa-error{order:-1}
-  input[type="text"],input[type="date"],input[type="time"],input[type="search"],input[type="number"],input[type="url"],input[type="email"],input[type="password"],input:not([type]),select,textarea{font-size:16px}
+  input[type="text"],input[type="date"],input[type="time"],input[type="search"],input[type="number"],input[type="url"],input[type="password"],input:not([type]),select,textarea{font-size:16px}
 
   /* timeline: each project's name sits above its line, so the line gets the full width */
   .tl-toolbar{gap:8px}
-  .seg button{padding:5px 11px}
   .range-label{width:100%;font-size:12px}
   .row{grid-template-columns:1fr;min-height:0;padding-top:8px}
   .label{position:sticky;left:0;max-width:calc(100vw - 28px);padding:0;background:none;gap:8px;align-items:stretch}
@@ -1980,7 +1942,6 @@ td.c-break{display:none}
   .empty{padding:24px 0}
   .view-tab{padding:6px 9px;font-size:13px}
   .view-tour{padding:6px 11px 6px 9px;font-size:13px}
-  .save-status.is-ok{font-size:0;gap:0}
   .save-status.is-warn,.save-status.is-err{grid-column:1 / -1;grid-row:3;justify-self:end}
   .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
   .chip{flex:none}
@@ -2299,7 +2260,7 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 :where(html[data-theme="pasadena"]) .cp-card:hover{border-color:#ccb797}
 :where(html[data-theme="pasadena"]) .cp-card-text,:where(html[data-theme="pasadena"]) .th-ngrp-h{color:#3d4360}
 :where(html[data-theme="pasadena"]) .th-head{border:1px solid #ead4b4}
-:where(html[data-theme="pasadena"]) .th-title.is-empty,:where(html[data-theme="pasadena"]) .th-q.is-empty{color:#7c84a7}
+:where(html[data-theme="pasadena"]) .th-title.is-empty{color:#7c84a7}
 :where(html[data-theme="pasadena"]) .th-sec-c,:where(html[data-theme="pasadena"]) .th-page .md[data-ph]:empty::before,:where(html[data-theme="pasadena"]) .th-drop-hint,:where(html[data-theme="pasadena"]) .th-grp-a{color:#868eb2}
 :where(html[data-theme="pasadena"]) .th-menu-pop{box-shadow:0 14px 34px rgba(27,33,80,0.15)}
 :where(html[data-theme="pasadena"]) .th-menu-pop button:hover,:where(html[data-theme="pasadena"]) .th-menu-pop button:focus-visible,:where(html[data-theme="pasadena"]) .md code,:where(html[data-theme="pasadena"]) .th-link-x:hover{background:rgba(27,33,80,0.075)}
@@ -2353,9 +2314,8 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 :where(html[data-theme="pasadena"]) .th-group-h i{background:var(--uc,#bda888)}
 :where(html[data-theme="pasadena"]) .th-card.is-dragging,:where(html[data-theme="pasadena"]) .th-grp.is-dragging,:where(html[data-theme="pasadena"]) .th-noterow.is-dragging{box-shadow:0 10px 28px rgba(27,33,80,0.135),0 0 0 1px rgba(var(--accent-rgb),.35)}
 :where(html[data-theme="pasadena"]) .th-card.is-dragging,:where(html[data-theme="pasadena"]) .th-grp.is-dragging,:where(html[data-theme="pasadena"]) .th-noterow.is-dragging{background:var(--panel-2)}
-:where(html[data-theme="pasadena"]) .th-cnote-prev,:where(html[data-theme="pasadena"]) .th-links li,:where(html[data-theme="pasadena"]) .ap-doc{background:rgba(27,33,80,0.025)}
-:where(html[data-theme="pasadena"]) .th-cnote-prev:hover,:where(html[data-theme="pasadena"]) .th-cnote-prev:focus-visible,:where(html[data-theme="pasadena"]) .th-noterow:hover{border-color:#d1bb9b}
-:where(html[data-theme="pasadena"]) .th-cnote-prev.is-long::after{background:linear-gradient(rgba(255,250,240,0),var(--panel) 85%)}
+:where(html[data-theme="pasadena"]) .th-links li,:where(html[data-theme="pasadena"]) .ap-doc{background:rgba(27,33,80,0.025)}
+:where(html[data-theme="pasadena"]) .th-noterow:hover{border-color:#d1bb9b}
 :where(html[data-theme="pasadena"]) .th-simrow.is-open{border-color:#d9c4a3}
 :where(html[data-theme="pasadena"]) .th-simmore:hover,:where(html[data-theme="pasadena"]) .th-simmore[aria-expanded="true"],:where(html[data-theme="pasadena"]) .tdp-name:hover{background:rgba(27,33,80,0.05)}
 :where(html[data-theme="pasadena"]) .th-run-log{color:#2e334f}
@@ -2589,9 +2549,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var LS_KEY = 'kepler:v1';
   var KEEP_DAYS = 7;
   var INKS = 6;
-  var RESEARCH_INK = 6;   // orchid, kept for Research projects only
-  var MIN_COL = { 7: 70, 14: 42, 30: 30 };
-  var MIN_COL_PHONE = { 7: 30, 14: 19, 30: 20 };
+  var RESEARCH_INK = 6;   // orchid, kept for Research
+  var MIN_COL = 70, MIN_COL_PHONE = 30;   // px a day in the week view
   function isPhone() { return !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches); }
   var lastScrollKey = null;
   var DUE_SOON = 3;                       // remind this many days before a deadline
@@ -2771,7 +2730,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
   /* ================= state ================= */
   var state = null;
-  var ui = { range: 7, offset: 0, showArchived: false, filterProject: 'all', search: '', editingUpdate: null, area: 'all', allReminders: false, hubAllLog: false };
+  var ui = { offset: 0, showArchived: false, filterProject: 'all', search: '', editingUpdate: null, area: 'all', allReminders: false, hubAllLog: false };
   var mode = 'pending';        // pending | github | local
   var dirty = false, publishing = false, saveTimer = null;
   var justAdded = null;
@@ -2779,7 +2738,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
 
   var DEFAULT_AREAS = [
-    { id: 'research', name: 'Research' }, { id: 'application', name: 'Application' }, { id: 'class', name: 'Class' }
+    { id: 'application', name: 'Application' }, { id: 'class', name: 'Class' }
   ];
   var ST_ORDER = ['todo', 'doing', 'waiting', 'done'];
   var ST_LABEL = { todo: 'To do', doing: 'Doing', waiting: 'Waiting', done: 'Done' };
@@ -3016,7 +2975,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
   /* ---------- derived ---------- */
   function getProject(id) { for (var i = 0; i < state.projects.length; i++) if (state.projects[i].id === id) return state.projects[i]; return null; }
-  function statusOf(p, T) { if (!p.ended) return 'active'; if (p.area === 'research') return 'ended'; return diffDays(p.ended, T) >= KEEP_DAYS ? 'archived' : 'ended'; }
+  function statusOf(p, T) { if (!p.ended) return 'active'; return diffDays(p.ended, T) >= KEEP_DAYS ? 'archived' : 'ended'; }
   function leavesOn(p) { return addDays(p.ended, KEEP_DAYS); }
   function updatesFor(pid, d) { return state.updates.filter(function (u) { return u.projectId === pid && u.date === d; }).sort(function (a, b) { return a.created - b.created; }); }
   function countFor(pid) { var n = 0; state.updates.forEach(function (u) { if (u.projectId === pid) n++; }); return n; }
@@ -3033,10 +2992,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // Parked: paused on purpose. Quiet (no to-dos, nudges or Doing), but the final deadline still counts.
   function isParked(p) { return !p.ended && !!p.parked; }
-  function isResearch(p) { return p.area === 'research'; }
-  function activeResearch() { for (var i = 0; i < state.projects.length; i++) { var p = state.projects[i]; if (p.area === 'research' && !p.ended) return p; } return null; }
-  // quiet on the To-do side: parked projects, and Research (it lives in the Research tab)
-  function offTodo(p) { return !!p.parked || p.area === 'research'; }
   function guessRStage(name) {
     var n = String(name || '').toLowerCase(), M = [['literat', 'lit'], ['reading', 'lit'], ['proposal', 'proposal'], ['method', 'method'], ['result', 'results'], ['writ', 'writing'], ['defen', 'defense'], ['topic', 'topic']];
     for (var i = 0; i < M.length; i++) if (n.indexOf(M[i][0]) >= 0) return M[i][1];
@@ -3044,10 +2999,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function inOrbit() { return state.projects.filter(function (p) { return !p.ended && !p.parked; }); }
   function orbitGroup(p) { return p.area === 'application' ? 'app' : 'todo'; }
-  function inOrbitOf(g, list) { return (list || inOrbit()).filter(function (p) { return !isResearch(p) && orbitGroup(p) === g; }); }
+  function inOrbitOf(g, list) { return (list || inOrbit()).filter(function (p) { return orbitGroup(p) === g; }); }
   function parkProject(pid, on) {
     var p = getProject(pid); if (!p || p.ended) return;
-    if (on && isResearch(p)) return;
     if (!!p.parked === !!on) return;
     commit(function () { p.parked = on ? todayISO() : null; });
   }
@@ -3078,6 +3032,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return state.projects.filter(function (p) { return p.ended && p.endedBy === 'deadline' && diffDays(p.ended, T) <= 2; });
   }
 
+  function kinds() { return state.areas.filter(function (a) { return a.id !== 'research'; }); }   // older boards still list Research, but no project can be one
   function areaOf(p) { for (var i = 0; i < state.areas.length; i++) if (state.areas[i].id === p.area) return state.areas[i]; return null; }
   function lastActivity(p) { return lastUpdate(p) || p.start; }
   function driftDays(p, T) { return p.ended ? 0 : Math.max(0, diffDays(lastActivity(p), T)); }
@@ -3086,11 +3041,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (p.deadline && diffDays(T, p.deadline) <= DRIFT_NEAR) return true;
     return p.milestones.some(function (m) { return !m.done && m.date && diffDays(T, m.date) <= DRIFT_NEAR; });
   }
-  function isDrifting(p, T) { return !p.ended && !offTodo(p) && driftDays(p, T) >= DRIFT_DAYS && dueNear(p, T); }
+  function isDrifting(p, T) { return !p.ended && !p.parked && driftDays(p, T) >= DRIFT_DAYS && dueNear(p, T); }
   function taskById(p, mid) { var m = null; p.milestones.forEach(function (x) { if (x.id === mid) m = x; }); return m; }
   function doingAll() {
     var out = [];
-    state.projects.forEach(function (p) { if (p.ended || offTodo(p)) return; piecesOf(p).forEach(function (m) { if (!m.done && m.status === 'doing') out.push({ p: p, m: m }); }); });
+    state.projects.forEach(function (p) { if (p.ended || p.parked) return; piecesOf(p).forEach(function (m) { if (!m.done && m.status === 'doing') out.push({ p: p, m: m }); }); });
     return out;
   }
   function piecesOf(p) { return p.milestones.filter(function (m) { return !m.parent; }); }
@@ -3204,7 +3159,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (!date && (m = rest.match(/(^|\s)(?:due|by|on|deadline|until|before)\s+(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}|\d{2}))?\.?$/i) || rest.match(/(^|\s)(\d{1,2})[\/.](\d{1,2})[\/.](\d{4}|\d{2})$/))) {
         var na = +m[2], nb = +m[3], ny = m[4] ? (m[4].length === 2 ? 2000 + +m[4] : +m[4]) : 0, mdf = WHEN_MD && !/\d\.\d/.test(m[0]), nmo = mdf ? na : nb, nd = mdf ? nb : na;   // 15.12. is day first everywhere
         date = ny ? ymd(ny, nmo, nd) : withYear(nmo, nd);
-        if (!date) m = null; else m = [m[0].slice(m[0].search(/\d/))];   // cut the number only: the cue word goes as a joining word (or stays, like "deadline")
+        if (!date) m = null; else m = [m[0].slice(m[0].search(/\s?\d/))];   // cut the number only: the cue word goes as a joining word (or stays, like "deadline")
       }
       else if ((date || time) && (m = rest.match(/(^|\s)(on|by|due|at|before|until|this)$|\s*[,–—-]$/i))) { /* joining words */ }
       else m = null;
@@ -3690,9 +3645,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return ghMerge(c, rec, res, tries);
   }
   function ghMerge(c, rec, res, tries) {
-    setStatus('saving');
-    return ghBlob(c, rec.sha).then(null, function () { return null; }).then(function (base) {
-      if (gh !== c) return;
+    setStatus('saving'); publishing = true;   // saves wait for the merge: sent now, this board would go over the one it's about to join
+    return ghBlob(c, rec.sha).then(null, function (e) { if (e.status == null || e.status === 404) return null; throw e; }).then(function (base) {
+      publishing = false; if (gh !== c) return;
       var mine = JSON.parse(JSON.stringify(state)), conf = { n: 0 }, merged = null, kept;
       if (base) {   // the revision counter isn't content: line it up before merging, set it after
         var o = JSON.parse(JSON.stringify(mine)), t = JSON.parse(JSON.stringify(res.data)); o.rev = t.rev = base.rev;
@@ -3708,7 +3663,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       // nothing to say when both sides' work simply went together, which is nearly always
       if (conf.n) { kept = keepCopy(res.data, 'github'); noticeSet('sync', 'Another chat or device changed the same thing as you did here. This device’s version was kept.' + (kept ? ' The other one is kept too. ' + keptBtn() : '')); }
       return ghPush(tries);
-    });
+    }, function (e) { publishing = false; ghSha = rec.sha; dirty = true; ghFail(e); });   // the shared version couldn't be read just now: nothing changes, and the next try merges
   }
 
   // Save the board to GitHub as one commit.
@@ -3966,7 +3921,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
   function renderBoard(T) {
     // Always one week: 3 days before the middle day, the middle day, 3 days after. The middle day is today unless you step away.
-    var past = 7, N = 7, phone = isPhone();
+    var N = 7, phone = isPhone();
     var middle = addDays(T, -ui.offset);
     var first = addDays(middle, -3), last = addDays(middle, 3);
     var dates = []; for (var i = 0; i < N; i++) dates.push(addDays(first, i));
@@ -3977,13 +3932,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var areaCount = {};
     state.projects.forEach(function (p) { if (statusOf(p, T) !== 'archived' && p.area) areaCount[p.area] = (areaCount[p.area] || 0) + 1; });
     $('#area-chips').innerHTML = '<button type="button" class="chip" data-area="all" aria-pressed="' + (ui.area === 'all') + '">All</button>' +
-      state.areas.map(function (a) {
+      kinds().map(function (a) {
         return '<button type="button" class="chip" data-area="' + esc(a.id) + '" aria-pressed="' + (ui.area === a.id) + '">' + esc(a.name) + (areaCount[a.id] ? '<span class="n">' + areaCount[a.id] + '</span>' : '') + '</button>';
       }).join('');
 
     var board = $('#board');
     board.style.setProperty('--days', N);
-    board.style.minWidth = 'calc(var(--label-w) + ' + (N * (phone ? MIN_COL_PHONE : MIN_COL)[past]) + 'px)';
+    board.style.minWidth = 'calc(var(--label-w) + ' + N * (phone ? MIN_COL_PHONE : MIN_COL) + 'px)';
     board.dataset.start = first;
     board.dataset.days = N;
 
@@ -4019,8 +3974,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       });
       if (p.ended) {
         var ei = idx(p.ended);
-        if (isResearch(p)) { if (ei >= 0 && ei <= N - 1) out += '<span class="r-star" style="left:' + cx(ei).toFixed(3) + '%" title="Completed ' + fmtLong(p.ended) + '">' + STAR + '</span>'; }
-        else if (ei >= 0 && ei <= N - 1) out += '<span class="xmark" style="left:' + cx(ei).toFixed(3) + '%" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5 L19.5 18.5"/><path d="M18.5 4.5 L5.5 19.5"/></svg></span>';
+        if (ei >= 0 && ei <= N - 1) out += '<span class="xmark" style="left:' + cx(ei).toFixed(3) + '%" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5 L19.5 18.5"/><path d="M18.5 4.5 L5.5 19.5"/></svg></span>';
       } else if (p.deadline) {
         var di = idx(p.deadline), dl = diffDays(T, p.deadline), soon = dl <= DUE_SOON;
         var tip = 'Deadline: ' + fmtLong(p.deadline) + (p.deadlineAt ? ', ' + localTimeOf(p.deadlineAt) : '') + ' (' + leftText(p, T) + ')';
@@ -4056,21 +4010,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         if (isDrifting(p, T)) parts.push('<span class="drift">quiet for ' + driftDays(p, T) + ' days</span>');
       } else {
         var left2 = KEEP_DAYS - diffDays(p.ended, T);
-        if (isResearch(p)) parts.push(STAR + 'Completed ' + fmtShort(p.ended) + (tc.total ? ' · ' + tc.done + '/' + tc.total : ''));
-        else parts.push((p.endedBy === 'deadline' ? 'Hit deadline ' : 'Ended ') + fmtShort(p.ended) + ' · ' + (left2 <= 1 ? 'leaves tomorrow' : 'leaves in ' + left2 + ' days'));
+        parts.push((p.endedBy === 'deadline' ? 'Hit deadline ' : 'Ended ') + fmtShort(p.ended) + ' · ' + (left2 <= 1 ? 'leaves tomorrow' : 'leaves in ' + left2 + ' days'));
       }
       var meta = parts.join('<br>');
       var dlTitle = p.deadline ? 'Change deadline' : 'Set a deadline';
       var btns = st === 'active'
         ? '<button type="button" class="act" data-act="deadline" data-pid="' + esc(p.id) + '" title="' + dlTitle + '" aria-label="' + dlTitle + '">' + FLAG + '</button>' +
-          (isResearch(p) ? '' : '<button type="button" class="act park" data-act="park" data-pid="' + esc(p.id) + '" title="Park it for later" aria-label="Park ' + esc(p.name) + '">' + PARK_ICO + '</button>') +
+          '<button type="button" class="act park" data-act="park" data-pid="' + esc(p.id) + '" title="Park it for later" aria-label="Park ' + esc(p.name) + '">' + PARK_ICO + '</button>' +
           '<button type="button" class="act end" data-act="end" data-pid="' + esc(p.id) + '" title="End project" aria-label="End project">' + END_ICO + '</button>'
         : st === 'parked'
         ? '<button type="button" class="act unpark" data-act="unpark" data-pid="' + esc(p.id) + '" title="Bring it back into orbit" aria-label="Bring ' + esc(p.name) + ' back">' + UNPARK_ICO + '</button>' +
           '<button type="button" class="act end" data-act="end" data-pid="' + esc(p.id) + '" title="End project" aria-label="End project">' + END_ICO + '</button>'
         : '<button type="button" class="act" data-act="reopen" data-pid="' + esc(p.id) + '" title="Reopen project" aria-label="Reopen project">' + REOPEN_ICO + '</button>' +
           '<button type="button" class="act del" data-act="delete-now" data-pid="' + esc(p.id) + '" title="Delete now" aria-label="Delete ' + esc(p.name) + ' now">' + TRASH_ICO + '</button>';
-      return '<div class="row ' + st + (isResearch(p) ? ' research' : '') + (isDrifting(p, T) ? ' drifting' : '') + '"' + (st !== 'ended' ? sortAttr(p.id) : '') + ' style="--pc:var(--c' + p.color + ')">' +
+      return '<div class="row ' + st + (isDrifting(p, T) ? ' drifting' : '') + '"' + (st !== 'ended' ? sortAttr(p.id) : '') + ' style="--pc:var(--c' + p.color + ')">' +
         '<div class="label"><button type="button" class="label-box" data-act="project" data-pid="' + esc(p.id) + '" title="Open project"><span class="label-name">' + esc(p.name) +
         (st === 'parked' ? '<span class="area-tag park-tag">Parked</span>' : areaOf(p) ? '<span class="area-tag">' + esc(areaOf(p).name) + '</span>' : '') + '</span><span class="label-meta">' + meta + '</span></button>' +
         '<div class="label-acts">' + btns + '</div></div>' +
@@ -4085,32 +4038,25 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       html += '<div class="empty"><p>' + (ui.area !== 'all' && state.projects.length ? 'No projects in this area yet.' : 'Nothing on the board yet.') + '</p><button type="button" class="btn primary" data-act="new-project">+ New project</button>' +
         (!gh ? '<button type="button" class="btn" data-act="sync">Load my board from GitHub</button>' : '') + '</div>';
     }
-    html += vis.active.filter(isResearch).concat(vis.active.filter(function (p) { return !isResearch(p); })).map(function (p) { return rowHTML(p, 'active'); }).join('');
+    html += vis.active.map(function (p) { return rowHTML(p, 'active'); }).join('');
     // the Parking lot: drag a project below this line to park it, above it to bring it back
     if (vis.parked.length || ORBIT_GROUPS.some(function (G) { return inOrbitOf(G[0], vis.active).length > FOCUS_MAX; })) {
       html += '<div class="divider park-divider"' + sortAttr('__park') + '><span>' + PARK_ICO + 'Parking lot</span></div>';
       html += vis.parked.map(function (p) { return rowHTML(p, 'parked'); }).join('');
     }
-    var endedR = vis.ended.filter(isResearch), endedO = vis.ended.filter(function (p) { return !isResearch(p); });
-    if (endedO.length) {
+    if (vis.ended.length) {
       html += '<div class="divider"><span>Ended · each leaves the board ' + KEEP_DAYS + ' days after its ✕</span></div>';
-      html += endedO.map(function (p) { return rowHTML(p, 'ended'); }).join('');
-    }
-    if (endedR.length) {
-      html += '<div class="divider r-divider"><span>' + STAR + 'Research done</span></div>';
-      html += endedR.map(function (p) { return rowHTML(p, 'ended'); }).join('');
+      html += vis.ended.map(function (p) { return rowHTML(p, 'ended'); }).join('');
     }
 
-    var wdLen = phone ? (past <= 7 ? 2 : 1) : (past <= 7 ? 3 : past <= 14 ? 2 : 1);
-    html += '<div class="axis-row" aria-hidden="true"><div class="axis-spacer"></div><div class="axis">' + dates.map(function (d, i) {
-      var day = +d.slice(8);
-      var label = phone ? String(day) : (past <= 7 || i === 0 || day === 1) ? fmtShort(d) : String(day);
-      var wd = d === T && (!phone || past <= 7) ? 'Today' : WD[dow(d)].slice(0, wdLen);
+    html += '<div class="axis-row" aria-hidden="true"><div class="axis-spacer"></div><div class="axis">' + dates.map(function (d) {
+      var label = phone ? String(+d.slice(8)) : fmtShort(d);
+      var wd = d === T ? 'Today' : WD[dow(d)].slice(0, phone ? 2 : 3);
       return '<div class="tick' + (d === T ? ' is-today' : '') + (d > T ? ' is-future' : '') + '"><span class="tick-wd">' + wd + '</span><span class="tick-d">' + label + '</span></div>';
     }).join('') + '</div></div>';
 
     board.innerHTML = html;
-    var sk = past + '|' + ui.offset + '|' + (phone ? 1 : 0);
+    var sk = ui.offset + '|' + (phone ? 1 : 0);
     if (sk !== lastScrollKey) { lastScrollKey = sk; var sc = $('#tl-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth; }
     if (justAdded) setTimeout(function () { justAdded = null; }, 900);
   }
@@ -4145,7 +4091,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         var name = '<button type="button" class="name-btn" data-act="project" data-pid="' + esc(p.id) + '" title="Open project">' + esc(p.name) + '</button>';
         var tc = taskCounts(p);
         var acts = (st === 'active'
-          ? '<button type="button" class="link-btn" data-act="end" data-pid="' + esc(p.id) + '">' + (isResearch(p) ? 'Complete' : 'End') + '</button>'
+          ? '<button type="button" class="link-btn" data-act="end" data-pid="' + esc(p.id) + '">End</button>'
           : '<button type="button" class="link-btn" data-act="reopen" data-pid="' + esc(p.id) + '">Reopen</button>') +
           '<button type="button" class="link-btn danger" data-act="delete-project" data-pid="' + esc(p.id) + '">Delete</button>';
         return '<tr class="' + (st === 'archived' ? 'is-archived' : '') + '" style="--pc:var(--c' + p.color + ')">' +
@@ -4247,8 +4193,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // keeps its goals active and pulls at you (Altmann & Trafton 2002; Ophir, Nass & Wagner 2009); a note of where you
   // stopped makes coming back faster (Trafton et al. 2003; Leroy & Glomb 2018).
   var PLACE_KEY = 'polaris:place';
-  function placeOf(x) { return x.kind === 'quick' ? (x.t.place === 'research' ? 'research' : 'other') : isResearch(x.p) ? 'research' : x.p.id; }
-  function placeOk(id) { if (id === 'research' || id === 'other') return true; var p = getProject(id); return !!p && !p.ended && !p.parked && !offTodo(p) && !isResearch(p); }
+  function placeOf(x) { return x.kind === 'quick' ? (x.t.place === 'research' ? 'research' : 'other') : x.p.id; }
+  function placeOk(id) { if (id === 'research' || id === 'other') return true; var p = getProject(id); return !!p && !p.ended && !p.parked; }
   // ===== focus ====================================================================================================
   // The star is the switch: tap it and only the tab you're on stays (To-do, Research or Launchpad); it shines gold
   // until you tap it again. No timer and no count. Saved with the board, so every device follows. To-do focus is
@@ -4258,7 +4204,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // control reported more workload with it on (same study).
   var FOCUS_HASH = { todo: '#todo', thesis: '#research', apply: '#apply' }, FOCUS_NAME = { todo: 'To-do', thesis: 'Research', apply: 'Launchpad' }, lastWork = '';
   function focusId() { var f = state.focus; return FOCUS_HASH[f] ? f : ''; }
-  function tabOf(p) { return p.area === 'application' ? 'apply' : isResearch(p) ? 'thesis' : 'todo'; }
+  function tabOf(p) { return p.area === 'application' ? 'apply' : 'todo'; }
   function workItem(x) { return x.kind === 'quick' ? x.t.place !== 'research' : tabOf(x.p) === 'todo'; }
   function focusViewOk(view, f) {
     if (!f || view === f || view === 'compass') return true;
@@ -4317,7 +4263,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     });
     state.projects.forEach(function (p) {
       if (p.ended) return;
-      if (!offTodo(p)) p.milestones.forEach(function (m) {
+      if (!p.parked) p.milestones.forEach(function (m) {
         if (m.done) { if (recentDone(m.doneAt)) done.push({ kind: 'ms', p: p, m: m, at: m.doneAt }); return; }
         var due = m.date && m.date <= T, pulled = m.today && m.today <= T;
         if (due || pulled) today.push({ kind: 'ms', p: p, m: m, rank: m.date && m.date < T ? 0 : due ? 1 : 2, key: (m.date || '') + (m.time || '') });
@@ -4334,7 +4280,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     week = week.filter(function (x) { return x.kind !== 'quick' || !x.t.done; });
     // Next steps: projects with nothing on today's list or this week, and the first open to-do of each
     state.projects.forEach(function (p) {
-      if (p.ended || offTodo(p)) return;
+      if (p.ended || p.parked) return;
       var busy = today.concat(week).some(function (x) { return x.p && x.p === p && x.kind === 'ms'; });
       if (busy) return;
       next.push({ p: p, m: nextAction(p) });
@@ -4344,7 +4290,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function renderTodoProjects() {
     var sel = $('#td-project'); if (!sel) return;
-    var cur = sel.value, act = inOrbit().filter(function (p) { return !isResearch(p); });
+    var cur = sel.value, act = inOrbit();
     if (!cur) cur = placeSel();   // a new task lands where you're working, unless you pick another
     sel.innerHTML = '<option value="">No project</option><option value="__research">Research</option>' + act.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
     if (cur === '__research' || act.some(function (p) { return p.id === cur; })) sel.value = cur;
@@ -4660,130 +4606,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       owlFill(g, 'M0 23 C68 -107 149 -82 195 -76 Q230 -69 246 -102 C244 -61 218 -48 186 -51 C115 -55 56 -42 0 23Z', '#A4B5FC');
       owlFill(g, 'M0 14 C50 -122 158 -133 197 -117 Q228 -105 237 -137 C261 -78 215 -73 177 -79 C107 -87 52 -59 0 14Z', '#FFFFFF');
       g.restore();
-    }
-    g.restore();
-  }
-  function owlBodyBare(g) {
-    var i, j, s, ink = '#121C51', blue = '#A4B5FC';
-    g.save(); g.translate(0, -0.265); g.scale(0.00324, 0.00324);
-    for (i = -1; i <= 1; i += 2) {
-      g.save(); g.translate(i * 121, 608);
-      owlFill(g, 'M-76 86 Q-78 38 -44 28 L-44 -52 H44 V28 Q77 36 78 87 Q10 91 -76 86Z', '#F4F6FF');
-      owlFill(g, 'M-57 -50 Q-85 23 -43 20 Q-19 52 4 27 Q24 49 41 22 Q79 31 61 -46Z', '#D6DFFF');
-      for (j = -1; j <= 1; j++) {
-        g.save(); g.translate(j * 60, 78 - 7 * Math.abs(j)); g.rotate(-0.33 * j);
-        owlFill(g, 'M-16 3 C-16 -22 19 -23 18 2 Q15 22 2 31 Q-4 33 -9 23Z', ink); g.restore();
-      }
-      g.restore();
-    }
-    owlFill(g, 'M-139 83 C-250 143 -270 365 -218 486 Q-178 607 0 605 Q178 607 218 486 C270 365 250 143 139 83Z', '#BBC7FF');
-    owlFill(g, 'M-82 122 C-85 209 -167 283 -150 438 C-142 537 -62 589 0 590 C62 589 142 537 150 438 C167 283 85 209 82 122Z', '#FFFFFF');
-    for (i = -1; i <= 1; i += 2) {
-      g.save(); g.scale(i, 1);
-      for (j = 0; j < 3; j++) {
-        s = 1 - j * 0.168;
-        g.save(); g.translate(59 - j * 7, 294 + j * 72); g.scale(s, s);
-        owlFill(g, 'M-34 -6 Q-34 -14 -24 -14 L22 -14 C42 -14 31 10 5 11 Q-28 16 -34 -6Z', '#6576CE');
-        g.restore();
-      }
-      // One tapered wing per side. Clip the curved bars to the folded feathers.
-      g.beginPath(); g.moveTo(143, 125); g.bezierCurveTo(299, 179, 386, 388, 249, 568);
-      g.quadraticCurveTo(237, 584, 224, 576); g.bezierCurveTo(103, 509, 138, 287, 143, 125);
-      g.closePath(); g.fillStyle = '#F8FAFF'; g.fill(); g.clip();
-      owlFill(g, 'M125 186 Q201 338 334 322 L334 385 Q213 405 125 186Z', blue);
-      owlFill(g, 'M145 326 Q229 451 333 431 V608 H147Z', blue);
-      owlFill(g, 'M145 326 Q229 451 333 431 V481 Q210 490 145 326Z', '#5362BC');
-      owlFill(g, 'M164 430 Q232 543 323 517 V605 H164Z', '#4653AC');
-      g.restore();
-    }
-    g.restore();
-  }
-  // A soft one-piece suit. The wings pivot at the shoulders and each boot swings from the hip.
-  function owlBoot(g, side, bend) {
-    var i;
-    g.save(); g.translate(0.26 * side, 1.39); g.scale(side, 1); g.rotate(-bend);
-    lfStroke(g, 'M0 0 Q-0.02 0.21 0.07 0.36', '#6751CB', 0.192);
-    lfStroke(g, 'M-0.038 0.09 Q-0.027 0.24 0.043 0.34', '#9485FF', 0.094);
-    g.translate(0.07, 0.33); g.rotate(bend * 0.37);
-    owlFill(g, 'M-0.175 0.09 Q-0.192 0.007 -0.104 -0.048 L0.116 -0.033 Q0.39 -0.053 0.362 0.139 Q0.351 0.212 0.209 0.214 H-0.073 Q-0.179 0.211 -0.175 0.09Z', '#172668');
-    owlFill(g, 'M-0.179 0.08 Q-0.185 -0.038 -0.111 -0.066 L0.096 -0.069 Q0.169 -0.061 0.174 -0.022 Q0.368 -0.021 0.362 0.122 H-0.18Z', '#089DEA');
-    owlFill(g, 'M-0.166 0.025 Q-0.145 -0.071 -0.087 -0.067 H0.089 Q0.168 -0.068 0.18 -0.019 Q0.271 -0.023 0.301 0.015Z', '#69E9FF');
-    lfStroke(g, 'M-0.128 0.124 H0.325', '#B7F3FF', 0.019);
-    for (i = 0; i < 4; i++) {
-      g.fillStyle = '#606CD0'; g.fillRect(-0.072 + i * 0.109, 0.138, 0.022, 0.067);
-    }
-    g.restore();
-  }
-  function owlWing(g, side, lift) {
-    g.save(); g.translate(0.52 * side, 0.82); g.scale(side, 1); g.rotate(-lift);
-    owlFill(g, 'M-0.109 0.068 C-0.029 -0.173 0.229 -0.125 0.297 0.127 Q0.376 0.407 0.26 0.626 Q0.065 0.628 -0.075 0.445 Q-0.218 0.269 -0.109 0.068Z', '#AE99F8');
-    owlFill(g, 'M-0.122 0.075 C-0.028 -0.177 0.229 -0.122 0.297 0.127 Q0.361 0.347 0.263 0.56 Q0.043 0.514 -0.048 0.367 Q-0.164 0.199 -0.122 0.075Z', '#FAFCFF');
-    owlFill(g, 'M0.315 0.284 Q0.257 0.461 0.078 0.493 L0.166 0.565 Q0.31 0.53 0.32 0.408Z', '#D7D8FF');
-    g.restore();
-  }
-  function owlBodySuit(g, o) {
-    var float = o.float || 0, kick = o.kick || 0;
-    // A short tail tucks behind the round belly.
-    g.save(); g.translate(0.17, 1.22); g.rotate(-0.52 * float);
-    owlFill(g, 'M0 0 Q0.41 -0.03 0.84 0.18 Q0.655 0.598 0 0.307Z', '#A69BF6');
-    owlFill(g, 'M0 0 Q0.427 -0.045 0.92 0.052 Q0.757 0.358 0.116 0.224Z', '#E8E9FF');
-    g.restore();
-    owlBoot(g, -1, 0.11 + float * (0.69 + 0.23 * kick));
-    owlBoot(g, 1, 0.11 + float * (0.29 - 0.22 * kick));
-    lfOval(g, 0.03, 1.056, 0.642, 0.55, '#AC9AF4');
-    lfOval(g, -0.032, 1.014, 0.606, 0.516, '#E2E4FF');
-    lfOval(g, -0.076, 0.981, 0.535, 0.462, '#FEFDFF');
-    // One blue tab and a single button on the white bib.
-    owlFill(g, 'M-0.19 0.759 H0.19 L0.165 1.148 Q0 1.186 -0.165 1.148Z', '#087FDC');
-    lfDisc(g, 0, 1.028, 0.097, '#3C3C9F');
-    lfDisc(g, 0, 1.02, 0.078, '#FFBB38');
-    lfStar(g, 0, 1.02, 0.071, '#FFFDDC');
-    lfStroke(g, 'M-0.382 1.177 Q0 1.316 0.382 1.177', '#C0CAFF', 0.021);
-    if (o.tether) {
-      g.save(); g.translate(0.556, 1.134); g.rotate(0.1 * kick);
-      lfStroke(g, 'M0 0 C0.93 0.55 2.06 0.18 1.94 -0.63 S2.01 -1.86 3.75 -1.37', '#E96B56', 0.056);
-      lfStroke(g, 'M0 -0.012 C0.93 0.538 2.04 0.17 1.93 -0.63 S2.01 -1.87 3.75 -1.38', '#FFC46B', 0.021);
-      g.restore();
-    }
-    lfDisc(g, 0.549, 1.131, 0.111, '#987AEC'); lfDisc(g, 0.556, 1.134, 0.068, '#FFC55B');
-    owlWing(g, 1, 0.02 + float * (0.92 - 0.32 * kick));
-    owlWing(g, -1, 0.02 + float * (0.48 + 0.26 * kick));
-  }
-  function owlHelmet(g, o) {
-    // Clear round bubble, warm sunward rim, two white reflections and a soft lavender shadow.
-    var i, a = o.horizon || 0;
-    g.save(); g.translate(0, -0.066);
-    lfDisc(g, 0.028, 0.035, 0.978, '#A592FA');
-    lfDisc(g, 0, 0, 0.974, '#F6F9FF');
-    lfDisc(g, 0, -0.018, 0.924, lfTint(g, -0.68, -0.68, 0.51, 0.7, ['#FFF16D', '#FFB51C', '#FF7847', '#F75289', '#AB65FF']));
-    lfDisc(g, 0.046, 0.085, 0.789, lfTint(g, 0, -0.69, 0, 0.82, ['#6E2CA1', '#351974', '#412A9B', '#8083FF']));
-    owlFill(g, 'M-0.877 0.234 Q-0.98 -0.408 -0.36 -0.828 Q-0.71 -0.41 -0.683 0.118 Q-0.74 0.297 -0.877 0.234Z', '#FFDE3E');
-    lfStroke(g, 'M-0.829 0.217 Q-0.78 0.373 -0.675 0.469', '#FF9C26', 0.056);
-    g.save(); g.translate(0, 0.181); g.scale(1.034, 1.034); owlHead(g, o); g.restore();
-    g.save(); g.beginPath(); g.arc(0, -0.018, 0.924, 0, 6.284); g.clip();
-    if (a) {
-      g.globalAlpha = 0.69 * a;
-      g.rotate(o.roll || 0);
-      owlFill(g, 'M-1 0.675 Q0.05 0.27 1 0.343 V1 H-1Z', lfTint(g, 0, 0.3, 0, 0.76, ['rgba(63,199,248,.12)', '#74D6FF', '#6896FA']));
-      lfStroke(g, 'M-1 0.675 Q0.05 0.27 1 0.343', '#DBFEFF', 0.013);
-    }
-    g.restore();
-    lfStroke(g, 'M-0.46 -0.684 A0.79 0.79 0 0 1 0.103 -0.815', '#FFFFFF', 0.092);
-    lfDisc(g, -0.616, -0.558, 0.069, '#FFF');
-    lfStroke(g, 'M0.789 0.194 Q0.766 0.283 0.716 0.349', 'rgba(255,244,251,.6)', 0.036);
-    // The collar cups the dome instead of adding side panels.
-    owlFill(g, 'M-0.78 0.513 Q-0.902 0.652 -0.709 0.771 Q0 1.092 0.709 0.771 Q0.902 0.652 0.78 0.513 Q0 0.956 -0.78 0.513Z', '#A694F7');
-    owlFill(g, 'M-0.762 0.465 Q-0.923 0.606 -0.73 0.727 Q0 1.022 0.73 0.727 Q0.923 0.606 0.762 0.465 Q0 0.909 -0.762 0.465Z', '#FFF');
-    for (i = -1; i <= 1; i += 2) lfDisc(g, i * 0.692, 0.625, 0.062, '#0F9FF0');
-    g.restore();
-  }
-  function owlDraw(g, o) {
-    o = o || {};
-    g.save();
-    if (o.suit) { owlBodySuit(g, o); owlHelmet(g, o); }
-    else {
-      owlBodyBare(g);
-      g.translate(0, 0.3); g.rotate(o.tilt || 0); g.translate(0, -0.3); owlHead(g, o, true);
     }
     g.restore();
   }
@@ -6356,7 +6178,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function initCompass() {
     var box = $('#view-compass'); if (!box) return;
-    try { localStorage.removeItem('polaris:idea'); } catch (er) {}
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var a = b.dataset.act, id = b.dataset.id;
@@ -6364,7 +6185,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'cp-north') openNorthStar();
       else if (a === 'cp-add') openCompassRule(null, b.dataset.stage);
     });
-    try { localStorage.removeItem('polaris:jdraft'); } catch (er) {}   // the Journal is gone (4 Dec): its unsent draft too
   }
 
   /* ================= Thesis: one notebook for the big project ================= */
@@ -6454,10 +6274,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thFoldResearch(out) {
     var T = todayISO();
     out.projects.forEach(function (x) {
-      if (x.area !== 'research' || x.ended) return;
+      if (x.area !== 'research') return;
       var tool = TH_TOOLS[x.rstage], L = tool && tool.lists ? tool.lists[0] : null, key = L ? x.rstage + '.' + L.key : '';
       x.area = null; x.rstage = null; x.color = 0;
-      if (!L || !L.done) return;
+      if (x.ended || !L || !L.done) return;
       var arr = out.thesis.lists[key] = out.thesis.lists[key] || [], have = {};
       arr.forEach(function (it) { have[it.id] = true; });
       var adds = x.milestones.filter(function (m) { return !m.done && !m.parent && !have['rt' + m.id]; }).length;
@@ -7905,7 +7725,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // and all, to that project's notes. One step, no re-typing; misfiling shouldn't cost a cleanup session.
   function thMoveToProject(pgid) {
     var pg = getThPage(pgid); if (!pg || pg.card) return;
-    var P = state.projects.filter(function (x) { return !x.ended && !isResearch(x); }), here = placeGet();
+    var P = state.projects.filter(function (x) { return !x.ended; }), here = placeGet();
     if (!P.length) { thToast('No open project to move it to', true); return; }
     openModal({
       draw: function () {
@@ -7924,11 +7744,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // a research page that's really a general note: its text goes to the end of the To-do note, then the page goes
   function thMoveToNote(pid) {
     var pg = getThPage(pid); if (!pg) return;
+    var joined = function () { var n = (state.note || '').replace(/\s+$/, ''); return (n ? n + '\n\n' : '') + '## ' + pg.title + '\n\n' + thSerialize(pg).trim(); };
+    if (joined().length > NOTE_MAX) { thToast('Too long for the To-do note. It stays here.', true); return; }   // the page goes away after this, so nothing may be cut
     confirmDialog({ title: 'Move “' + truncate(pg.title, 50) + '” to your To-do note?', body: 'Its text goes to the end of the note on To-do, and the page leaves the notebook. Anything you marked Important from it stays on your Important page.', yes: 'Move it',
       onYes: function () {
-        var body = '## ' + pg.title + '\n\n' + thSerialize(pg).trim();
         commit(function (s) {
-          s.note = ((s.note || '').replace(/\s+$/, '') + (s.note && s.note.trim() ? '\n\n' : '') + body).slice(0, NOTE_MAX);
+          s.note = joined();
           s.thesis.pages = s.thesis.pages.filter(function (x) { return x.id !== pid; });
         });
         if (ui.thPage === pid) ui.thPage = null;
@@ -8249,14 +8070,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var pg = getThPage(id);
       $$('[data-ed="b"]', el).forEach(function (x) { x.thSeen = ((pg && pg.blocks[+x.dataset.bi]) || {}).text; });   // the text it's drawn from (typedOver)
       thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
-    else {
-      var prevs = el.querySelectorAll('.th-cnote-prev[data-pg]');
-      if (prevs.length) {
-        var keepPos = ui.thAnnPos;
-        Array.prototype.forEach.call(prevs, function (pv) { thPaint(pv, pv.dataset.pg); thPics(pv, pv.dataset.pg); pv.classList.toggle('is-long', pv.scrollHeight > pv.clientHeight + 4); });
-        ui.thAnnPos = keepPos; thTypeset(el);
-      }
-    }
     $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow);
     renderThCbox();
   }
@@ -10146,7 +9959,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           });
           thDropFiles((it0.links || []).filter(function (x) { return x.f; }).concat([].concat.apply([], nps0.map(function (x) { return x.files || []; }))), null);
         };
-        if (Object.keys(it0.f).length || (it0.links || []).length || np0) confirmDialog({ title: 'Delete “' + truncate(it0.title, 50) + '”?', body: 'Its notes and links go with it.', yes: 'Delete', danger: true, onYes: gone });
+        if (Object.keys(it0.f).length || (it0.links || []).length || np0 || it0.ref || it0.take || it0.focus) confirmDialog({ title: 'Delete “' + truncate(it0.title, 50) + '”?', body: 'Its notes and links go with it.', yes: 'Delete', danger: true, onYes: gone });
         else gone();
       }
       else if (a === 'th-more') openThEditor('more', thCurrent());
@@ -10518,7 +10331,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     box.addEventListener('pointerup', dragEnd);
     box.addEventListener('pointercancel', dragEnd);
     box.addEventListener('keydown', function (e) {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('th-cnote-prev')) { e.preventDefault(); e.target.click(); return; }
       var g = e.target.closest && e.target.closest('[data-grip]'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
       e.preventDefault();
       if (g.dataset.grip === 'note') {
@@ -10604,7 +10416,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // Projects at a glance: every project To-do covers, soonest deadline first, with how far along it is.
   // This is the tracking the Timeline tab used to do; the week view is still one tap away.
   function trackHTML(T, workOnly) {
-    var P = state.projects.filter(function (p) { return !p.ended && !offTodo(p) && !(workOnly && tabOf(p) !== 'todo'); })
+    var P = state.projects.filter(function (p) { return !p.ended && !p.parked && !(workOnly && tabOf(p) !== 'todo'); })
       .sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : (a.deadline || '9999') > (b.deadline || '9999') ? 1 : a.name.localeCompare(b.name); });
     if (!P.length) return '';
     return '<section class="hsec" aria-labelledby="td-h-trk"><div class="hsec-h"><h3 id="td-h-trk">Projects</h3><span class="count">' + P.length + '</span>' +
@@ -10872,7 +10684,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           if (!p) { if (pid === '__research') t.place = 'research'; else delete t.place; }
           if (p) {
             s.tasks = s.tasks.filter(function (x) { return x.id !== tid; });
-            p.milestones.push({ id: uid(), title: title.slice(0, TITLE_MAX), date: isTime(tm) ? t.day : null, time: isTime(tm) ? tm : null, done: !!t.done, doneOn: t.done ? t.doneOn : null, doneAt: t.done ? t.doneAt : 0, url: url, created: Date.now(), today: t.done ? null : T });
+            var np = newPiece(title), v = moment(isTime(tm) ? t.day : null, tm, '');
+            np.date = v.date; np.time = v.time; np.at = v.at; np.tz = v.tz; np.url = url;
+            if (t.done) { np.done = true; np.status = 'done'; np.doneOn = t.doneOn; np.doneAt = t.doneAt; } else np.today = T;
+            p.milestones.push(np);
           } else {
             t.title = title.slice(0, TITLE_MAX); t.url = url; t.time = isTime(tm) ? tm : null; if (t.time && !t.done && t.day < T) t.day = T;
             if (rb && rb.checked && t.rep == null) t.rep = dow(t.day); else if (rb && !rb.checked) delete t.rep;
@@ -11012,7 +10827,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       commit(function (s) {
         if (pk >= 0) ids.forEach(function (id, i) {
           if (id === '__park') return;
-          s.projects.forEach(function (p) { if (p.id !== id || p.ended) return; if (i > pk && !p.parked && p.area !== 'research') p.parked = T0; else if (i < pk && p.parked) p.parked = null; });
+          s.projects.forEach(function (p) { if (p.id !== id || p.ended) return; if (i > pk && !p.parked) p.parked = T0; else if (i < pk && p.parked) p.parked = null; });
         });
         var r = reorderSubset(s.projects, ids.filter(function (k) { return k !== '__park'; }), function (p) { return p.id; }); if (r) s.projects = r;
       });
@@ -11069,7 +10884,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function layerClosed(name) {
     var i = layers.lastIndexOf(name); if (i < 0) return;
     layers.splice(i, 1);
-    if (!backN) setTimeout(function () { var n = backN; backN = 0; if (!n) return; popIgnore++; try { history.go(-n); } catch (e) { popIgnore--; } }, 0);
+    var at = location.hash;   // closing it and opening another page at once ("Create project"): stay on that page, don't step back from it
+    if (!backN) setTimeout(function () { var n = backN; backN = 0; if (!n || location.hash !== at) return; popIgnore++; try { history.go(-n); } catch (e) { popIgnore--; } }, 0);
     backN++;
   }
   window.addEventListener('popstate', function () {
@@ -11190,21 +11006,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     opts = opts || {};
     var T = todayISO(), p0 = pid ? getProject(pid) : null;
     if (pid && !p0) return;
-    var isNew = !p0, rOnly = !!opts.research, rTaken = activeResearch(), rFree = !rTaken || (p0 && rTaken.id === p0.id);
+    var isNew = !p0;
     var d = isNew
-      ? { name: opts.name || '', area: rOnly ? 'research' : opts.area || (ui.area !== 'all' && ui.area !== 'research' ? ui.area : null), goal: null, color: leastUsedColor(), start: T, deadline: null, note: '', dl: {}, pts: '', stages: true }
-      : { name: p0.name, area: p0.area, goal: p0.goal, color: p0.color, start: p0.start, deadline: p0.deadline, note: '',
+      ? { name: '', area: opts.area || (ui.area !== 'all' ? ui.area : null), color: leastUsedColor(), start: T, deadline: null, dl: {}, pts: '', stages: true }
+      : { name: p0.name, area: p0.area, color: p0.color, start: p0.start, deadline: p0.deadline,
           dl: { date: p0.deadline, time: p0.deadlineAt ? localTimeOf(p0.deadlineAt) : '', at: p0.deadlineAt, tz: p0.deadlineTz }, pts: p0.pointsTotal || '' };
     function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (v === (cur || '') ? ' selected' : '') + '>' + esc(label) + '</option>'; }
     function readForm() {
       d.name = $('#pj-name').value;
-      d.area = rOnly ? 'research' : ($('#pj-area').value || null);
+      d.area = $('#pj-area').value || null;
       d.start = $('#pj-start').value;
       d.when = whenRead('pj-dl');
       d.pts = $('#pj-pts') ? $('#pj-pts').value : d.pts;
       d.stages = $('#pj-stages') ? $('#pj-stages').checked : false;
       var c = $('input[name="pj-color"]:checked'); if (c) d.color = +c.value;
-      var n = $('#pj-note'); if (n) d.note = n.value;
     }
     var ctx = {
       draw: function () {
@@ -11213,18 +11028,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         $('#modal-body').innerHTML = '<h2 id="modal-title">' + (isNew ? 'New project' : 'Edit project') + '</h2>' +
           '<form id="pj-form" novalidate>' +
           '<div class="field"><label for="pj-name">Name</label><input id="pj-name" type="text" maxlength="80" value="' + esc(d.name) + '" placeholder="e.g. Physics 101, Exoplanet research"' + (isNew ? ' autofocus' : '') + '></div>' +
-          '<div class="field"><label for="pj-area">Kind</label><select id="pj-area"' + (rOnly ? ' disabled' : '') + '>' + (rOnly ? '' : opt('', 'None', d.area)) +
-            state.areas.filter(function (a) { return rOnly ? a.id === 'research' : a.id !== 'research' || d.area === 'research'; }).map(function (a) {
-              if (a.id === 'research' && !rFree) return '<option value="research" disabled>Research · taken by ' + esc(truncate(rTaken.name, 30)) + '</option>';
-              return opt(a.id, a.name, d.area);
-            }).join('') + '</select></div>' +
+          '<div class="field"><label for="pj-area">Kind</label><select id="pj-area">' + opt('', 'None', d.area) +
+            kinds().map(function (a) { return opt(a.id, a.name, d.area); }).join('') + '</select></div>' +
           (isNew ? '<label class="check kind-stages" id="pj-stages-row" hidden><input type="checkbox" id="pj-stages"' + (d.stages ? ' checked' : '') + '> <span id="pj-stages-txt"></span></label>' : '') +
           '<p class="hub-hint kind-hint" id="pj-kind-hint" hidden>Add one task per document the call asks for. Tap one to paste its exact rule, points and deadline.</p>' +
           '<div class="field"><label for="pj-start">Start date</label><input id="pj-start" type="date" value="' + esc(d.start) + '" max="' + T + '"></div>' +
           whenFields('pj-dl', 'Final deadline <span class="muted">(ends the project)</span>', d.dl, p0 && p0.ended ? '' : T) +
           '<div class="field" id="pj-pts-row" hidden><label for="pj-pts">Total points in the scoring <span class="muted">(optional)</span></label><input id="pj-pts" type="number" min="0" step="1" inputmode="numeric" value="' + esc(String(d.pts || '')) + '" placeholder="e.g. 140"></div>' +
-          '<div class="field" id="pj-color-row"><fieldset class="swatches"><legend>Line color</legend>' + sw + '</fieldset></div>' +
-          '<p class="muted r-color-note" id="pj-rcolor" hidden><i class="rv-dot" style="background:var(--c' + RESEARCH_INK + ')"></i> Research projects always use this color.</p>' +
+          '<div class="field"><fieldset class="swatches"><legend>Line color</legend>' + sw + '</fieldset></div>' +
           '<p class="form-error" id="pj-error" hidden></p>' +
           '<div class="modal-actions">' + (isNew ? '' : '<button type="button" class="btn btn-quiet" data-act="del-project" style="margin-right:auto">Delete project</button>') +
           '<button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">' + (isNew ? 'Create project' : 'Save') + '</button></div></form>';
@@ -11234,7 +11045,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           if (row) { row.hidden = !st; if (st) $('#pj-stages-txt').textContent = 'Start with these tasks: ' + st.join(', '); }
           $('#pj-kind-hint').hidden = !(isNew && k === 'application');
           $('#pj-pts-row').hidden = k !== 'application' && !d.pts;
-          $('#pj-color-row').hidden = k === 'research'; $('#pj-rcolor').hidden = k !== 'research';
         };
         $('#pj-area').addEventListener('change', kindUpd); kindUpd();
       },
@@ -11255,31 +11065,21 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         d.deadline = d.when.date;
         if (d.deadline && active && d.deadline < T && (isNew || d.deadline !== p0.deadline)) return fail('The final deadline has to be today or later.');
         var pts = numOrNull(d.pts);
-        var note = (d.note || '').trim();
-        var rNow = activeResearch();
-        if (d.area === 'research' && rNow && (isNew || rNow.id !== p0.id) && (isNew || !p0.ended)) return fail('“' + rNow.name + '” is your research project right now. Complete it before starting another.');
-        var rst = d.area === 'research' ? (opts.rstage || (p0 && p0.rstage) || state.thesis.stage) : null;
-        var col = d.area === 'research' ? RESEARCH_INK : d.color === RESEARCH_INK ? 0 : d.color;
         if (isNew) {
           var id = uid();
           commit(function (s) {
-            var np = { id: id, name: name.slice(0, 80), color: col, rstage: rst, start: d.start, ended: null, deadline: null, deadlineAt: 0, deadlineTz: '', endedBy: null,
-              area: d.area, goal: d.goal, milestones: [], links: [], notes: '', created: Date.now(), pointsTotal: pts };
+            var np = { id: id, name: name.slice(0, 80), color: d.color, rstage: null, start: d.start, ended: null, deadline: null, deadlineAt: 0, deadlineTz: '', endedBy: null,
+              area: d.area, goal: null, milestones: [], links: [], notes: '', created: Date.now(), pointsTotal: pts };
             applyDeadline(np, d.when);
             if (d.stages && opts.starter && d.area === opts.area) opts.starter.forEach(function (t, i) { np.milestones.push(newPiece(t, i)); });
             s.projects.push(np);
-            if (rst) s.thesis.stage = rst;   // starting a research project makes its stage the current one
-            if (note) s.updates.push({ id: uid(), projectId: id, date: d.start, text: note, created: Date.now() });
           });
-          if (note) justAdded = id + '|' + d.start;
           $('#qa-project').value = id;
-          closeModal(); render();
-          if (d.area === 'research' && currentView() === 'thesis') { ui.thView = rst; renderThesis(todayISO()); }
-          else openHub(id, 'tasks');
+          openHub(id, 'tasks');   // it closes this window too
         } else {
           commit(function () {
-            p0.name = name.slice(0, 80); p0.color = col; p0.start = d.start; applyDeadline(p0, d.when);
-            p0.area = d.area; p0.goal = d.goal; p0.pointsTotal = pts; p0.rstage = rst;
+            p0.name = name.slice(0, 80); p0.color = d.color; p0.start = d.start; applyDeadline(p0, d.when);
+            p0.area = d.area; p0.pointsTotal = pts;
           });
           closeModal();
         }
@@ -11297,7 +11097,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // A 2-minute look back and ahead. The stages you pick become your Doing for the week.
   function openReview() {
     var T = todayISO(), mon = addDays(T, -((dow(T) + 6) % 7)), from = addDays(mon, -7), to = addDays(mon, -1);
-    var act = inOrbit().filter(function (p) { return !isResearch(p); });
+    var act = inOrbit();
     var finished = [], stuck = [];
     act.concat(state.projects.filter(function (p) { return p.ended; })).forEach(function (p) {
       piecesOf(p).forEach(function (m) { if (m.done && m.doneOn && m.doneOn >= from && m.doneOn <= T) finished.push({ p: p, m: m }); });
@@ -11371,7 +11171,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
               moved.forEach(function (x, i) { s.tasks.push({ id: uid(), title: x.title, url: x.url, day: T, created: now + i, done: false, doneOn: null, doneAt: 0, time: null }); });
             }
             s.projects.forEach(function (p) {
-              if (p.ended || offTodo(p)) return;
+              if (p.ended || p.parked) return;
               piecesOf(p).forEach(function (m) {
                 if (m.done) return;
                 if (picks[m.id] && m.status !== 'doing') setStatus2(s, p, m, 'doing', T);
@@ -11393,7 +11193,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         function row(p, i, on) {
           return '<li class="pk-row' + (on && i >= FOCUS_MAX ? ' is-extra' : '') + '"><i class="rv-dot" style="background:var(--c' + p.color + ')"></i><span class="pk-name">' + esc(p.name) +
             '<span class="pk-sub">' + (on ? (i < FOCUS_MAX ? 'in focus' : 'over ' + FOCUS_MAX) : 'parked ' + fmtShort(p.parked)) + (p.deadline ? ' · due ' + fmtShort(p.deadline) + ' (' + leftText(p, T) + ')' : '') + '</span></span>' +
-            (on ? (isResearch(p) ? '' : '<button type="button" class="btn btn-sm" data-act="pk-park" data-pid="' + esc(p.id) + '">' + PARK_ICO + 'Park</button>')
+            (on ? '<button type="button" class="btn btn-sm" data-act="pk-park" data-pid="' + esc(p.id) + '">' + PARK_ICO + 'Park</button>'
                 : '<button type="button" class="btn btn-sm" data-act="pk-back" data-pid="' + esc(p.id) + '">' + UNPARK_ICO + 'Bring back</button>') + '</li>';
         }
         $('#modal-body').innerHTML = '<h2 id="modal-title">Parking lot</h2>' + ORBIT_GROUPS.map(function (G) {
@@ -11478,10 +11278,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // One piece (or one small step inside a piece): status, the exact rule, due moment, points, link, steps.
   function openMilestone(pid, mid) {
     var p = getProject(pid); if (!p) return;
-    var rsch = isResearch(p);   // Research tasks skip the rule and points fields
     var m = taskById(p, mid);
     if (!m) return;
-    var showRule = !rsch && (p.area === 'application' || !!m.rule), showPts = !rsch && (p.area === 'application' || p.area === 'class' || m.points != null);
+    var showRule = p.area === 'application' || !!m.rule, showPts = p.area === 'application' || p.area === 'class' || m.points != null;
     var T = todayISO(), isStep = !!m.parent, parent = isStep ? taskById(p, m.parent) : null;
     var ctx = {
       draw: function () {
@@ -11752,17 +11551,16 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var sub = [area ? esc(area.name) : ''];
     if (p.ended) sub.push((p.endedBy === 'deadline' ? 'hit its deadline ' : 'ended ') + fmtYear(p.ended));
     if (p.parked) sub.push('<span class="hub-parked">parked since ' + fmtShort(p.parked) + '</span>');
-    if (p.ended) {}
-    else if (p.deadline) {
+    if (!p.ended && p.deadline) {
       var dl = diffDays(T, p.deadline), srcD = srcNote(p.deadlineAt, p.deadlineTz);
       sub.push('due ' + deadlineText(p, T, true) + (srcD ? ' <span class="hub-src">(' + esc(srcD) + ')</span>' : ''));
       sub.push('<span class="hub-left' + (dl <= DUE_SOON ? ' is-soon' : '') + '">' + leftText(p, T) + '</span>');
-    } else sub.push('no deadline');
+    } else if (!p.ended) sub.push('no deadline');
     sub = sub.filter(Boolean).join(' · ');
     var acts = ('<button type="button" class="btn btn-sm" data-act="hub-edit">Edit</button>' +
         (p.ended ? '<button type="button" class="btn btn-sm" data-act="reopen">Reopen</button><button type="button" class="btn btn-sm btn-quiet btn-del" data-act="delete-now">Delete now</button>'
-          : (p.parked ? '<button type="button" class="btn btn-sm" data-act="unpark">Bring back</button>' : isResearch(p) ? '' : '<button type="button" class="btn btn-sm btn-quiet" data-act="park" title="Pause it for later">Park</button>') +
-            '<button type="button" class="btn btn-sm btn-quiet" data-act="end">' + (isResearch(p) ? 'Complete' : 'End') + '</button>'));
+          : (p.parked ? '<button type="button" class="btn btn-sm" data-act="unpark">Bring back</button>' : '<button type="button" class="btn btn-sm btn-quiet" data-act="park" title="Pause it for later">Park</button>') +
+            '<button type="button" class="btn btn-sm btn-quiet" data-act="end">End</button>'));
 
     // progress, pace and where the points are
     var nDone = P.filter(function (m) { return m.done; }).length, pace = paceOf(p), overview = '';
@@ -11791,8 +11589,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         '<div class="when-chip" id="ta-when" hidden></div>' +
         '<label for="ta-title" class="sr-only">New item</label><input id="ta-title" data-keep data-focus="tasks" type="text" maxlength="2100" placeholder="' + kindPh + '">' +
         '<label for="ta-date" class="sr-only">Due date (optional)</label><input id="ta-date" data-keep type="date" title="Due date (optional)">' + '<button type="submit" class="btn btn-sm primary">Add</button></form>') +
-      (Popen.length ? '<ul class="task-list pieces" data-sort-list="hub:' + esc(p.id) + '">' + Popen.map(pieceRow).join('') + '</ul>' +
-          ''
+      (Popen.length ? '<ul class="task-list pieces" data-sort-list="hub:' + esc(p.id) + '">' + Popen.map(pieceRow).join('') + '</ul>'
         : '<p class="hub-empty">' + (P.length ? 'All tasks done.' : 'No tasks yet.') + '</p>') +
       '</section>';
 
@@ -11996,19 +11793,17 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (min > T) min = T;
     openModal({
       draw: function () {
-        var rsch = isResearch(p);
-        $('#modal-body').innerHTML = '<h2 id="modal-title">' + (rsch ? 'Complete' : 'End') + ' “' + esc(p.name) + '”?</h2>' +
-          (rsch ? '<p>It stays on your Timeline and under its stage in Research as a star, so you can come back to it.</p>'
-            : '<p>Its line stops with an <b style="color:var(--stop)">✕</b> and it sinks to the bottom of the board. A week after the end date it leaves the board, but stays in the <b>Library</b> under <i>Show archived</i>.</p>') +
+        $('#modal-body').innerHTML = '<h2 id="modal-title">End “' + esc(p.name) + '”?</h2>' +
+          '<p>Its line stops with an <b style="color:var(--stop)">✕</b> and it sinks to the bottom of the board. A week after the end date it leaves the board, but stays in the <b>Library</b> under <i>Show archived</i>.</p>' +
           '<form id="end-form" novalidate>' +
           '<div class="field"><label for="end-date">End date</label><input id="end-date" type="date" value="' + T + '" min="' + min + '" max="' + T + '"></div>' +
           '<div class="field"><label for="end-note">Final note <span class="muted">(optional)</span></label><textarea id="end-note" rows="2" placeholder="How it wrapped up, a link, the result…" autofocus></textarea></div>' +
-          (rsch ? '' : '<p class="muted" id="end-leaves">Leaves the board on ' + fmtLong(addDays(T, KEEP_DAYS)) + '.</p>') +
+          '<p class="muted" id="end-leaves">Leaves the board on ' + fmtLong(addDays(T, KEEP_DAYS)) + '.</p>' +
           '<p class="form-error" id="end-error" hidden></p>' +
           '<div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn danger">End project</button></div></form>';
       },
       onInput: function (e) {
-        if (e.target.id === 'end-date' && isISO(e.target.value) && $('#end-leaves')) $('#end-leaves').textContent = 'Leaves the board on ' + fmtLong(addDays(e.target.value, KEEP_DAYS)) + '.';
+        if (e.target.id === 'end-date' && isISO(e.target.value)) $('#end-leaves').textContent = 'Leaves the board on ' + fmtLong(addDays(e.target.value, KEEP_DAYS)) + '.';
       },
       onSubmit: function () {
         var d = $('#end-date').value, note = $('#end-note').value.trim(), err = $('#end-error');
@@ -12553,7 +12348,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     mount();
     render();
     initStorage();
-    try { ['polaris:gcal-token', 'polaris:gcal-rev', 'polaris:lookback'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // Google Calendar was removed (4 Dec), and Look back (23 Dec)
+    try { ['polaris:gcal-token', 'polaris:gcal-rev', 'polaris:ai', 'polaris:idea', 'polaris:jdraft', 'polaris:lookback'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // left by features removed in December, two of them keys
     initDrag();
     initCompass();
     initThesis();
@@ -12561,9 +12356,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block
     $('#btn-intro').addEventListener('click', introAgain);
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
-    try { localStorage.removeItem('polaris:ai'); sessionStorage.removeItem('polaris:chat'); } catch (e) {}   // AI was removed: forget any saved key
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude|anthropic/.test(location.hostname))
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
       navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 

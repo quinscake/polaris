@@ -32,6 +32,8 @@ def fake_github(board=None):
         if req.method == 'OPTIONS': return await r.fulfill(status=204, headers=H)
         if '/git/blobs/' in url:
             b = g['blobs'].get(url.split('/git/blobs/')[1].split('?')[0])
+            if g.get('slow_blob'): await asyncio.sleep(g['slow_blob'])   # the shared version takes a while to come
+            if g.get('no_blob'): g['no_blob'] -= 1; return await r.abort()   # the connection drops right then
             return await r.fulfill(headers=H, body=json.dumps({'sha': sha(b), 'content': base64.b64encode(b).decode()})) if b else await r.fulfill(status=404, headers=H, body='{}')
         if '/contents/data.json' in url:
             b = g['file']
@@ -254,6 +256,34 @@ async def same_note_while_typing(browser):   # another chat adds a line to the n
     await ctx.close()
     return None if all(x in t for x in ('Mine one', 'Mine two', 'A line from another chat')) and seen and quiet else 'same note while typing: %r, shown: %s, no notice: %s' % (t, bool(seen), quiet)
 
+async def working_through_a_merge(browser):   # while the shared version is still on its way, a save must not put this board over the other chat's
+    g, route = fake_github(tasks_board(1)); ctx = await browser_ctx(browser, route); p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    keep, lost = g['store'], []
+    def store(b): keep(b); lost.append(b'From another chat' not in b)
+    g['down'] = True; await add_task(p, 'Mine, offline'); await p.wait_for_timeout(2200)
+    another_chat(g, 'From another chat'); g.update(down=False, slow_blob=4)
+    here = await p.evaluate("""() => new Promise(ok => { window.dispatchEvent(new Event('online')); setTimeout(ok, 700); })""")
+    await add_task(p, 'Mine, during the merge')
+    seen = g['file']; versions = [seen]
+    for _ in range(80):
+        if g['file'] is not versions[-1]: versions.append(g['file'])
+        if b'Mine, during the merge' in g['file'] and b'From another chat' in g['file']: break
+        await p.wait_for_timeout(100)
+    await ctx.close()
+    if any(b'From another chat' not in v for v in versions): return 'merge: a save made meanwhile went over the other chat’s work'
+    f = g['file']; return None if all(x in f for x in (b'Mine, offline', b'Mine, during the merge', b'From another chat')) else 'merge: something was lost'
+
+async def connection_drops_in_a_merge(browser):   # the shared version can't be read just then: nothing is replaced, and it goes together on the next try
+    g, route = fake_github(tasks_board(1)); ctx = await browser_ctx(browser, route); p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    g['down'] = True; await add_task(p, 'Mine, offline'); await p.wait_for_timeout(2200)
+    another_chat(g, 'From another chat'); g.update(down=False, no_blob=1)
+    await p.evaluate("window.dispatchEvent(new Event('online'))"); await p.wait_for_timeout(1500)
+    here = await p.evaluate("document.getElementById('todo-list') ? document.body.innerText.indexOf('Mine, offline') >= 0 : document.body.innerText.indexOf('Mine, offline') >= 0")
+    await p.evaluate("window.dispatchEvent(new Event('online'))"); await p.wait_for_timeout(2500)
+    f = g['file']; await ctx.close()
+    if not here: return 'merge: a dropped connection took your change off the screen'
+    return None if b'Mine, offline' in f and b'From another chat' in f else 'merge: a dropped connection lost one side'
+
 async def window_open_during_merge(browser):   # what you save in an open window counts even when another chat's work was merged in under it
     g, route = fake_github(tasks_board(1)); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
@@ -346,7 +376,7 @@ async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
         tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
-                 leaving_while_typing, typing_while_loading, same_note_while_typing, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper] + ([real_round_trip, real_two_devices] if REAL else [])
+                 leaving_while_typing, typing_while_loading, same_note_while_typing, working_through_a_merge, connection_drops_in_a_merge, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in await together([lambda t=t: t(browser) for t in tests if not ONLY or t.__name__ in ONLY]) if x]
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))

@@ -8,6 +8,7 @@
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
 # and the intro's two films taking turns, and the coffee film's physics, read off the poses it draws (23 Dec).
+# and small faults found by clicking through everything (23 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -224,6 +225,33 @@ async def kinds_and_delete(browser):
     check('deleting from the Library removes the project, its note and the note file',
           all(x['id'] != 'prj2' for x in b['projects']) and all(pg['id'] != 'pg2' for pg in b['thesis']['pages']) and any('abc123-n.pdf' in u for u in g['deleted']), g['deleted'])
     check('library: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+
+async def small_faults(browser):   # five faults found by clicking through everything (23 Dec)
+    g, ctx, p = await setup(browser)
+    await p.goto(SITE + '#timeline'); await p.wait_for_timeout(1500)
+    await p.click('#btn-new-project'); await p.fill('#pj-name', 'Brand new'); await p.click('#modal button[type=submit]'); await p.wait_for_timeout(500)
+    check('Create project opens its page', await p.evaluate('location.hash') == '#project' and 'Brand new' in await p.locator('.pj-head').inner_text())
+    await p.click('#btn-new-project'); await p.wait_for_timeout(200); await p.keyboard.press('Control+Shift+KeyC'); await p.wait_for_timeout(500)
+    check('Ctrl+Shift+C opens Compass from an open window too', await p.evaluate('location.hash') == '#compass')
+    await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(300)
+    day = datetime.date.today() + datetime.timedelta(days=40)
+    await p.fill('#td-text', 'Send the form due %d/%d/%d' % (day.month, day.day, day.year)); await p.press('#td-text', 'Enter')
+    await p.click('[data-act="td-quick"][data-tid="q1"]'); await p.fill('#qt-time', '10:00'); await p.select_option('#qt-project', 'prj1'); await p.click('#modal button[type=submit]'); await p.wait_for_timeout(200)
+    await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(400)
+    async def to_note(t):   # a new note with this text, then its menu's "to the To-do note"
+        await p.locator('[data-act="th-note"]:visible').first.click(); await p.wait_for_timeout(200); await p.keyboard.type('Moved'); await p.keyboard.press('Enter'); await p.evaluate("t => document.execCommand('insertText', false, t)", t)
+        await p.evaluate("document.activeElement.blur()"); await p.wait_for_timeout(300); await p.evaluate("document.querySelector('[data-act=\"th-to-note\"]').click()"); await p.wait_for_timeout(200)
+        yes = p.locator('#modal [data-act="yes"]')
+        if await yes.count(): await yes.click(); await p.wait_for_timeout(200)
+    await to_note('long ' * 4200); await to_note('short one')
+    await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(3500); b = saved(g)
+    check('"due 1/5" leaves the task its own words', any(t['title'] == 'Send the form' and t['day'] == day.isoformat() for t in b['tasks']), [t['title'] for t in b['tasks']])
+    m = [x for q in b['projects'] if q['id'] == 'prj1' for x in q['milestones']]
+    check('a quick task moved to a project is a whole task there', len(m) == 1 and m[0].get('status') == 'todo' and m[0].get('at', 0) > 0, m)
+    left = [x for x in b['thesis']['pages'] if x['title'] == 'Moved']
+    check('a page too long for the To-do note stays; a short one moves', len(left) == 1 and len(left[0]['blocks'][0]['text']) > 20000 and b['note'].endswith('short one'), [len(left), b['note'][-40:]])
+    check('small faults: no page errors', not p.errs, p.errs[:2])
     await ctx.close()
 
 CR = {'10.1000/abc1': {'DOI': '10.1000/abc1', 'type': 'journal-article', 'title': ['Robust <i>H</i><sub>∞</sub> control with μ-analysis and Δv budgets'], 'author': [{'given': 'Ana', 'family': 'Silva'}],
@@ -1326,7 +1354,7 @@ async def main():
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, priority_star, library, important_indent, card_focus, important_park,
                 card_box, fold_sections, sims_menu]
-        once = [live_theme, keys, python_sealed, kinds_and_delete, intro_coffee]
+        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, intro_coffee]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
         await br.close()
