@@ -1,7 +1,7 @@
 # Polaris feature test: comments on notes, Ctrl+Shift+N / Ctrl+Shift+C / Ctrl+Shift+F / Esc, Today <-> Later drag, sealed Python sims,
 # project kinds in the Library, deleting a project with its note files, search, papers, dates, .bib and AoE, and hard days (one thing first,
 # Start fresh, also with Later almost full; no counts), the high-priority star on calendar entries, folding This week and Next steps, and Important lines
-# (titles, editing in place, search, Look back, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
+# (titles, editing in place, search, an old mark keeping its place), and pictures in notes (shown from attached files, sealed SVG,
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (each theme on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
 # and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
@@ -426,7 +426,7 @@ def imp_board():
     week = int((datetime.datetime.now() - datetime.timedelta(days=7)).timestamp() * 1000)
     th['marks'] = [{'id': 'mk1', 'page': None, 'text': 'Sensors drift with temperature', 'created': 1},
                    {'id': 'mk2', 'page': 'pg1', 'text': 'why sleep matters for memory', 'created': 2},   # marked before marks were anchored: no q
-                   {'id': 'mk3', 'page': None, 'title': 'Boiling cue', 'text': 'Water boils sooner up a mountain', 'created': week}]   # a week old: Look back
+                   {'id': 'mk3', 'page': None, 'title': 'Boiling cue', 'text': 'Water boils sooner up a mountain', 'created': week}]
     return b
 
 async def important_park(browser, w):   # Important lines in your own order, and a folded Hidden list (saved as parked): drag by the grip, arrow keys, search opens the fold
@@ -538,7 +538,7 @@ async def important_indent(browser, w):   # 20 Dec: indented lines inside an Imp
     check('w%d ind: no script errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
-async def important(browser, w):   # Important lines: a title, edit in place (saved as you type), search, Look back, an old mark keeps its place
+async def important(browser, w):   # Important lines: a title, edit in place (saved as you type), search, an old mark keeps its place
     g, route = ns['fake_github'](imp_board())
     ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route); await ctx.add_init_script(SEED)
@@ -546,8 +546,6 @@ async def important(browser, w):   # Important lines: a title, edit in place (sa
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
     await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(500)
     if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
-    lb = await p.evaluate("(document.querySelector('#th-head .th-lbk') || {}).textContent || ''")
-    check('w%d imp: Look back asks with the title first' % w, 'Boiling cue' in lb and 'what did you mark as important?' in lb and 'Water' not in lb, lb)
     board_now = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks")
     mark = lambda ms, i: [m for m in ms if m['id'] == i][0]
     act = lambda a, i: p.evaluate("([a, i]) => document.querySelector('#th-page [data-act=\"' + a + '\"][data-id=\"' + i + '\"]').click()", [a, i])

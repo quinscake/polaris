@@ -719,15 +719,6 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-meta{margin:8px 0 0;font:500 12.5px var(--font-mono);color:var(--muted)}
 .th-meta b{color:var(--ink);font-weight:600}
 .th-meta .is-soon{color:var(--warn)}
-/* Look back: one older note or Important line a day */
-.th-lbk{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 0 0;border-top:1px dashed var(--rule)}
-.th-lbk-k{flex:none;font:500 11.5px var(--font-mono);color:var(--muted)}
-.th-lbk-t{flex:1 1 200px;min-width:0;padding:0;border:0;background:none;color:#d7cfc0;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.th-lbk-t:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.th-lbk-x{flex:none;font-size:12.5px}
-.th-lbk-t.is-ask{white-space:normal}
-.th-lbk-q{color:var(--muted)}
-.th-lbk-a{flex:1 1 200px;min-width:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
 .th-stages{list-style:none;margin:18px 0 0;padding:0;display:flex;gap:0}
 .th-stages li.is-view button .th-dot{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.25)}
 .th-stages li.is-view .th-sname{color:var(--ink)}
@@ -2303,7 +2294,7 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 :where(html[data-theme="pasadena"]) .cp-north-b,:where(html[data-theme="pasadena"]) .th-cmt-t{color:#212540}
 :where(html[data-theme="pasadena"]) .cp-bigcard{border:1px solid #e6d0af}
 :where(html[data-theme="pasadena"]) .cp-bigcard:hover{border-color:#cab595}
-:where(html[data-theme="pasadena"]) .cp-big-text,:where(html[data-theme="pasadena"]) .th-q,:where(html[data-theme="pasadena"]) .th-lbk-t,:where(html[data-theme="pasadena"]) input.rs-in[type="text"]{color:#2f3450}
+:where(html[data-theme="pasadena"]) .cp-big-text,:where(html[data-theme="pasadena"]) .th-q,:where(html[data-theme="pasadena"]) input.rs-in[type="text"]{color:#2f3450}
 :where(html[data-theme="pasadena"]) .cp-node{border:1px solid #d6c1a1}
 :where(html[data-theme="pasadena"]) .cp-card:hover{border-color:#ccb797}
 :where(html[data-theme="pasadena"]) .cp-card-text,:where(html[data-theme="pasadena"]) .th-ngrp-h{color:#3d4360}
@@ -2611,7 +2602,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 4;
+  var BOARD_V = 5;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -7944,59 +7935,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         fnoteSync(); thToast('Moved to your To-do note', true); render();
       } });
   }
-  // Look back: once a day one older note or Important line comes back, preferably from a few days, a week or a month ago.
-  // Dismiss (or Open) puts it away until tomorrow; nothing comes back twice within 30 days. Kept per browser.
-  var LB_KEY = 'polaris:lookback', LB_GAPS = [[3, 4], [6, 8], [13, 16], [27, 34], [55, 66], [83, 98], [170, 190], [355, 375]], lbMem = null;
-  function lbRead() { var o = null; try { o = JSON.parse(localStorage.getItem(LB_KEY) || 'null'); } catch (e) {} return o && typeof o === 'object' ? o : {}; }
-  function lbWrite(o) { try { localStorage.setItem(LB_KEY, JSON.stringify(o)); } catch (e) {} }
-  function lbItem(ref) {
-    var id = String(ref).slice(2), th = state.thesis;
-    if (ref.charAt(0) === 'm') { for (var i = 0; i < th.marks.length; i++) if (th.marks[i].id === id) return { m: th.marks[i], at: th.marks[i].created }; return null; }
-    if (ref.charAt(0) === 'c') { var C = th.lists['lit.papers'] || []; for (var j = 0; j < C.length; j++) if (C[j].id === id && C[j].take) return { c: C[j], at: C[j].created }; return null; }
-    var pg = getThPage(id);
-    return pg && pg.blocks.length ? { pg: pg, at: pg.created } : null;
-  }
-  function lbToday(T) {
-    if (lbMem && lbMem.day === T) return lbMem.off || !lbMem.ref ? null : lbItem(lbMem.ref);
-    var o = lbRead(), seen = o.seen && typeof o.seen === 'object' && !Array.isArray(o.seen) ? o.seen : {};
-    if (o.day === T) { lbMem = { day: T, ref: typeof o.ref === 'string' ? o.ref : '', off: o.off === T }; return lbToday(T); }
-    Object.keys(seen).forEach(function (k) { if (!isISO(seen[k]) || diffDays(seen[k], T) > 60) delete seen[k]; });
-    var near = [], far = [];
-    function consider(ref, at) {
-      if (seen[ref] && diffDays(seen[ref], T) < 30) return;
-      var age = diffDays(isoOf(at), T); if (age < 3) return;
-      (LB_GAPS.some(function (g) { return age >= g[0] && age <= g[1]; }) ? near : far).push(ref);
-    }
-    state.thesis.marks.forEach(function (m) { if (!m.page || isRsPage(getThPage(m.page))) consider('m:' + m.id, m.created); });
-    state.thesis.pages.forEach(function (pg) { if (pg.blocks.length && isRsPage(pg)) consider('p:' + pg.id, pg.created); });
-    (state.thesis.lists['lit.papers'] || []).forEach(function (c) { if (c.take && c.created) consider('c:' + c.id, c.created); });
-    var pool = near.length ? near : far, ref = '';
-    if (pool.length) { pool.sort(); var h = 0; for (var i = 0; i < T.length; i++) h = (h * 31 + T.charCodeAt(i)) >>> 0; ref = pool[h % pool.length]; seen[ref] = T; }
-    lbMem = { day: T, ref: ref, off: false };
-    lbWrite({ day: T, ref: ref, off: '', seen: seen });
-    return ref ? lbItem(ref) : null;
-  }
-  function lbOff(T) { if (!lbMem) return; lbMem.off = true; var o = lbRead(); o.day = T; o.ref = lbMem.ref; o.off = T; lbWrite(o); }
-  function lbAgo(d) { return d < 7 ? plural(d, 'day') + ' ago' : d < 14 ? 'a week ago' : d < 28 ? Math.floor(d / 7) + ' weeks ago' : d < 60 ? 'a month ago' : d < 365 ? Math.round(d / 30) + ' months ago' : 'over a year ago'; }
-  // A reading card's takeaway, or a line marked Important on a page, comes back as a question first: think of it,
-  // then tap to see it. Trying to recall it does more for memory than reading it again (Roediger & Karpicke, 2006).
-  function lbHTML(T) {
-    var it = lbToday(T); if (!it) return '';
-    var kick = '<span class="th-lbk-k">Look back · ' + lbAgo(diffDays(isoOf(it.at), T)) + '</span>', dis = '<button type="button" class="link-btn th-lbk-x" data-act="th-lb-x">Dismiss</button>';
-    var mpg = it.m && it.m.page ? getThPage(it.m.page) : null, mt = it.m && it.m.title;
-    if (it.c || mpg || mt) {   // an Important line with a title asks with its title
-      if (ui.lbShow !== lbMem.ref) return '<p class="th-lbk">' + kick + '<button type="button" class="th-lbk-t is-ask" data-act="th-lb-show" title="Think of it first, then tap to see">' +
-        esc(truncate(it.c ? it.c.title : mt || mpg.title, 110)) + ' <span class="th-lbk-q">· ' + (it.c ? 'what was the one thing to remember?' : 'what did you mark as important?') + '</span></button>' + dis + '</p>';
-      return '<p class="th-lbk">' + kick + '<span class="th-lbk-a">“' + esc(truncate(it.c ? it.c.take : thPlain(it.m.text), 240)) + '”</span>' +
-        '<button type="button" class="link-btn th-lbk-x" data-lb="1" ' + (it.c ? 'data-act="th-sim-reading" data-id="' + esc(it.c.id) + '"' : mpg ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important" data-mk="' + esc(it.m.id) + '"') + '>Open</button>' + dis + '</p>';
-    }
-    var txt, open;
-    if (it.m) { txt = '“' + thPlain(it.m.text) + '”'; open = it.m.page ? 'data-act="th-goto-mark" data-id="' + esc(it.m.id) + '"' : 'data-act="th-open" data-id="th:important" data-mk="' + esc(it.m.id) + '"'; }
-    else { txt = it.pg.title; open = 'data-act="th-open" data-id="' + esc(it.pg.id) + '"'; }
-    return '<p class="th-lbk"><span class="th-lbk-k">Look back · ' + lbAgo(diffDays(isoOf(it.at), T)) + '</span>' +
-      '<button type="button" class="th-lbk-t" ' + open + ' data-lb="1" title="Open">' + esc(truncate(txt, 160)) + '</button>' +
-      '<button type="button" class="link-btn th-lbk-x" data-act="th-lb-x">Dismiss</button></p>';
-  }
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
     if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(); return; }
@@ -8025,7 +7963,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
           (i === si ? ' aria-current="step"' : '') + ' aria-pressed="' + (x.id === vs) + '"><span class="th-dot">' + (i < si ? CK : i + 1) + '</span><span class="th-sname">' + esc(x.name) + '</span></button></li>';
-      }).join('') + '</ol>' + panel + lbHTML(T);
+      }).join('') + '</ol>' + panel;
   }
   function thSnippet(pg, q) {
     for (var i = 0; i < pg.blocks.length; i++) {
@@ -8694,7 +8632,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     renderThPage();
     if (empty) thToast('Empty text isn’t kept. Remove takes a line away.', true);
   }
-  function thMarkGo(id) {   // bring one line on the Important page into view (from search or Look back)
+  function thMarkGo(id) {   // bring one line on the Important page into view (from search)
     var sel = '#th-page .th-mark[data-mk="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]', li = $(sel);
     if (!li && state.thesis.marks.some(function (m) { return m.id === id && m.parked; })) { ui.thMkPark = true; renderThPage(); li = $(sel); }   // a parked line: open the fold
     if (!li) return;
@@ -10128,9 +10066,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (a === 'th-to-note') { var mdt = b.closest('details'); if (mdt) mdt.open = false; thMoveToNote(thCurrent()); return; }
       if (a === 'th-to-proj') { var mdp = b.closest('details'); if (mdp) mdp.open = false; thMoveToProject(thCurrent()); return; }
       if (a === 'th-here') { openHub(b.dataset.pid); return; }
-      if (b.dataset.lb) lbOff(T);   // opening today's look back puts it away
-      if (a === 'th-lb-x') { lbOff(T); renderThHead(T); return; }
-      if (a === 'th-lb-show') { ui.lbShow = lbMem && lbMem.ref; renderThHead(T); return; }
       if (a === 'th-mk-park') { ui.thMkPark = !ui.thMkPark; renderThPage(); return; }
       if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
       else if (a === 'th-tour') tourOpen();
@@ -12618,7 +12553,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     mount();
     render();
     initStorage();
-    try { ['polaris:gcal-token', 'polaris:gcal-rev'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // Google Calendar was removed (4 Dec)
+    try { ['polaris:gcal-token', 'polaris:gcal-rev', 'polaris:lookback'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // Google Calendar was removed (4 Dec), and Look back (23 Dec)
     initDrag();
     initCompass();
     initThesis();
