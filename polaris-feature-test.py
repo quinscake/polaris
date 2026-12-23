@@ -1043,7 +1043,7 @@ async def intro_scenes(browser, w):   # the intro: the other film on each tap of
             check(tag + ': the bee line is the one bumblebee line again', bee == [1, BEE_LINE], bee)
         seen = []
         for i in range(N_SC + 1):
-            await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 2600)
+            await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 1000)   # well before the line goes in, 2 s before the film ends, also when the computer is busy
             a = await p.evaluate(INTRO_NOW)
             await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
             if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
