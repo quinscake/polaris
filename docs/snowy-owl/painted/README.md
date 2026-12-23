@@ -45,7 +45,7 @@ Every pose has a clear background. They are all at one scale, so he keeps his si
 ## Colors
 
 | Role | sRGB | Where |
-| --- | --- | --- |
+|---|---|---|
 | Night | #0E0B07 | The ground he is shown on. The default background of a page, slide or poster with him. |
 | Ink | #EFE2C4 | Text on night, plate-top and plate-bottom. |
 | Ink soft | #BEA880 | Quieter text on night, plate-top and plate-bottom: subtitles, units, notes. |
