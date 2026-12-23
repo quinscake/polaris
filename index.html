@@ -4695,10 +4695,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // Animation baseline in docs/snowy-owl/ANIMATION.md. Cue values are elapsed seconds.
   var LF_CUES = {
     reveal: 1.61, ignite: 2.75, lift: 3.15,
-    approach: 5.42, face: 6.28, accelerate: 6.16, fast: 7.16, pullBack: 7.54, wide: 8.44,
-    arrival: 8.40, dive: 9.20, swallowed: 10.45, burst: 10.62, reverse: 11.16, release: 11.94
+    approach: 5.42, face: 6.28, accelerate: 6.16, fast: 7.16, pullBack: 7.46, wide: 8.16,
+    dive: 7.97, swallowed: 9.34, burst: 9.58, reverse: 10.72, release: 11.54
   };
-  var LF_ART = { streaks: 156, stretch: 0.84, shadow: 0.153, ring: 65 };
+  var LF_ART = { streaks: 156, stream: 216, shadow: 0.31, twist: 0.92, y: 0.335 };
   var LF_LEAD = LF_CUES.release - 0.35;   // the page star pops 0.35 s after this CSS offset
   function lfC(a) { return a < 0 ? 0 : a > 1 ? 1 : a; }
   function lfOut(a) { a = lfC(a); return 1 - Math.pow(1 - a, 3); }
@@ -4999,31 +4999,23 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }
     g.restore();
   }
-  // In engine-skirt units y is negative toward the nose. Use the same map for hull, bands and glass.
-  function lfTideY(y, strain) { return y * (1 + strain * (0.13 + 0.0072 * y * y)); }
-  function lfTideW(y, strain) { return 1 / Math.sqrt(1 + strain * (0.13 + 0.0216 * y * y)); }
-  function lfBand(g, x, y, width, height, strain, color) {
-    var l = lfTideW(y, strain), r = lfTideW(y + height, strain);
-    var top = lfTideY(y, strain), bottom = lfTideY(y + height, strain);
-    g.fillStyle = color;
-    g.beginPath(); g.moveTo(x * l, top); g.lineTo((x + width) * l, top);
-    g.lineTo((x + width) * r, bottom); g.lineTo(x * r, bottom); g.closePath(); g.fill();
-  }
+  // In engine-skirt units y is negative toward the nose.
+  function lfBand(g, x, y, width, height, color) { g.fillStyle = color; g.fillRect(x, y, width, height); }
   // Only the half-profile is needed. Trace the other side in reverse.
   var LF_HULL = [[0.51,0.09],[0.51,-1.2],[0.51,-2.4],[0.51,-3.5],[0.51,-4.1],[0.51,-5.2],[0.51,-6.28],
     [0.344,-6.69],[0.344,-7.35],[0.344,-8.07],[0.20,-8.87],[0.20,-9.21],[0.046,-9.58]];
-  function lfHull(g, strain) {
+  function lfHull(g) {
     var i, side, point, n = LF_HULL.length;
     g.beginPath();
     for (i = 0; i < 2 * n; i++) {
       side = i < n ? -1 : 1;
       point = LF_HULL[i < n ? i : 2 * n - 1 - i];
-      g.lineTo(side * point[0] * lfTideW(point[1], strain), lfTideY(point[1], strain));
+      g.lineTo(side * point[0], point[1]);
     }
     g.closePath(); g.clip();
   }
-  function lfRocket(g, t, flame, blue, warp, close, strain) {
-    var i, x, black = '#111629', nose = lfTideY(-9.58, strain);
+  function lfRocket(g, t, flame, blue, warp, close) {
+    var i, x, black = '#111629';
     if (flame > 0) {
       lfGlow(g, 0, 0.85, 2.2, 3.5, blue > 0.5 ? '35,166,255' : '255,138,42', 0.56 * lfC(flame));
       lfFlame(g, 0, 0.54, 0.51, (4.2 + warp * 4.6) * flame, t, blue);
@@ -5042,22 +5034,22 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       owlFill(g, 'M0.37 -1.25 L0.64 0.08 H0.39Z', '#B2BBD3');
       g.restore();
     }
-    g.save(); lfHull(g, strain);
-    g.fillStyle = '#FAFAFF'; g.fillRect(-0.55, nose, 1.1, 0.2 - nose);
-    // Black roll markings only. All bands follow the changing width of the hull.
+    g.save(); lfHull(g);
+    g.fillStyle = '#FAFAFF'; g.fillRect(-0.55, -9.58, 1.1, 9.78);
+    // Black roll markings only. 
     for (i = 0; i < 2; i++) {
-      lfBand(g, -0.51 + i * 0.51, -1.21, 0.255, 1.34, strain, black);
-      lfBand(g, -0.255 + i * 0.51, -4.02, 0.255, 0.56, strain, black);
-      lfBand(g, -0.345 + i * 0.345, -6.98, 0.173, 0.28, strain, black);
+      lfBand(g, -0.51 + i * 0.51, -1.21, 0.255, 1.34, black);
+      lfBand(g, -0.255 + i * 0.51, -4.02, 0.255, 0.56, black);
+      lfBand(g, -0.345 + i * 0.345, -6.98, 0.173, 0.28, black);
     }
-    lfBand(g, -0.52, -4.13, 1.04, 0.13, strain, black);
-    lfBand(g, -0.52, -6.31, 1.04, 0.1, strain, black);
-    lfBand(g, -0.345, -8.11, 0.69, 0.11, strain, black);
-    lfBand(g, -0.22, -9.215, 0.44, 0.35, strain, '#BCC6D8');
-    lfBand(g, -0.22, -9.235, 0.44, 0.036, strain, '#646E8B');
+    lfBand(g, -0.52, -4.13, 1.04, 0.13, black);
+    lfBand(g, -0.52, -6.31, 1.04, 0.1, black);
+    lfBand(g, -0.345, -8.11, 0.69, 0.11, black);
+    lfBand(g, -0.22, -9.215, 0.44, 0.35, '#BCC6D8');
+    lfBand(g, -0.22, -9.235, 0.44, 0.036, '#646E8B');
     // Round out the lit side without hiding the black roll pattern.
     g.fillStyle = lfTint(g, -0.51, 0, 0.51, 0, ['rgba(241,164,120,.36)','rgba(255,255,255,.06)','rgba(70,96,187,.02)','rgba(52,69,159,.14)','rgba(8,20,72,.47)']);
-    g.fillRect(-0.52, nose, 1.04, 0.2 - nose);
+    g.fillRect(-0.52, -9.58, 1.04, 9.78);
     if (close) {
       g.fillStyle = 'rgba(77,94,167,.28)';
       for (i = 0; i < 8; i++) g.fillRect(-0.52, -6.32 - i * 0.04, 1.04, 0.009);
@@ -5072,15 +5064,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
     }
     g.restore();
-    // Anchor the tower at the deformed nose and keep the window attached to its station.
-    g.save(); g.translate(0, nose); g.scale(lfTideW(-9.58, strain), (nose - lfTideY(-10.95, strain)) / 1.37); g.translate(0, 9.58);
     lfStroke(g, 'M-0.055 -9.57 L-0.032 -10.08 H0.032 L0.055 -9.57 M-0.052 -9.63 L0.043 -9.82 -0.032 -10.04', '#E4E7F5', 0.022);
     owlFill(g, 'M-0.045 -10.04 V-10.79 L0 -10.95 0.045 -10.79 V-10.04Z', '#F4F7FF');
     g.fillStyle = black; g.fillRect(-0.045, -10.26, 0.09, 0.052);
-    g.restore();
-    g.save(); g.translate(0, lfTideY(-LF_WY, strain));
-    g.scale(lfTideW(-LF_WY, strain), 1 + 1.3 * strain); g.translate(0, LF_WY);
-    lfWindow(g, t, warp, close); g.restore();
+    lfWindow(g, t, warp, close);
   }
   // Integral of a smooth speed ramp. Absolute time keeps the stars in step across dropped frames.
   function lfPhase(t) {
@@ -5117,49 +5104,123 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }
     g.restore();
   }
-  // The rocket never turns. Stars lengthen along its axis, with faster foreground streaks.
-  function lfHyperspeed(g, f, w, h, u, t, warp) {
-    var i, p, d, x, y, len, speed, rgb, width;
-    var colours = ['71,212,255', '157,146,255', '255,180,236', '205,240,255'];
-    if (!warp) return;
+  // ----- the fall into the hole -----
+  // One whirlpool moves everything here. The light, the rocket and its wake all lie on the same spirals and run in faster
+  // the closer they get, so nothing drifts on its own. A point at distance d0 falls to d, with d * d = d0 * d0 - flow: water
+  // running down a drain, so what goes in gets as much thinner as it gets longer.
+  // K is the hole at one moment: its place, its radius R, the turning tw, the fall s (1 when the rocket is in) and, as it closes,
+  // gone, which draws everything in to nothing. y0, y1 and zoom are the camera's: as it pulls back, the hole comes down into view.
+  function lfHoleAt(t, W, H, u, y0, y1, zoom) {
+    var c = LF_CUES, p = lfC((t - c.pullBack) / (c.swallowed - c.pullBack)), shut = lfC((t - c.swallowed) / (c.burst - c.swallowed)), y;
+    shut *= shut * (2 - shut); zoom = Math.pow(zoom, 0.25); y = y0 - (y1 - H * lfL(0.16, LF_ART.y, skyEase(p))) * zoom;
+    return {
+      x: W / 2, y: y, far: 1.06 * Math.sqrt(W * W / 4 + Math.pow(Math.max(y, H - y), 2)), shut: shut, gone: 1 - 0.97 * shut, s: Math.max(0, (t - c.dive) / (c.swallowed - c.dive)),
+      R: LF_ART.shadow * Math.min(100 * u, 0.62 * H) * 0.42 / (1.42 - p) * (1 - 0.97 * shut) * zoom,   // it rushes closer: its size goes with 1 / distance
+      tw: LF_ART.twist * lfEase(t, c.pullBack, c.pullBack + 1.3) * (1 + 0.6 * shut)
+    };
+  }
+  // Adds a band to the path that follows the spiral from distance d0 to d1: at distance d its angle is a + tw * log(from / d),
+  // with 0 straight below the hole. Even steps of log d are even turns, so it stays round close in. half(q, d) is its
+  // half-width, q from 0 to 1.
+  var lfEdge = [];
+  function lfArm(g, K, tw, a, from, d0, d1, n, half) {
+    var j, d, w, b, s, c, x, y, k = 0, m = Math.sqrt(1 + tw * tw);
+    for (j = 0; j <= n; j++) {
+      d = d0 * Math.pow(d1 / d0, j / n); w = half(j / n, d) / m; b = a + tw * Math.log(from / d); s = Math.sin(b); c = Math.cos(b);
+      x = K.x + d * s; y = K.y + d * c; b = (tw * s + c) * w; c = (tw * c - s) * w;   // across the spiral, which meets every circle at the same angle
+      if (k) g.lineTo(x + b, y + c); else g.moveTo(x + b, y + c);
+      lfEdge[k++] = x - b; lfEdge[k++] = y - c;
+    }
+    for (; k > 0; k -= 2) g.lineTo(lfEdge[k - 2], lfEdge[k - 1]);
+    g.closePath();
+  }
+  function lfStream(g, K, u, t, alpha) {
+    if (alpha <= 0) return;
+    var ph = lfPhase(t) * 0.40 + 0.75 * K.s * K.s, on = alpha * (1 - K.shut), far = K.far * K.gone, i, k, dep, z, w, d0, d1;
+    var col = ['#5FD8FF', '#A79BFF', '#FF9FDD', '#E9FCFF'], al = [0.34, 0.66, 1];
+    var arm = function (q, d) { return d * w * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 0.15 + 0.85 * q))) * Math.min(1, q * 6 + 1 - 2 * K.shut); };
+    var ray = function (q, d) { return w * Math.pow(q + 0.01, 0.7) * (q > 0.99 ? 0.3 : 1) * (0.35 + 0.65 * d / K.far); };
     g.save();
-    lfGlow(g, w / 2, h * 0.44, w * 0.55, h, '69,45,217', warp * 0.54);
-    lfGlow(g, w / 2, h * 0.62, 12 * u, h * 0.9, '78,198,255', warp * 0.64);
-    // The phase is continuous across the ramp into hyperspeed.
-    for (i = 0; i < f.st.length; i++) {
-      p = f.st[i]; d = p[4]; x = p[0] * w;
-      if (Math.abs(x - w / 2) < 3.8 * u) continue;
-      len = (6 + 49 * d * d) * u * warp;
-      speed = 0.36 + 0.69 * d; y = ((p[1] + lfPhase(t) * speed) % 1) * (h + len);
-      width = (0.065 + 0.37 * d * d) * u; rgb = colours[i % 4];
-      g.globalAlpha = warp * (0.22 + 0.7 * d);
-      g.fillStyle = lfTint(g, x, y - len, x, y, ['rgba(' + rgb + ',0)', 'rgba(' + rgb + ',.72)', '#EBFFFF']);
-      g.fillRect(x, y - len, width, len);
-      if (i % 7 === 0) lfGlow(g, x, y, width * 5, len * 0.14, rgb, 0.45);
+    for (i = 0; i < 21; i++) {   // broad arms of coloured dust, from the edge of the screen into the hole: space itself, wound up
+      w = [0.20, 0.13, 0.065][i % 3]; k = i - i % 3; g.beginPath();
+      lfArm(g, K, K.tw, k * 0.2992 + 0.35 * lfH(k + 33) + 0.55 * ph, far, far, Math.max(1, K.R * 0.9), 34, arm);
+      g.globalAlpha = on * 0.10; g.fillStyle = ['#6A4BFF', '#E0409E', '#2F86FF'][(k / 3) % 3]; g.fill();
+    }
+    for (k = 0; k < 12; k++) {   // the light: four colours at three strengths, twelve fills for all of it
+      g.beginPath();
+      for (i = k; i < LF_ART.stream; i += 12) {   // z: 0 far out, 1 in the hole; the flow is even in it
+        dep = (k % 3 + lfH(i + 12)) / 3; z = (lfH(i * 7) + ph * (0.62 + 0.55 * dep)) % 1.3; w = (0.10 + 0.50 * dep * dep) * u;
+        d0 = far * Math.sqrt(1 - lfC(z - 0.12 - 0.20 * dep)); d1 = Math.max(K.R * 0.9, far * Math.sqrt(1 - lfC(z)));
+        if (d0 > d1) lfArm(g, K, K.tw, i * 2.399963 + 0.4 * lfH(i * 5 + 1), far, d0, d1, 11, ray);
+      }
+      g.globalAlpha = on * al[k % 3]; g.fillStyle = col[(k * 5) % 4]; g.fill();
     }
     g.restore();
   }
+  // The rocket rides it in thin slices of one picture of itself. The slices nearer the hole run ahead, and that is what
+  // stretches, thins and bends it. Light wraps it from the moment the camera pulls back, and it ends as a thread of light.
+  // foot: where its engines would be without the pull; s: px in a rocket unit; wrap: how bright the light is, 0 to 1; reach: how
+  // far it goes at most, in px, however close the camera.
+  function lfFallen(g, K, f, foot, s, r, T, wrap, reach) {
+    if (wrap <= 0) return;
+    var body = T >= LF_CUES.dive && K.s < 1, ref = foot + s - K.y, flow = Math.pow(K.s, 1.6) * ref * ref, bend = K.tw * skyEase(K.s * 2.2), inner = K.R * 0.5;
+    var n = 64, i, L, w, e, a, b, x0, y0, x1, y1, d, half;
+    // y in rocket units: 0 the engines, negative toward the nose, positive down its wake. How far from the hole it is by now:
+    var dist = function (y) { var d0 = Math.max(1, foot + y * s - K.y), v = d0 * d0 - flow; return v > 0 ? Math.sqrt(v) * K.gone : 0; };
+    var thin = function (d) { d /= K.gone; return flow ? s * Math.pow(d / Math.sqrt(d * d + flow), 0.85) : s; };
+    var hull = function (y) { return y < -9.4 ? 0.05 + 0.15 * lfC((y + 11) / 1.6) : y < -6.3 ? 0.20 + 0.31 * lfC((y + 9.4) / 3.1) : 0.51; };
+    var ribbon = function (a, b, m) {   // a band of light along it from a to b, half(y) units to each side
+      a = Math.max(inner, dist(a)); b = Math.min(dist(b), K.far); if (b <= a) return;   // no further than the screen's edge
+      g.beginPath(); lfArm(g, K, bend, 0, ref, b, a, m, function (q, d) { q = d / K.gone; return Math.max(0.4, half((Math.sqrt(q * q + flow) + K.y - foot) / s) * thin(d)) * lfC((d - inner) / inner); }); g.fill();
+    };
+    var place = function (d) { a = bend * Math.log(ref / d); b = K.y + d * Math.cos(a); a = K.x + d * Math.sin(a); };   // into a and b
+    g.save(); wrap *= 1 - K.shut; reach = Math.min(1, reach / s);
+    place(Math.max(inner, dist(-12))); x0 = a; y0 = b; place(dist(34));
+    half = function (y) { return y < 0 ? hull(y) + e * (1 - Math.exp(-Math.max(0, y + 12.6) / 4)) : (0.51 + e) * Math.pow(lfC(1 - y / w), 0.55 + 0.3 * i) * (1 - 0.42 * lfC(y / 2) * (i > 3 ? 1 : 0)); };
+    for (i = 0; i < 6; i++) {   // the light around it runs on into its wake, down off the screen
+      L = [['#3D6BFF', '#3D6BFF', 'rgba(50,60,220,0)'], ['#3F9BFF', '#3F9BFF', 'rgba(60,80,230,0)'], ['#5FCBFF', '#4FB4FF', 'rgba(70,110,240,0)'], ['#9BEBFF', '#7FDCFF', 'rgba(80,150,255,0)'], ['#D8FAFF', '#C4F5FF', 'rgba(110,190,255,0)'], ['#FFFFFF', '#FFFFFF', 'rgba(150,220,255,0)']][i];
+      g.fillStyle = T < LF_CUES.dive ? L[0] : lfTint(g, x0, y0, a, b, L);   // close up its far end is off the screen: one plain colour is cheaper
+      e = [2.0, 1.45, 1.0, 0.62, 0.32, 0.10][i] * reach; w = [34, 34, 32, 28, 24, 20][i]; g.globalAlpha = wrap * [0.10, 0.12, 0.16, 0.24, 0.34, 0.80][i];
+      x1 = a; y1 = b; ribbon(-12.6, w, 40); a = x1; b = y1;
+    }
+    if (body) {
+      if (f.rs !== r) lfPhoto(f, r, s, T);
+      g.globalAlpha = 1 - 0.85 * lfEase(K.s, 0.5, 0.88); L = 0;
+      for (i = 0; i <= n; i++) {   // the rocket itself
+        d = dist(-11.05 + i * 11.7 / n); if (d < inner) continue;
+        place(d); x1 = a; y1 = b;
+        if (L) {   // from the last point to this one
+          a = x1 - x0; b = y1 - y0; L = Math.sqrt(a * a + b * b) || 1; w = 2.2 * thin(d);
+          g.save(); g.transform(b / L, -a / L, a / L, b / L, x0, y0);
+          g.drawImage(f.rk, 0, (i - 1) * f.rk.height / n, f.rk.width, f.rk.height / n, -w / 2, 0, w, L + 0.8); g.restore();
+        }
+        x0 = x1; y0 = y1; L = 1;
+      }
+      w = lfEase(K.s, 0.16, 0.75);   // it turns to light as it goes
+      if (w > 0) {
+        half = function (y) { return hull(y) * 1.7 * lfC((1.2 - y) / 1.4); }; g.globalAlpha = 0.45 * w; g.fillStyle = '#FFC766'; ribbon(-11, 1.2, 30);
+        half = function (y) { return hull(y) * 0.86; }; g.globalAlpha = w; g.fillStyle = '#FFF8E0'; ribbon(-11, 0.7, 30);
+      }
+    }
+    g.restore();
+  }
+  function lfPhoto(f, r, s, T) {   // that picture, taken once, at the size it's needed
+    var k = Math.min(2, window.devicePixelRatio || 1) * s, c = document.createElement('canvas'), g;
+    c.width = Math.ceil(2.2 * k); c.height = Math.ceil(11.7 * k); g = c.getContext('2d');
+    g.scale(k, k); g.translate(1.1, 11.05); lfRocket(g, T, 0, 1, 0, true);
+    f.rk = c; f.rs = r;
+  }
   // Backlight and gas first, then the opaque shadow and near edge over the falling vehicle.
-  function lfHole(g, x, y, r, t, front) {
-    if (r < 0.1) return;
-    var i, a, p, radius, tint, left, right, h, c = LF_CUES;
-    var pull = lfEase(t, c.dive, c.swallowed), heat = lfEase(t, c.swallowed - 0.16, c.burst);
-    g.save(); g.translate(x, y); g.scale(r, r); g.rotate(-0.139);
+  function lfHole(g, K, u, t, front) {
+    var x = K.x, y = K.y, r = K.R; if (r < 0.1 || y < -4 * r) return;
+    var i, a, p, radius, tint, left, right, h, pull = Math.min(1, K.s * K.s);
+    g.save(); g.translate(x, y); g.scale(r, r); g.rotate(-0.139 - 0.16 * pull);
     if (!front) {
-      lfGlow(g, 0, 0, 4.8, 3.35, '142,54,191', 0.7);
+      lfGlow(g, 0, 0, 3.6, 2.9, '142,54,191', 0.7);
       lfGlow(g, -1.15, -0.2, 3.6, 1.96, '255,85,65', 0.73);
       lfGlow(g, 1.23, 0, 2.68, 1.24, '93,66,224', 0.59);
       lfGlow(g, 0, 0, 5.5, 0.44, '255,184,93', 0.95);
       lfGlow(g, 0, 0, 1.88, 1.88, '255,166,66', 0.95);
-      // Infall accelerates as each grain approaches the bright inner edge.
-      for (i = 0; i < 89; i++) {
-        p = (lfH(i + 31) + (t - c.arrival) * 0.51 + 0.65 * pull) % 1;
-        a = 6.283 * lfH(i + 298) + 0.79 * p * p;
-        radius = 1.03 + 3.92 * (1 - p * p);
-        g.save(); g.rotate(a); g.globalAlpha = 0.92 * Math.sin(p * Math.PI);
-        g.strokeStyle = i % 3 ? '#FFC693' : '#BAACFF'; g.lineWidth = 0.004 + 0.012 * lfH(i + 46);
-        g.beginPath(); g.moveTo(radius, 0); g.quadraticCurveTo(radius + p * 0.16, -0.09, radius + p * 0.51, -p * 0.18); g.stroke(); g.restore();
-      }
       // Far side of the disk bends up and around the shadow.
       for (i = 0; i < 15; i++) {
         p = i / 14; radius = 1.043 + 0.43 * p;
@@ -5192,56 +5253,81 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       g.lineWidth *= 0.64; g.strokeStyle = '#FFF6C8'; g.stroke();
     }
     g.globalAlpha = 1;
-    if (front) {
-      lfGlow(g, -1.13, 0.04, 0.96, 0.18, '255,222,145', 0.82);
-      lfGlow(g, 0, 0, 2.16, 1.86, '255,203,97', heat);
-    }
+    if (front) lfGlow(g, -1.13, 0.04, 0.96, 0.18, '255,222,145', 0.82);
     g.restore();
+    if (front && K.shut > 0.72) { i = lfEase(K.shut, 0.72, 1); lfGlow(g, x, y, u * 26 * i * i, u * 26 * i * i, '255,226,170', 0.6 * i); lfGlow(g, x, y, u * 9 * i, u * 9 * i, '255,250,235', i); lfGlow(g, x, y, u * 80 * i * i, u * 1.2, '255,236,196', i); }   // and all it took in glows through
   }
-  // Outgoing shock, a suspended outer edge, then the same particles return to the page star.
-  function lfBurst(g, x, y, u, t, rim) {
-    var c = LF_CUES, age = t - c.burst, end = t - c.release;
-    if (age < -0.18 || end > 1.16) return;
-    var i, a, radius, len, d, h, color, v, core;
-    var out = lfOut(age / (c.reverse - c.burst)), back = lfEase(t, c.reverse, c.release);
-    var wave = out * (1 - back), flash = lfEase(age, -0.09, 0.085) * (1 - lfEase(age, 0.085, 0.47));
-    var fade = 1 - lfEase(end, 0.04, 0.95), anchor = lfEase(end, -0.29, 0.035) * fade;
-    g.save(); g.translate(x, y); g.scale(u, u);
-    lfGlow(g, 0, 0, 98, 70, '123,83,235', 0.70 * wave);
-    lfGlow(g, 0, 0, 126, 7, '255,210,123', 0.90 * flash);
-    if (wave > 0) {
-      // The visible rim expands into the shock front. Its light retraces the path on the return.
-      d = lfL(rim, LF_ART.ring, out) * (1 - back);
-      g.save(); g.rotate(-0.139 * (1 - back)); g.scale(1, 1 - 0.46 * wave);
-      g.beginPath(); g.arc(0, 0, d, 0, 6.284);
-      g.strokeStyle = 'rgba(255,197,129,' + (0.84 - 0.54 * wave) + ')'; g.lineWidth = 0.21 + 1.04 * (1 - wave); g.stroke();
-      g.restore();
-      for (i = 0; i < 175; i++) {
-        a = i * 2.39996 + 0.13 * wave + 0.23 * back;
-        radius = lfL(1, 0.29 + 1.19 * lfH(i + 47), out) * d;
-        h = i % 4 === 0 ? 1 - 0.46 * wave : 1;
-        v = 0.035 + (t < c.reverse ? 0.62 * (1 - out) : 1.55 * back * (1 - back));
-        len = v * radius * (0.48 + 0.64 * lfH(9 * i + 3));
-        g.save(); g.rotate(-0.139 * (1 - back)); g.scale(1, h); g.rotate(a);
-        g.globalAlpha = (0.43 + 0.56 * lfH(i + 97)) * lfC(wave * 6);
-        color = i % 4 === 1 ? '#94E9FF' : i % 4 === 2 ? '#FFAC49' : '#FFF6C5';
-        g.fillStyle = color;
-        g.beginPath(); g.moveTo(radius + (t < c.reverse ? -len : len), 0);
-        g.lineTo(radius, 0.19); g.lineTo(radius, -0.19); g.fill();
-        if (i % 11 === 0) lfStar(g, radius, 0, 1.14, '#FFF4CB', -a);
-        else lfDisc(g, radius, 0, 0.12 + 0.28 * lfH(i), color);
-        g.restore();
-      }
+  // n thin triangles of light from radius r0 out to r1, each a little different: needles come to a point far out, the others widen.
+  function lfRays(g, x, y, n, r0, r1, w0, turn, seed, needle) {
+    var i, a, w, d, r;
+    for (i = 0; i < n; i++) {
+      a = i * 6.28319 / n + 4 / n * lfH(i + seed) + turn; w = w0 * (0.4 + lfH(i * 3 + seed)); d = needle ? r0 + (r1 - r0) * (0.35 + 0.65 * lfH(i * 7 + seed)) : r1; r = Math.max(r0, 0.001);
+      if (needle) { g.moveTo(x + r * Math.cos(a - w), y + r * Math.sin(a - w)); g.lineTo(x + d * Math.cos(a), y + d * Math.sin(a)); g.lineTo(x + r * Math.cos(a + w), y + r * Math.sin(a + w)); }
+      else { g.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); g.lineTo(x + d * Math.cos(a - w), y + d * Math.sin(a - w)); g.lineTo(x + d * Math.cos(a + w), y + d * Math.sin(a + w)); }
+      g.closePath();
     }
-    core = 21 * flash + 9 * anchor;
-    lfGlow(g, 0, 0, 57, 49, '255,152,68', 0.93 * flash);
+  }
+  // The burst: light fills the whole screen, holds, then opens from the middle as its shell passes outward. What is left,
+  // dust and a violet glow, runs back into the page star. One swell, never a flicker.
+  function lfBurst(g, P, W, H, u, t) {
+    var c = LF_CUES, age = t - c.burst, end = t - c.release;
+    if (age < 0 || end > 1.16) return;
+    var k = lfEase(age, 0.12, 0.34), x = lfL(W / 2, P[0], k), y = lfL(H * LF_ART.y, P[1], k);   // it moves onto the page star while the screen is white
+    var far = Math.sqrt(Math.pow(Math.max(x, W - x), 2) + Math.pow(Math.max(y, H - y), 2));
+    var front = far * 1.6 * lfOut(age / 0.36), open = far * 1.6 * Math.pow(lfC((age - 0.28) / 0.86), 1.9), warm = lfC(open / far);
+    var back = lfEase(t, c.reverse, c.release), fade = 1 - lfEase(end, 0.04, 0.95), anchor = lfEase(end, -0.29, 0.035) * fade;
+    var i, a, d, h, q, w, gr, R, stop = function (at, col) { gr.addColorStop(lfC(at), col); };
+    g.save();
+    lfGlow(g, x, y, lfL(1.25 * far, 30 * u, back), lfL(far, 30 * u, back), '132,84,236', 0.62 * lfEase(age, 0.3, 0.5) * (1 - 0.75 * back) * fade);   // a violet afterglow, which shrinks into the star
+    if (open < far * 1.6) {
+      if (age < 0.3) {   // beams that run ahead of the light
+        g.globalCompositeOperation = 'lighter'; d = front * 2.1; gr = g.createRadialGradient(x, y, 0, x, y, Math.max(1, d));
+        stop(0, '#FFFFFF'); stop(0.45, 'rgba(255,214,130,.95)'); stop(0.75, 'rgba(255,120,90,.45)'); stop(1, 'rgba(180,60,220,0)');
+        g.fillStyle = gr; g.beginPath(); lfRays(g, x, y, 44, front * 0.3, d, 0.05, 0.1, 5, true); g.fill();
+        lfGlow(g, x, y, far * 2, 2.2 * u, '255,226,180', 1 - lfEase(age, 0.05, 0.3)); g.globalCompositeOperation = 'source-over';
+      }
+      R = Math.max(front, open * 1.1, 1); gr = g.createRadialGradient(x, y, 0, x, y, R); q = open / R;
+      if (open > 0) {
+        h = 1 - warm; stop(0, 'rgba(110,60,226,' + 0.30 * h + ')'); stop(q * 0.42, 'rgba(150,56,220,' + 0.55 * h + ')'); stop(q * 0.62, 'rgba(238,58,140,' + (0.30 + 0.55 * h) + ')');
+        stop(q * 0.76, 'rgba(255,112,70,.90)'); stop(q * 0.88, 'rgba(255,198,96,.98)'); stop(q, '#FFFBEC');
+      } else { stop(0, '#FFFFFF'); stop(0.55, '#FFFEF8'); }
+      stop(0.74, '#FFF8DF'); stop(0.84, 'rgba(255,206,110,.96)'); stop(0.93, 'rgba(255,104,84,.62)'); stop(1, 'rgba(206,50,170,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      // pale gold rays turning slowly in the white
+      a = lfC(3 * (front / far - 0.98)) * (1 - lfEase(age, 0.62, 1.05));
+      if (a > 0) { g.globalAlpha = a; g.fillStyle = 'rgba(255,214,112,.42)'; g.beginPath(); lfRays(g, x, y, 24, open * 0.9, far * 1.9, 0.05, age * 0.24, 71, false); g.fill(); g.globalAlpha = 1; }
+    }
+    // the shell tears into threads of light as it goes
+    if (open > 0 && back <= 0) {
+      g.globalCompositeOperation = 'lighter';
+      for (k = 0; k < 4; k++) {
+        g.globalAlpha = 0.8 * (1 - lfEase(warm, 0.55, 1.3)); g.fillStyle = ['#FFE9B0', '#FF8A4C', '#FF5C9A', '#8FE4FF'][k]; g.beginPath();
+        for (i = k; i < 132; i += 4) {
+          a = i * 2.39996 + 0.2; d = open * (0.50 + 0.52 * lfH(i + 17)); h = d + far * (0.05 + 0.22 * lfH(i + 29)) * (0.25 + warm); w = (0.0016 + 0.0050 * lfH(i + 41));
+          g.moveTo(x + d * Math.cos(a), y + d * Math.sin(a)); g.lineTo(x + (0.3 * d + 0.7 * h) * Math.cos(a - w), y + (0.3 * d + 0.7 * h) * Math.sin(a - w)); g.lineTo(x + h * Math.cos(a), y + h * Math.sin(a)); g.lineTo(x + (0.3 * d + 0.7 * h) * Math.cos(a + w), y + (0.3 * d + 0.7 * h) * Math.sin(a + w)); g.closePath();
+        }
+        g.fill();
+      }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    }
+    // dust: thrown across the screen, seen once the light has passed over it, then called back
+    for (i = 0; i < 230; i++) {
+      a = i * 2.39996 + 0.05 * age + 0.23 * back; h = lfH(i + 47); d = far * (0.10 + 1.05 * h) * lfL(lfOut(age / 0.62) * (0.80 + 0.20 * lfC(age / 1.1)), 0, back);
+      q = back > 0 ? 1 : lfC((open * 0.72 - d) / (9 * u)); if (q <= 0 || d <= 0) continue;
+      w = (0.10 + 0.20 * lfH(i + 3)) * u; h = back > 0 ? d * 0.85 * back * (1 - back) * (0.5 + 0.7 * lfH(9 * i + 3)) : d * 0.42 * Math.pow(1 - lfC(age / 1.05), 1.3) * (0.4 + lfH(9 * i + 3));
+      g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = q * (0.45 + 0.55 * lfH(i + 97)) * (1 - 0.6 * lfEase(back, 0.8, 1));
+      g.fillStyle = i % 4 === 1 ? '#94E9FF' : i % 4 === 2 ? '#FFAC49' : i % 4 === 3 ? '#E7B4FF' : '#FFF6C5';
+      if (h > w) { g.beginPath(); g.moveTo(d + (back > 0 ? h : -h), 0); g.lineTo(d, w); g.lineTo(d, -w); g.fill(); }
+      if (i % 13 === 0) lfStar(g, d, 0, 1.2 * u, '#FFF4CB', -a); else lfDisc(g, d, 0, w * 1.1, g.fillStyle);
+      g.restore();
+    }
+    g.translate(x, y); g.scale(u, u); g.globalAlpha = 1;
+    w = 9 * anchor;
     lfGlow(g, 0, 0, 41, 41, '137,170,255', anchor * 0.87);
-    lfGlow(g, 0, 0, 4 + core, 4 + core, '255,251,211', flash + anchor);
+    lfGlow(g, 0, 0, 4 + w, 4 + w, '255,251,211', anchor);
     lfGlow(g, 0, 0, 57, 0.72, '254,224,167', anchor);
-    g.globalAlpha = Math.max(flash, anchor);
-    if (flash > 0) lfDisc(g, 0, 0, 0.46 * core, '#FFF9E2');
-    lfStar(g, 0, 0, 3 + core, '#FFFFF6');
-    lfStar(g, 0, 0, 1 + core * 0.53, '#FFFBDD', Math.PI / 4);
+    g.globalAlpha = anchor;
+    lfStar(g, 0, 0, 3 + w, '#FFFFF6'); lfStar(g, 0, 0, 1 + w * 0.53, '#FFFBDD', Math.PI / 4);
     g.restore();
   }
   // The light writes the quote: a soft warm band moves down from the star over the lines as their words arrive.
@@ -5261,29 +5347,24 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return f;
   }
   var LF_SKY = [[[20, 24, 96], [98, 44, 204], [238, 54, 134], [255, 140, 36]], [[10, 14, 54], [26, 30, 112], [64, 46, 178], [136, 70, 208]]], LF_SPACE = [10, 14, 46], LF_STC = ['255,255,255', '190,215,255', '255,232,190', '255,190,220'];
-  // One camera move from the window to the launch pad and back, then a straight run to the star.
+  // One camera move from the window to the launch pad and back, then straight into the fall.
   function lfDraw(g, f, sec, W, H) {
     var c = LF_CUES, T = sky.raf ? sec : c.release + 1.3, u = Math.min(W, H) / 100, PI = Math.PI, wide = W > H;
     var TI = c.ignite, TL = c.lift, s = T - TL, h = lfAlt(T), sp = skyEase((h - 150) / 150), k1 = lfC(h / 170);
     var i, k, x, y, a, q, d, e, n, te, age, P = skyPole(W, H);
-    var warp = lfEase(T, c.accelerate, c.fast) * (1 - lfEase(T, c.arrival, c.dive));
+    var warp = T < c.burst ? lfEase(T, c.accelerate, c.fast) : 0;   // light speed, all the way in
     var retreat = lfGlide(T, c.pullBack, c.wide, 1.8), tunnel = warp * (1 - lfEase(retreat, 0.09, 0.61));
-    var pull = lfC((T - c.dive) / (c.swallowed - c.dive)), strain = LF_ART.stretch * skyEase(pull * 1.32);
-    var shadow = Math.min(18 * u, LF_ART.shadow * H);
-    var hole = shadow * lfEase(T, c.arrival, c.dive) * (1 + 0.16 * pull) * (1 - lfEase(T, c.burst, c.burst + 0.115));
-    var target = lfL(H * 0.304, P[1], lfEase(T, c.burst, c.release));
     var fade = lfEase(T, c.reverse, c.release + 0.64), drift = Math.max(0, T - c.release);
     var r = Math.min(0.049 * H, 10.8 * u), bx = W / 2, yPad = H - 16 * u - 1.68 * r;
     var by = lfL(yPad, H * 0.75, lfEase(T, TL, c.approach)), gy = by + 1.68 * r + h * u;
     var cr = gy - (H - 16 * u), R0 = [bx, by - LF_WY * r];
     var close = 1 - lfGlide(T, c.reveal, TI, 1.8) + lfGlide(T, c.approach, c.face, -1.8) - retreat;
     var port = (wide ? 39 : 43) * u * (1 + 0.53 * (1 - lfEase(T, 0.12, c.reveal + 0.3)) + 0.34 * lfEase(T, c.face, c.pullBack));
-    var distance = lfEase(T, c.pullBack, c.dive);
-    var wideScale = lfL(1, 0.49, distance);
+    var distance = lfEase(T, c.pullBack, c.wide), wideScale = lfL(1, 0.70, distance);
     var zr = Math.exp(lfL(Math.log(wideScale), Math.log(port / (LF_WR * r)), close));
-    // The skirt accelerates on axis. The nose gains distance faster in lfTideY.
-    var foot = lfL(lfL(by, H * 0.865, distance), target, pull * pull * (0.6 + 0.4 * pull));
+    var foot = lfL(by, H * 0.88, distance);
     var A = [bx, lfL(foot - LF_WY * r * wideScale, H * 0.47, close)], bgS = Math.pow(Math.max(zr, 1), 0.17);
+    var K = T > c.pullBack + 0.2 && T < c.burst ? lfHoleAt(T, W, H, u, A[1], foot - LF_WY * r * wideScale, zr / wideScale) : null, tail = A[1] + LF_WY * r * zr, light = lfEase(T, c.pullBack + 0.26, c.dive);
     var sk = g.createLinearGradient(0, 0, 0, H);
     for (i = 0; i < 4; i++) sk.addColorStop([0, 0.42, 0.76, 1][i], lfS(lfM(lfM(LF_SKY[0][i], LF_SKY[1][i], k1), LF_SPACE, sp)));
     g.save(); g.fillStyle = sk; g.fillRect(0, 0, W, H);
@@ -5296,6 +5377,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       x = ((e[0] * W + drift * k) % W); y = (e[1] * H + 23 * sp * u * k + drift * 0.25 * k) % H;
       a = lfL(0.68 * lfC(1 - e[1] / 0.48), 1, sp) * (1 - 0.79 * warp);
       if (a < 0.01) continue;
+      if (K) { x -= K.x; y -= K.y; d = Math.sqrt(x * x + y * y) || 1; q = (1 + Math.sqrt(1 + 7 * K.R * K.R / (d * d))) / 2; x = K.x + x * q; y = K.y + y * q; }   // starlight bends around the hole: the lens equation
       q = Math.pow((x - bx) / (0.4 * W), 2) + Math.pow((y - H / 2) / (H * 0.39), 2);
       g.globalAlpha = a * (1 - fade * 0.8 * (1 - lfC(q)));
       if (i < 10) lfStar(g, x, y, u * (0.51 + e[4]), '#E9E7FF');
@@ -5319,8 +5401,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var cl1 = lfM([255, 246, 230], [220, 222, 255], k1), cl2 = lfM([255, 140, 170], [124, 126, 236], k1), yc;
     for (i = 0; i < f.cl.length; i++) { e = f.cl[i]; if (e.d >= 1) continue; yc = (h - e.h) * u * e.d - 20 * u; if (yc < -20 * u || yc > H + 40 * u) continue; g.globalAlpha = 0.55 + 0.45 * e.d; lfCloud(g, e.x * W, yc, e.w * u * e.d, lfS(cl1), lfS(cl2)); }
     g.globalAlpha = 1; g.restore();
-    lfHyperspeed(g, f, W, H, u, T, warp * (1 - tunnel));
-    lfHole(g, bx, target, hole, T, false);
+    if (K) {
+      lfStream(g, K, u, T, lfEase(retreat, 0.02, 0.5));
+      if (K.shut) { g.fillStyle = 'rgba(4,5,24,' + 0.72 * K.shut + ')'; g.fillRect(0, 0, W, H); }
+      lfHole(g, K, u, T, false);
+      if (T < c.dive) { lfHole(g, K, u, T, true); lfFallen(g, K, f, tail, r * zr, r, T, light, 6 * u); }
+    }
     // near things: the ground, the pad and its tower, the smoke, the rocket
     g.save(); g.translate(A[0], A[1]); g.scale(zr, zr); g.translate(-R0[0], -R0[1]);
     var X0 = W / 2, tx0 = X0 + 2.15 * r, tw = 1.05 * r, pt = gy - 1.12 * r, sg = 1.18 * r;   // the tower's left edge and width, the pad's top, a tower section
@@ -5369,17 +5455,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         lfPuff(g, x, y, k, lfS(lfM(lfM([255, 250, 240], [222, 224, 255], k1), [255, 228, 110], q)), lfS(lfM(lfM([190, 170, 250], [130, 130, 236], k1), [255, 128, 50], q)));
       }
     }
-    if (T < c.swallowed) {
-      // Clip at the disk midplane so even a fully stretched nose cannot emerge above the shadow.
-      g.save();
-      if (pull > 0) {
-        g.beginPath(); g.rect(-W, by + (target - foot) / zr, 3 * W, 3 * H); g.clip();
-      }
-      g.translate(bx, by); g.scale(r * (1 - 0.52 * pull * pull), r);
+    if (T < c.dive) {
+      g.save(); g.translate(bx, by); g.scale(r, r);
       k = lfEase(T, TI, TI + 0.26);
       if (T > TI) lfGlow(g, 0, 0.68, 5, 3.5, '255,255,193', 0.95 * (1 - k));
-      k *= 1 - lfEase(pull, 0.73, 0.99);
-      lfRocket(g, T, k * (1 + 0.17 * warp), sp, warp, close > 0.085, strain);
+      lfRocket(g, T, K ? 0 : k * (1 + 0.17 * warp), sp, tunnel, close > 0.085);
       g.restore();
     }
     smoke(1);
@@ -5390,9 +5470,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (yc < -20 * u || yc > H + 40 * u) continue;
       lfCloud(g, e.x * W, yc, e.w * u * e.d, lfS(cl1), lfS(cl2));
     }
+    if (K && T >= c.dive) lfFallen(g, K, f, tail, r * zr, r, T, light, 6 * u);
     lfTunnel(g, bx, A[1], LF_WR * r * zr, W, H, T, tunnel);
-    lfHole(g, bx, target, hole, T, true);
-    lfBurst(g, lfL(bx, P[0], lfEase(T, c.burst, c.release)), target, u, T, shadow * 1.16 / u);
+    if (K && T >= c.dive) lfHole(g, K, u, T, true);
+    lfBurst(g, P, W, H, u, T);
     if (sky.raf) lfWrite(g, T, P);
     g.restore();
   }

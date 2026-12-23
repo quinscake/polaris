@@ -81,7 +81,7 @@ The white body is small and soft. A wing fills each tapered sleeve. Give the bel
 
 > Draw the referenced snowy owl floating in a white one-piece spacesuit. Tilt its body slightly to the left. Let the eyes track a light just above the frame. Show the whole amber bubble helmet, white wing sleeves, a single star button, two small blue boots and a loose tether curving out to the right. Leave a clear gap around the silhouette. Keep the seven crown marks, white brows, gold eyes and star glints legible through the glass.
 
-For the launch, show only the owl’s head in the round blue window. Use a white Saturn V with black roll markings, an escape tower, no lettering and no flag. Keep one vertical stack. Build speed around the owl’s face before pulling back. The black hole stretches and swallows the rocket, then bursts. The returning light forms the star above the quote.
+For the launch, show only the owl’s head in the round blue window. Use a white Saturn V with black roll markings, an escape tower, no lettering and no flag. Keep one vertical stack until the fall, where the current bends it. Build speed around the owl’s face, then pull back straight into the fall: a whirlpool of light draws the rocket into the black hole, which closes and floods the screen with light. The returning light forms the star above the quote.
 
 ## Drawing the owl inside Polaris
 

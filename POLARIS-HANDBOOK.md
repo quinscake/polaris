@@ -1,6 +1,6 @@
 # Polaris Handbook
 
-Updated 22 Dec 2026. Changing something? Read section 1, then only the parts you touch: [3](#3-how-the-code-is-organized) for the code, [4](#4-data-model) for saved fields, [5](#5-features-tab-by-tab) for the feature. When it's done, [one command](#10-changing-polaris-safely) saves it.
+Updated 23 Dec 2026. Changing something? Read section 1, then only the parts you touch: [3](#3-how-the-code-is-organized) for the code, [4](#4-data-model) for saved fields, [5](#5-features-tab-by-tab) for the feature. When it's done, [one command](#10-changing-polaris-safely) saves it.
 
 **Contents**
 
@@ -117,7 +117,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `= saving =` | The change and save loop, and the status line | `commit`, `scheduleSave`, `trySave`, `flushEdits` (what you're still typing goes onto the board now), `typedOver` (your text plus the lines another chat wrote), `setStatus`, `cacheLocal` |
 | `= GitHub sync` | The GitHub API, files, merging, connecting and the token's end date | `ghFetch` (every request, with its time limit), `ghGet` (refuses a board from a newer Polaris), `ghPut`, `ghLook` (another device's changes, while open), `ghLookOk`, `busyNow` (typing, a dialog, a drag, N), `ghPull`, `ghReconcile`, `ghMerge`, `merge3`, `mergeLines`, `mergeBlocks`, `into` (a new board goes into the objects on the screen), `renderIn` (its redraw keeps half-written words, `halfWritten`), `ghPush`, `ghFail` (tries again by itself), `syncSave`, `openSync`, `ghSeenExp` |
 | `= rendering =` | Choosing a view, reminders, the Timeline and the Library | `render`, `renderReminders`, `renderBoard`, `renderTables` |
-| `= to-do =` | Today's lists, Projects at a glance, places on Today, focus, the waited line and its Sort window, the bumblebee line, N, and Compass (the To-do note and the Later list live next to the Research header code: search for `the To-do note` and `= Later`) | `todoLists`, `renderTodo` (with `ui.todayAll` and the `td-rest` action for hard days), `quickDone`, `waitAct`, `openSortWaited`, `freshStart`, `openQuickTask`, `hardDay`, `laterSync`, `initLater`, `openLaterItem`, `BEE_HTML`, `calmOpen`, `calmClose`, `skyStart`, `skyFx`, `INTRO_SC`, the launch film (`LF_LEAD`, `lfFx`, `lfDraw`, `lfPilot`, `lfRocket`), `INTRO_Q` (its quotes), `introDeck` (which are still to come), `introScene`, `introAgain`, `introOpen`, `introLine`, `renderCompass`, `focusSync`, `focusTarget` |
+| `= to-do =` | Today's lists, Projects at a glance, places on Today, focus, the waited line and its Sort window, the bumblebee line, N, and Compass (the To-do note and the Later list live next to the Research header code: search for `the To-do note` and `= Later`) | `todoLists`, `renderTodo` (with `ui.todayAll` and the `td-rest` action for hard days), `quickDone`, `waitAct`, `openSortWaited`, `freshStart`, `openQuickTask`, `hardDay`, `laterSync`, `initLater`, `openLaterItem`, `BEE_HTML`, `calmOpen`, `calmClose`, `skyStart`, `skyFx`, `INTRO_SC`, the launch film (`LF_LEAD`, `lfFx`, `lfDraw`, `lfPilot`, `lfRocket`, `lfFallen`, `lfBurst`), `INTRO_Q` (its quotes), `introDeck` (which are still to come), `introScene`, `introAgain`, `introOpen`, `introLine`, `renderCompass`, `focusSync`, `focusTarget` |
 | `= Thesis:` | Research: stages, `TH_TOOLS`, the header (Look back), the notebook, Markdown, marks, cards, sims; also the Launchpad tab (`apply` in the code), which reuses the notebook | `normThesis`, `renderThesis`, `renderThHead`, `lbToday`, `renderThList`, `thHit` (search), `thImportantHTML` (the Important page), `thMarkEdit`, `thMarkDone`, `thMarkKeep`, `thNbOrder`, `thNbSort`, `renderThPage`, `mdToHtml`, `htmlToMd`, `thCardHTML`, `thRefByTitle`, `thBib`, `texSym` |
 | `run a sim's Python` | The Pyodide worker inside a sandboxed frame, and sealed HTML pages | `pyFrame`, `pyPost`, `thRunSim`, `thRunMsg`, `thOpenSealed` |
 | `= drag to reorder =` | Dragging lists by pointer (hold to drag on phones), and quick tasks between Today and Later | `dragDown`, `dragZones`, `dragOver`, `applySort` |
@@ -309,18 +309,20 @@ Use the [animation baseline](docs/snowy-owl/ANIMATION.md) and [twelve reference 
 | --- | --- |
 | 0–2.75 | The owl checks the lamps. The camera pulls back to show an unlettered Saturn V with black roll markings and no flag. |
 | 2.75–5.42 | Engines ignite and the rocket lifts at 3.15 seconds. Keep the stack upright and intact. |
-| 5.42–7.54 | Push in on the face. Trails accelerate around the window and reach full speed before the camera pulls back. |
-| 7.54–9.20 | Pull back as the trails straighten. The black hole grows ahead of the vehicle. |
-| 9.20–10.45 | Stretch and narrow the rocket from the nose down. The shadow covers the nose, engines and exhaust in order. |
-| 10.62–11.94 | The rim bursts outward. At 11.16 seconds the light reverses and returns to the page star. |
-| 12.19 onward | The light writes the quotation and any translation, word by word, out of the star's glow. Who said it follows once the last word is up, then the optional North Star line. |
+| 5.42–7.46 | Push in on the face. Trails accelerate around the window and reach full speed before the camera pulls back. |
+| 7.46–7.97 | Pull back, straight into the fall. The rocket is already wrapped in light, and the black hole comes down into view ahead of its nose with space wound up around it. |
+| 7.97–9.34 | One current draws in the light, the rocket and its wake, faster all the way. The rocket stretches, bends and ends as a thread of light. |
+| 9.34–9.58 | The hole closes to one point of light and the sky goes dark with it. |
+| 9.58–10.72 | The burst: light floods the whole screen, holds, then opens from the middle. It rises and falls once, with no flicker. |
+| 10.72–11.54 | The dust turns and runs back into the page star. |
+| 11.79 onward | The light writes the quotation and any translation, word by word, out of the star's glow. Who said it follows once the last word is up, then the optional North Star line. |
 
 #### Editing or testing the intro
 
 - `introMaybe()` checks the four-hour block. `introAgain()` handles replay. `introOpen()` sets the scene and the delays, `introLine()` puts in the quote and starts its timers, and `introClose()` handles dismissal. `introDeck()` says which lines are still to come, `introQuote()` picks one and `introSeen()` locks it. In `INTRO_Q`, use `[text, who]`, or `[meaning, who, saying, lang]` for a saying in its own words; keep it plain JSON, one line each.
 - Change timings in `LF_CUES` and appearance in `LF_ART`. Keep `lfDraw()` tied to elapsed time. `LF_LEAD` follows the release cue, so the star and text stay synchronized.
 - Keep the quote as page text so it can wrap and screen readers can read it. If the film cannot initialize, the intro falls back to deep space.
-- Check portrait and landscape with short and long quotes, a translated saying, and a board with and without a North Star line. Verify that each quote has its name under it, the rocket stays behind the shadow after entry and the burst clears before the words appear. Try skip, replay and reduced motion. Leave N’s separate sky and credit display unchanged.
+- Check portrait and landscape with short and long quotes, a translated saying, and a board with and without a North Star line. Verify that each quote has its name under it, the rocket never shows over the hole and the burst clears before the words appear. Try skip, replay and reduced motion. Leave N’s separate sky and credit display unchanged.
 
 **The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, or a final deadline is within 3 days, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. It's one fixed line: on 11 Dec it was made to rotate through 33 lines, and on 12 Dec the owner asked for the one line back and for the changing to happen in the intro instead, so its stories and sayings moved there (the intro got a list of its own on 22 Dec, above). Code: `BEE_HTML`, `hardDay()`, `#bee`.
 
