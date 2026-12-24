@@ -3355,10 +3355,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function b64encode(str) {
     var bytes = new TextEncoder().encode(str), bin = '';
+    if (bytes.toBase64) return bytes.toBase64();   // browsers since 2025 do it themselves, four times faster
     for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(bin);
   }
   function b64decode(b64) {
+    if (Uint8Array.fromBase64) return new TextDecoder().decode(Uint8Array.fromBase64(b64));
     var bin = atob(String(b64).replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
@@ -7788,7 +7790,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function thSnippet(pg, q) {
     for (var i = 0; i < pg.blocks.length; i++) {
-      var t = thPlain(pg.blocks[i].text), k = t.toLowerCase().indexOf(q);
+      var t = thHayC.m['t:' + pg.id][i], k = t.toLowerCase().indexOf(q);   // the plain text thHay just kept
       if (k >= 0) { var a = Math.max(0, k - 30); return (a ? '…' : '') + esc(t.slice(a, k)) + '<mark>' + esc(t.slice(k, k + q.length)) + '</mark>' + esc(t.slice(k + q.length, k + q.length + 50)) + '…'; }
     }
     var fl = (pg.files || []);
@@ -7815,7 +7817,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function thHay(pg) {
     return thHayOf('p:' + pg.id, function () {
-      return [pg.title, pg.blocks.map(function (b) { return thPlain(b.text); }).join('\n'), (pg.files || []).map(function (f) { return f.n || ''; }).join('\n'),
+      return [pg.title, (thHayC.m['t:' + pg.id] = pg.blocks.map(function (b) { return thPlain(b.text); })).join('\n'), (pg.files || []).map(function (f) { return f.n || ''; }).join('\n'),
         (pg.ann || []).filter(function (a) { return a.kind === 'comment'; }).map(function (a) { return a.c.map(function (x) { return x.text; }).join('\n'); }).join('\n')].join('\n');
     });
   }
@@ -9437,16 +9439,19 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }
     return best;
   }
-  function thWrap(idx, s0, e0, make) {
+  function thWrap(idx, s0, e0, make) {   // the index stays true: the pieces a text is split into take its place in it
+    var out = [];
     idx.nodes.forEach(function (x) {
-      var a = x.a, b = x.a + x.n.nodeValue.length;
+      var a = x.a, b = x.a + x.n.nodeValue.length, rest = null; out.push(x);
       if (b <= s0 || a >= e0) return;
       var from = Math.max(s0, a) - a, to = Math.min(e0, b) - a, node = x.n;
       if (!node.nodeValue.slice(from, to).trim()) return;
-      if (to < node.nodeValue.length) node.splitText(to);
-      if (from > 0) node = node.splitText(from);
+      if (to < node.nodeValue.length) rest = node.splitText(to);
+      if (from > 0) { node = node.splitText(from); out.push({ n: node, a: a + from }); }
+      if (rest) out.push({ n: rest, a: a + to });
       var m = make(); node.parentNode.insertBefore(m, node); m.appendChild(node);
     });
+    idx.nodes = out;
   }
   var DONE_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 8.4 6.7 11.2 12.3 5"/></svg>';
   function thPaint(el, pid) {
@@ -9478,8 +9483,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       });
     });
     var order = { fade: 0, yellow: 1, red: 1, done: 1, tyellow: 2, tred: 2, strike: 3, comment: 4 }, cd = ui.thCmtDraft && ui.thCmtDraft.page === pid ? [{ id: 'draft', kind: 'comment', q: ui.thCmtDraft.q, pre: ui.thCmtDraft.pre, suf: ui.thCmtDraft.suf }] : [];
+    var idx = null;   // read once for all of them: reading a long note again for every highlight was the slowest part of opening it
     ((pg && pg.ann) || []).filter(function (a) { return !a.res; }).concat(cd).sort(function (a, b) { return order[a.kind] - order[b.kind]; }).forEach(function (a) {
-      var idx = thTextIndex(root), at = thFind(idx.full, a); if (at < 0) return;
+      idx = idx || thTextIndex(root); var at = thFind(idx.full, a); if (at < 0) return;
       ui.thAnnPos[a.id] = [at, at + a.q.length];
       thWrap(idx, at, at + a.q.length, function () { var x = document.createElement('mark'); x.className = 'th-ann th-a-' + a.kind + (a.kind === 'comment' && ui.thCmtOn === a.id ? ' is-on' : ''); x.setAttribute('data-aid', a.id); return x; });
     });
@@ -12346,8 +12352,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       Object.keys(dm).forEach(function (k) { var kd = k.slice(-10); if (isISO(kd) && Math.abs(diffDays(kd, today)) <= 7) dismissed[k] = true; });
     } catch (e) {}
     mount();
-    render();
-    initStorage();
+    initStorage();   // draws the page
     try { ['polaris:gcal-token', 'polaris:gcal-rev', 'polaris:ai', 'polaris:idea', 'polaris:jdraft', 'polaris:lookback'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // left by features removed in December, two of them keys
     initDrag();
     initCompass();

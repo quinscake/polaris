@@ -353,6 +353,16 @@ async def offline_helper(browser):   # sw.js on a real server: a new version sho
     left = await p.evaluate('caches.keys()'); await ctx.close(); srv.shutdown()
     return None if ready and new and opens and 'another-app' in left else 'offline helper: started: %s, a new version shows: %s, opens without a connection: %s, saved copies: %s' % (ready, new, bool(opens), left)
 
+async def older_browser(browser):   # browsers from before 2025 have no base64 of their own: what they save and what newer ones save stays readable for both
+    g, route = fake_github(); old = await browser_ctx(browser, route); new = await browser_ctx(browser, route); A, B = 'Café ☕ 한국 🚀', 'Søren 🪐 日本'
+    await old.add_init_script("delete Uint8Array.prototype.toBase64; delete Uint8Array.fromBase64")
+    a = await old.new_page(); await a.goto(SITE + '#todo'); await a.wait_for_timeout(2000); await add_task(a, A); await a.wait_for_timeout(3500)
+    b = await new.new_page(); await b.goto(SITE + '#todo'); await b.wait_for_timeout(2000); await add_task(b, B); await b.wait_for_timeout(3500)
+    await a.reload(); await a.wait_for_timeout(2000)
+    n = [await p.locator('#todo-body .task-title', has_text=t).count() for p in (a, b) for t in (A, B)]; f = g['file'].decode()
+    await old.close(); await new.close()
+    return None if n == [1, 1, 1, 1] and A in f and B in f else 'older browser: letters outside English changed between an older and a newer browser (%s)' % n
+
 async def real_round_trip(browser):   # your board: one new task, nothing else changes
     g, route = fake_github(json.loads(json.dumps(REAL))); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(2500)
@@ -376,7 +386,7 @@ async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
         tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
-                 leaving_while_typing, typing_while_loading, same_note_while_typing, working_through_a_merge, connection_drops_in_a_merge, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper] + ([real_round_trip, real_two_devices] if REAL else [])
+                 leaving_while_typing, typing_while_loading, same_note_while_typing, working_through_a_merge, connection_drops_in_a_merge, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper, older_browser] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in await together([lambda t=t: t(browser) for t in tests if not ONLY or t.__name__ in ONLY]) if x]
         await browser.close()
     print('PASS' if not problems else 'FAIL\n' + '\n'.join(problems))

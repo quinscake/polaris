@@ -8,7 +8,7 @@
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
 # and the intro's two films taking turns, and the coffee film's physics, read off the poses it draws (23 Dec).
-# and small faults found by clicking through everything (23 Dec).
+# and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -253,6 +253,16 @@ async def small_faults(browser):   # five faults found by clicking through every
     check('a page too long for the To-do note stays; a short one moves', len(left) == 1 and len(left[0]['blocks'][0]['text']) > 20000 and b['note'].endswith('short one'), [len(left), b['note'][-40:]])
     check('small faults: no page errors', not p.errs, p.errs[:2])
     await ctx.close()
+
+async def highlights(browser):   # highlights that overlap, sit inside each other and run over bold words and list items: each marks exactly its own words (24 Dec)
+    b = board(); pg = b['thesis']['pages'][0]; pg['blocks'] = [{'role': 'note', 'text': 'The wheel stores **momentum** while the gyro measures.\n\n- the rate of turn\n- and the filter keeps both'}]
+    Q = {'a1': ('fade', 'wheel stores momentum while'), 'a2': ('yellow', 'momentum'), 'a3': ('red', 'stores mom'), 'a4': ('strike', 'entum while the gyro'), 'a5': ('tred', 'of turnand the'), 'a6': ('done', 'gyro measures'), 'a7': ('tyellow', 'while the gyro meas')}
+    pg['ann'] = [{'id': k, 'kind': d, 'q': q, 'pre': '', 'suf': '', 'u': 1} for k, (d, q) in Q.items()]
+    g, ctx, p = await setup(browser); g['store'](json.dumps(b).encode())
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    got = await p.evaluate("""() => { const o = {}; document.querySelectorAll('#th-page mark[data-aid]').forEach(m => { const k = m.dataset.aid; o[k] = (o[k] || '') + m.textContent.replace(/\\s/g, ''); }); return o; }""")   # a space left alone between two marks stays unmarked
+    check('overlapping highlights each mark their own words', got == {k: q.replace(' ', '') for k, (d, q) in Q.items()}, got)
+    check('highlights: no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
 CR = {'10.1000/abc1': {'DOI': '10.1000/abc1', 'type': 'journal-article', 'title': ['Robust <i>H</i><sub>∞</sub> control with μ-analysis and Δv budgets'], 'author': [{'given': 'Ana', 'family': 'Silva'}],
                        'container-title': ['Sample Journal'], 'issued': {'date-parts': [[2021]]}},
@@ -1354,7 +1364,7 @@ async def main():
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, priority_star, library, important_indent, card_focus, important_park,
                 card_box, fold_sections, sims_menu]
-        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, intro_coffee]
+        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_coffee]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
         await br.close()

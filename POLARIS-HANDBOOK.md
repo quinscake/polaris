@@ -487,35 +487,55 @@ flowchart TD
 
 ## 7. Performance
 
-**22 Dec, on the real board** (470 KB as saved, 41 notes), Chrome on a test machine; "phone" is a 390 px screen with the CPU slowed 4 times. Every number is inside the budgets below, so nothing on the page was changed for speed:
+**24 Dec, on the real board** (523 KB as saved, 47 notes), Chrome on a test machine without a graphics chip; "phone" is a 390 px screen with the CPU slowed 4 times. Times run until the screen shows the answer:
 
 | Measure | Laptop | Phone |
 |---|---|---|
-| First paint | 0.21 s | 0.36 s |
-| Show a tab | 5 to 11 ms | 15 to 32 ms |
-| One change | 2 ms | 7 to 8 ms |
-| Open a note (the biggest, 46 KB) | 33 ms | 0.17 to 0.24 s |
-| Slowest key while typing in it | 24 ms | 48 to 80 ms |
-| Merge two devices' boards | 39 ms | 0.18 s |
-| Page at rest | 0.5% busy | 1.5% busy |
+| Open Polaris, apart from the network | 0.25 s | 0.6 s |
+| Show a tab | 7 to 10 ms | 12 to 35 ms |
+| One change | 5 ms | 17 ms |
+| The pause when it saves, 1.5 s later | 15 ms | 55 to 90 ms |
+| Open a note: the longest (43,000 letters) / one with 48 highlights / most | 43 / 19 / 20 ms | 146 / 61 / 60 ms |
+| Slowest key while typing in the longest note | 32 ms | 48 ms |
+| Notebook search: each letter / the first one after a change | 8 / 17 ms | 39 / 80 ms |
+| Every other kind of button on every tab | | at most 0.15 s, half of them 16 ms or less |
+| Merge two devices' boards | 60 ms | 0.27 s |
+| Scrolling | 60 frames a second | 60 frames a second |
+| Page at rest, every tab and theme | 0% busy | 0 to 1.4% busy |
+| The intro films' own script, per frame | 0.7 ms | 2 ms |
 
-What did change is the network: a check that finds nothing new went from 649 KB to nothing ([section 6](#6-saving-and-sync)).
+200 rounds of every tab, a note, a new task and a window leave nothing behind in memory.
 
-With a made-up board 35 times bigger (2.4 MB, 28 Nov), one change took 3 to 11 ms and a tab 2 to 11 ms on a laptop, so there is room to grow.
+**Opening waits for the network.** Polaris asks GitHub for a newer version before it shows ([section 6](#6-saving-and-sync)), so an update shows on the next open. That wait is most of the time it takes to open:
 
-**12 Dec ("it is getting slow")**: measured on a phone-sized screen with the CPU slowed 4 times, with a board like the real one (the real `data.json` is about 380 KB). Tabs, typing and adding a task stayed quick: most tabs 17 to 61 ms to show (the Library 250 ms), a new task about 30 ms, and a save after typing one pause of about 0.1 s. The intro was the heavy part: its sky was redrawn on every screen frame, keeping the main thread about 90% busy for the whole 17 s, which slows the sync and the page underneath. Now it draws 30 frames a second (full rate only for the 1.1 s shooting star; since 14 Dec, up to 60 a second while the launch film plays, about 10.8 s, then 30), about 65% busy in the same test (that test draws the canvas on the CPU; a phone's GPU takes much of it, so the real load is lower), and on a 120 Hz phone it does a quarter of the work it did. The phone's bottom add bars also lost their backdrop blur: under a 94% opaque bar it hardly showed, and phones redo the blur on every scroll frame; the bar is 97% opaque now, so it looks the same.
+| Connection (time for one round trip) | Laptop | Phone |
+|---|---|---|
+| Good Wi-Fi (40 ms) | 0.4 s | 0.7 s |
+| 4G (100 ms) | 0.6 s | 0.9 s |
+| Weak signal (300 ms) | 1.1 s | 1.5 s |
+| Very weak (1 s) | 3.3 s | 3.6 s |
+| No answer at all | 4.2 s | 4.6 s |
+| Offline | 0.24 s | 0.6 s |
+
+Showing the saved copy first would open in the offline time on all of them, but an update would then show one open later. That trade is the owner's to make.
+
+**As the board grows** (made-up copies, up to the size where the browser's storage is full): opening, the tabs and one change stay as quick as today. Two things on the phone grow with it: the pause when it saves (0.25 s at 4 times today's board, 0.7 s at 10 times) and the first letter of a search (0.23 s, 0.55 s). Look at them again when the board passes 2 MB.
+
+**The intro is the heaviest part** (12 Dec, "it is getting slow"): its sky was redrawn on every screen frame, which kept the main thread about 90% busy for the whole 17 s and slowed the sync and the page underneath. Since then it draws 30 frames a second, and up to 60 while a film plays. On the test machine, which has to paint the canvas on its CPU, that is 62 to 87% busy (24 Dec); a real device's graphics chip takes most of that, and the page's own share is in the table. The phone's bottom add bars also lost their backdrop blur, which phones redo on every scroll frame; the bar is 97% opaque instead, so it looks the same.
 
 **Budgets**
 
 - One change: under 16 ms at today's size, and under 50 ms at 2 MB.
 - Redrawing a tab: under 16 ms.
-- `index.html`: 1,032 KB raw, 298 KB gzipped on 23 Dec. The browser asks whether it changed before downloading it, so the size counts only after an update. The art inside the CSS is about 46 KB of it; look there and at the film before anything else.
-- Board size: the notebook warns at 3.5 MB. Browser storage holds about 5 MB per site; at December's pace (about 12 KB a day) the board gets there in early 2028. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
+- `index.html`: 1,033 KB raw, 298 KB gzipped on 24 Dec. The browser asks whether it changed before downloading it, so the size counts only after an update. The art inside the CSS is about 46 KB of it; look there and at the film before anything else.
+- Board size: the notebook warns at 3.5 MB. Browser storage holds about 5.2 million characters per site and the board has 0.44 million; at December's pace (10 to 17 thousand a day) it gets there between October 2027 and spring 2028. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
 
 **Rules that keep it fast**
 
 - Never call `JSON.stringify(state)` in a render path. Use `lastJsonSize`, which `cacheLocal()` keeps up to date.
 - Load heavy things on first use: KaTeX on the first page with math, Pyodide on the first Python run.
+- Read a note's text once per drawing: `thTextIndex()` walks every word, so `thPaint()` builds it once and `thWrap()` keeps it true while it adds the highlights.
+- The browser's copy is written twice per change (0.3 s after it and right before the save). It costs the phone 17 ms and stays: the copy must hold exactly what was sent, also words typed in between.
 - Avoid fixed backgrounds, big blurs and shadows on things that scroll. Cap long tables.
 - Keep render work close to linear in data size. The Timeline scans updates once per project, which is fine for hundreds of projects.
 
