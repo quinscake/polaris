@@ -1,6 +1,6 @@
 # Polaris · Snowy Owl, painted edition
 
-![The painted owl from all sides, in flight, in his moods, with his slate, his colors, his studies and the eclipse](sheet.jpg)
+![The painted owl from all sides, in flight, in his moods, with his slate, his colors, his studies, and how he comes when the time is up](sheet.jpg)
 
 The same owl as in the [flat guide](../README.md), painted like an old oil picture, by lamplight, instead of drawn in flat color. He stands on the owner's desktop and holds the time. Use this edition where one still picture may be rich: a cover, a poster, a title slide. Inside the app, keep the flat owl, which is drawn in code.
 
@@ -202,31 +202,27 @@ When he uses a wing it is still the folded wing: the same leaf of feathers, bent
 | A new minute | He looks down at the slate, the old digit falls off as dust, and the new one is written stroke by stroke |
 | You point at him | Looks at you |
 | Paused | Tilts his head. The line on the slate turns into the word "paused" |
-| 25 minutes done | A total eclipse over the whole screen (see *The eclipse*). In full-screen programs, or when it is switched off, he stays small: "Done" on the slate, three hops, seven gilt stars. Then he waits with his head tilted |
+| 25 minutes done | He comes to the middle of the screen, large (see *When the time is up*). In full-screen programs, or when that is switched off, he stays small: "Done" on the slate, three hops, seven gilt stars. Then he waits with his head tilted |
 | Carried | Flaps on the spot, turns sideways when you pull him left or right. With the slate he just hangs there and swings a little |
 
-### The eclipse
+### When the time is up
 
-At the end of the 25 minutes he doesn't ask, he takes the light away. The work disappears, and he is the only thing left on the screen.
+At the end of the 25 minutes he comes to you, large, and stands between you and your work.
 
 | Second | What happens |
 |---|---|
-| 0 | One low bell. The shadow falls on him first and runs from his corner over the whole screen |
-| 1.3 | He flies out of the dark, the slate in his claws, toward you, and grows |
-| 2.4 | The last bead of the Sun goes out: a star with four rays, like the one in his eye. Then the corona appears, and the stars |
-| 3.2 | He hovers in front of the black Moon and looks at you. "Stop" is written on the slate |
-| 10 | It ends. After the second block in a row it takes 15 seconds, from the third on 20. A tap on him ends it at once, but not in the first 3 seconds |
-| The end | The bead lights up on the other side, and the light comes back from there. He finishes his wingbeat, turns, and carries the slate home in two seconds |
+| 0 | Two soft tones. He crouches and leaps, and the slate swings from his wings to his claws |
+| .3 | He flies out of his corner toward you, and grows. The screen is turned down to half its light in .7 seconds |
+| 2.2 | He hovers in the middle and looks at you. "Stop" is written on the slate |
+| 10 | He goes. A tap on him sends him home at once |
+| The end | The screen lights up again. He finishes his wingbeat, turns, and carries the slate home in two seconds |
 
-If you didn't tap him he waits in his corner with "Done". Two minutes later, if the mouse has moved, it happens again.
+He comes once. If you tapped him he puts the slate away. If you didn't, he waits in his corner with "Done" for three minutes.
 
 - **Size:** one unit is 4.1 % of the height of the screen. From his head to the slate that makes two thirds of it.
 - **Hovering:** one slow wingbeat in .7 seconds, his head level, his eyes on you. The wings beat with 88 % of their full swing, turned 66 degrees against the air.
 - **The slate** hangs by its upper edge from his claws. In flight it trails 47 degrees behind him, when he brakes it swings 20 degrees forward and settles.
-- **Light:** the corona is behind him. Three lamps (-13, 11, 11), (13, 11, 11) and (0, 10, 22) draw a bright edge around him, the key lamp works at half its strength.
-- **The sky** is a painting of its own: a black Moon about 60 % of the height of the screen across, a thin red edge, ivory rays that reach far to both sides and stay short at the poles, night blue above, the evening light of far places below.
-- **The stars** are the real ones around the Sun on 6 November, with Spica on the right and Antares on the left. He hovers just where the old constellation Noctua used to be: the owl.
-- **The bell:** a hum of 98 Hz and the seven partials of a church bell above it, five seconds long.
+- **Light:** the key lamp works at half its strength. Three lamps behind him (-13, 11, 11), (13, 11, 11) and (0, 10, 22) draw a bright edge, so he stands out from any page.
 - If he lives on the left, the whole flight is mirrored. Only what he writes never is.
 
 ### Signs of life
@@ -242,7 +238,7 @@ He is a scholar. When nobody needs him he works on something of his own. He has 
 
 | | Size in units | Look |
 |---|---|---|
-| Slate | 7.0 x 4.7, frame .38 wide | An old school slate: gray-black stone with a haze of wiped chalk, an oak frame, a brass pin in every corner. In the eclipse he carries it in his claws |
+| Slate | 7.0 x 4.7, frame .38 wide | An old school slate: gray-black stone with a haze of wiped chalk, an oak frame, a brass pin in every corner. When the time is up he carries it in his claws |
 | Cup | 1.9 across, 1.6 tall | Gilt, one round handle on the right, black coffee |
 | Chalk | 1.55 long, .34 thick | White, worn round at the tip |
 | Little book | Each cover 1.9 x 2.6 | Oxblood leather, a gilt frame and a gilt star on each cover, cream pages |
