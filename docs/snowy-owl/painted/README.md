@@ -21,6 +21,12 @@ Every pose has a clear background. They are all at one scale, so he keeps his si
 | [reads](poses/reads.webp) | I'm studying | Literature, sources, notes |
 | [spyglass](poses/spyglass.webp) | I see where this goes | Goals, outlook, future work |
 | [coffee](poses/coffee.webp) | I've settled in | Long sessions, reading corners. Sitting on his two old books |
+| [sits](poses/sits.webp) | I'm listening | Lists, notes, anything he keeps you company with |
+| [naps](poses/naps.webp) | Let it rest | Breaks, night, nothing new |
+| [brings-books](poses/brings-books.webp) | Here is what I found | Sources, references, reading lists |
+| [gyroscope](poses/gyroscope.webp) | Watch it turn | How something moves, demonstrations |
+| [lantern](poses/lantern.webp) | Let's look into it | Searching, open problems, what nobody knows yet |
+| [paper-plane](poses/paper-plane.webp) | Off it goes | Something sent, handed in or published |
 | [steams](poses/steams.webp), [sips](poses/sips.webp) | A moment for myself | Between two parts, loading, waiting |
 | [cheers](poses/cheers.webp) | Done! | Results, finished work |
 | [flying-right](poses/flying-right.webp), [flying-left](poses/flying-left.webp) | Onward | Next steps, moving from one part to another |
@@ -186,8 +192,8 @@ When he uses a wing it is still the folded wing: the same leaf of feathers, bent
 
 | State | Pose |
 |---|---|
-| Idle | One of his studies every two to three minutes, in random order (see *Props and studies*). In between he breathes, blinks, glances around, tilts his head by 13 degrees, or fluffs up and shakes his feathers into place. He does not follow the mouse |
-| The 25 minutes | He holds the slate in both wings. On it, in chalk, the minutes left, and below them a line that gets shorter. He breathes, blinks, and rarely glances aside |
+| Idle | One of his nine habits after the other, in random order (see *Props and studies*). Between two of them he stands still and only blinks: 20 to 60 seconds on mains power, a minute and a half to two and a half on battery. He does not follow the mouse |
+| The 25 minutes | He holds the slate in both wings. On it, in chalk, the minutes left, and below them a line that gets shorter. He holds still and only blinks |
 | A new minute | He looks down at the slate, the old digit falls off as dust, and the new one is written stroke by stroke |
 | You point at him | Looks at you |
 | Paused | Tilts his head. The line on the slate turns into the word "paused" |
@@ -196,14 +202,12 @@ When he uses a wing it is still the folded wing: the same leaf of feathers, bent
 
 ### Signs of life
 
-- **Breath:** 1.5 seconds in, 2.1 out, a short rest. The chest rises and widens by a good pixel, his head rides on it, his feet stay.
-- **Weight:** every 5 to 14 seconds he leans a pixel to one side or back.
-- **Blink:** every 3 to 7 seconds, now and then twice.
-- **Shake:** he puffs up by an eighth, shuts his eyes, and shakes head and body against each other nine times in a second and a quarter.
+- **Blink:** every 3 to 7 seconds, now and then twice. On battery about half as often. That is all he does between two habits: no swaying, no glancing about.
+- **Asleep** he breathes: 1.5 seconds in, 1.9 out. The feathers rise by two fifths, his head rides on them.
 
 ## Props and studies
 
-He is a scholar. When nobody needs him he works on something of his own. He has no hands: his wings hold his slate, his chalk, his cup, his book and his spyglass.
+He is a scholar. When nobody needs him he works on something of his own. He has no hands: his wings hold his slate, his chalk, his cup, his books and his instruments.
 
 ### Props
 
@@ -215,23 +219,30 @@ He is a scholar. When nobody needs him he works on something of his own. He has 
 | Little book | Each cover 1.9 x 2.6 | Oxblood leather, a gilt frame and a gilt star on each cover, cream pages |
 | Reading glasses | Two rings, 1.9 across | Thin gold wire, round, a bridge over the beak |
 | Spyglass | 3.6 long when pulled out | Three brass tubes, a brown leather grip |
-| Two old books | 7.7 x 4.7 x 1.16 and 7.0 x 4.3 x 1.04 | Red leather below, calf leather above, four raised gilt bands on each spine. Only when he sits: 2.5 above the floor, feet hanging in front of them |
+| Gyroscope | 3.2 tall, rings 2.4 across | Brass, one upright and one level ring, a heavy wheel with five openings. It stands on the tip of his wing |
+| Lantern | 3.3 tall with its handle, 1.8 across | Brass, six thin bars, a small flame that flickers |
+| Paper plane | 3.8 long, 2.5 across | One folded sheet of old paper |
+| Two old books | 7.1 x 4.3 x 1.07 and 6.4 x 4.0 x .96 | Red leather below, calf leather above, four raised gilt bands on each spine. He sits on them 2.1 above the floor, feet hanging in front |
 
-The wing on the lamp's side takes everything in hand. Only the slate and the open book need both.
+The wing on the lamp's side takes everything in hand. Only the slate, the open book and the pile of books need both.
 
-**Nothing appears out of thin air.** Whatever he uses he keeps behind his back. He reaches for it, brings it around his side, and puts it back the same way. The slate is too big for that: he turns his back to you, takes it, and turns on around with it.
+**Nothing appears out of thin air.** Whatever he uses he keeps behind his back. He reaches for it, brings it around his side, and puts it back the same way. The slate and the two old books are too big for that: he turns his back to you, takes them, and turns on around with them. The books he lays down in front of him, and hops up.
 
 ### His studies
 
-They all start and end in the plain standing pose.
+Nine habits, in random order, and none comes twice in a row. They all start and end in the plain standing pose. Some take their time and some are over quickly.
 
 | Habit | What happens | Time |
 |---|---|---|
 | Chalk | He takes his glasses from behind his back, looks at them, and sets them on his beak. Then the chalk. He writes on the air in front of him, stroke by stroke, and stops to think before the next line. The chalk goes back behind him. Leaning away from the writing, he tilts his head at it until it falls away as dust | 28 s |
-| Thinking | Wing to his chin, eyes up, two slow strokes. His gaze wanders to the other side and back, one more stroke. Then the wing goes up: he has it. Only the gesture, nothing appears in the air | 15 s |
-| Reading | Glasses on. A little red book, held with both wings, warm light from its pages on his face. His eyes run along the lines, and the other wing turns the page. Symbols rise behind him like sparks from a candle | 27 s |
+| Thinking | Wing to his chin, eyes up, slow strokes. Twice his gaze wanders to the other side and back. Then the wing goes up: he has it. Only the gesture, nothing appears in the air | 23 s |
+| Reading | Glasses on. A little red book, held with both wings, warm light from its pages on his face. His eyes run along the lines, and the other wing turns the page, seven times. Symbols rise behind him like sparks from a candle | 1 min |
 | Stargazing | He takes a brass spyglass from behind his back, pulls it out with the swing, and looks for the North Star: the Little Dipper draws itself, and Polaris lights up | 14 s |
-| Coffee | His gilt cup, from behind his back, held level all the way so nothing spills. It steams for a while. Two sips with his eyes closed | 19 s |
+| Coffee | He fetches his two old books, lays them down, hops up and lets his feet swing. Then his gilt cup, held level all the way so nothing spills. For two minutes he lets it steam, sips with his eyes closed, and lets it steam again. He hops down and puts the books away | 2 min 20 s |
+| Nap | Up on his books. His head sinks, he catches himself twice, then he sleeps, nine slow breaths. He wakes with a start, blinks, and acts as if nothing happened | 1 min 10 s |
+| Gyroscope | A brass gyroscope stands on the tip of his wing. The other wing sweeps the wheel round. It leans over and wanders around its foot three times, faster as the wheel gets slower, and only his eyes go with it. Then he steadies it | 18 s |
+| Lantern | A lit lantern, held high. The room around him grows darker, and he looks slowly from one side to the other and back | 17 s |
+| Paper plane | He takes aim, draws it back and throws. It flies a wide loop around him, and his head follows it until it is gone | 12 s |
 
 ### Writing in the air
 
@@ -251,4 +262,4 @@ It is chalk, not paint: a thin, round, ivory line, as if one pen had drawn it. I
 
 ### His slate
 
-The minutes stand on it as he would write them himself: one chalk line, ivory (`#F6EBD1`), digits 2.1 units tall (16 pixels), all of the same width. Below them a chalk line 4 units long gets shorter with the time. When the time rests it turns into the word "paused", and at the end the slate says "Done". The writing lies in the plane of the slate: it turns, hops and breathes with it.
+The minutes stand on it as he would write them himself: one chalk line, ivory (`#F6EBD1`), digits 2.1 units tall (16 pixels), all of the same width. Below them a chalk line 4 units long gets shorter with the time. When the time rests it turns into the word "paused", and at the end the slate says "Done". The writing lies in the plane of the slate: it turns and hops with it.
