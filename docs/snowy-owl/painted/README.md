@@ -1,6 +1,6 @@
 # Polaris · Snowy Owl, painted edition
 
-![The painted owl from all sides, in flight, in his moods, with his slate, his colors and his studies](sheet.jpg)
+![The painted owl from all sides, in flight, in his moods, with his slate, his colors, his studies and the eclipse](sheet.jpg)
 
 The same owl as in the [flat guide](../README.md), painted like an old oil picture, by lamplight, instead of drawn in flat color. He stands on the owner's desktop and holds the time. Use this edition where one still picture may be rich: a cover, a poster, a title slide. Inside the app, keep the flat owl, which is drawn in code.
 
@@ -10,6 +10,10 @@ What both share: the sweeping white brows, the four-point star in each eye, the 
 
 Every pose has a clear background. They are all at one scale, so he keeps his size when you show several at the same zoom. The paintings themselves are larger, about 1,340 pixels for the standing owl.
 
+![He hovers in front of a total eclipse, an empty slate in his claws](scenes/eclipse.webp)
+
+For a cover or a title slide: [the eclipse](scenes/eclipse.webp), with an empty slate to write on.
+
 | Pose | It says | Good for |
 |---|---|---|
 | [front](poses/front.webp) | Here I am | Covers, last pages, a profile picture |
@@ -17,6 +21,7 @@ Every pose has a clear background. They are all at one scale, so he keeps his si
 | [writes](poses/writes.webp) | The same, without the writing | Your own words or formula, ending at the tip of his chalk |
 | [slate](poses/slate.webp) | Read this | A title, a number, a sign: write on the empty slate, in chalk |
 | [slate-25](poses/slate-25.webp), [slate-done](poses/slate-done.webp) | The time runs, the time is up | Focus timers, finished work |
+| [hovers](poses/hovers.webp) | Stop. Look up | A title slide, the end of something, one word that has to be read: write it on the slate in his claws |
 | [thinks](poses/thinks.webp) | What if? | Problem statements, open questions, hypotheses |
 | [reads](poses/reads.webp) | I'm studying | Literature, sources, notes |
 | [spyglass](poses/spyglass.webp) | I see where this goes | Goals, outlook, future work |
@@ -42,11 +47,11 @@ Every pose has a clear background. They are all at one scale, so he keeps his si
 - **Leave him as he is.** Natural plumage: no clothes, no hat, no spacesuit, no hands. No outline, no glow, no filter.
 - **Never mirror him.** His lamp stands high on the left, and a mirrored owl is lit from the wrong side. To send him the other way, use the pictures made for it: [flying-left](poses/flying-left.webp) and [flying-right](poses/flying-right.webp), [glances](poses/glances.webp) (to the right) and [peers-down](poses/peers-down.webp) (to the left).
 - **One owl per view.** One on a page, a slide or a screen. He keeps company, he doesn't decorate.
-- **Give him ground.** He stands on something: the lower edge of the page, a line, the top of a card. His home is the lower right corner. Only the two flying poses belong in the air.
+- **Give him ground.** He stands on something: the lower edge of the page, a line, the top of a card. His home is the lower right corner. Only [flying-left](poses/flying-left.webp), [flying-right](poses/flying-right.webp), [cheers](poses/cheers.webp) and [hovers](poses/hovers.webp) belong in the air.
 - **Let him look at what matters.** Put the title above [looks-up](poses/looks-up.webp), the result to the right of [glances](poses/glances.webp).
 - **Dark and warm is his home.** Best on night `#0E0B07`. Plain white or a plain light page works too. Keep photos and patterns away from behind him.
 - **Not smaller than 80 pixels tall.** That is his size on the desktop, and the star in his eye still shows there.
-- **He doesn't speak.** No speech bubbles. If he has something to say, it stands on his slate, short and plain: "25", "paused", "Done".
+- **He doesn't speak.** No speech bubbles. If he has something to say, it stands on his slate, short and plain: "25", "paused", "Done", "Stop".
 
 ## Colors
 
@@ -197,8 +202,32 @@ When he uses a wing it is still the folded wing: the same leaf of feathers, bent
 | A new minute | He looks down at the slate, the old digit falls off as dust, and the new one is written stroke by stroke |
 | You point at him | Looks at you |
 | Paused | Tilts his head. The line on the slate turns into the word "paused" |
-| 25 minutes done | "Done" on the slate, three hops, seven gilt stars. Then he waits with his head tilted |
+| 25 minutes done | A total eclipse over the whole screen (see *The eclipse*). In full-screen programs, or when it is switched off, he stays small: "Done" on the slate, three hops, seven gilt stars. Then he waits with his head tilted |
 | Carried | Flaps on the spot, turns sideways when you pull him left or right. With the slate he just hangs there and swings a little |
+
+### The eclipse
+
+At the end of the 25 minutes he doesn't ask, he takes the light away. The work disappears, and he is the only thing left on the screen.
+
+| Second | What happens |
+|---|---|
+| 0 | One low bell. The shadow falls on him first and runs from his corner over the whole screen |
+| 1.3 | He flies out of the dark, the slate in his claws, toward you, and grows |
+| 2.4 | The last bead of the Sun goes out: a star with four rays, like the one in his eye. Then the corona appears, and the stars |
+| 3.2 | He hovers in front of the black Moon and looks at you. "Stop" is written on the slate |
+| 10 | It ends. After the second block in a row it takes 15 seconds, from the third on 20. A tap on him ends it at once, but not in the first 3 seconds |
+| The end | The bead lights up on the other side, and the light comes back from there. He finishes his wingbeat, turns, and carries the slate home in two seconds |
+
+If you didn't tap him he waits in his corner with "Done". Two minutes later, if the mouse has moved, it happens again.
+
+- **Size:** one unit is 4.1 % of the height of the screen. From his head to the slate that makes two thirds of it.
+- **Hovering:** one slow wingbeat in .7 seconds, his head level, his eyes on you. The wings beat with 88 % of their full swing, turned 66 degrees against the air.
+- **The slate** hangs by its upper edge from his claws. In flight it trails 47 degrees behind him, when he brakes it swings 20 degrees forward and settles.
+- **Light:** the corona is behind him. Three lamps (-13, 11, 11), (13, 11, 11) and (0, 10, 22) draw a bright edge around him, the key lamp works at half its strength.
+- **The sky** is a painting of its own: a black Moon about 60 % of the height of the screen across, a thin red edge, ivory rays that reach far to both sides and stay short at the poles, night blue above, the evening light of far places below.
+- **The stars** are the real ones around the Sun on 6 November, with Spica on the right and Antares on the left. He hovers just where the old constellation Noctua used to be: the owl.
+- **The bell:** a hum of 98 Hz and the seven partials of a church bell above it, five seconds long.
+- If he lives on the left, the whole flight is mirrored. Only what he writes never is.
 
 ### Signs of life
 
@@ -213,7 +242,7 @@ He is a scholar. When nobody needs him he works on something of his own. He has 
 
 | | Size in units | Look |
 |---|---|---|
-| Slate | 7.0 x 4.7, frame .38 wide | An old school slate: gray-black stone with a haze of wiped chalk, an oak frame, a brass pin in every corner |
+| Slate | 7.0 x 4.7, frame .38 wide | An old school slate: gray-black stone with a haze of wiped chalk, an oak frame, a brass pin in every corner. In the eclipse he carries it in his claws |
 | Cup | 1.9 across, 1.6 tall | Gilt, one round handle on the right, black coffee |
 | Chalk | 1.55 long, .34 thick | White, worn round at the tip |
 | Little book | Each cover 1.9 x 2.6 | Oxblood leather, a gilt frame and a gilt star on each cover, cream pages |

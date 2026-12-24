@@ -4,7 +4,7 @@
 
 These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To see the two films in turn, tap the Polaris name with reduced motion off. The star still switches focus.
 
-There is also a [painted edition](painted/README.md): the same owl by lamplight, like an old oil picture, with 34 poses, a slate for words and numbers, and a few chalk drawings. It is for covers, posters and slides. Everything below is about the flat owl in the app.
+There is also a [painted edition](painted/README.md): the same owl by lamplight, like an old oil picture, with 35 poses, a slate for words and numbers, a few chalk drawings, and one finished scene, a total eclipse. It is for covers, posters and slides. Everything below is about the flat owl in the app.
 
 For a new illustration or simulation, start with the [transparent PNG](ready.png) or [scalable SVG](ready.svg). For a flight scene, use the [transparent suited pose](flight-suit.png). The sheets below show how to turn the character and open the wings. These files are references only. The app draws the owl locally without fetching these images.
 
