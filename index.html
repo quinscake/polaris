@@ -1181,6 +1181,8 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-simname{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 6px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .th-simt{font:600 15px var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .th-simfile{font:500 11.5px var(--font-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.th-simuse{font:400 12px var(--font-body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.th-simuse.is-free{color:var(--accent)}
 .th-simname:hover .th-simt{color:var(--accent)}
 .th-runbtn{flex:none}
 .th-simmore{flex:none;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);font:600 15px/1 var(--font-body);letter-spacing:.06em;cursor:pointer}
@@ -9207,6 +9209,32 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return '<form class="th-simform" data-form="th-sim-create" autocomplete="off"><label class="sr-only" for="th-simname' + sfx + '">Sim name</label><input id="th-simname' + sfx + '" maxlength="300" placeholder="Sim name">' +
       '<label class="btn btn-sm primary th-attach">' + FILE_ICO + 'Choose file<input type="file" multiple class="sr-only" id="th-simfile' + sfx + '" data-simnew="1" data-p="' + esc(pid || '') + '"></label></form>';
   }
+  // Which notes show a sim (a sim line that names one of its files, in a note with no file of its own by that name; parked notes don't count).
+  // Read from the notes' text once per board change: nothing is saved. A sim's row says so, so a sim already met in a note isn't opened twice.
+  var thSimUsesC = {};
+  function thSimUses() {
+    if (thSimUsesC.s === state && thSimUsesC.rev === state.rev) return thSimUsesC.m;
+    var m = {};
+    (state.thesis.pages || []).forEach(function (pg) {
+      if (pg.parked) return;
+      (pg.blocks || []).forEach(function (b) {
+        var t = String(b.text || ''); if (t.indexOf('![') < 0) return;
+        t.split('\n').forEach(function (l) {
+          var q = l.indexOf('![') >= 0 ? mdPicLine(l) : null;
+          if (!q || !SIM_EXT.test(q.src) || (pg.files || []).some(function (x) { return thFileName(x) === q.src; })) return;
+          (m[q.src] = m[q.src] || []).push(pg);
+        });
+      });
+    });
+    thSimUsesC = { s: state, rev: state.rev, m: m };
+    return m;
+  }
+  function thSimUseHTML(it) {
+    var html = (it.links || []).filter(function (x) { return x.f && SIM_EXT.test(thFileName(x)); }); if (!html.length) return '';
+    var m = thSimUses(), seen = {}, pgs = [];
+    html.forEach(function (x) { [thFileName(x), x.f.split('/').pop()].forEach(function (n) { (m[n] || []).forEach(function (pg) { if (!seen[pg.id]) { seen[pg.id] = 1; pgs.push(pg); } }); }); });
+    return '<span class="th-simuse' + (pgs.length ? '' : ' is-free') + '">' + (pgs.length ? 'In a note: ' + esc(truncate(pgs[0].title || 'Untitled', 70)) + (pgs.length > 1 ? ' + ' + (pgs.length - 1) + ' more' : '') : 'Not in a note yet') + '</span>';
+  }
   function thSimRow(k, it, i) {
     var id = esc(it.id), dk = ' data-k="' + k + '" data-id="' + id + '"', main = thSimMain(it), open = ui.thSimOpen === it.id;
     var up = ui.thUp && ui.thUp.id === it.id ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === it.id ? ui.thFileErr.msg : '';
@@ -9214,7 +9242,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var h = '<div class="th-simrow' + (open ? ' is-open' : '') + '"><div class="th-simhd">' +
       '<span class="th-simn">' + (i + 1) + '</span>' +
       '<button type="button" class="th-simname" data-act="' + (main && gh ? 'th-run' : 'th-sim-more') + '"' + dk + ' title="' + (main ? (/\.html?$/i.test(main) ? 'Open ' + esc(main) + ' in a new tab' : 'Run ' + esc(main)) : 'Add its file') + '"><span class="th-simt">' + esc(it.title) + '</span>' +
-        '<span class="th-simfile">' + (up ? 'Uploading ' + esc(up.name) + '…' : main ? esc(main) + (files.length > 1 ? ' + ' + plural(files.length - 1, 'file') : '') : 'No file yet') + '</span></button>' +
+        '<span class="th-simfile">' + (up ? 'Uploading ' + esc(up.name) + '…' : main ? esc(main) + (files.length > 1 ? ' + ' + plural(files.length - 1, 'file') : '') : 'No file yet') + '</span>' + thSimUseHTML(it) + '</button>' +
       thRunBtn(k, it) +
       '<button type="button" class="th-simmore" data-act="th-sim-more"' + dk + ' aria-expanded="' + open + '" title="Files, name and delete" aria-label="More for ' + esc(it.title) + '">⋯</button></div>' +
       (er ? '<p class="th-file-err th-sim-err" role="alert">' + esc(er) + '</p>' : '') +

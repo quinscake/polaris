@@ -936,6 +936,8 @@ def sim_board():
     b = pic_board(); th = b['thesis']
     th['lists']['sims.list'].append({'id': 's2', 'title': 'Tilt sim', 'status': 'ok', 'f': {}, 'created': 2, 'p': 'c1',
         'links': [{'f': 'sims/tilt-sim/abc123-Tilt-Sim.html', 'n': 'Tilt Sim.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h1'}]})
+    th['lists']['sims.list'].append({'id': 's3', 'title': 'Spare sim', 'status': 'ok', 'f': {}, 'created': 3,
+        'links': [{'f': 'sims/spare-sim/abc124-Spare-Sim.html', 'n': 'Spare Sim.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h3'}]})
     th['pages'].append({'id': 'pgs', 'title': 'Sim note', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 5, 'updated': 5, 'parked': None, 'card': 'lit.papers|c1', 'ann': [],
         'blocks': [{'role': 'note', 'text': 'Before the sims.\n\n![The set-up](<Tilt Sim.html>)\n\nBetween the sims.\n\n![Own sim](own.html)\n\n![Lost sim](lost.html)\n\nAfter the sims.\n\n> **Our take (not in the papers read):** the tilt hides in the ring.\n\n> A plain quote from a paper.'}],
         'files': [{'f': 'files/2026-12/ddd444-own.html', 'n': 'own.html', 's': len(SIM_HTML), 't': 'text/html', 'sha': 'h2'}]})
@@ -956,6 +958,8 @@ async def sims_menu(browser, w):   # 20 Dec: Sims live in the ⋯ menu, not the 
     await p.click('#mm-sims'); await p.wait_for_timeout(600)
     a = await p.evaluate("[location.hash, !!document.querySelector('#th-page .th-sims'), Array.from(document.querySelectorAll('#th-page .th-sims .th-simt')).map(x => x.textContent), document.getElementById('more-menu').hidden]")
     check('w%d sims: Sims in the menu opens the library on Research, from another tab' % w, a[0] == '#research' and a[1] and 'Tilt sim' in a[2] and a[3], a)
+    use = await p.evaluate("Object.fromEntries(Array.from(document.querySelectorAll('#th-page .th-sims .th-simrow')).map(r => [r.querySelector('.th-simt').textContent, (r.querySelector('.th-simuse') || {}).textContent || '']))")
+    check('w%d sims: a sim says which note shows it, or that none does yet' % w, use.get('Tilt sim') == 'In a note: Sim note' and use.get('Spare sim') == 'Not in a note yet', use)   # 25 Dec
     await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
     await p.evaluate("(() => { const b = document.querySelector('#th-page [data-act=\"th-card-toggle\"][data-id=\"c1\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(400)
     sims = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-card.is-open .th-csims .th-simt')).map(x => x.textContent)")
