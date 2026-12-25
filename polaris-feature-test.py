@@ -900,7 +900,7 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, what to read as a list, the paper, its notes; the rest waits under Details; no takeaway
+async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details; no takeaway
     b = sim_board(); c = b['thesis']['lists']['lit.papers'][0]
     c.update({'focus': 'Section 2\n- Table 1\nWrite: <b>why</b> it works', 'depth': 'deep', 'take': 'An old takeaway.', 'links': [{'f': 'files/2026-12/aaa999-paper.pdf', 'n': 'A long paper name', 's': 9, 't': 'application/pdf', 'sha': 'z'}],
               'ref': {'key': 'smith2020sample', 'type': 'article', 'authors': ['Smith, Ann', 'Lee, Bo'], 'title': 'Sample paper', 'year': '2020', 'venue': 'Journal of Samples', 'doi': '10.1000/abc0'}})
@@ -912,7 +912,7 @@ async def reading_card(browser, w):   # 25 Dec: an open reading card is its butt
     act = lambda a: p.evaluate("(a) => document.querySelector('.th-card.is-open [data-act=\"' + a + '\"]').click()", a)
     look = """() => { const c = document.querySelector('.th-card[data-cid="c1"]'), q = s => Array.from(c.querySelectorAll(s)), y = s => { const e = c.querySelector(s); return e ? e.getBoundingClientRect().top : -1; };
       return { row: q('.th-read-row .chip').map(x => x.textContent), tops: new Set(q('.th-read-row .chip').map(x => Math.round(x.getBoundingClientRect().top))).size, li: q('.th-guide li').map(x => x.textContent), paper: q('.th-paper li').map(x => x.textContent.replace('×', '')),
-               href: (c.querySelector('.th-paper a') || {}).href || '', order: [y('.th-read-row'), y('.th-guide'), y('.th-paper'), y('.th-notelist'), y('.th-more-t')], more: (c.querySelector('.th-more-t') || {}).textContent || '', hidden: !q('.th-ct, .th-ref, .th-csims, .th-have-btn, [data-cg], [data-act="th-card-del"]').length, text: c.textContent }; }"""
+               href: (c.querySelector('.th-paper a') || {}).href || '', order: [y('.th-read-row'), y('.th-paper'), y('.th-guide'), y('.th-notelist'), y('.th-more-t')], in: q('.th-read-row, .th-guide').map(e => e.getBoundingClientRect().left), side: q('.th-paper').map(e => { const a = e.getBoundingClientRect(), b = q('.th-read-row .chip')[4].getBoundingClientRect(); return a.left > b.right && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4; })[0], more: (c.querySelector('.th-more-t') || {}).textContent || '', hidden: !q('.th-ct, .th-ref, .th-csims, .th-have-btn, [data-cg], [data-act="th-card-del"]').length, text: c.textContent }; }"""
     await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
     if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
     await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
@@ -923,7 +923,8 @@ async def reading_card(browser, w):   # 25 Dec: an open reading card is its butt
     check('w%d card: every button in one row' % w, a['row'] == ['Deep read', 'Skim', 'To read', 'Reading', 'Read'] and a['tops'] == 1, a)
     check('w%d card: what to read is a list, one point per line, escaped' % w, a['li'] == ['Section 2', 'Table 1', 'Write: <b>why</b> it works'], a['li'])
     check('w%d card: the paper is one tap away' % w, a['paper'] == ['Smith & Lee 2020↗', 'PDF'] and a['href'] == 'https://doi.org/10.1000/abc0', a)
-    check('w%d card: buttons, list, paper, notes, then Details' % w, a['order'] == sorted(a['order']) and a['order'][0] > 0 and a['more'] == 'Sims and details' and a['hidden'], a)
+    check('w%d card: the paper is beside the buttons on a laptop, under them on a phone; the list is set in' % w, a['side'] == (w > 500) and a['in'][1] - a['in'][0] >= 20, a)
+    check('w%d card: buttons, paper, list, notes, then Details' % w, a['order'] == sorted(a['order']) and a['order'][0] > 0 and a['more'] == 'Sims and details' and a['hidden'], a)
     await act('th-card-more'); await p.wait_for_timeout(200)
     check('w%d card: Details holds the rest' % w, await p.evaluate("['.th-ct', '.th-ref', '.th-csims', '.th-have-btn', '[data-act=\"th-file-add\"]', '[data-act=\"th-card-del\"]'].every(s => document.querySelector('.th-card.is-open ' + s))"))
     await act('th-card-more'); await p.wait_for_timeout(200)

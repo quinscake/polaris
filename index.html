@@ -1084,9 +1084,11 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-depth-seg .chip[data-dp="skim"][aria-pressed="true"]{border-color:#9fd8f2;background:rgba(159,216,242,.14)}
 /* a reading card's buttons in one row, and what waits under Details (25 Dec, the owner's request) */
 .th-read-row{gap:12px}
+.th-read-row .th-paper{margin-left:auto;min-width:0}
+.th-read-row .th-links{justify-content:flex-end}
 .th-depth-seg + .th-seg{padding-left:12px;border-left:1px solid var(--rule)}
 /* what to read: a short list, no box; the pencil shows on hover */
-.th-guide{display:flex;align-items:flex-start;gap:6px}
+.th-guide{display:flex;align-items:flex-start;gap:6px;margin:4px 0 4px 28px}
 .th-guide ul{flex:1;min-width:0;margin:0;padding:0 0 0 18px;font-size:14.5px;line-height:1.5;color:var(--ink)}
 .th-guide li{overflow-wrap:anywhere}
 .th-guide li + li{margin-top:4px}
@@ -1097,7 +1099,9 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-more-t:hover{color:var(--ink)}
 .th-more-t[aria-expanded="false"] .th-chev{transform:none}
 @media (max-width: 640px){
-  .th-read-row{flex-wrap:nowrap;gap:6px}
+  .th-read-row{gap:8px 6px}
+  .th-read-row .th-paper{flex:1 0 100%}
+  .th-read-row .th-links{justify-content:flex-start}
   .th-read-row .th-seg{flex:1 1 auto;flex-wrap:nowrap;gap:4px}
   .th-read-row .th-depth-seg + .th-seg{padding-left:6px}
   .th-read-row .chip{flex:1 1 auto;padding:6px 0}
@@ -8972,10 +8976,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }).join('') + '</div>';
       var name = '<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>';
       var del = '<div class="th-topic-acts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-card-del"' + dk + ' style="margin-left:auto">Delete</button></div>';
-      body = '<div class="th-topic-body">' + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + '</div>' +
+      body = '<div class="th-topic-body">' + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + thPaperHTML(key, it) + '</div>' +
         (it.focus && ui.thFcEd !== it.id ? '<div class="th-guide"><ul>' + thGuide(it).map(function (x) { return '<li>' + esc(x).replace(/^([A-Z][a-z]{2,11}):/, '<b>$1:</b>') + '</li>'; }).join('') + '</ul><button type="button" class="th-grp-a" data-act="th-fc-edit" data-id="' + id + '" title="Edit" aria-label="Edit what to read">' + PENCIL_ICO + '</button></div>'
           : '<div class="th-cf"><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" aria-label="What to read, one point per line" placeholder="What to read, one point per line">' + esc(it.focus || '') + '</textarea></div>') +
-        thPaperHTML(key, it) +
         '<div class="th-cf th-cnotes"><div class="th-sec-row"><span class="th-lbl">Notes</span>' + ('<button type="button" class="link-btn th-secadd" data-act="th-note-add" data-id="' + id + '" aria-expanded="' + (ui.thNoteAdd === it.id) + '">+ Note</button>') + '</div>' +
           (notes.length ? '<div class="th-simlist th-notelist">' + notes.map(function (pg, ni) {
             var pinT = pg.pin ? 'Unpin' : 'Pin to the top';
