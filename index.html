@@ -1082,7 +1082,26 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-depth.is-skim{background:#9fd8f2;border-color:#9fd8f2;color:#08141c}
 .th-depth-seg .chip[data-dp="deep"][aria-pressed="true"]{border-color:#f2d667;background:rgba(242,214,103,.14)}
 .th-depth-seg .chip[data-dp="skim"][aria-pressed="true"]{border-color:#9fd8f2;background:rgba(159,216,242,.14)}
-.th-depth-seg{margin:0 0 6px}
+/* a reading card's buttons in one row, and what waits under Details (25 Dec, the owner's request) */
+.th-read-row{gap:12px}
+.th-depth-seg + .th-seg{padding-left:12px;border-left:1px solid var(--rule)}
+/* what to read: a short list, no box; the pencil shows on hover */
+.th-guide{display:flex;align-items:flex-start;gap:6px}
+.th-guide ul{flex:1;min-width:0;margin:0;padding:0 0 0 18px;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.th-guide li{overflow-wrap:anywhere}
+.th-guide li + li{margin-top:4px}
+.th-guide li::marker{color:var(--muted)}
+.th-guide b{font-weight:600;color:var(--accent)}
+@media (hover:hover){.th-guide .th-grp-a{opacity:0}.th-guide:hover .th-grp-a,.th-guide .th-grp-a:focus-visible{opacity:1}}
+.th-more-t{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:var(--muted)}
+.th-more-t:hover{color:var(--ink)}
+.th-more-t[aria-expanded="false"] .th-chev{transform:none}
+@media (max-width: 640px){
+  .th-read-row{flex-wrap:nowrap;gap:6px}
+  .th-read-row .th-seg{flex:1 1 auto;flex-wrap:nowrap;gap:4px}
+  .th-read-row .th-depth-seg + .th-seg{padding-left:6px}
+  .th-read-row .chip{flex:1 1 auto;padding:6px 0}
+}
 .th-list-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
 .th-list-h h3{margin:0;font:600 15.5px var(--font-display);color:var(--ink)}
 .th-prog{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--font-mono);color:var(--muted)}
@@ -1137,8 +1156,6 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-card:not(.is-open) .th-chev{transform:none}
 .th-grp.is-folded .th-chev{transform:none}
 .th-card-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.th-card-p{margin-left:auto}
-.th-card-p + .th-card-g{margin-left:0}
 .th-cnotes{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .th-simform{display:flex;gap:8px;margin:0 0 14px}
 .th-simform input{flex:1;min-width:0}
@@ -1160,6 +1177,8 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-csims{display:flex;flex-direction:column;gap:8px}
 .th-cnotes{align-items:stretch}
 .th-noterow .th-simfile{font:400 12.5px var(--font-body)}
+.th-noterow .th-simt{white-space:normal}
+.th-simfile:empty{display:none}
 .th-noterow .th-grip{width:20px;height:30px;margin:0 -4px 0 0}
 .th-noterow:hover .th-grip{opacity:1}
 .th-noterow.is-pinned{border-color:rgba(var(--accent-rgb),.32)}
@@ -1208,8 +1227,7 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-run-hint{margin:-2px 0 0;font-size:12.5px;color:var(--muted)}
 .th-cardback{padding:0;border:0;background:none;color:var(--accent);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .th-cardback:hover{text-decoration:underline;text-underline-offset:3px}
-.th-card-g{margin-left:auto}
-.th-card-g select,.th-add-g{width:auto;min-width:0;max-width:220px;padding:6px 30px 6px 10px;font-size:13px}
+.th-add-g{width:auto;min-width:0;max-width:220px;padding:6px 30px 6px 10px;font-size:13px}
 .th-links{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .th-links li{display:inline-flex;align-items:center;gap:2px;max-width:100%;border:1px solid var(--rule);border-radius:999px;padding:0 4px 0 10px;background:rgba(255,255,255,.02)}
 .th-links a,.th-links li > span{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:5px 0;color:var(--ink);font-size:13px;text-decoration:none}
@@ -1238,11 +1256,11 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 /* files on a note or chat: small chips under the title, the × only on hover */
 .th-pf{margin:-4px 0 16px}
 .th-pf:empty{display:none}
-.th-pf .th-links{margin:0}
+.th-pf .th-links,.th-paper .th-links{margin:0}
 .th-pclip{padding-left:9px;padding-right:9px}
 .th-pclip svg{width:15px;height:15px}
 #th-page.is-drop{outline:2px dashed rgba(var(--accent-rgb),.55);outline-offset:-8px}
-@media (hover: hover){.th-pf .th-link-x{opacity:0;transition:opacity .12s}.th-pf li:hover .th-link-x,.th-pf li:focus-within .th-link-x{opacity:1}}
+@media (hover: hover){:is(.th-pf,.th-paper) .th-link-x{opacity:0;transition:opacity .12s}:is(.th-pf,.th-paper) li:hover .th-link-x,:is(.th-pf,.th-paper) li:focus-within .th-link-x{opacity:1}}
 .th-shelf.is-drop{background:rgba(var(--accent-rgb),.07);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.45)}
 .th-drop-hint{color:#606476}
 @media (hover:none){.th-drop-hint{display:none}}
@@ -1316,7 +1334,6 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-ref-hand{align-self:flex-start;padding:0;font-size:12.5px;color:var(--muted)}
 .th-ref-hand:hover{color:var(--accent)}
 .th-ref-msg{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--warn)}
-.th-cf input.is-ask{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
 .md-cite{white-space:nowrap}
 .md-cite-k{margin:0 1px;padding:0 6px;border:1px solid rgba(var(--accent-rgb),.3);border-radius:6px;background:rgba(var(--accent-rgb),.09);color:var(--accent-hi);font:500 .86em/1.55 var(--font-body);cursor:pointer;vertical-align:baseline}
 .md-cite-k:hover{background:rgba(var(--accent-rgb),.18)}
@@ -2563,7 +2580,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 5;
+  var BOARD_V = 6;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -6419,7 +6436,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           }
           if (L.groups && typeof it.g === 'string' && gIds[it.g]) o.g = it.g;
           if (L.paper && typeof it.p === 'string' && it.p) o.p = it.p.slice(0, 60);
-          if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);
+          if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);   // no longer shown or asked for (25 Dec); what was written stays on the board
           if (L.focus && typeof it.focus === 'string' && it.focus.trim()) o.focus = it.focus.trim().slice(0, 300);   // how to read it: skim or full read, and which sections
           if (L.focus && (it.depth === 'deep' || it.depth === 'skim')) o.depth = it.depth;   // how closely to read it; only when set (19 Dec)
           if (L.have && it.have === true) o.have = true;   // you have the article itself: set by hand on the card, never by an upload
@@ -7823,8 +7840,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         (pg.ann || []).filter(function (a) { return a.kind === 'comment'; }).map(function (a) { return a.c.map(function (x) { return x.text; }).join('\n'); }).join('\n')].join('\n');
     });
   }
-  function thCardHay(c) {   // a reading card: title, authors, venue, year, cite key, DOI, arXiv, takeaway, focus, link names
-    return thHayOf('c:' + c.id, function () { var r = c.ref || {}; return [c.title, (r.authors || []).join(' '), r.venue, r.year, r.key, r.doi, r.arxiv, c.take, c.focus, (c.links || []).map(function (x) { return x.n || ''; }).join(' ')].filter(Boolean).join('\n'); });
+  function thCardHay(c) {   // a reading card: title, authors, venue, year, cite key, DOI, arXiv, focus, link names
+    return thHayOf('c:' + c.id, function () { var r = c.ref || {}; return [c.title, (r.authors || []).join(' '), r.venue, r.year, r.key, r.doi, r.arxiv, c.focus, (c.links || []).map(function (x) { return x.n || ''; }).join(' ')].filter(Boolean).join('\n'); });
   }
   function thAll(hay, w) { for (var i = 0; i < w.length; i++) if (hay.indexOf(w[i]) < 0) return false; return true; }
   function thHit(pg, q) {   // '' = no match, ' ' = the title holds every word, else a snippet of where the first other word sits
@@ -7981,7 +7998,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (q) {   // searching: the papers on your reading cards and your Important lines too
       var qw = thWords(q), rc = thPapers().filter(function (c) { return thAll(thCardHay(c), qw); }), mk = th.marks.filter(function (m) { return thAll(thFold((m.title || '') + '\n' + m.text), qw); });
       var found = function (name, rows) { return '<div class="th-sec"><button type="button" class="th-sec-h" data-act="th-sec" data-sec="__' + (name === 'Important' ? 'mk' : 'rc') + '" aria-expanded="true">' + '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + '<span>' + name + '</span><span class="th-sec-c">' + rows.length + '</span></button><div class="th-sec-list">' + rows.join('') + '</div></div>'; };
-      if (rc.length) { shown += rc.length; h += found('Reading cards', rc.map(function (c) { return '<button type="button" class="th-item" data-act="th-card-go" data-id="' + esc(c.id) + '"><span class="th-iname">' + esc(c.title) + '</span><span class="th-isub">' + esc(truncate(c.ref ? thRefLine(c.ref) : c.take || c.focus || 'Reading card', 90)) + '</span></button>'; })); }
+      if (rc.length) { shown += rc.length; h += found('Reading cards', rc.map(function (c) { return '<button type="button" class="th-item" data-act="th-card-go" data-id="' + esc(c.id) + '"><span class="th-iname">' + esc(c.title) + '</span><span class="th-isub">' + esc(truncate(c.ref ? thRefLine(c.ref) : c.focus || 'Reading card', 90)) + '</span></button>'; })); }
       if (mk.length) { shown += mk.length; h += found('Important', mk.map(function (m) { return '<button type="button" class="th-item" data-act="th-open" data-id="th:important" data-mk="' + esc(m.id) + '"><span class="th-iname">' + esc(truncate(m.title || m.text, 90)) + '</span><span class="th-isub">' + (m.title ? esc(truncate(thPlain(m.text), 90)) : 'Important') + '</span></button>'; })); }
     }
     TH_STAGES.concat([{ id: '__parked', name: 'Parking lot' }, { id: '__cards', name: 'Card notes' }]).forEach(function (g) {
@@ -8044,7 +8061,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -8799,7 +8816,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return (state.thesis.lists['lit.papers'] || []).filter(function (it) { return it.id === ui.thSolo; })[0] || null;
   }
   function thSoloStart(id) {
-    ui.thSolo = id; ui.thCard = id; ui.thTakeAsk = null; ui.thRefMsg = null;
+    ui.thSolo = id; ui.thCard = id; ui.thRefMsg = null;
     renderThHead(todayISO()); renderThPage();
     var bar = document.querySelector('#th-page .th-solo-bar'); if (bar) bar.scrollIntoView({ block: 'nearest' });
   }
@@ -8921,10 +8938,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     flush();
     return out.join('\n\n');
   }
+  function thRefUrl(r) { return !r ? '' : r.doi ? 'https://doi.org/' + r.doi : r.arxiv ? 'https://arxiv.org/abs/' + r.arxiv : /^https?:\/\//i.test(r.url || '') ? r.url : ''; }
   function thRefHTML(key, it) {
     var id = esc(it.id), dk = ' data-k="' + key + '" data-id="' + id + '"', r = it.ref, msg = ui.thRefMsg && ui.thRefMsg.id === it.id ? ui.thRefMsg : null, busy = ui.thRefBusy === it.id, h = '';
     if (r) {
-      var men = thMentions(it.id, r.key), link = r.doi ? 'https://doi.org/' + r.doi : r.arxiv ? 'https://arxiv.org/abs/' + r.arxiv : /^https?:\/\//i.test(r.url || '') ? r.url : '';
+      var men = thMentions(it.id, r.key), link = thRefUrl(r);
       h = '<p class="th-ref-line">' + esc(thRefLine(r) || r.title || it.title) + '</p><div class="th-ref-acts"><button type="button" class="btn btn-sm" data-act="th-ref-cite"' + dk + '>Cite</button>' +
         ('<button type="button" class="link-btn" data-act="th-ref-edit"' + dk + '>Edit</button>') +
         (link ? '<a class="th-ref-doi" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(r.doi ? 'doi:' + r.doi : r.arxiv ? 'arXiv:' + r.arxiv : 'Link') + ' ↗</a>' : '') + '</div>' +
@@ -8939,53 +8957,52 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }
     return '<div class="th-cf th-ref"><span class="th-lbl">Reference</span>' + h + (msg ? '<p class="th-ref-msg" role="status">' + esc(msg.msg) + '</p>' : '') + '</div>';
   }
+  function thGuide(it) { return (it.focus || '').split('\n').map(function (x) { return x.replace(/^\s*[-*•]\s+/, '').trim(); }).filter(Boolean); }   // what to read: one point per line
   function thCardHTML(L, key, it, i) {
     var open = ui.thCard === it.id, st = thSt(L, it.status), id = esc(it.id), dk = ' data-k="' + key + '" data-id="' + id + '"';
     var G = L.groups ? thGroupsFor(key) : [];
     var body = '';
     if (open) {
       var notes = L.notes ? thCardPages(key, it.id) : [];
-      var papers = L.paper ? (state.thesis.lists['lit.papers'] || []) : [];
       var mySims = L.sims ? (state.thesis.lists['sims.list'] || []).filter(function (x) { return x.p === it.id; }) : [];
-      body = '<div class="th-topic-body">' +
-        ('<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>') +
-        (!L.focus ? '' : '<div class="th-cf"><label class="th-lbl" for="th-fc-' + id + '">Focus</label><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" placeholder="Skim or full read, and which sections">' + esc(it.focus || '') + '</textarea></div>') +
-        (!L.take ? '' : '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Takeaway</label><input id="th-tk-' + id + '" data-tk="1"' + dk + (ui.thTakeAsk === it.id ? ' class="is-ask"' : '') + ' value="' + esc(it.take || '') + '" maxlength="300" autocomplete="off" placeholder="' + (ui.thTakeAsk === it.id ? 'What’s the one thing to remember?' : 'One thing to remember') + '"></div>') +
-        '<div class="th-card-row"><div class="th-seg" role="group" aria-label="Status">' + L.st.map(function (x) {
-          return '<button type="button" class="chip tone-' + (x[2] || 'none') + '" data-act="th-card-status"' + dk + ' data-st="' + x[0] + '" aria-pressed="' + (it.status === x[0]) + '">' + esc(x[1]) + '</button>';
-        }).join('') + '</div>' +
-        (L.paper && papers.length ? '<label class="th-card-g th-card-p"><span class="sr-only">From reading</span><select data-cp="1"' + dk + '><option value="">Not from a reading</option>' +
-          papers.map(function (x) { return '<option value="' + esc(x.id) + '"' + (it.p === x.id ? ' selected' : '') + '>' + esc(truncate(x.title, 60)) + '</option>'; }).join('') + '</select></label>' : '') +
-        (G.length ? '<label class="th-card-g"><span class="sr-only">Group</span><select data-cg="1"' + dk + '><option value="">No group</option>' +
-          G.map(function (g) { return '<option value="' + esc(g.id) + '"' + (it.g === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' : '') +
-        (L.have ? '<button type="button" class="chip th-have-btn" data-act="th-card-have"' + dk + ' aria-pressed="' + !!it.have + '" title="Yours to set: on once you have the article itself"><span class="th-have" aria-hidden="true"></span>I have the article</button>' : '') + '</div>' +
-        (L.ref ? thRefHTML(key, it) : '') +
-        (L.links ? thLinksHTML(key, it) : '') +
-        (L.run ? (thSimFiles(it).some(function (x) { return /\.py$/i.test(thFileName(x)); }) ? '<div class="th-cf th-run" id="th-run-' + id + '">' + thRunInner(key, it) + '</div>'
-          : '<p class="th-run-hint">Attach a .py file to run it here.</p>') : '') +
-        (L.notes ? '<div class="th-cf th-cnotes"><div class="th-sec-row"><span class="th-lbl">Notes</span>' + ('<button type="button" class="link-btn th-secadd" data-act="th-note-add" data-id="' + id + '" aria-expanded="' + (ui.thNoteAdd === it.id) + '">+ Note</button>') + '</div>' +
+      // a reading card opens to what you read with: the buttons, what to look for, the paper, its notes. The rest waits under Details (25 Dec)
+      var more = L.archive && (ui.thMore === it.id || ui.thRefBusy === it.id || [ui.thRefMsg, ui.thRefPick].some(function (x) { return x && x.id === it.id; }));
+      var seg = '<div class="th-seg" role="group" aria-label="Status">' + L.st.map(function (x) {
+        return '<button type="button" class="chip tone-' + (x[2] || 'none') + '" data-act="th-card-status"' + dk + ' data-st="' + x[0] + '" aria-pressed="' + (it.status === x[0]) + '">' + esc(x[1]) + '</button>';
+      }).join('') + '</div>';
+      var name = '<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>';
+      var del = '<div class="th-topic-acts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-card-del"' + dk + ' style="margin-left:auto">Delete</button></div>';
+      body = '<div class="th-topic-body">' + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + '</div>' +
+        (it.focus && ui.thFcEd !== it.id ? '<div class="th-guide"><ul>' + thGuide(it).map(function (x) { return '<li>' + esc(x).replace(/^([A-Z][a-z]{2,11}):/, '<b>$1:</b>') + '</li>'; }).join('') + '</ul><button type="button" class="th-grp-a" data-act="th-fc-edit" data-id="' + id + '" title="Edit" aria-label="Edit what to read">' + PENCIL_ICO + '</button></div>'
+          : '<div class="th-cf"><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" aria-label="What to read, one point per line" placeholder="What to read, one point per line">' + esc(it.focus || '') + '</textarea></div>') +
+        thPaperHTML(key, it) +
+        '<div class="th-cf th-cnotes"><div class="th-sec-row"><span class="th-lbl">Notes</span>' + ('<button type="button" class="link-btn th-secadd" data-act="th-note-add" data-id="' + id + '" aria-expanded="' + (ui.thNoteAdd === it.id) + '">+ Note</button>') + '</div>' +
           (notes.length ? '<div class="th-simlist th-notelist">' + notes.map(function (pg, ni) {
-            var sn = thPlain(pg.blocks.map(function (b2) { return b2.text; }).join(' ')).replace(/\s+/g, ' ').trim(), pinT = pg.pin ? 'Unpin' : 'Pin to the top';
+            var pinT = pg.pin ? 'Unpin' : 'Pin to the top';
             return '<div class="th-simrow th-noterow' + (pg.pin ? ' is-pinned' : '') + '" data-pid="' + esc(pg.id) + '" data-pin="' + (pg.pin ? 1 : 0) + '"><div class="th-simhd">' +
               ('<button type="button" class="th-grip" data-grip="note" aria-label="Move ' + esc(pg.title) + ' (drag, or use the arrow keys)" title="Drag to move">' + GRIP_ICO + '</button>') +
               '<span class="th-simn">' + (ni + 1) + '</span>' +
-              '<button type="button" class="th-simname" data-act="th-open" data-id="' + esc(pg.id) + '" title="Open this note"><span class="th-simt">' + esc(pg.title) + '</span>' +
-              '<span class="th-simfile">' + (sn ? esc(truncate(sn, 120)) : 'Empty') + '</span></button>' +
+              '<button type="button" class="th-simname" data-act="th-open" data-id="' + esc(pg.id) + '" title="Open this note"><span class="th-simt">' + esc(pg.title) + '</span></button>' +
               ('<button type="button" class="th-npin' + (pg.pin ? ' is-on' : '') + '" data-act="th-note-pin" data-id="' + esc(pg.id) + '" aria-pressed="' + !!pg.pin + '" aria-label="' + pinT + ': ' + esc(pg.title) + '" title="' + pinT + '">' + PIN_ICO + '</button>') +
               '<span class="th-note-go" aria-hidden="true">→</span></div></div>';
           }).join('') + '</div>' : '') +
-          (ui.thNoteAdd === it.id ? '<form class="th-simform" data-form="th-note-new"' + dk + ' autocomplete="off"><label class="sr-only" for="th-nn-' + id + '">Main idea</label><input id="th-nn-' + id + '" maxlength="160" placeholder="Main idea"><button type="submit" class="btn btn-sm primary">Add</button></form>' : '') + '</div>' : '') +
-        (L.sims ? '<div class="th-cf th-csims"><div class="th-sec-row"><span class="th-lbl">Sims</span>' + (!gh ? '' : '<button type="button" class="link-btn th-secadd" data-act="th-sim-add" data-id="' + id + '" aria-expanded="' + (ui.thSimAdd === it.id) + '">+ Sim</button>') + '</div>' +
+          (ui.thNoteAdd === it.id ? '<form class="th-simform" data-form="th-note-new"' + dk + ' autocomplete="off"><label class="sr-only" for="th-nn-' + id + '">Main idea</label><input id="th-nn-' + id + '" maxlength="160" placeholder="Main idea"><button type="submit" class="btn btn-sm primary">Add</button></form>' : '') + '</div>' +
+        '<button type="button" id="th-mo-' + id + '" class="link-btn th-more-t" data-act="th-card-more" data-id="' + id + '" aria-expanded="' + !!more + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + (mySims.length ? 'Sims and details' : 'Details') + '</button>' +
+        (!more ? '' : '<div class="th-cf th-csims"><div class="th-sec-row"><span class="th-lbl">Sims</span>' + (!gh ? '' : '<button type="button" class="link-btn th-secadd" data-act="th-sim-add" data-id="' + id + '" aria-expanded="' + (ui.thSimAdd === it.id) + '">+ Sim</button>') + '</div>' +
           (mySims.length ? '<div class="th-simlist">' + mySims.map(function (x, si) { return thSimRow('sims.list', x, si); }).join('') + '</div>' : '') +
           (!gh ? '<p class="th-run-hint">Connect GitHub to add sims.</p>' : ui.thSimAdd === it.id ? thSimForm(it.id)
-            : '') + '</div>' : '') +
-        (L.fields || []).map(function (fd) {
+            : '') + '</div>' +
+          name + '<div class="th-card-row">' +
+          (G.length ? '<label><span class="sr-only">Group</span><select class="th-add-g" data-cg="1"' + dk + '><option value="">No group</option>' +
+            G.map(function (g) { return '<option value="' + esc(g.id) + '"' + (it.g === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' : '') +
+          '<button type="button" class="chip th-have-btn" data-act="th-card-have"' + dk + ' aria-pressed="' + !!it.have + '" title="Yours to set: on once you have the article itself"><span class="th-have" aria-hidden="true"></span>I have the article</button></div>' +
+          thRefHTML(key, it) + thLinksHTML(key, it) + del)
+      : name + '<div class="th-card-row">' + seg + '</div>' + (L.fields || []).map(function (fd) {
           var fid = 'th-cf-' + id + '-' + fd[0], v = it.f[fd[0]] || '';
           if (fd[3] === 'url') return '<div class="th-cf"><label class="th-lbl" for="' + fid + '">' + esc(fd[1]) + '</label><div class="th-url"><input type="url" id="' + fid + '" data-cf="' + fd[0] + '"' + dk + ' value="' + esc(v) + '"' + (' placeholder="' + esc(fd[2]) + '"') + '>' +
             (/^https?:\/\//i.test(v) ? '<a class="btn btn-sm" href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') + '</div></div>';
           return '<div class="th-cf"><label class="th-lbl" for="' + fid + '">' + esc(fd[1]) + '</label><textarea id="' + fid + '" data-cf="' + fd[0] + '"' + dk + ' data-grow rows="1"' + (' placeholder="' + esc(fd[2]) + '"') + '>' + esc(v) + '</textarea></div>';
-        }).join('') +
-        ('<div class="th-topic-acts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-card-del"' + dk + ' style="margin-left:auto">Delete</button></div>') + '</div>';
+        }).join('') + del) + '</div>';
     }
     return '<article class="th-topic th-card' + (open ? ' is-open' : '') + (st[2] === 'go' ? ' is-done' : '') + '" data-cid="' + id + '"><div class="th-card-hd">' +
       ('<button type="button" class="th-grip" data-grip="card" aria-label="Move ' + esc(it.title) + ' (drag, or use the arrow keys)" title="Drag to move">' + GRIP_ICO + '</button>') +
@@ -8993,10 +9010,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       '<svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' +
       (L.numbered ? '<span class="th-cvn">' + (i + 1) + '</span>' : '') + '<span class="th-topic-t">' + esc(it.title) + (it.ref && !open ? '<span class="th-by th-byl">' + esc(thRefWord(it.ref) + ' · ' + thRefShort(it.ref)) + '</span>' : '') +
       (ui.thRefBusy === it.id ? '<span class="th-take">Looking up the details…</span>' : open ? ''
-        : L.focus && (it.focus || it.depth) && it.status !== L.done ? '<span class="th-take th-focus">' + thDepthHTML(it) + esc(it.focus || '') + '</span>'   // until it's read: how to read it
-        : L.take && it.take ? '<span class="th-take">' + esc(it.take) + '</span>' : '') + '</span>' +
+        : L.focus && (it.focus || it.depth) && it.status !== L.done ? '<span class="th-take th-focus">' + (thDepthHTML(it) || esc(thGuide(it)[0])) + '</span>' : '') + '</span>' +   // until it's read: how closely; the points wait inside
       (L.have && it.have ? '<span class="th-st-w"><span class="th-have" role="img" aria-label="You have the article" title="You have the article"></span>' : '') +
-      '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span>' + (L.have && it.have ? '</span>' : '') + '</button>' +
+      (L.archive && open ? '' : '<span class="th-st tone-' + (st[2] || 'none') + '">' + esc(st[1]) + '</span>') + (L.have && it.have ? '</span>' : '') + '</button>' +   // open, a reading card's buttons say it
       (L.archive ? (ui.thSolo === it.id ? '<button type="button" class="th-solo-btn" data-act="th-solo-end" aria-pressed="true" aria-label="Show all cards" title="Show all cards (Esc)">'
         : '<button type="button" class="th-solo-btn" data-act="th-solo" data-id="' + id + '" aria-pressed="false" aria-label="Focus on ' + esc(it.title) + '" title="Focus on this card">') + SOLO_ICO + '</button>' : '') +
       '</div>' + body + '</article>';
@@ -9242,7 +9258,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var h = '<div class="th-simrow' + (open ? ' is-open' : '') + '"><div class="th-simhd">' +
       '<span class="th-simn">' + (i + 1) + '</span>' +
       '<button type="button" class="th-simname" data-act="' + (main && gh ? 'th-run' : 'th-sim-more') + '"' + dk + ' title="' + (main ? (/\.html?$/i.test(main) ? 'Open ' + esc(main) + ' in a new tab' : 'Run ' + esc(main)) : 'Add its file') + '"><span class="th-simt">' + esc(it.title) + '</span>' +
-        '<span class="th-simfile">' + (up ? 'Uploading ' + esc(up.name) + '…' : main ? esc(main) + (files.length > 1 ? ' + ' + plural(files.length - 1, 'file') : '') : 'No file yet') + '</span>' + thSimUseHTML(it) + '</button>' +
+        '<span class="th-simfile">' + (up ? 'Uploading ' + esc(up.name) + '…' : !main ? 'No file yet' : files.length < 2 && main.replace(/\.\w+$/, '').toLowerCase() === it.title.toLowerCase() ? '' : esc(main) + (files.length > 1 ? ' + ' + plural(files.length - 1, 'file') : '')) + '</span>' + thSimUseHTML(it) + '</button>' +
       thRunBtn(k, it) +
       '<button type="button" class="th-simmore" data-act="th-sim-more"' + dk + ' aria-expanded="' + open + '" title="Files, name and delete" aria-label="More for ' + esc(it.title) + '">⋯</button></div>' +
       (er ? '<p class="th-file-err th-sim-err" role="alert">' + esc(er) + '</p>' : '') +
@@ -9334,21 +9350,24 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return host || x.u;
   }
   function thSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-  function thLinksHTML(key, it) {
-    var dk = ' data-k="' + key + '" data-id="' + esc(it.id) + '"', L = it.links || [], up = ui.thUp && ui.thUp.id === it.id ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === it.id ? ui.thFileErr.msg : '';
-    var items = L.map(function (x, li) {
+  function thPaperHTML(key, it) {   // the paper itself, one tap away: its link, then its files and other links; the × takes one off
+    var dk = ' data-k="' + key + '" data-id="' + esc(it.id) + '"', u = thRefUrl(it.ref), up = ui.thUp && ui.thUp.id === it.id ? ui.thUp : null, er = ui.thFileErr && ui.thFileErr.id === it.id ? ui.thFileErr.msg : '';
+    var one = (it.links || []).filter(function (x) { return x.f; }).length < 2;   // one file says its type (PDF); several say their names
+    var items = (it.links || []).map(function (x, li) {
       var x0 = '<button type="button" class="th-link-x" data-act="th-link-del"' + dk + ' data-li="' + li + '" title="Remove" aria-label="Remove ' + esc(x.n || thLinkName(x)) + '">×</button>';
-      if (x.f) return '<li class="is-file"><button type="button" class="th-file" data-act="th-file-open"' + dk + ' data-li="' + li + '"' + (gh ? '' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(x.n || x.f.split('/').pop()) + '</span>' + (x.s ? '<i>' + thSize(x.s) + '</i>' : '') + '</button>' + x0 + '</li>';
+      if (x.f) return '<li class="is-file"><button type="button" class="th-file" data-act="th-file-open"' + dk + ' data-li="' + li + '"' + (gh ? ' title="' + esc(x.n || '') + (x.s ? ' · ' + thSize(x.s) : '') + '"' : ' disabled title="Connect GitHub to open files"') + '>' + FILE_ICO + '<span>' + esc(one ? (x.f.match(/\.(\w{1,5})$/) || ['', 'File'])[1].toUpperCase() : thFileName(x)) + '</span></button>' + x0 + '</li>';
       var ok = /^https?:\/\//i.test(x.u);
       return '<li>' + (ok ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(x.u) + '">' : '<span title="' + esc(x.u) + '">') + CLIP_ICO + '<span>' + esc(thLinkName(x)) + '</span>' + (ok ? '<i aria-hidden="true">↗</i></a>' : '</span>') + x0 + '</li>';
     });
+    if (u) items.unshift('<li><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(u) + '">' + CLIP_ICO + '<span>' + esc(thRefShort(it.ref)) + '</span><i aria-hidden="true">↗</i></a></li>');
     if (up) items.push('<li class="is-file is-up"><span class="th-file">' + FILE_ICO + '<span>' + esc(up.name) + '</span><i>uploading…</i></span></li>');
-    var room = L.length < 12 && !up;
-    var adding = room && ui.thFileAdd === it.id;
+    return !items.length && !er ? '' : '<div class="th-shelf th-paper"' + (gh ? ' data-drop="1"' + dk : '') + '>' + (items.length ? '<ul class="th-links">' + items.join('') + '</ul>' : '') +
+      (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') + '</div>';
+  }
+  function thLinksHTML(key, it) {   // + File, under Details; what's added shows in the paper's row above
+    var dk = ' data-k="' + key + '" data-id="' + esc(it.id) + '"', room = (it.links || []).length < 12 && !(ui.thUp && ui.thUp.id === it.id), adding = room && ui.thFileAdd === it.id;
     return '<div class="th-cf th-shelf"' + (gh ? ' data-drop="1"' + dk : '') + '><div class="th-sec-row"><span class="th-lbl">Links &amp; files' + (adding && gh ? '<span class="th-drop-hint"> · or drop files here</span>' : '') + '</span>' +
         (room ? '<button type="button" class="link-btn th-secadd" data-act="th-file-add" data-id="' + esc(it.id) + '" aria-expanded="' + adding + '">+ File</button>' : '') + '</div>' +
-      (items.length ? '<ul class="th-links">' + items.join('') + '</ul>' : '') +
-      (er ? '<p class="th-file-err" role="alert">' + esc(er) + '</p>' : '') +
       (adding ? '<form class="th-link-add" data-form="th-link-add" novalidate' + dk + '><label class="sr-only" for="th-lu-' + esc(it.id) + '">Link</label><input id="th-lu-' + esc(it.id) + '" type="url" placeholder="Paste a link" autocomplete="off">' +
         '<label class="sr-only" for="th-ln-' + esc(it.id) + '">Name</label><input id="th-ln-' + esc(it.id) + '" type="text" maxlength="80" placeholder="Name (optional)" autocomplete="off"><button type="submit" class="btn btn-sm">Add</button>' +
         (gh ? '<label class="btn btn-sm th-attach" title="Upload a file (up to 25 MB) to your private data repository">' + FILE_ICO + 'Attach file<input type="file" multiple class="sr-only" data-file-up="1"' + dk + '></label>' : '') + '</form>' : '') + '</div>';
@@ -9937,7 +9956,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         confirmDialog({ title: 'Delete the “' + truncate(u0.name, 40) + '” umbrella?', body: nT ? 'Its ' + plural(nT, 'topic') + ' stay, under No umbrella.' : 'It has no topics.', yes: 'Delete umbrella', danger: true,
           onYes: function () { commit(function (s) { s.thesis.umbrellas = s.thesis.umbrellas.filter(function (u) { return u.id !== id; }); s.thesis.topics.forEach(function (t) { if (t.umb === id) t.umb = null; }); }); } });
       }
-      else if (a === 'th-card-toggle') { ui.thCard = ui.thCard === id ? null : id; ui.thTakeAsk = null; ui.thRefMsg = null; renderThPage(); }
+      else if (a === 'th-card-toggle') { ui.thCard = ui.thCard === id ? null : id; ui.thMore = null; ui.thRefMsg = null; renderThPage(); }
+      else if (a === 'th-fc-edit') { ui.thFcEd = id; renderThPage(); var fcb = $('#th-fc-' + id); if (fcb) { fcb.focus(); fcb.setSelectionRange(fcb.value.length, fcb.value.length); } }
+      else if (a === 'th-card-more') {
+        if (b.getAttribute('aria-expanded') === 'true') ui.thMore = ui.thRefMsg = ui.thRefPick = null; else ui.thMore = id;
+        thRefresh(); var mob = $('#th-mo-' + id); if (mob) mob.focus({ preventScroll: true });
+      }
       else if (a === 'th-solo') thSoloStart(id);
       else if (a === 'th-solo-end') thSoloEnd();
       else if (a === 'th-grp-fold') { var gf = b.dataset.gid; ui.thGOpen = ui.thGOpen || {}; ui.thGOpen[gf] = b.getAttribute('aria-expanded') !== 'true'; renderThPage(); }
@@ -9970,10 +9994,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       else if (a === 'th-card-status' || a === 'th-card-check') {
         var L0 = thListDef(b.dataset.k), nst = a === 'th-card-check' ? (b.checked ? L0.done : L0.st[0][0]) : b.dataset.st; if (!L0) return;
-        var was0 = (state.thesis.lists[b.dataset.k] || []).filter(function (it) { return it.id === id; })[0], lit = L0.ref && was0 && nst === L0.done && was0.status !== nst;
-        if (lit) ui.thTakeAsk = was0.take ? null : id;   // read: ask for the one thing to remember
         commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) it.status = nst; }); });
-        var tk0 = lit && ui.thTakeAsk === id && document.getElementById('th-tk-' + id); if (tk0) tk0.focus();
       }
       else if (a === 'th-card-depth') {   // Deep read or Skim; a tap on the one that's on clears it
         commit(function (s) { (s.thesis.lists[b.dataset.k] || []).forEach(function (it) { if (it.id === id) { if (it.depth === b.dataset.dp) delete it.depth; else it.depth = b.dataset.dp; } }); });
@@ -10176,11 +10197,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         return;
       }
       if (t.id && t.id.indexOf('th-rf-') === 0) { var rb = t.form && t.form.querySelector('button[type=submit]'); if (rb && !rb.disabled) rb.textContent = t.value.trim() ? 'Look up' : 'Find by title'; return; }
-      if (t.dataset.tk) {
-        var tkk = t.dataset.k, tkid = t.dataset.id, tkv = t.value.trim().slice(0, 300); if (ui.thTakeAsk === tkid) { ui.thTakeAsk = null; t.classList.remove('is-ask'); }
-        thQuiet(function (s) { (s.thesis.lists[tkk] || []).forEach(function (it) { if (it.id !== tkid) return; if (tkv) it.take = tkv; else delete it.take; }); });
-        return;
-      }
       if (t.dataset.fc) {
         var fck = t.dataset.k, fcid = t.dataset.id, fcv = t.value.trim().slice(0, 300); thGrow(t);
         thQuiet(function (s) { (s.thesis.lists[fck] || []).forEach(function (it) { if (it.id !== fcid) return; if (fcv) it.focus = fcv; else delete it.focus; }); });
@@ -10243,6 +10259,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (e.ctrlKey || e.metaKey || isPhone()) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
     });
     box.addEventListener('focusout', function (e) {
+      if (e.target.dataset.fc) { ui.thFcEd = null; setTimeout(renderThPage, 250); return; }   // back to a list, after a tap on a button has landed
       if (!e.target.isContentEditable) return;
       setTimeout(function () {
         var ae = document.activeElement, pe = $('#th-page');
@@ -10427,10 +10444,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (t.dataset.pageUp) { var pgp = Array.prototype.slice.call(t.files || []); t.value = ''; thUploadPageFiles(t.dataset.pageUp, pgp); }
       else if (t.dataset.fileUp) { var picked = Array.prototype.slice.call(t.files || []); t.value = ''; thUploadFiles(t.dataset.k, t.dataset.id, picked); }
       else if (t.dataset.addg) { ui.thAddG = ui.thAddG || {}; ui.thAddG[t.dataset.addg] = t.value; }
-      else if (t.dataset.cp) {
-        var cpk = t.dataset.k, cpid = t.dataset.id, cpv = t.value, cpp = (state.thesis.lists['lit.papers'] || []).filter(function (x) { return x.id === cpv; })[0];
-        commit(function (s) { (s.thesis.lists[cpk] || []).forEach(function (it) { if (it.id !== cpid) return; if (cpv) { it.p = cpv; if (!it.g && cpp && cpp.g) it.g = cpp.g; } else delete it.p; }); });
-      }
       else if (t.dataset.cg) { var cgk = t.dataset.k, cgid = t.dataset.id, cgv = t.value; commit(function (s) { (s.thesis.lists[cgk] || []).forEach(function (it) { if (it.id !== cgid) return; if (cgv) it.g = cgv; else delete it.g; }); }); }
       else if (t.dataset.topicUmb) { var tid = t.dataset.topicUmb, uv = t.value || null; commit(function (s) { s.thesis.topics.forEach(function (tp) { if (tp.id === tid) tp.umb = uv; }); }); }
     });
