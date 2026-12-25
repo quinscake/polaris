@@ -2,7 +2,7 @@
 
 ![The Polaris canvas drawing in four poses, ready, curious, suited for launch and floating on a tether](polaris.png)
 
-These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To see the two films in turn, tap the Polaris name with reduced motion off. The star still switches focus.
+These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To see the moon film, tap the Polaris name with reduced motion off; the [handbook](../../POLARIS-HANDBOOK.md#flight-sequence) says how to call up the older two. The star still switches focus.
 
 There is also a [painted edition](painted/README.md): the same owl by lamplight, like an old oil picture, with 35 poses, a slate for words and numbers, a few chalk drawings, and one finished scene, a total eclipse. It is for covers, posters and slides. Everything below is about the flat owl in the app.
 

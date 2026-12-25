@@ -1,8 +1,8 @@
 # Polaris intro films
 
-Two silent films take turns before the quote: [the launch](#the-launch-film) and [the coffee break](#the-coffee-film). Both are code in [index.html](../../index.html), drawn from paths and elapsed seconds. There is no media asset to replace or player to maintain.
+Three silent films can play before the quote: [the moon](#the-moon-film), nearly always, and very rarely [the launch](#the-launch-film) or [the coffee break](#the-coffee-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the first two from paths, the moon from five small paintings kept in the same file. There is no player to maintain.
 
-Each time the intro plays, this device shows the film it didn't play last (`introScene`). Both end on the same calm sky with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
+Each time the intro plays, the moon film plays, and every 20th time on a device one of the older two (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
 
 ## The launch film
 
@@ -114,8 +114,54 @@ What isn't real: everything but the mug moves in the plane of the picture, the w
 | Sky and planets | `cfBack` (painted once on two sheets), `cfNight` (the calm sky) | `cfNight` must match the launch film's last frame. |
 | Galaxy | `cfGalaxy`, `cfSwirl` | The cream and the galaxy's arms are the same spiral, so one can turn into the other. |
 
+## The moon film
+
+![Twelve frames from the moon film with timestamps](moon.jpg)
+
+The editable source is the **moon film** block (`mn…`, `MN_…`). It lasts 6.4 seconds, and the clouds come to rest at 9.3.
+
+### Brief for the next animator
+
+A moon behind heavy clouds, in the manner of a Baroque ceiling: blue-black shadows, one warm light, clouds with real weight. They open slowly, and the light arrives in order: the edges of the clouds, the moon, the beams, the sea of clouds, the owl, the star. The moon was there all along; that is the point of the film, so it stays above the words. This is the [painted owl](painted/README.md), not the flat one.
+
+### Timing sheet
+
+| Cue in `MN_CUES` | Time | Action |
+| --- | ---: | --- |
+| Start | 0.00 | Dark until the paintings are ready (about half a second), then up in 0.7 seconds. A dull glow behind the clouds. |
+| `part` | 0.30 | The clouds begin to move, too slowly to notice. |
+| `edge` | 1.00 | Their edges catch the light. The moon's first piece shows at about 2.8. |
+| (blink) | 2.95 | The light reaches the owl and he blinks; again at 5.05. |
+| `clear` | 4.10 | The moon is free. One breath of light. |
+| `rise` | 4.45 | It climbs to its place above the star. The star's place is final from 4.05, when the quote goes in; don't aim at it earlier. |
+| `fall` | 5.35 | One spark leaves the moon for the page star. |
+| `release` | 6.40 | It meets the star. 0.25 seconds later the light starts writing the quote. |
+| `rest` | 9.30 | Everything stands still. From here nothing is drawn any more. |
+
+### How it was painted
+
+1. **Clouds**: volumes, not pictures. Heaps of spheres with four sizes of billows on them, read by a ray for every point, with light marched through them from the moon. The wall of cloud was lit twice, with the moon at its edge and with the moon free of it, so the light can travel over it. The sea of clouds was lit from above.
+2. **Moon**: NASA's own map of it (CGI Moon Kit) for the shapes and the relief, and a full-moon photograph for the tones, both by NASA's Scientific Visualization Studio and in the public domain, turned 14 degrees.
+3. **Owl**: the three-quarter pose, on a rock lit from above.
+4. **Brush**: the anisotropic Kuwahara filter of the painted owl, with about half of the untouched picture mixed back in.
+
+The clouds are stored as grey tiles, one under the other: form, light at the edge, light when free, shape. `mnLoad` colours them with two ramps, `MN_NIGHT` and `MN_LIGHT`, and `mnMix` lays the lights over the night. The wall is one painting used four times, turned so that its lit edge always faces the moon.
+
+### Editing map
+
+| Change | Where to edit | What to preserve |
+| --- | --- | --- |
+| Colours | `MN_NIGHT`, `MN_LIGHT` | Blue shadows against warm light. Thin cloud leans to gold, or it looks grey. |
+| Speed of the clouds | `part`, `clear`, `rest`; `o`, `slow` and `gap` in `mnPaint` | They cover the whole moon at the start, on every screen shape. |
+| Beams | `mnShafts` | The clouds are cut out of the light, so their shadows follow them. The moon keeps its face. |
+| Where the moon ends | `room`, `R1` and `my` | It uses the space above the star, so it never touches the star or the words. |
+| The ground | the sea, rock and owl lines; `down` | Lower right for the owl, clear of the words. Long words push the ground down. |
+| A painting | `MN_ART` (WebP, base64) | Keep all five under 160 KB together. They are sized for a laptop's sharp screen; `mnLoad` makes them smaller on a phone. |
+| A wide screen | the sea lines (`tall`) | Two lengths of the sea side by side, so it stays fine; the walls of cloud stop beside the words. |
+| Speed on slow devices | `mnDraw`, `mnPics.half` | After four slow frames it paints smaller, and full size again at rest. |
+
 ## Review before committing
 
-Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to see the other film. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the coffee film, check that the feathers sit on the drop, that nothing pokes through the glass, and that the galaxy's star ends on the page's star. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
+Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the older two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the coffee film, check that the feathers sit on the drop, that nothing pokes through the glass, and that the galaxy's star ends on the page's star. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
 
 The last frame of each storyboard illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.

@@ -161,6 +161,7 @@ The intro shows one line each time it plays. They are for hard days: something f
 | 山重水複疑無路，柳暗花明又一村 · Mountains on mountains, rivers on rivers, and no road in sight; then dark willows, bright flowers, and one more village. | Lu You | “A Visit to Shanxi Village”, 1167, translated here | text |
 | 長風破浪會有時，直掛雲帆濟滄海 · The day will come to ride the long wind and break the waves. I will hoist my cloud-white sail and cross the wide sea. | Li Bai | “Hard Is the Road”, translated here | text |
 | 野火燒不盡，春風吹又生 · Wildfire cannot burn the grass away. The spring wind blows, and it grows again. | Bai Juyi | “Grass on the Ancient Plain”, translated here | text |
+| 寬心守待浮雲散，更改相宜可望為 · Wait with an easy heart until the clouds drift off. Then it is time for change, and you may hope to succeed. | Guanyin’s Oracle | the last two lines of lot 38 in a temple’s printed set of oracle slips (觀世音靈籤); author unknown, translated here. The moon film brings it | text |
 | 雨降って地固まる · After the rain, the ground is firmer. | Japanese proverb | JMdict | text |
 | 明けない夜はない · There is no night without a dawn. | Japanese proverb | JMdict | text |
 | 하늘이 무너져도 솟아날 구멍이 있다 · Even if the sky falls, there is a hole to climb out of. | Korean proverb | Standard Korean Language Dictionary | text |

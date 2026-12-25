@@ -7,7 +7,8 @@
 # and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
-# and the intro's two films taking turns, and the coffee film's physics, read off the poses it draws (23 Dec).
+# and the intro's films (the moon, very rarely one of the older two), and the coffee film's physics, read off the poses it draws (23 Dec),
+# and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
@@ -1087,9 +1088,8 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
-INTRO_SCENES = ['coffee', 'launch']   # two films since 23 Dec, taking turns
-INTRO_LEAD = {'coffee': 5.4, 'launch': 11.19}   # seconds of film before the page's star
-N_SC = len(INTRO_SCENES)
+INTRO_TAPS = [(None, 'moon'), (19, 'coffee'), (None, 'moon'), (39, 'launch')]   # since 25 Dec: the moon film, and every 20th time one of the older two, in turn. (intros this device has shown, the film that follows)
+INTRO_LEAD = {'coffee': 5.4, 'launch': 11.19, 'moon': 6.05}   # seconds of film before the page's star
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
 INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; let lit = 0;
   const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
@@ -1109,7 +1109,7 @@ def quote_id(q):   # the same id the app gives it (quoteId, thHash)
 def shown(q): return ((q[2:3] or [''])[0] + q[0], q[1])   # its words on the screen, and who said it
 def all_but(ids, rest, round=1): return [{'id': i, 'round': round} for i in ids if i not in rest]
 
-async def intro_scenes(browser, w):   # the intro: the other film on each tap of the name; the bee line stays one line
+async def intro_scenes(browser, w):   # the intro on a tap of the name: which film comes; the bee line stays one line
     lines = [shown(q) for q in intro_lines()]
     h = 900 if w > 500 else 844
     for still in (False, True):
@@ -1123,14 +1123,15 @@ async def intro_scenes(browser, w):   # the intro: the other film on each tap of
             bee = await p.evaluate("[document.querySelectorAll('#bee .bee-q').length, (document.querySelector('#bee .bee-q') || {}).textContent]")
             check(tag + ': the bee line is the one bumblebee line again', bee == [1, BEE_LINE], bee)
         seen = []
-        for i in range(N_SC + 1):
+        for shown_n, _ in INTRO_TAPS:
+            if shown_n: await p.evaluate("n => localStorage.setItem('polaris:intro-film', n)", shown_n)
             await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 1000)   # well before the line goes in, 2 s before the film ends, also when the computer is busy
             a = await p.evaluate(INTRO_NOW)
             await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
             if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
             seen.append(a)
         sc = [x and x['scene'] for x in seen]
-        check(tag + ': each tap on the name plays the other film', None not in sc and sorted(set(sc)) == sorted(INTRO_SCENES) and all(INTRO_SCENES[(INTRO_SCENES.index(sc[0]) + i) % N_SC] == sc[i] for i in range(N_SC + 1)), sc)
+        check(tag + ': the name plays the moon film, and every 20th time one of the older two, in turn', sc == [x for _, x in INTRO_TAPS], sc)
         if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 3.5 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
         else: check(tag + ': the film plays first, then the star, the line, who said it, and the North Star line under it', all(x and x['lead'] and abs(x['qd'] - 0.6 - INTRO_LEAD[x['scene']]) < 0.02 and x['qd'] < x['bd'] < x['w0'] for x in seen), [x and [x['lead'], x['qd'], x['bd'], x['w0']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
@@ -1147,13 +1148,13 @@ async def intro_scenes(browser, w):   # the intro: the other film on each tap of
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(2500)
     a = await p.evaluate(INTRO_NOW); key = await p.evaluate("localStorage.getItem('polaris:intro')")
-    check('w%d intro: shows by itself on the first open in a block, with a scene' % w, a and a['scene'] in INTRO_SCENES and a['lit'] > 60 and key, [a and a['scene'], key])
+    check('w%d intro: shows by itself on the first open in a block, with a scene' % w, a and a['scene'] == 'moon' and a['lit'] > 60 and key, [a and a['scene'], key])
     await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
     await p.reload(); await p.wait_for_timeout(2500)
     check('w%d intro: not again in the same block' % w, not await p.evaluate("!!document.getElementById('intro')"))
     await p.click('#btn-intro'); await p.wait_for_timeout(1500)
     b = await p.evaluate(INTRO_NOW)
-    check('w%d intro: then the name plays the other film' % w, a and b and INTRO_SCENES[(INTRO_SCENES.index(a['scene']) + 1) % N_SC] == b['scene'], [a and a['scene'], b and b['scene']])
+    check('w%d intro: then the name plays the moon film again' % w, b and b['scene'] == 'moon', b and b['scene'])
     await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
     # The line is picked at the end of the film, from the board as it is by then. This browser's copy has one line left; meanwhile
     # another device saw that one and all the rest of the next round but the Japanese proverb, so the proverb must come.
@@ -1161,7 +1162,7 @@ async def intro_scenes(browser, w):   # the intro: the other film on each tap of
     o = saved(g); o['rev'] += 1; o['quotes'] = all_but(ids, ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
     await p.evaluate("localStorage.removeItem('polaris:intro')"); await p.reload()
     await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
-    check('w%d intro: in the next block it is the other film’s turn' % w, a and b and a['scene'] in INTRO_SCENES and a['scene'] != b['scene'], [b and b['scene'], a and a['scene']])
+    check('w%d intro: and so does the next block' % w, a and a['scene'] == 'moon', a and a['scene'])
     check('w%d intro: a line another device just showed is skipped, and a saying shows in its own script above what it means' % w, a and a['n'] == ['七転び八起き', 'ja'] and (a['q'], a['by']) == ('七転び八起きFall seven times, stand up eight.', 'Japanese proverb'), a and [a['n'], a['q'], a['by']])
     await p.wait_for_timeout(9000); s = [x for x in saved(g).get('quotes', []) if x['id'] == ids[say]]
     check('w%d intro: once shown, it is locked on the board' % w, s == [{'id': ids[say], 'round': 2}], s)
@@ -1191,6 +1192,25 @@ async def intro_coffee(browser):   # the coffee film's physics, measured from th
         check('coffee film %s: the wing never jerks' % tall, r['jerk'] < 5, r['jerk'])
     await p.close()
 
+async def intro_moon(browser):   # the moon film: painted clouds, a clear moon at the end, its own line the first time in a round, and no work once it stands still
+    Q = intro_lines(); own = [q for q in Q if q[2:3] == ['寬心守待浮雲散，更改相宜可望為']]; check('moon film: its line is in the list', len(own) == 1, len(own))
+    top = """() => { const c = document.querySelector('.intro-sky'), s = document.querySelector('.intro-star').getBoundingClientRect(), k = c.width / c.clientWidth, g = c.getContext('2d'); let m = 0;
+      for (let y = 4; y < s.top; y += 4) { const d = g.getImageData(Math.round(c.width / 2), Math.round(y * k), 1, 1).data; m = Math.max(m, d[0]); } return m; }"""   # the brightest point above the star: the moon
+    for still in (True, False):
+        g, route = ns['fake_github'](ns_board()); ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion='reduce' if still else 'no-preference')
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED); await ctx.add_init_script("if (!sessionStorage.f) { sessionStorage.f = 1; localStorage.setItem('polaris:intro-film', 'launch'); }")   # what an older version left there
+        p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800); tag = 'moon film%s: ' % (' (reduced motion)' if still else '')
+        await p.click('#btn-intro'); await p.wait_for_timeout(3900 if still else 11500); a = await p.evaluate(INTRO_NOW)
+        check(tag + 'it brings its own line', a and a['scene'] == 'moon' and (a['q'], a['by']) == shown(own[0]), a and [a['scene'], a['q'], a['by']])
+        m = await p.evaluate(top); check(tag + 'the moon is out above the star', m > 200, m)
+        if still:
+            await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(200); await p.click('#btn-intro'); await p.wait_for_timeout(500)
+            b = await p.evaluate(INTRO_NOW); check(tag + 'the next time in that round it shows another one', b and b['scene'] == 'moon' and b['by'] and b['q'] != a['q'], b and [b['scene'], b['q']])
+        else:
+            n = await p.evaluate("""async () => { const P = CanvasRenderingContext2D.prototype, o = P.drawImage; let n = 0; P.drawImage = function () { n++; return o.apply(this, arguments); }; await new Promise(r => setTimeout(r, 600)); P.drawImage = o; return n; }""")
+            check(tag + 'once it stands still, nothing is drawn any more', n == 0, n)
+        check(tag + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
 async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: none comes back until all the others have been shown, on any device
     Q = intro_lines(); ids = [quote_id(q) for q in Q]; h = 900 if w > 500 else 844
     if w > 500:
@@ -1211,7 +1231,7 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
         await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(200); return (a['q'], a['by'])
     def rounds(): return [x['round'] for x in saved(g)['quotes']]
     ctx, p = await device()
-    await play(p, 800); await p.wait_for_timeout(2500)
+    await p.evaluate("() => { document.getElementById('btn-intro').click(); setTimeout(() => document.getElementById('intro').click(), 100); }"); await ns['until'](p, "!document.getElementById('intro')"); await p.wait_for_timeout(3200)   # a quick skip, from inside the page: its line locks after 3 s, and on a busy computer a click from out here can take that long
     check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(Q) - 4, len(rounds()))
     got = [await play(p, 3900) for _ in range(3)]; await p.wait_for_timeout(2500)
     check('w%d intro deck: only lines still to come, no line twice' % w, len(set(got)) == 3 and set(got) <= left, got)
@@ -1408,7 +1428,7 @@ async def main():
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
                 card_box, fold_sections, sims_menu]
-        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_coffee]
+        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_coffee, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
         await br.close()

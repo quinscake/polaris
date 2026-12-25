@@ -233,7 +233,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 | `polaris:tour` | The tour's own memory in this browser (its drill and its depth), a string it sends from its frame (8,000 characters at most); never synced, never read by anything but the tour |
 | `polaris:reload` (sessionStorage) | Why this tab last reloaded itself for a newer Polaris (a newer board, or a theme it didn't know), so it does that once per reason |
 | `polaris:intro` | The 4-hour block the intro last showed (`YYYY-MM-DD-b`, where `b` is 0 for midnight to 3:59 up to 5 for 8 pm to 11:59) |
-| `polaris:intro-film` | The film the intro played last on this device (`coffee` or `launch`), so that the other one is next |
+| `polaris:intro-film` | How many intros this device has shown, so that every 20th can be one of the older two films |
 
 ---
 
@@ -283,15 +283,16 @@ Line numbers drift as the file changes, so search for the section markers below 
 
 ### The intro and the snowy owl
 
-Tap **Polaris** in the header for the other film, with the next quote. Tap anywhere or press a key to skip it. The star still switches focus. Polaris also plays the intro on first opening or returning to the app in each four-hour block of local time, starting at midnight. It stays out of the way while N is open and skips automatic playback in browser automation.
+Tap **Polaris** in the header to play it again, with the next quote. Tap anywhere or press a key to skip it. The star still switches focus. Polaris also plays the intro on first opening or returning to the app in each four-hour block of local time, starting at midnight. It stays out of the way while N is open and skips automatic playback in browser automation.
 
-Two silent films take turns (23 Dec, the owner's request): the coffee film, 5.75 seconds, and the launch film, 11.5 seconds. Each device remembers which one it played last, so a skipped block never shows you the same one twice. Both end the same way: the light gathers in the star above the quotation, and who said it comes up under it. If the owner has set a North Star line in Compass, it appears beneath. That line stays on the private board. Reduced motion goes straight to a still sky and the words, with no film or delay.
+The moon film, 6.4 seconds, is the default (25 Dec, the owner's request: the other two "very very less showing"). Every 20th intro on a device (`INTRO_RARE`) is one of the older two instead, in turn: the coffee film, 5.75 seconds, or the launch film, 11.5 seconds. To see one of them now, set `polaris:intro-film` to 19 (coffee) or 39 (launch) in the browser's storage and tap the name. All end the same way: the light gathers in the star above the quotation, and who said it comes up under it. If the owner has set a North Star line in Compass, it appears beneath. That line stays on the private board. Reduced motion goes straight to a still sky and the words, with no film or delay.
 
 #### The quotes
 
-- **Lines for hard days** (`INTRO_Q`, 274 of them; 22 Dec, the owner's request: "inspiring and helpful in tough days, not some random mission scenarios", and the names back under them). They come in six groups: it went wrong, it's slow, it's dark, you're afraid or doubted, you're tired, and why go on. Scientists, explorers, writers and poets, the ancients, and proverbs in their own words above what they mean. Each is credited to one name, as in N; only two say who quoted them.
+- **Lines for hard days** (`INTRO_Q`, 275 of them; 22 Dec, the owner's request: "inspiring and helpful in tough days, not some random mission scenarios", and the names back under them). They come in six groups: it went wrong, it's slow, it's dark, you're afraid or doubted, you're tired, and why go on. Scientists, explorers, writers and poets, the ancients, and proverbs in their own words above what they mean. Each is credited to one name, as in N; only two say who quoted them.
 - **Choosing one**: it says the hard thing out loud, then offers patience, a small step, courage, rest, company or a smile. No mission facts, hype or guilt. Why: reading how great scientists struggled helped students more than reading what they achieved (Lin-Siegler et al. 2016), and cheerful self-praise can make people who doubt themselves feel worse (Wood, Perunovic & Lee 2009). Every line has its first source in [docs/intro-quotes.md](docs/intro-quotes.md), with how it was checked. Add a line in both places.
 - **Locked until all the others had their turn** (22 Dec, the owner's request). The lines are a shuffled deck: one you've seen stays away until every other one has been shown, in a random order. Then a new round starts, and never with one of the last 30. No button and no count, on purpose. A line counts as seen after 3 seconds on the screen; skipped before that, it stays in the deck.
+- **One line has its own film** (25 Dec): the moon film brings the line about waiting for the clouds to drift off, if it's still to come in this round. After that it shows any other line, like the other two.
 - **One deck for all devices.** The board keeps which lines you've seen (`quotes[]`, section 4). The line is picked 2 seconds before the film ends: by then the board has come in from GitHub, so the phone doesn't repeat what the laptop just showed. With reduced motion, or without a connection, it goes by this device's own copy.
 - **Why the old way repeated itself**: it stepped by 7 through 54 lines, six blocks a day, so any one time of day only ever had 9 lines, all year. N's quotes still step by the clock hour.
 
@@ -331,12 +332,27 @@ Use the [animation baseline](docs/snowy-owl/ANIMATION.md#the-launch-film) and [t
 | 10.72–11.54 | The dust turns and runs back into the page star. |
 | 11.79 onward | The light writes the quotation and any translation, word by word, out of the star's glow. Who said it follows once the last word is up, then the optional North Star line. |
 
+#### The moon
+
+The owner's requests (25 Dec): "a cloudy moon and clouds going out", in the Baroque style of the [painted owl](docs/snowy-owl/painted/README.md), then "make it better and high quality" and "make the laptop intro". The source is the moon film block of `index.html`. The [film notes](docs/snowy-owl/ANIMATION.md#the-moon-film) have its [twelve frames](docs/snowy-owl/moon.jpg), timing sheet and how it was painted.
+
+| Time in seconds | What to watch for |
+| --- | --- |
+| 0–1.0 | Heavy clouds over a sea of clouds, a dull glow behind them. The owl waits in the dark. |
+| 1.0–2.8 | The clouds part and their edges catch fire. |
+| 2.8–4.1 | The moon comes out. Beams come through the gap, the light runs over the clouds and the sea, and the owl blinks. |
+| 4.1–5.35 | The moon is free: one breath of light, and it rises to its place above the star. |
+| 5.35–6.4 | One spark falls from it to the page star. |
+| 6.65 onward | The light writes the quotation, as in the other films. The moon stays, clear, above the words. |
+| 9.3 | The clouds come to rest and the painting stands still. |
+
 #### Editing or testing the intro
 
 - `introMaybe()` checks the four-hour block. `introAgain()` handles a tap on the name. `introScene()` picks the film whose turn it is (`INTRO_SC`; to add one, give it a `lead` and an `act` like `lfFx()` and a draw function in `skyDraw()`). `introOpen()` sets the scene and the delays, `introLine()` puts in the quote and starts its timers, and `introClose()` handles dismissal. `introDeck()` says which lines are still to come, `introQuote()` picks one and `introSeen()` locks it. In `INTRO_Q`, use `[text, who]`, or `[meaning, who, saying, lang]` for a saying in its own words; keep it plain JSON, one line each.
+- Moon film: timings in `MN_CUES`, the paintings in `MN_ART`, the scene in `mnPaint()`. `mnDraw()` paints it smaller while it moves on a slow device.
 - Launch film: change timings in `LF_CUES` and appearance in `LF_ART`. Coffee film: timings in `CF_CUES`, gestures in `CF_AIM`; never animate the owl's trunk directly. Keep both tied to elapsed time. Each film's `lead` follows its release cue, so the star and text stay synchronized.
 - Keep the quote as page text so it can wrap and screen readers can read it. If the film cannot initialize, the intro falls back to deep space.
-- Check portrait and landscape with short and long quotes, a translated saying, and a board with and without a North Star line. Verify that each quote has its name under it, the films take turns, the rocket never shows over the hole, the feathers sit on the drop, and the light clears before the words appear. Try skip, replay and reduced motion. Leave N’s separate sky and credit display unchanged.
+- Check portrait and landscape with short and long quotes, a translated saying, and a board with and without a North Star line. Verify that each quote has its name under it, the moon film plays and every 20th intro is an older one, the rocket never shows over the hole, the feathers sit on the drop, the moon never touches the star or the words, and the light clears before the words appear. Try skip, replay and reduced motion. Leave N’s separate sky and credit display unchanged.
 
 **The bumblebee line**: a quiet quote at the end of every tab (“Aerodynamically, the bumblebee shouldn’t be able to fly…”). On a hard day, meaning something is overdue, or a final deadline is within 3 days, it moves to the top of To-do, just under the add bar. It has no box and no buttons, on purpose. It's one fixed line: on 11 Dec it was made to rotate through 33 lines, and on 12 Dec the owner asked for the one line back and for the changing to happen in the intro instead, so its stories and sayings moved there (the intro got a list of its own on 22 Dec, above). Code: `BEE_HTML`, `hardDay()`, `#bee`.
 
@@ -535,7 +551,7 @@ Showing the saved copy first would open in the offline time on all of them, but 
 
 - One change: under 16 ms at today's size, and under 50 ms at 2 MB.
 - Redrawing a tab: under 16 ms.
-- `index.html`: 1,033 KB raw, 298 KB gzipped on 24 Dec. The browser asks whether it changed before downloading it, so the size counts only after an update. The art inside the CSS is about 46 KB of it; look there and at the film before anything else.
+- `index.html`: 1,260 KB raw, 455 KB gzipped on 25 Dec, 200 KB of it the moon film's five paintings. The browser asks whether it changed before downloading it, so the size counts only after an update. The art inside the CSS is about 46 KB of it; look there and at the film before anything else.
 - Board size: the notebook warns at 3.5 MB. Browser storage holds about 5.2 million characters per site and the board has 0.44 million; at December's pace (10 to 17 thousand a day) it gets there between October 2027 and spring 2028. Above that, the offline copy stops updating and a notice says so, but GitHub sync still works.
 
 **Rules that keep it fast**
