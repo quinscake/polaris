@@ -1,6 +1,6 @@
 # Polaris intro films
 
-Three silent films can play before the quote: [the moon](#the-moon-film), nearly always, and very rarely [the launch](#the-launch-film) or [the incense](#the-incense-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history. There is no player to maintain.
+Three silent films can play before the quote: [the moon](#the-moon-film), nearly always, and very rarely [the launch](#the-launch-film) or [the incense](#the-incense-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history, and lends the moon film its valley. There is no player to maintain.
 
 Each time the intro plays, the moon film plays, and every 20th time on a device one of the other two (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
 
@@ -91,7 +91,7 @@ What is asked for goes up as smoke, and comes back as light. The six stars are W
 
 ### How it was painted
 
-[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
+[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP; the moon film uses all but `hall0` too. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
 
 ### Editing map
 
@@ -104,56 +104,52 @@ What is asked for goes up as smoke, and comes back as light. The six stars are W
 | The burner | `inkPot`, `inkBurner`, `INK_STICKS` | The sticks' tips are where the smoke starts (`ember` in `wcLayout`). |
 | Night and day | `WC_NIGHT`, the sky colours in `wcPaint` | Under long words the sunrise stays lower (`low`), so they stay easy to read. |
 | A painting | `WC_ART`, `WC_AT` (its corner and size) | Keep all eleven under 160 KB together. |
-| Speed on slow devices | `mnDraw` | As in the moon film. The silk (`f.over`) goes on afterwards, at full size. |
+| Speed on slow devices | `inkDraw` | As in the moon film. The silk (`f.over`) goes on afterwards, at full size. |
+| No stops while it moves | `f.first`, `inkRehearse` | As in the moon film. |
 
 ## The moon film
 
 ![Twelve frames from the moon film with timestamps](moon.jpg)
 
-The editable source is the **moon film** block (`mn…`, `MN_…`). It lasts 6.4 seconds, and the clouds come to rest at 9.3.
+The editable source is the **moon film** block (`mn…`, `MN_…`), with the **brush and ink** block (`ink…`), which it shares with the incense film. It lasts 6.9 seconds, and everything comes to rest at 10.2. It was painted again on 27 Dec, "to match the style" of the incense film; the Baroque one with the owl (25 to 27 Dec) is in the repo's history.
 
 ### Brief for the next animator
 
-A moon behind heavy clouds, in the manner of a Baroque ceiling: blue-black shadows, one warm light, clouds with real weight. They open slowly, and the light arrives in order: the edges of the clouds, the moon, the beams, the sea of clouds, the owl, the star. The moon was there all along; that is the point of the film, so it stays above the words. This is the [painted owl](painted/README.md), not the flat one.
+The incense film's valley on another night: ink, stone blue, stone green, bare mist. The clouds are the curled ones of old Chinese scrolls: scalloped heads, thin ink lines that hook inward, feet that dissolve into mist, long trailing tails. They open slowly, and the light arrives in order: the edges of the clouds, the moon, the clouds themselves, the valley, the star. The moon was there all along; that is the point of the film, so it stays above the words. Warm only in the moon, the rims of the clouds and the pavilion's windows, where someone is still awake. No figure and no owl: the owner took him out, because the painted owl looks foreign in this hand.
 
 ### Timing sheet
 
 | Cue in `MN_CUES` | Time | Action |
 | --- | ---: | --- |
-| Start | 0.00 | Dark until the paintings are ready (about half a second), then up in 0.7 seconds. A dull glow behind the clouds. |
-| `part` | 0.30 | The clouds begin to move, too slowly to notice. |
-| `edge` | 1.00 | Their edges catch the light. The moon's first piece shows at about 2.8. |
-| (blink) | 2.95 | The light reaches the owl and he blinks; again at 5.05. |
-| `clear` | 4.10 | The moon is free. One breath of light. |
-| `rise` | 4.45 | It climbs to its place above the star. The star's place is final from 4.05, when the quote goes in; don't aim at it earlier. |
-| `fall` | 5.35 | One spark leaves the moon for the page star. |
-| `release` | 6.40 | It meets the star. 0.25 seconds later the light starts writing the quote. |
-| `rest` | 9.30 | Everything stands still. From here nothing is drawn any more. |
+| Start | 0.00 | Dark until the paintings are ready, then up in 0.7 seconds. A dull glow behind the clouds. |
+| `part` | 0.30 | The clouds begin to move, too slowly to notice. The camera draws back a little until 6.7. |
+| `edge` | 1.00 | Their edges catch the light, the ones near the moon first. The moon's first piece shows at about 2.2. |
+| `line` | 4.05 | The quote goes in, unseen. The star's place is final from here, and the picture glides to it until 5.25. |
+| `clear` | 4.60 | The moon is free. One breath of light. |
+| `rise` | 4.90 | It climbs to its place above the star. |
+| `fall` | 5.80 | One spark leaves the moon for the page star, on a thread of light. |
+| `release` | 6.90 | It meets the star. 0.25 seconds later the light starts writing the quote. |
+| `rest` | 10.20 | Everything stands still. From here nothing is drawn any more. |
 
 ### How it was painted
 
-1. **Clouds**: volumes, not pictures. Heaps of spheres with four sizes of billows on them, read by a ray for every point, with light marched through them from the moon. The wall of cloud was lit twice, with the moon at its edge and with the moon free of it, so the light can travel over it. The sea of clouds was lit from above.
-2. **Moon**: NASA's own map of it (CGI Moon Kit) for the shapes and the relief, and a full-moon photograph for the tones, both by NASA's Scientific Visualization Studio and in the public domain, turned 14 degrees.
-3. **Owl**: the three-quarter pose, on a rock lit from above.
-4. **Brush**: the anisotropic Kuwahara filter of the painted owl, with about half of the untouched picture mixed back in.
-
-The clouds are stored as grey tiles, one under the other: form, light at the edge, light when free, shape. `mnLoad` colours them with two ramps, `MN_NIGHT` and `MN_LIGHT`, and `mnMix` lays the lights over the night. The wall is one painting used four times, turned so that its lit edge always faces the moon.
+[moon-art.html](moon-art.html) is the painter: open it in a browser and it paints the three clouds and the moon. No picture was used. A cloud is a bank of heads, each a ring of scallops with a lit rim, a shaded side and one ink stroke per scallop. Each is stored twice: in full moonlight, and with only its edges lit. `mnFade` dissolves its foot in the page, because soft edges come out in steps when they are stored small. `inkTint` darkens the first one for the night, and the film fades from one to the next. Twelve clouds are these three, at different sizes and turned to face the moon. The mountains, mist, terrace and pavilion are the incense film's own paintings (`WC_ART`), tinted for this night.
 
 ### Editing map
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
-| Colours | `MN_NIGHT`, `MN_LIGHT` | Blue shadows against warm light. Thin cloud leans to gold, or it looks grey. |
-| Speed of the clouds | `part`, `clear`, `rest`; `o`, `slow` and `gap` in `mnPaint` | They cover the whole moon at the start, on every screen shape. |
-| Beams | `mnShafts` | The clouds are cut out of the light, so their shadows follow them. The moon keeps its face. |
-| Where the moon ends | `room`, `R1` and `my` | It uses the space above the star, so it never touches the star or the words. |
-| The ground | the sea, rock and owl lines; `down` | Lower right for the owl, clear of the words. Long words push the ground down. |
-| A painting | `MN_ART` (WebP, base64) | Keep all five under 160 KB together. They are sized for a laptop's sharp screen; `mnLoad` makes them smaller on a phone. |
-| A wide screen | the sea lines (`tall`) | Two lengths of the sea side by side, so it stays fine; the walls of cloud stop beside the words. |
-| Speed on slow devices | `mnDraw`, `mnPics.half` | After four slow frames it paints smaller, and full size again at rest. |
+| The clouds' places and ways | `MN_SKY` | They cover the whole moon at the start, on every screen shape, and rest beside the words. On a phone, those behind the words thin out. |
+| Speed of the clouds | `part`, `clear`; `mnDrift` | From standstill to one steady speed and gently back. |
+| Night and moonlight | `MN_NIGHT`, `MN_LIT`, the sky colours in `mnPaint` | Under long words the pale horizon stays lower (`low`), so they stay easy to read. |
+| Where the moon ends | `room`, `r1` and `y1` in `mnLayout` | It uses the space above the star, so it never touches the star or the words. |
+| The ground | `w` in `mnLayout` | Smaller on nearly square screens, so that the words stay clear of the pavilion. Long words push the ground down. |
+| A painting | `MN_ART`, `MN_AT` (its corner and size) | Keep all seven under 160 KB together. |
+| No stops while it moves | `f.first`, `inkRehearse` | A browser stops for a moment the first time it draws the paintings or draws in a new way. These moments are painted unseen while the screen is still dark. |
+| Speed on slow devices | `inkDraw` | After four slow frames it paints smaller, and full size again at rest. |
 
 ## Review before committing
 
-Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the smoke runs without kinks on a tall screen, that the six stars stand over the page's star, and that long words stay easy to read. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
+Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the smoke runs without kinks on a tall screen, that the six stars stand over the page's star, and that long words stay easy to read. In the moon film, check that the clouds hide the moon at the start and that it touches neither the star nor the words at the end. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
 
 The last frame of each storyboard illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.

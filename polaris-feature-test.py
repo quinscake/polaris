@@ -1120,7 +1120,7 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 INTRO_TAPS = [(None, 'moon'), (19, 'incense'), (None, 'moon'), (39, 'launch')]   # since 25 Dec: the moon film, and every 20th time one of the other two, in turn. (intros this device has shown, the film that follows)
-INTRO_LEAD = {'incense': 7.15, 'launch': 11.19, 'moon': 6.05}   # seconds of film before the page's star
+INTRO_LEAD = {'incense': 7.15, 'launch': 11.19, 'moon': 6.55}   # seconds of film before the page's star
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
 INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; let lit = 0;
   const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
