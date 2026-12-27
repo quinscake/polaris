@@ -9,7 +9,7 @@
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
 # and the intro's films (the moon, very rarely one of the other two),
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
-# and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes (27 Dec).
+# and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -264,6 +264,19 @@ async def highlights(browser):   # highlights that overlap, sit inside each othe
     got = await p.evaluate("""() => { const o = {}; document.querySelectorAll('#th-page mark[data-aid]').forEach(m => { const k = m.dataset.aid; o[k] = (o[k] || '') + m.textContent.replace(/\\s/g, ''); }); return o; }""")   # a space left alone between two marks stays unmarked
     check('overlapping highlights each mark their own words', got == {k: q.replace(' ', '') for k, (d, q) in Q.items()}, got)
     check('highlights: no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
+async def procurement(browser, w):   # 27 Dec: a note titled Procurement has its own entry in Research and sits in no stage; any other name puts it back
+    b = board(); pg = b['thesis']['pages'][0]; b['thesis']['pages'].append(dict(pg, id='pg9', title='Procurement', created=9, updated=9))
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode())
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    pins = await p.evaluate("[...document.querySelectorAll('#th-list .th-pins > .th-pin .th-iname')].map(x => x.textContent)")
+    check('w%d procurement: its own entry, last of the big ones' % w, pins[-1:] == ['Procurement'], pins)
+    await p.evaluate("() => { const s = document.querySelector('[data-act=\"th-sec\"][data-sec=\"lit\"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); }"); await p.wait_for_timeout(300)
+    rows = await p.evaluate("[...document.querySelectorAll('#th-list .th-sec .th-iname')].map(x => x.textContent)")
+    check('w%d procurement: not listed under a stage' % w, 'Essay draft' in rows and 'Procurement' not in rows, rows)
+    await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"pg9\"]').click()"); await p.wait_for_timeout(500)
+    check('w%d procurement: opens with no stage in its header' % w, await p.locator('#th-page .th-edtitle').inner_text() == 'Procurement' and not await p.locator('#th-psec').count())
+    check('w%d procurement: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 async def note_boxes(browser, w):   # 27 Dec: a check box in a note ticks and clears with a tap; the words, links and other boxes around it stay as they were
     b = board(); pg = b['thesis']['pages'][0]
@@ -1439,7 +1452,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_sections, sims_menu, note_boxes]
+                card_box, fold_sections, sims_menu, note_boxes, procurement]
         once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
