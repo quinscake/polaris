@@ -877,6 +877,12 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md .md-mathblock .md-math:not(.is-typeset){display:block;white-space:pre-wrap;text-align:left;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px}
 .md .katex{font-size:1.06em}
 .md .md-box{color:var(--muted)}
+/* a check box in a note: "- [ ] words"; a tap ticks it (27 Dec) */
+.md li:has(>.md-box){list-style:none}
+.md li:has(>.md-box.is-on){color:var(--muted)}
+.md .md-box.is-on{color:var(--ok)}
+.th-page [data-ed="b"] .md-box{display:inline-block;font-size:1.3em;line-height:1;vertical-align:-.08em;padding:6px 8px;margin:-6px -4px -6px -30px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.th-page [data-ed="b"] .md-box:hover{color:var(--ok)}
 /* pictures in a note: "![caption](file)" on a line of its own shows that attached file (10 Dec) */
 .md .md-fig{display:block;margin:.4em 0 1.1em;text-align:center}   /* pictures sit centered, caption under them (10 Dec) */
 .md .md-fig-box{position:relative;display:inline-block;max-width:100%;vertical-align:top}
@@ -6758,7 +6764,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     s = s.replace(/(^|[^*\w])\*([^\s*])\*(?![*\w])/g, '$1<em>$2</em>');
     s = s.replace(/(^|[^_\w])_(?=[^\s_])([^_\n]*?[^\s_])_(?![_\w])/g, '$1<em>$2</em>');
     s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>');
-    s = s.replace(/^\[( |x|X)\]\s/, function (m, x) { return '<span class="md-box">' + (x === ' ' ? '☐' : '☑') + '</span> '; });
+    s = s.replace(/^\[( |x|X)\]\s/, function (m, x) { return '<span class="md-box' + (x === ' ' ? '' : ' is-on') + '">' + (x === ' ' ? '☐' : '☑') + '</span> '; });
     for (var guard = 0; guard < 3 && /\u0000\d+\u0000/.test(s); guard++) s = s.replace(/\u0000(\d+)\u0000/g, function (m, k) { return keep[+k] || ''; });
     return s;
   }
@@ -10373,6 +10379,16 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (edEl.dataset.ed === 't') md = md.replace(/\s+/g, ' ');
       e.preventDefault();
       document.execCommand('insertText', false, md);
+    });
+    // a check box in a note ("- [ ] words"): a tap ticks it or clears it, saved like typing, without opening the keyboard
+    var NOTE_BOX = '#th-page [data-ed="b"] .md-box';
+    box.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest(NOTE_BOX)) e.preventDefault(); });
+    box.addEventListener('click', function (e) {
+      var bx = e.target.closest && e.target.closest(NOTE_BOX); if (!bx) return;
+      e.preventDefault();
+      var on = bx.textContent.indexOf('☑') < 0;
+      bx.textContent = on ? '☑' : '☐'; bx.classList.toggle('is-on', on);
+      thEdMark(bx.closest('[data-ed="b"]')); thEdFlush(false);
     });
     // links inside editable text: Ctrl/Cmd+click opens them (a tap on a phone)
     box.addEventListener('click', function (e) {
