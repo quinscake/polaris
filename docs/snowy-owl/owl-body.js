@@ -1,5 +1,5 @@
-// The owl's full body: natural plumage, or the white suit and bubble helmet. Polaris itself draws only owlHead() and
-// cfOwl(), so this part lives here. To use it, paste it into the script in index.html after owlHead(): it needs owlHead,
+// The owl's full body: natural plumage, or the white suit and bubble helmet. Polaris itself draws only
+// owlHead(), so this part lives here. To use it, paste it into the script in index.html after owlHead(): it needs owlHead,
 // owlFill, lfC, lfDisc, lfOval, lfStar, lfStroke and lfTint from there.
 function owlBodyBare(g) {
   var i, j, s, ink = '#121C51', blue = '#A4B5FC';

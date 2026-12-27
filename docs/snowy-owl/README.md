@@ -2,7 +2,7 @@
 
 ![The Polaris canvas drawing in four poses, ready, curious, suited for launch and floating on a tether](polaris.png)
 
-These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To see the moon film, tap the Polaris name with reduced motion off; the [handbook](../../POLARIS-HANDBOOK.md#flight-sequence) says how to call up the older two. The star still switches focus.
+These four poses come from the drawing code in [index.html](../../index.html). For the cockpit, see the [animation baseline](ANIMATION.md). The standing poses are ready for reuse. To see the moon film, tap the Polaris name with reduced motion off; the [handbook](../../POLARIS-HANDBOOK.md#flight-sequence) says how to call up the other two. The star still switches focus.
 
 There is also a [painted edition](painted/README.md): the same owl by lamplight, like an old oil picture, with 35 poses, a slate for words and numbers, a few chalk drawings, and one finished scene, a total eclipse. It is for covers, posters and slides. Everything below is about the flat owl in the app.
 
@@ -67,7 +67,7 @@ Use the host’s observations to select a response. Never invent a reading or an
 
 ![The owl on a coffee break in space, from the drop drifting out of its mug to the galaxy in the cup](coffee.jpg)
 
-In the [coffee film](ANIMATION.md#the-coffee-film) the owl keeps its own feathers and wears only a clear glass bubble: a thin blue and lilac rim, two white reflections at the upper left and a lavender tint at the bottom. The wings open into long feathers with indigo tips. In free fall nothing hangs: the wings float out, the legs draw up and the toes relax. `cfOwl` draws it from a pose and a face.
+In the coffee film (23 to 27 Dec; its code is in the repo's history, commit fd1196b) the owl keeps its own feathers and wears only a clear glass bubble: a thin blue and lilac rim, two white reflections at the upper left and a lavender tint at the bottom. The wings open into long feathers with indigo tips. In free fall nothing hangs: the wings float out, the legs draw up and the toes relax.
 
 ## Flight suit and vehicle
 

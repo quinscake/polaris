@@ -1,8 +1,8 @@
 # Polaris intro films
 
-Three silent films can play before the quote: [the moon](#the-moon-film), nearly always, and very rarely [the launch](#the-launch-film) or [the coffee break](#the-coffee-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the first two from paths, the moon from five small paintings kept in the same file. There is no player to maintain.
+Three silent films can play before the quote: [the moon](#the-moon-film), nearly always, and very rarely [the launch](#the-launch-film) or [the incense](#the-incense-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history. There is no player to maintain.
 
-Each time the intro plays, the moon film plays, and every 20th time on a device one of the older two (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
+Each time the intro plays, the moon film plays, and every 20th time on a device one of the other two (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
 
 ## The launch film
 
@@ -62,57 +62,49 @@ The burst is one flash. Web guidelines allow at most three in a second ([WCAG 2.
 
 For a longer close-up, move `pullBack`, `wide` and all subsequent cues later by the same amount. Leave `fast` in place. Keep `dive` 0.51 seconds after `pullBack`: that is when the nose clears the hole's edge, and earlier the tower would jump behind it. Each film's `lead` moves the page star and quote with its `release`. Keep motion a function of time so replay, resizing and dropped frames all land on the same pose.
 
-## The coffee film
+## The incense film
 
-![Twelve frames from the coffee break with timestamps](coffee.jpg)
+![Twelve frames from the incense film with timestamps](incense.jpg)
 
-The editable source is the **coffee film** block (`cf…`, `CF_…`). It lasts 5.75 seconds, half as long as the launch.
+The editable source is the **incense film** block (`wc…`, `WC_…`) and the **brush and ink** block above it (`ink…`), which draws the figure and the burner. It lasts 7.5 seconds, and everything comes to rest at 10.8.
 
 ### Brief for the next animator
 
-A coffee break in space, in one take with no cuts. The owl wears its own feathers and a clear glass bubble, no suit; the mug floats by itself. A drop drifts out. The owl is startled, then curious, then careful: it catches the drop on its feathers, gives way with it, and sends it home. The coffee opens into a galaxy, and the galaxy's light becomes the page's star.
+An old Chinese landscape on silk: ink, stone blue, stone green, and mist where the silk is left bare. One figure in it is drawn like an anime key frame: thin ink lines that swell and taper, flat colour, sharp shadows. The student has their back to us, so it can be anyone; never add a face. It is calm all the way: slow starts, soft stops, nothing flashes.
 
-Keep it gentle. The launch film ends in a flash; this one swells once and settles. Eyes move first, then the head, then the body.
+What is asked for goes up as smoke, and comes back as light. The six stars are Wenchang's (文昌), the old Chinese stars of learning and writing, in the half-moon the old charts give them. The character on the burner is 文, writing.
 
 ### Timing sheet
 
-| Cue in `CF_CUES` | Time | Action |
+| Cue in `WC_CUES` | Time | Action |
 | --- | ---: | --- |
-| Start | 0.00 | The owl floats beside its mug and blinks. A drop is already halfway out of the coffee. |
-| `pinch` | 0.46 | The neck of coffee snaps. The owl has seen it: from 0.24 both wings fly up. |
-| `touch` | 1.72 | The right wing has come down to meet the drop, and gives way with it. |
-| `leave` | 2.42 | The push ends and the drop flies home. The camera has been turning with it since 2.1. |
-| `land` | 3.45 | The drop lands in the middle of the coffee, which opens into sky from there. |
-| `inside` | 4.65 | The rim passes the edges of the screen, gone by 4.85. |
-| `shine` | 5.15 | The star in the middle is at its brightest. |
-| `release` | 5.75 | Meet the page star. 0.25 seconds later the light starts writing the quote. |
+| Start | 0.00 | Dark until the paintings are ready, then up in 0.9 seconds. |
+| `ember` | 0.30 | The three sticks are lit, one after the other. |
+| `smoke` | 0.90 | The smoke sets out. The camera has begun to draw back, until `wide` (5.0). |
+| `line` | 2.60 | The quote goes in, unseen. The star's place is final from here, and the picture glides to it until 3.8. |
+| `lamps`, `color` | 3.00 | The pavilion lights up, ground floor first. Day begins, far mountains first. |
+| (first star) | about 4 | The smoke reaches the first star. The student looks up while the stars wake. |
+| `last` | 6.10 | The sixth star is awake. |
+| `fall` | 6.30 | Each star sends its light down. |
+| `release` | 7.50 | The six lights meet in the page star. 0.25 seconds later the light starts writing the quote. |
+| `rest` | 10.80 | Everything stands still. From here nothing is drawn any more. |
 
-### How it moves
+### How it was painted
 
-Nothing holds the owl, the mug or the drop, so each keeps doing what it was doing until something touches it. `cfPlan` works the whole scene out once, before the film starts.
-
-- **The owl turns itself.** Its skeleton is a trunk that bends, a head, two wings of three bones, two legs and a tail, each with a mass and a moment of inertia. `CF_AIM` says where the muscles want each joint. The trunk's own turning is never animated: 240 times a second `cfSim` works it out from the owl's total turn staying the same. A wing that swings one way turns the body the other way, which is how astronauts turn around without touching anything ([Kane and Scher, 1970](https://doi.org/10.1016/0021-9290%2870%2990049-7)).
-- **The loose ends lag.** Hands, feet and tail hang on springs, so they trail behind what carries them and swing a little past.
-- **The head stays steady** while the body turns under it, as birds' heads do ([Pete and others, 2015](https://doi.org/10.1098/rsif.2015.0508)).
-- **The drop flies in straight lines** at a steady speed. On the feathers it gets one soft push, and the owl gets the same push back. Feathers do repel water ([Bormashenko and others, 2007](https://doi.org/10.1016/j.jcis.2007.02.049), on pigeons), and an astronaut has played ping-pong with a ball of water and two water-repellent paddles ([Space.com, 2016](https://www.space.com/31733-weightless-water-ping-pong-astronaut-video.html)).
-- **The neck of coffee** thins with the time left to the power 2/3, as a neck of water does just before it breaks (see [arXiv 2206.00180](https://arxiv.org/abs/2206.00180)). It leaves two crumbs, which go their own way.
-- **The drop rings** twice a second. That is what surface tension gives a ball of water about 3 cm across: one swing takes π√(ρR³/2σ), from Rayleigh's work of 1879 (as given in [arXiv 1701.02672](https://arxiv.org/abs/1701.02672)). A real one would go on for many seconds; this one settles in about two.
-- **The mug** turns toward us at one steady rate. It is drawn from its rings at every angle, so the handle is edge on when we look straight in. The landing drop nudges it.
-
-What isn't real: everything but the mug moves in the plane of the picture, the wings are a little heavier than an owl's, and the galaxy is fiction. `intro_coffee` in the feature test measures the first four points from the drawn poses.
+[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
 
 ### Editing map
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
-| A gesture | `CF_AIM` (a row per joint: time, degrees, time, degrees…), `CF_HEAD`, `CF_FAN` | Aim the joints, never the trunk. Two wings moving together keep the body level; one alone rolls it. |
-| The face | `cfFace` | `arch` and a negative `brow` open the brows for wonder. Both eyes follow the drop. |
-| Where things are | `mug` and `C` (where the drop meets the feathers) in `cfPlan`. The first number is for a wide screen, the second for a tall one | The arm reaches 185 units. If the feathers can't get to the drop, `intro_coffee` says so. |
-| Wings, body, feet | `cfWing`, `cfFeather`, `cfEgg`, `cfFoot` | Long feathers with indigo tips, white ones over their roots, as on the [character sheet](Model.png). |
-| Mug and drop | `cfMug`, `cfCoffee`, `cfDrops`, `cfBead` | One volume of coffee: what stretches one way gets thinner the other way. |
-| Camera | `cfCam` | One take. The star's place on the page is final from 3.4 seconds, when the quote goes in; don't aim at it earlier. |
-| Sky and planets | `cfBack` (painted once on two sheets), `cfNight` (the calm sky) | `cfNight` must match the launch film's last frame. |
-| Galaxy | `cfGalaxy`, `cfSwirl` | The cream and the galaxy's arms are the same spiral, so one can turn into the other. |
+| Where things stand | `wcLayout` | All of it follows from the screen's shape, the star and how far down the words reach. |
+| The way of the smoke | `by` and `depth` in `wcRoute` | One line, one speed. `far` is 0 on a phone, where it climbs at once. On a tall screen, check 2.4 to 3.2 seconds for kinks. |
+| The smoke itself | `wcSmoke` | 24 threads around one line. It turns gold before the first star. |
+| The student | `INK_FIG`, `INK_DAY`, `inkStudent` | Seen from behind. `up` leans the head back. |
+| The burner | `inkPot`, `inkBurner`, `INK_STICKS` | The sticks' tips are where the smoke starts (`ember` in `wcLayout`). |
+| Night and day | `WC_NIGHT`, the sky colours in `wcPaint` | Under long words the sunrise stays lower (`low`), so they stay easy to read. |
+| A painting | `WC_ART`, `WC_AT` (its corner and size) | Keep all eleven under 160 KB together. |
+| Speed on slow devices | `mnDraw` | As in the moon film. The silk (`f.over`) goes on afterwards, at full size. |
 
 ## The moon film
 
@@ -162,6 +154,6 @@ The clouds are stored as grey tiles, one under the other: form, light at the edg
 
 ## Review before committing
 
-Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the older two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the coffee film, check that the feathers sit on the drop, that nothing pokes through the glass, and that the galaxy's star ends on the page's star. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
+Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the smoke runs without kinks on a tall screen, that the six stars stand over the page's star, and that long words stay easy to read. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
 
 The last frame of each storyboard illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.
