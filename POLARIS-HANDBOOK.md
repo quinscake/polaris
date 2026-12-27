@@ -526,7 +526,7 @@ flowchart TD
 | Scrolling | 60 frames a second | 60 frames a second |
 | Page at rest, every tab and theme | 0% busy | 0 to 1.4% busy |
 | The intro films' own script, per frame | 0.7 ms | 2 ms |
-| The incense film's, the heaviest (27 Dec, another laptop: there the moon film takes 1.1 and 7 ms) | 2.8 ms | 14 ms |
+| The incense film's, the heaviest (27 Dec, another laptop: there the moon film takes 1.1 and 7 ms) | 2.7 ms | 16 ms |
 
 200 rounds of every tab, a note, a new task and a window leave nothing behind in memory.
 

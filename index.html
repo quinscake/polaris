@@ -5443,14 +5443,18 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }
     g.save(); g.lineCap = 'butt'; g.lineJoin = 'round';
     line = function (m) { var z = m * n; g.moveTo(X[z + i], Y[z + i]); for (var q = i + 1; q <= j; q++) g.lineTo(X[z + q], Y[z + q]); };
+    var fade = function (rgb) {   // each piece fades along its own length, so no steps show
+      if (Math.abs(a - b) < 0.004) return 'rgba(' + rgb + ',' + a + ')';
+      var r = g.createLinearGradient(pts[i][0], pts[i][1], pts[j][0], pts[j][1]); r.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); r.addColorStop(1, 'rgba(' + rgb + ',' + b + ')'); return r;
+    };
     for (i = 0; i < up; i = j) {
-      j = Math.min(up, i + (pts[i][5] < head - 2.5 * near ? 3 : 2)); t = (pts[i][3] + pts[j][3]) / 2; a = show((pts[i][5] + pts[j][5]) / 2); if (a < 0.01) continue; thin = lfEase(t, s0 - 1, s0);
-      if (thin > 0.98) { g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(' + WC_GOLD + ',' + 0.9 * a + ')'; g.lineWidth = 0.20 * u; g.beginPath(); line(0); g.stroke(); continue; }   // on the stars it is one gold line
-      warm = lfEase(t, 2.5, s0); c = 'rgba(' + [lfL(178, 255, warm), lfL(198, 214, warm), lfL(206, 148, warm)].map(Math.round).join() + ','; g.globalCompositeOperation = 'lighter';
-      [[0, 9, 0.085], [6, 17, 0.075], [14, 23, 0.085], [3, 20, 0.05]].forEach(function (s) { var z = s[1] * n; g.fillStyle = c + s[2] * a * (1 - thin) + ')'; g.beginPath(); line(s[0]); for (q = j; q >= i; q--) g.lineTo(X[z + q], Y[z + q]); g.fill(); });   // silk
-      g.lineWidth = 0.15 * u; for (k = 0; k < 2; k++) { g.strokeStyle = c + (k ? 0.075 : 0.17) * a + ')'; g.beginPath(); for (m = 0; m < N; m++) if (k ? m % 3 : m % 6 === 0) line(m); g.stroke(); }   // a few bright threads and many faint ones
+      j = Math.min(up, i + (pts[i][5] < head - 2.5 * near ? 3 : 2)); t = (pts[i][3] + pts[j][3]) / 2; a = show(pts[i][5]); b = show(pts[j][5]); if (a < 0.004 && b < 0.004) continue; thin = lfEase(t, s0 - 1, s0);
+      if (thin > 0.98) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.9; g.strokeStyle = fade(WC_GOLD); g.lineWidth = 0.20 * u; g.beginPath(); line(0); g.stroke(); continue; }   // on the stars it is one gold line
+      warm = lfEase(t, 2.5, s0); c = fade([lfL(178, 255, warm), lfL(198, 214, warm), lfL(206, 148, warm)].map(Math.round).join()); g.fillStyle = g.strokeStyle = c; g.globalCompositeOperation = 'lighter';
+      [[0, 9, 0.085], [6, 17, 0.075], [14, 23, 0.085], [3, 20, 0.05]].forEach(function (s) { var z = s[1] * n; g.globalAlpha = s[2] * (1 - thin); g.beginPath(); line(s[0]); for (q = j; q >= i; q--) g.lineTo(X[z + q], Y[z + q]); g.fill(); });   // silk
+      g.lineWidth = 0.15 * u; for (k = 0; k < 2; k++) { g.globalAlpha = k ? 0.075 : 0.17; g.beginPath(); for (m = 0; m < N; m++) if (k ? m % 3 : m % 6 === 0) line(m); g.stroke(); }   // a few bright threads and many faint ones
     }
-    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     if (T < C.last) { a = pts[up]; k = lfEase(T, C.smoke, C.smoke + 0.8) * (1 - lfEase(T, C.last - 0.3, C.last)); inkGlow(g, a[0], a[1], 7 * u, '255,218,150', 0.45 * k); inkGlow(g, a[0], a[1], 1.6 * u, '255,246,220', 0.8 * k); }   // the light it carries
     g.globalCompositeOperation = 'lighter'; k = lfEase(T, 4.0, 6.0); g.strokeStyle = '#D6DAD4'; g.lineWidth = 0.13 * u;   // afterwards, a little smoke keeps rising from the burner
     o = function (q, m) { var y = q / 22; return [e[0] + 0.022 * w * y * Math.sin(y * 5 - now * 0.8 + m * 0.42), e[1] - 0.17 * w * y]; };
