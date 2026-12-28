@@ -78,6 +78,11 @@ async def setup(browser, w=1366, h=900):
     return g, ctx, p
 
 def saved(g): return json.loads(g['file'])
+async def saved_when(p, g, ok, ms=12000):   # the saved board as soon as ok(board) holds, or as it is after ms: on a busy computer a save can take longer than usual
+    for _ in range(ms // 200):
+        if ok(saved(g)): break
+        await p.wait_for_timeout(200)
+    return saved(g)
 
 async def select_text(p, needle):
     await p.evaluate("""n => { const root = document.querySelector('#th-page .th-blocks'); const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -117,7 +122,7 @@ async def comments(browser, w):
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-edit"][data-mi="0"]' % cid); await p.wait_for_timeout(200)
     await p.fill('#th-cmt-ed', 'Say which kind of memory you mean.'); await p.press('#th-cmt-ed', 'Control+Enter'); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await saved_when(p, g, lambda b: any(m.get('ed') for x in b['thesis']['pages'][0]['ann'] if x['kind'] == 'comment' for m in x['c'])))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d edit saved, with no "edited" tag shown' % w, a and a[0]['c'][0]['text'].endswith('you mean.') and a[0]['c'][0]['ed'] > 0 and 'edited' not in await p.locator('.th-cmt[data-cid="%s"]' % cid).inner_text())
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-ok' % cid); await p.wait_for_timeout(3500)
     a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
@@ -175,7 +180,11 @@ async def keys(browser):
     await ctx.close()
 
 async def drag_to(p, src_sel, dst_sel):
-    a = await p.locator(src_sel).bounding_box(); b = await p.locator(dst_sel).bounding_box()
+    was = None
+    for _ in range(40):   # once the page stands still: Later may still be opening or closing
+        a = await p.locator(src_sel).bounding_box(); b = await p.locator(dst_sel).bounding_box()
+        if a and b and (a, b) == was: break
+        was = (a, b); await p.wait_for_timeout(100)
     x0, y0 = a['x'] + a['width'] * 0.5, a['y'] + a['height'] / 2; x1, y1 = b['x'] + b['width'] / 2, b['y'] + min(b['height'] / 2, 20)
     await p.mouse.move(x0, y0); await p.mouse.down()
     for i in range(1, 16): await p.mouse.move(x0 + (x1 - x0) * i / 15, y0 + (y1 - y0) * i / 15); await p.wait_for_timeout(16)
@@ -186,14 +195,14 @@ async def drags(browser, w):
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
     await p.click('#lbar-h'); await p.wait_for_timeout(300)   # open Later
     await drag_to(p, '#todo-body li[data-sort-id="q:q1"] .task-title', '#lbar-body')
-    b = saved(g)
+    b = await saved_when(p, g, lambda b: len(b['later']) == 2)
     check('w%d drag Today -> open Later' % w, [t['title'] for t in b['later']] == ['Someday thing', 'First quick task'] and all(t['id'] != 'q1' for t in b['tasks']), [t['title'] for t in b['later']])
     await drag_to(p, '#later-list li[data-sort-id="l1"] .task-title', '#todo-body .todo-main')
-    b = saved(g)
+    b = await saved_when(p, g, lambda b: all(t['id'] != 'l1' for t in b['later']))
     check('w%d drag Later -> Today' % w, any(t['title'] == 'Someday thing' and t['day'] == TODAY for t in b['tasks']) and all(t['id'] != 'l1' for t in b['later']))
     await p.click('#lbar-h'); await p.wait_for_timeout(300)   # close Later; its button still takes a drop
     await drag_to(p, '#todo-body li[data-sort-id="q:q2"] .task-title', '#lbar-h')
-    b = saved(g)
+    b = await saved_when(p, g, lambda b: any(t['title'] == 'Second quick task' for t in b['later']))
     check('w%d drag Today -> Later button (closed)' % w, any(t['title'] == 'Second quick task' for t in b['later']))
     check('w%d drags: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
@@ -1468,7 +1477,7 @@ async def main():
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
         # the intro's films two at a time: they share one graphics chip, and with six at once a page can answer 20 seconds late
-        await asyncio.gather(*[ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if film(f) == k], n) for k, n in ((True, 2), (False, 7))])
+        await asyncio.gather(*[ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if film(f) == k], n) for k, n in ((True, 2), (False, 5))])
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
