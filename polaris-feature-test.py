@@ -1466,7 +1466,9 @@ async def main():
                 card_box, fold_sections, sims_menu, note_boxes, procurement]
         once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
-        await ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]], 9)
+        jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
+        # the intro's films two at a time: they share one graphics chip, and with six at once a page can answer 20 seconds late
+        await asyncio.gather(*[ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if film(f) == k], n) for k, n in ((True, 2), (False, 7))])
         await br.close()
     bad = [r for r in results if not r[1]]
     print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
