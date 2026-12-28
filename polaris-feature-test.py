@@ -944,7 +944,7 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details. 29 Dec: its main thing comes first, and only when it is written
+async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details. 29 Dec: its main thing comes first; until it is written, a faint + keeps its place
     b = sim_board(); c = b['thesis']['lists']['lit.papers'][0]
     c.update({'focus': 'Section 2\n- Table 1\nWrite: <b>why</b> it works', 'depth': 'deep', 'take': 'Cats <b>nap</b> in the sun.', 'links': [{'f': 'files/2026-12/aaa999-paper.pdf', 'n': 'A long paper name', 's': 9, 't': 'application/pdf', 'sha': 'z'}],
               'ref': {'key': 'smith2020sample', 'type': 'article', 'authors': ['Smith, Ann', 'Lee, Bo'], 'title': 'Sample paper', 'year': '2020', 'venue': 'Journal of Samples', 'doi': '10.1000/abc0'}})
@@ -987,12 +987,12 @@ async def reading_card(browser, w):   # 25 Dec: an open reading card is its butt
     await act('th-tk-edit'); await p.wait_for_timeout(200)
     await p.keyboard.press('Control+A'); await p.keyboard.press('Delete'); await p.evaluate("document.activeElement.blur()"); await p.wait_for_timeout(500)
     await p.click('.th-card.is-open [data-act="th-card-status"][data-st="carded"]'); await p.wait_for_timeout(400)
-    a = await p.evaluate(look); it = await p.evaluate(card); asks = "document.querySelectorAll('.th-card.is-open [data-tk], .th-card.is-open [data-act=\"th-tk-edit\"]').length"
-    check('w%d card: emptied, the main thing is gone, and Read does not ask for one' % w, a['main'] == '' and 'take' not in it and it['status'] == 'carded' and await p.evaluate(asks) == 0, it)
-    await act('th-card-more'); await p.wait_for_timeout(200); await act('th-tk-edit'); await p.wait_for_timeout(200)
+    a = await p.evaluate(look); it = await p.evaluate(card); spot = await p.evaluate("(() => { const c = document.querySelector('.th-card.is-open'), e = c.querySelector('.th-main-add'); return [e ? e.textContent : '', !!e && e.getBoundingClientRect().top < c.querySelector('.th-read-row').getBoundingClientRect().top, !!c.querySelector('[data-tk]')]; })()")
+    check('w%d card: emptied, a faint + keeps its place first on the card, and Read opens no box' % w, a['main'] == '' and 'take' not in it and it['status'] == 'carded' and spot == ['+ Main thing', True, False], (it, spot))
+    await act('th-tk-edit'); await p.wait_for_timeout(200)
     await p.keyboard.type('Dogs dream too.'); await p.evaluate("document.activeElement.blur()"); await ns['until'](p, card + ".take === 'Dogs dream too.' && !document.querySelector('[data-tk]')")
     a = await p.evaluate(look); it = await p.evaluate(card)
-    check('w%d card: Details adds one, first on the card' % w, a['main'] == it.get('take') == 'Dogs dream too.' and a['order'][0] < a['order'][1], (a['main'], it, a['order']))
+    check('w%d card: a tap there adds one' % w, a['main'] == it.get('take') == 'Dogs dream too.' and a['order'][0] < a['order'][1], (a['main'], it, a['order']))
     if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
     await p.fill('#th-q', 'dream dogs'); await p.wait_for_timeout(400)
     check('w%d card: search finds a card by its main thing' % w, await p.evaluate("!!document.querySelector('#th-list [data-act=\"th-card-go\"][data-id=\"c1\"]')"))
