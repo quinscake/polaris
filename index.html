@@ -1093,6 +1093,13 @@ mark.th-hl.is-flash{animation:thflash 1.4s ease}
 .th-read-row .th-paper{margin-left:auto;min-width:0}
 .th-read-row .th-links{justify-content:flex-end}
 .th-depth-seg + .th-seg{padding-left:12px;border-left:1px solid var(--rule)}
+/* the main thing: the paper in a sentence or two, first on the open card, in the gold of a Key line (29 Dec, the owner's request); nothing shows until it is written */
+.th-main{margin-bottom:4px;padding:1px 0 1px 12px;border-left:3px solid var(--gold)}
+.th-main-h{display:flex;align-items:center;justify-content:space-between;min-height:18px}
+.th-main-h .th-mark-k{margin:0}
+.th-main-h .th-grp-a{margin:-10px 0}   /* its tap area, without a taller line */
+.th-main p{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+@media (hover:hover){.th-main .th-grp-a{opacity:0}.th-main:hover .th-grp-a,.th-main .th-grp-a:focus-visible{opacity:1}}
 /* what to read: a short list, no box; the pencil shows on hover */
 .th-guide{display:flex;align-items:flex-start;gap:6px;margin:4px 0 4px 28px}
 .th-guide ul{flex:1;min-width:0;margin:0;padding:0 0 0 18px;font-size:14.5px;line-height:1.5;color:var(--ink)}
@@ -2590,7 +2597,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 6;
+  var BOARD_V = 7;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -6573,7 +6580,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           }
           if (L.groups && typeof it.g === 'string' && gIds[it.g]) o.g = it.g;
           if (L.paper && typeof it.p === 'string' && it.p) o.p = it.p.slice(0, 60);
-          if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);   // no longer shown or asked for (25 Dec); what was written stays on the board
+          if (L.take && typeof it.take === 'string' && it.take.trim()) o.take = it.take.trim().slice(0, 300);   // the card's Main thing (29 Dec); until 25 Dec it was called the Takeaway
           if (L.focus && typeof it.focus === 'string' && it.focus.trim()) o.focus = it.focus.trim().slice(0, 300);   // how to read it: skim or full read, and which sections
           if (L.focus && (it.depth === 'deep' || it.depth === 'skim')) o.depth = it.depth;   // how closely to read it; only when set (19 Dec)
           if (L.have && it.have === true) o.have = true;   // you have the article itself: set by hand on the card, never by an upload
@@ -7977,8 +7984,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         (pg.ann || []).filter(function (a) { return a.kind === 'comment'; }).map(function (a) { return a.c.map(function (x) { return x.text; }).join('\n'); }).join('\n')].join('\n');
     });
   }
-  function thCardHay(c) {   // a reading card: title, authors, venue, year, cite key, DOI, arXiv, focus, link names
-    return thHayOf('c:' + c.id, function () { var r = c.ref || {}; return [c.title, (r.authors || []).join(' '), r.venue, r.year, r.key, r.doi, r.arxiv, c.focus, (c.links || []).map(function (x) { return x.n || ''; }).join(' ')].filter(Boolean).join('\n'); });
+  function thCardHay(c) {   // a reading card: title, authors, venue, year, cite key, DOI, arXiv, main thing, focus, link names
+    return thHayOf('c:' + c.id, function () { var r = c.ref || {}; return [c.title, (r.authors || []).join(' '), r.venue, r.year, r.key, r.doi, r.arxiv, c.take, c.focus, (c.links || []).map(function (x) { return x.n || ''; }).join(' ')].filter(Boolean).join('\n'); });
   }
   function thAll(hay, w) { for (var i = 0; i < w.length; i++) if (hay.indexOf(w[i]) < 0) return false; return true; }
   function thHit(pg, q) {   // '' = no match, ' ' = the title holds every word, else a snippet of where the first other word sits
@@ -8201,7 +8208,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.thTkEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '']) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -9112,7 +9119,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }).join('') + '</div>';
       var name = '<div class="th-cf"><label class="th-lbl" for="th-ct-' + id + '">Title</label><input id="th-ct-' + id + '" class="th-ct" data-ct="1"' + dk + ' value="' + esc(it.title) + '" maxlength="300"></div>';
       var del = '<div class="th-topic-acts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-card-del"' + dk + ' style="margin-left:auto">Delete</button></div>';
-      body = '<div class="th-topic-body">' + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + thPaperHTML(key, it) + '</div>' +
+      var main = !L.take ? '' : ui.thTkEd === it.id ? '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Main thing</label><textarea id="th-tk-' + id + '" data-tk="1"' + dk + ' data-grow rows="1" maxlength="300" placeholder="The one thing to keep, in a sentence or two">' + esc(it.take || '') + '</textarea></div>'
+        : it.take ? '<div class="th-main"><div class="th-main-h"><span class="th-mark-k">Main thing</span><button type="button" class="th-grp-a" data-act="th-tk-edit" data-id="' + id + '" title="Edit" aria-label="Edit the main thing">' + PENCIL_ICO + '</button></div><p>' + esc(it.take) + '</p></div>' : '';
+      body = '<div class="th-topic-body">' + main + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + thPaperHTML(key, it) + '</div>' +
         (it.focus && ui.thFcEd !== it.id ? '<div class="th-guide"><ul>' + thGuide(it).map(function (x) { return '<li>' + esc(x).replace(/^([A-Z][a-z]{2,11}):/, '<b>$1:</b>') + '</li>'; }).join('') + '</ul><button type="button" class="th-grp-a" data-act="th-fc-edit" data-id="' + id + '" title="Edit" aria-label="Edit what to read">' + PENCIL_ICO + '</button></div>'
           : '<div class="th-cf"><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" aria-label="What to read, one point per line" placeholder="What to read, one point per line">' + esc(it.focus || '') + '</textarea></div>') +
         '<div class="th-cf th-cnotes"><div class="th-sec-row"><span class="th-lbl">Notes</span>' + ('<button type="button" class="link-btn th-secadd" data-act="th-note-add" data-id="' + id + '" aria-expanded="' + (ui.thNoteAdd === it.id) + '">+ Note</button>') + '</div>' +
@@ -9134,7 +9143,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           name + '<div class="th-card-row">' +
           (G.length ? '<label><span class="sr-only">Group</span><select class="th-add-g" data-cg="1"' + dk + '><option value="">No group</option>' +
             G.map(function (g) { return '<option value="' + esc(g.id) + '"' + (it.g === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></label>' : '') +
-          '<button type="button" class="chip th-have-btn" data-act="th-card-have"' + dk + ' aria-pressed="' + !!it.have + '" title="Yours to set: on once you have the article itself"><span class="th-have" aria-hidden="true"></span>I have the article</button></div>' +
+          '<button type="button" class="chip th-have-btn" data-act="th-card-have"' + dk + ' aria-pressed="' + !!it.have + '" title="Yours to set: on once you have the article itself"><span class="th-have" aria-hidden="true"></span>I have the article</button>' +
+          (L.take && !it.take && ui.thTkEd !== it.id ? '<button type="button" class="link-btn th-secadd" data-act="th-tk-edit" data-id="' + id + '">+ Main thing</button>' : '') + '</div>' +
           thRefHTML(key, it) + thLinksHTML(key, it) + del)
       : name + '<div class="th-card-row">' + seg + '</div>' + (L.fields || []).map(function (fd) {
           var fid = 'th-cf-' + id + '-' + fd[0], v = it.f[fd[0]] || '';
@@ -10096,7 +10106,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           onYes: function () { commit(function (s) { s.thesis.umbrellas = s.thesis.umbrellas.filter(function (u) { return u.id !== id; }); s.thesis.topics.forEach(function (t) { if (t.umb === id) t.umb = null; }); }); } });
       }
       else if (a === 'th-card-toggle') { ui.thCard = ui.thCard === id ? null : id; ui.thMore = null; ui.thRefMsg = null; renderThPage(); }
-      else if (a === 'th-fc-edit') { ui.thFcEd = id; renderThPage(); var fcb = $('#th-fc-' + id); if (fcb) { fcb.focus(); fcb.setSelectionRange(fcb.value.length, fcb.value.length); } }
+      else if (a === 'th-fc-edit' || a === 'th-tk-edit') {
+        if (a === 'th-fc-edit') ui.thFcEd = id; else ui.thTkEd = id;
+        renderThPage(); var fcb = $((a === 'th-fc-edit' ? '#th-fc-' : '#th-tk-') + id); if (fcb) { fcb.focus(); fcb.setSelectionRange(fcb.value.length, fcb.value.length); }
+      }
       else if (a === 'th-card-more') {
         if (b.getAttribute('aria-expanded') === 'true') ui.thMore = ui.thRefMsg = ui.thRefPick = null; else ui.thMore = id;
         thRefresh(); var mob = $('#th-mo-' + id); if (mob) mob.focus({ preventScroll: true });
@@ -10341,6 +10354,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         thQuiet(function (s) { (s.thesis.lists[fck] || []).forEach(function (it) { if (it.id !== fcid) return; if (fcv) it.focus = fcv; else delete it.focus; }); });
         return;
       }
+      if (t.dataset.tk) {   // the main thing: one run of text, so a line break is a space
+        var tkk = t.dataset.k, tkid = t.dataset.id, tkv = t.value.replace(/\s+/g, ' ').trim().slice(0, 300); thGrow(t);
+        thQuiet(function (s) { (s.thesis.lists[tkk] || []).forEach(function (it) { if (it.id !== tkid) return; if (tkv) it.take = tkv; else delete it.take; }); });
+        return;
+      }
       var edEl = t.closest && t.closest('[data-ed]');
       if (edEl && edEl.isContentEditable) { thEdMark(edEl); return; }
       if (t.hasAttribute('data-grow')) thGrow(t);
@@ -10408,7 +10426,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (e.ctrlKey || e.metaKey || isPhone()) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
     });
     box.addEventListener('focusout', function (e) {
-      if (e.target.dataset.fc) { ui.thFcEd = null; setTimeout(renderThPage, 250); return; }   // back to a list, after a tap on a button has landed
+      if (e.target.dataset.fc || e.target.dataset.tk) { if (e.target.dataset.fc) ui.thFcEd = null; else ui.thTkEd = null; setTimeout(renderThPage, 250); return; }   // back to a list or a line, after a tap on a button has landed
       if (!e.target.isContentEditable) return;
       setTimeout(function () {
         var ae = document.activeElement, pe = $('#th-page');

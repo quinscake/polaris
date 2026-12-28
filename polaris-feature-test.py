@@ -944,9 +944,9 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details; no takeaway
+async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details. 29 Dec: its main thing comes first, and only when it is written
     b = sim_board(); c = b['thesis']['lists']['lit.papers'][0]
-    c.update({'focus': 'Section 2\n- Table 1\nWrite: <b>why</b> it works', 'depth': 'deep', 'take': 'An old takeaway.', 'links': [{'f': 'files/2026-12/aaa999-paper.pdf', 'n': 'A long paper name', 's': 9, 't': 'application/pdf', 'sha': 'z'}],
+    c.update({'focus': 'Section 2\n- Table 1\nWrite: <b>why</b> it works', 'depth': 'deep', 'take': 'Cats <b>nap</b> in the sun.', 'links': [{'f': 'files/2026-12/aaa999-paper.pdf', 'n': 'A long paper name', 's': 9, 't': 'application/pdf', 'sha': 'z'}],
               'ref': {'key': 'smith2020sample', 'type': 'article', 'authors': ['Smith, Ann', 'Lee, Bo'], 'title': 'Sample paper', 'year': '2020', 'venue': 'Journal of Samples', 'doi': '10.1000/abc0'}})
     g, route = ns['fake_github'](b)
     ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 800}, is_mobile=w < 500, has_touch=w < 500)
@@ -955,20 +955,21 @@ async def reading_card(browser, w):   # 25 Dec: an open reading card is its butt
     card = "JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers'][0]"
     act = lambda a: p.evaluate("(a) => document.querySelector('.th-card.is-open [data-act=\"' + a + '\"]').click()", a)
     look = """() => { const c = document.querySelector('.th-card[data-cid="c1"]'), q = s => Array.from(c.querySelectorAll(s)), y = s => { const e = c.querySelector(s); return e ? e.getBoundingClientRect().top : -1; };
-      return { row: q('.th-read-row .chip').map(x => x.textContent), tops: new Set(q('.th-read-row .chip').map(x => Math.round(x.getBoundingClientRect().top))).size, li: q('.th-guide li').map(x => x.textContent), paper: q('.th-paper li').map(x => x.textContent.replace('×', '')),
-               href: (c.querySelector('.th-paper a') || {}).href || '', order: [y('.th-read-row'), y('.th-paper'), y('.th-guide'), y('.th-notelist'), y('.th-more-t')], in: q('.th-read-row, .th-guide').map(e => e.getBoundingClientRect().left), side: q('.th-paper').map(e => { const a = e.getBoundingClientRect(), b = q('.th-read-row .chip')[4].getBoundingClientRect(); return a.left > b.right && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4; })[0], more: (c.querySelector('.th-more-t') || {}).textContent || '', hidden: !q('.th-ct, .th-ref, .th-csims, .th-have-btn, [data-cg], [data-act="th-card-del"]').length, text: c.textContent }; }"""
+      return { main: (c.querySelector('.th-main p') || {}).textContent || '', row: q('.th-read-row .chip').map(x => x.textContent), tops: new Set(q('.th-read-row .chip').map(x => Math.round(x.getBoundingClientRect().top))).size, li: q('.th-guide li').map(x => x.textContent), paper: q('.th-paper li').map(x => x.textContent.replace('×', '')),
+               href: (c.querySelector('.th-paper a') || {}).href || '', order: [y('.th-main'), y('.th-read-row'), y('.th-paper'), y('.th-guide'), y('.th-notelist'), y('.th-more-t')], in: q('.th-read-row, .th-guide').map(e => e.getBoundingClientRect().left), side: q('.th-paper').map(e => { const a = e.getBoundingClientRect(), b = q('.th-read-row .chip')[4].getBoundingClientRect(); return a.left > b.right && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4; })[0], more: (c.querySelector('.th-more-t') || {}).textContent || '', hidden: !q('.th-ct, .th-ref, .th-csims, .th-have-btn, [data-cg], [data-act="th-card-del"]').length, text: c.textContent }; }"""
     await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
     if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
     await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
     a = await p.evaluate(look)
-    check('w%d card: closed, it says how closely to read, not the points' % w, 'Deep read' in a['text'] and 'Section 2' not in a['text'], a['text'])
+    check('w%d card: closed, it says how closely to read, not the points or the main thing' % w, 'Deep read' in a['text'] and 'Section 2' not in a['text'] and 'nap' not in a['text'], a['text'])
     await p.evaluate("document.querySelector('[data-act=\"th-card-toggle\"][data-id=\"c1\"]').click()"); await p.wait_for_timeout(300)
     a = await p.evaluate(look)
+    check('w%d card: the main thing, escaped' % w, a['main'] == 'Cats <b>nap</b> in the sun.', a['main'])
     check('w%d card: every button in one row' % w, a['row'] == ['Deep read', 'Skim', 'To read', 'Reading', 'Read'] and a['tops'] == 1, a)
     check('w%d card: what to read is a list, one point per line, escaped' % w, a['li'] == ['Section 2', 'Table 1', 'Write: <b>why</b> it works'], a['li'])
     check('w%d card: the paper is one tap away' % w, a['paper'] == ['Smith & Lee 2020↗', 'PDF'] and a['href'] == 'https://doi.org/10.1000/abc0', a)
     check('w%d card: the paper is beside the buttons on a laptop, under them on a phone; the list is set in' % w, a['side'] == (w > 500) and a['in'][1] - a['in'][0] >= 20, a)
-    check('w%d card: buttons, paper, list, notes, then Details' % w, a['order'] == sorted(a['order']) and a['order'][0] > 0 and a['more'] == 'Sims and details' and a['hidden'], a)
+    check('w%d card: the main thing, buttons, paper, list, notes, then Details' % w, a['order'] == sorted(a['order']) and a['order'][0] > 0 and a['more'] == 'Sims and details' and a['hidden'], a)
     await act('th-card-more'); await p.wait_for_timeout(200)
     check('w%d card: Details holds the rest' % w, await p.evaluate("['.th-ct', '.th-ref', '.th-csims', '.th-have-btn', '[data-act=\"th-file-add\"]', '[data-act=\"th-card-del\"]'].every(s => document.querySelector('.th-card.is-open ' + s))"))
     await act('th-card-more'); await p.wait_for_timeout(200)
@@ -978,7 +979,23 @@ async def reading_card(browser, w):   # 25 Dec: an open reading card is its butt
     await p.click('.th-card.is-open [data-act="th-card-status"][data-st="carded"]'); await p.wait_for_timeout(700)
     a = await p.evaluate(look); it = await p.evaluate(card)
     check('w%d card: the pencil edits the list, and a tap on a button still lands' % w, a['li'][-1:] == ['Figure 3'] and it['focus'].endswith('\nFigure 3') and it['status'] == 'carded', it)
-    check('w%d card: Read asks for no takeaway, and an old one stays on the board' % w, 'akeaway' not in await p.evaluate("document.getElementById('th-page').innerHTML") and it.get('take') == 'An old takeaway.', it)
+    await act('th-tk-edit'); await p.wait_for_timeout(200)
+    await p.keyboard.press('Enter'); await p.keyboard.type('Every day.')
+    await p.click('.th-card.is-open [data-act="th-card-status"][data-st="reading"]'); await p.wait_for_timeout(700)
+    a = await p.evaluate(look); it = await p.evaluate(card)
+    check('w%d card: the pencil edits the main thing (a new line is a space), and a tap on a button still lands' % w, a['main'] == it.get('take') == 'Cats <b>nap</b> in the sun. Every day.' and it['status'] == 'reading', it)
+    await act('th-tk-edit'); await p.wait_for_timeout(200)
+    await p.keyboard.press('Control+A'); await p.keyboard.press('Delete'); await p.evaluate("document.activeElement.blur()"); await p.wait_for_timeout(500)
+    await p.click('.th-card.is-open [data-act="th-card-status"][data-st="carded"]'); await p.wait_for_timeout(400)
+    a = await p.evaluate(look); it = await p.evaluate(card); asks = "document.querySelectorAll('.th-card.is-open [data-tk], .th-card.is-open [data-act=\"th-tk-edit\"]').length"
+    check('w%d card: emptied, the main thing is gone, and Read does not ask for one' % w, a['main'] == '' and 'take' not in it and it['status'] == 'carded' and await p.evaluate(asks) == 0, it)
+    await act('th-card-more'); await p.wait_for_timeout(200); await act('th-tk-edit'); await p.wait_for_timeout(200)
+    await p.keyboard.type('Dogs dream too.'); await p.evaluate("document.activeElement.blur()"); await ns['until'](p, card + ".take === 'Dogs dream too.' && !document.querySelector('[data-tk]')")
+    a = await p.evaluate(look); it = await p.evaluate(card)
+    check('w%d card: Details adds one, first on the card' % w, a['main'] == it.get('take') == 'Dogs dream too.' and a['order'][0] < a['order'][1], (a['main'], it, a['order']))
+    if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
+    await p.fill('#th-q', 'dream dogs'); await p.wait_for_timeout(400)
+    check('w%d card: search finds a card by its main thing' % w, await p.evaluate("!!document.querySelector('#th-list [data-act=\"th-card-go\"][data-id=\"c1\"]')"))
     check('w%d card: no script errors' % w, not p.errs, p.errs)
     await ctx.close()
 
