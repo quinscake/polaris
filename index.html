@@ -5880,6 +5880,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["Mend the pen even after the sheep is gone. It is not too late.", "Chinese saying", "亡羊而補牢，未為遲也", "zh-Hant"],
     ["By falling we learn to walk safely.", "Dutch proverb", "Met vallen leert men zeker gaan.", "nl"],
     ["Whoever stumbles and does not fall gets further along the road.", "French proverb", "Qui trébuche et ne tombe pas, avance son chemin.", "fr"],
+    ["While this is not the “hole-in-one” we hoped for, there is always risk with breaking new ground.", "Thomas Zurbuchen"],
+    ["We will meet many setbacks on the way to Mars. However, we can persevere.", "Alexander Mather, who named a Mars rover"],
     // When it is slow
     ["I was taught that the way of progress is neither swift nor easy.", "Marie Curie"],
     ["Great works are performed not by strength, but perseverance.", "Samuel Johnson"],
@@ -5932,6 +5934,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["With patience and time the mulberry leaf becomes a silk gown.", "German proverb", "Mit Geduld und Zeit wird’s Maulbeerblatt zum Atlaskleid.", "de"],
     ["Every beginning is hard.", "German proverb", "Aller Anfang ist schwer.", "de"],
     ["The highest mountain to cross is the doorstep.", "Danish proverb", "Det højeste bjerg at komme over er dørtærskelen.", "da"],
+    ["It’s been a long way, but we’re here.", "Alan Shepard"],
+    ["Whoopie! Man, that may have been a small one for Neil, but that’s a long one for me.", "Pete Conrad"],
+    ["Science has not mastered prophecy. We predict too much for next year yet far too little for the next ten.", "Neil Armstrong"],
+    ["Do good work.", "Gus Grissom"],
     // When it is dark
     ["Come what come may, time and the hour runs through the roughest day.", "William Shakespeare"],
     ["The night is long that never finds the day.", "William Shakespeare"],
@@ -5987,6 +5993,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["Stoop, and let it pass; the storm will have its way.", "Danish proverb", "Duk dig, lad gå over; vejret vil have sin vilje.", "da"],
     ["Tomorrow will be another day.", "Spanish proverb", "Mañana será otro día.", "es"],
     ["Tossed by the waves, it does not sink.", "The motto of Paris", "Fluctuat nec mergitur.", "la"],
+    ["The vast loneliness up here of the Moon is awe inspiring, and it makes you realize just what you have back there on Earth.", "Jim Lovell"],
+    ["At night, I looked up at the sparkly sky and felt better.", "Sofi Collis, who named two Mars rovers"],
+    ["Life continues in lots of places, and life is a magical thing.", "Laurel Clark"],
     // When you are afraid, or doubted
     ["All adventures, especially into new territory, are scary.", "Sally Ride"],
     ["Never be limited by other people’s limited imaginations.", "Mae Jemison"],
@@ -6042,6 +6051,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["Not everything that shakes falls.", "Italian proverb", "Tutto quello che crolla non cade.", "it"],
     ["The pilot cannot stop the wind from blowing.", "Spanish proverb", "No es en mano del piloto que deje el viento su soplo.", "es"],
     ["Today must borrow nothing of tomorrow.", "German proverb", "Heute muß dem Morgen nichts borgen.", "de"],
+    ["I changed what I could, and what I couldn’t, I endured.", "Dorothy Vaughan"],
     // When you are tired
     ["Finish every day and be done with it. … You have done what you could; some blunders and absurdities no doubt crept in; forget them as soon as you can.", "Ralph Waldo Emerson"],
     ["I have worked as hard and as well as I could, and no man can do more than this.", "Charles Darwin"],
@@ -6081,6 +6091,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["The fertile field, without rest, becomes barren.", "Spanish proverb", "El campo fértil, no descansando, tórnase estéril.", "es"],
     ["A short rest is always good.", "Danish proverb", "Liden hvile er altid god.", "da"],
     ["Go softly and look afar.", "Dutch proverb", "Zacht gaan en verre zien.", "nl"],
+    ["Good night, good luck … and God bless all of you, all of you on the good Earth.", "Frank Borman"],
+    ["Like what you do; then you will do your best.", "Katherine Johnson"],
     // Why go on
     ["Obstacles cannot crush me. Every obstacle yields to stern resolve. He who is fixed to a star does not change his mind.", "Leonardo da Vinci"],
     ["If you follow your star, you cannot fail to reach a glorious harbor.", "Dante Alighieri", "Se tu segui tua stella, non puoi fallire a glorioso porto.", "it"],
@@ -6108,6 +6120,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["The world stands out on either side no wider than the heart is wide; above the world is stretched the sky, no higher than the soul is high.", "Edna St. Vincent Millay"],
     ["To have faith is to have wings.", "J. M. Barrie"],
     ["I live my life in growing rings … Perhaps I will not complete the last one, but I will try.", "Rainer Maria Rilke"],
+    ["Planet Earth: You are a crew.", "Christina Koch"],
+    ["It’s a special thing to be a human, and it’s a special thing to be on planet Earth.", "Reid Wiseman"],
+    ["Curiosity is an everlasting flame that burns in everyone’s mind.", "Clara Ma, who named the rover Curiosity"],
+    ["The world will be a better place because you tried.", "Ellison Onizuka"],
     ["There is no easy way from the earth to the stars.", "Seneca", "Non est ad astra mollis e terris via.", "la"],
     ["This is the way to the stars.", "Virgil", "Sic itur ad astra.", "la"],
     ["Through hardships to the stars.", "Latin motto", "Per aspera ad astra", "la"],
@@ -6119,28 +6135,32 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
   // The lines are a shuffled deck (22 Dec, the owner's request): one you've seen is locked away until every other has had its
   // turn, in a random order; then a new round starts. The board keeps which ones you've seen, so all your devices share the deck.
+  // The lines of introFirst come up three times in a round (28 Dec, the owner's request: "bump the limit of these priority quotes to like 3"):
+  // each has three cards in the deck, abc, abc-2 and abc-3, where the others have one.
   function thHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function quoteId(q) { return thHash(q[2] || q[0]).toString(36); }   // from its own words: a line that's reworded counts as new
-  function introDeck() {   // the round you're in, and the lines still to come in it
-    var seen = {}, n = 1, left;
+  function introDeck() {   // the round you're in, and the cards still to come in it: { q: its line, id, again: not its first card }
+    var seen = {}, n = 1, all = [], left;
     state.quotes.forEach(function (x) { seen[x.id] = x.round; n = Math.max(n, x.round); });
-    left = INTRO_Q.filter(function (q) { return seen[quoteId(q)] !== n; });
-    return left.length ? { round: n, left: left } : { round: n + 1, left: INTRO_Q };
+    INTRO_Q.forEach(function (q) { for (var k = 1, id = quoteId(q), of = introFirst(q) ? 3 : 1; k <= of; k++) all.push({ q: q, id: k > 1 ? id + '-' + k : id, again: k > 1 }); });
+    left = all.filter(function (c) { return seen[c.id] !== n; });
+    return left.length ? { round: n, left: left } : { round: n + 1, left: all };
   }
-  // These come first in every round (28 Dec, the owner's request: "prioritize NASA, Japanese, and Chinese quotes first"): the lines of NASA's
-  // people, by name, and all Japanese and Chinese ones: a saying by its language, an English-only line by who said it.
-  var INTRO_FIRST = ['Neil Armstrong', 'Gene Kranz', 'Sally Ride', 'Mae Jemison', 'Kalpana Chawla', 'Laozi', 'Mencius'];
+  // These come first in every round, and later twice more among the others (28 Dec, the owner's request: "prioritize NASA, Japanese, and Chinese
+  // quotes first"): the lines of NASA's people, by name, and all Japanese and Chinese ones: a saying by its language, an English-only line by who said it.
+  var INTRO_FIRST = ['Neil Armstrong', 'Gene Kranz', 'Sally Ride', 'Mae Jemison', 'Kalpana Chawla', 'Thomas Zurbuchen', 'Alexander Mather, who named a Mars rover', 'Alan Shepard', 'Pete Conrad',
+    'Gus Grissom', 'Jim Lovell', 'Sofi Collis, who named two Mars rovers', 'Laurel Clark', 'Dorothy Vaughan', 'Frank Borman', 'Katherine Johnson', 'Christina Koch', 'Reid Wiseman', 'Clara Ma, who named the rover Curiosity', 'Ellison Onizuka', 'Laozi', 'Mencius'];
   function introFirst(q) { return /^(ja|zh)/.test(q[3] || '') || INTRO_FIRST.indexOf(q[1]) >= 0; }
-  function introQuote() {   // any line still to come, those of introFirst before the others; a new round doesn't open with one of the last 30 you saw
-    var left = introDeck().left, last = {}, far;
-    state.quotes.slice(-30).forEach(function (x) { last[x.id] = true; });
-    far = left.filter(function (q) { return !last[quoteId(q)]; }); if (far.length) left = far;
-    far = left.filter(introFirst); if (far.length) left = far;
-    if (sky.fx && sky.fx.k === 'moon') far = left.filter(function (q) { return q[2] === MN_LINE; })[0]; else far = null;   // the moon film brings its own line, if it's still to come
+  function introQuote() {   // the next card: any still to come, but first those of introFirst you haven't seen in this round, and none of the last 30 lines you saw
+    var left = introDeck().left, last = {}, ago = function (c) { return last[quoteId(c.q)] || 0; }, far;
+    state.quotes.slice(-30).forEach(function (x, i) { last[x.id.split('-')[0]] = i + 1; });
+    far = left.filter(function (c) { return !ago(c); }); left = far.length ? far : left.sort(function (a, b) { return ago(a) - ago(b); }).slice(0, 1);   // only recent ones left: the one you saw longest ago
+    far = left.filter(function (c) { return !c.again && introFirst(c.q); }); if (far.length) left = far;
+    if (sky.fx && sky.fx.k === 'moon') far = left.filter(function (c) { return !c.again && c.q[2] === MN_LINE; })[0]; else far = null;   // the moon film brings its own line, if it's still to come
     return far || left[Math.floor(Math.random() * left.length)];
   }
-  function introSeen(q) {
-    var id = quoteId(q), n = introDeck().round;
+  function introSeen(id) {
+    var n = introDeck().round;
     thQuiet(function (s) { s.quotes = s.quotes.filter(function (x) { return x.id !== id; }); s.quotes.push({ id: id, round: n }); });   // no redraw: nothing on the page shows it
   }
   function introScene() {   // the moon and the incense film in turn (28 Dec, the owner's request: "push both incense and clouds"). Every 40th intro on a device is the launch film (25 Dec: "very very less")
@@ -6183,7 +6203,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var early = sky.fx && sky.fx.early || 2; if (lead) intro.t = setTimeout(function () { introLine(el, early); }, (lead - early) * 1000); else introLine(el, 0);
   }
   function introLine(el, wait) {   // the quote and who said it; wait: seconds until the words may come up
-    var q = introQuote(), say = q[2] || '', len = q[0].length + say.length;
+    var card = introQuote(), q = card.q, say = q[2] || '', len = q[0].length + say.length;
     el.querySelector('.intro-q').innerHTML = (say ? '<span class="intro-n" lang="' + esc(q[3] || '') + '">' + introWords(say) + '</span>' : '') + introWords(q[0]);
     el.querySelector('.intro-by').textContent = q[1]; el.classList.toggle('is-long', len > 150);
     if (wait) {   // the light writes the quote: about 1.6 s for all its words, however long it is (lfWrite follows it)
@@ -6191,7 +6211,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       Array.prototype.forEach.call(qw, function (w, i) { w.style.animationDelay = (wait + 0.6 + i * qs).toFixed(2) + 's'; });
       el.dataset.qw = ((qw.length - 1) * qs).toFixed(2);
     }
-    intro.seen = setTimeout(function () { if (document.visibilityState === 'visible') introSeen(q); }, (wait + 3) * 1000);   // its words are up: now it's locked. Skipped before that, it stays in the deck
+    intro.seen = setTimeout(function () { if (document.visibilityState === 'visible') introSeen(card.id); }, (wait + 3) * 1000);   // its words are up: now it's locked. Skipped before that, it stays in the deck
     intro.t = setTimeout(introClose, (calmStill() ? 15000 : 17000) + (len > 110 ? 2000 : 0) + wait * 1000);   // all of it on screen together for about 11.5 s
   }
   function introClose() {

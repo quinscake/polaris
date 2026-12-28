@@ -6,7 +6,7 @@ The intro shows one line each time it plays. They are for hard days: something f
 
 **Adding or changing one.** Find the first source, compare the words with it, then add the line to `INTRO_Q` and a row here; a test checks that no line is missing. Lines still in copyright stay under 15 words, one per source. A saying in another language shows in its own words above what it means, if it’s short.
 
-**Which come first.** Lines by NASA’s people and all Japanese and Chinese ones open every round (28 December 2026). A new saying in Japanese or Chinese joins them by its language; for any other line, add the name to `INTRO_FIRST`.
+**Which come first.** Lines by NASA’s people (and by the students who named its Mars rovers) and all Japanese and Chinese ones open every round, and come up three times in it; the others once (28 December 2026). A new saying in Japanese or Chinese joins them by its language; for any other line, add the name to `INTRO_FIRST`.
 
 **Checked**
 
@@ -67,6 +67,8 @@ The intro shows one line each time it plays. They are for hard days: something f
 | 亡羊而補牢，未為遲也 · Mend the pen even after the sheep is gone. It is not too late. | Chinese saying | Strategies of the Warring States; Ministry of Education dictionary | text |
 | Met vallen leert men zeker gaan. · By falling we learn to walk safely. | Dutch proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Qui trébuche et ne tombe pas, avance son chemin. · Whoever stumbles and does not fall gets further along the road. | French proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
+| While this is not the “hole-in-one” we hoped for, there is always risk with breaking new ground. | Thomas Zurbuchen | NASA news release, 6 August 2021, after the Mars rover’s first sample tube came up empty | text |
+| We will meet many setbacks on the way to Mars. However, we can persevere. | Alexander Mather, who named a Mars rover | his essay for NASA, 2020, that named the rover Perseverance; read in NASA’s podcast On a Mission, season 4, episode 6 | text |
 
 ## When it is slow
 
@@ -123,6 +125,10 @@ The intro shows one line each time it plays. They are for hard days: something f
 | Mit Geduld und Zeit wird’s Maulbeerblatt zum Atlaskleid. · With patience and time the mulberry leaf becomes a silk gown. | German proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Aller Anfang ist schwer. · Every beginning is hard. | German proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Det højeste bjerg at komme over er dørtærskelen. · The highest mountain to cross is the doorstep. | Danish proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
+| It’s been a long way, but we’re here. | Alan Shepard | his first words on the Moon, 5 February 1971 (Apollo 14 Lunar Surface Journal, 113:51:26) | text |
+| Whoopie! Man, that may have been a small one for Neil, but that’s a long one for me. | Pete Conrad | his first words on the Moon, 19 November 1969 (Apollo 12 Lunar Surface Journal, 115:22:16) | text |
+| Science has not mastered prophecy. We predict too much for next year yet far too little for the next ten. | Neil Armstrong | to Congress, 16 September 1969 (Apollo 11 Lunar Surface Journal) | text |
+| Do good work. | Gus Grissom | his whole speech to the builders of the Atlas rocket (Neal Thompson, Light This Candle, 2007, p. 239, as quoted by Wikiquote) | web |
 
 ## When it is dark
 
@@ -182,6 +188,9 @@ The intro shows one line each time it plays. They are for hard days: something f
 | Duk dig, lad gå over; vejret vil have sin vilje. · Stoop, and let it pass; the storm will have its way. | Danish proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Mañana será otro día. · Tomorrow will be another day. | Spanish proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Fluctuat nec mergitur. · Tossed by the waves, it does not sink. | The motto of Paris | the city’s coat of arms | known |
+| The vast loneliness up here of the Moon is awe inspiring, and it makes you realize just what you have back there on Earth. | Jim Lovell | from lunar orbit, 24 December 1968 (Apollo 8 Flight Journal, 85:46:23) | text |
+| At night, I looked up at the sparkly sky and felt better. | Sofi Collis, who named two Mars rovers | her essay for NASA, 2003, on the orphanage where she once lived (Astronomy magazine) | web |
+| Life continues in lots of places, and life is a magical thing. | Laurel Clark | aboard the shuttle Columbia, 2003, on a moth that hatched in orbit (Space.com) | web |
 
 ## When you are afraid, or doubted
 
@@ -241,6 +250,7 @@ The intro shows one line each time it plays. They are for hard days: something f
 | Tutto quello che crolla non cade. · Not everything that shakes falls. | Italian proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | No es en mano del piloto que deje el viento su soplo. · The pilot cannot stop the wind from blowing. | Spanish proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Heute muß dem Morgen nichts borgen. · Today must borrow nothing of tomorrow. | German proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
+| I changed what I could, and what I couldn’t, I endured. | Dorothy Vaughan | on working at NASA under segregation (NASA, Langley Hall of Honor) | web |
 
 ## When you are tired
 
@@ -284,6 +294,8 @@ The intro shows one line each time it plays. They are for hard days: something f
 | El campo fértil, no descansando, tórnase estéril. · The fertile field, without rest, becomes barren. | Spanish proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Liden hvile er altid god. · A short rest is always good. | Danish proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
 | Zacht gaan en verre zien. · Go softly and look afar. | Dutch proverb | Bohn, A Polyglot of Foreign Proverbs, 1857 | text |
+| Good night, good luck … and God bless all of you, all of you on the good Earth. | Frank Borman | from lunar orbit, 24 December 1968 (Apollo 8 Flight Journal) | text |
+| Like what you do; then you will do your best. | Katherine Johnson | interview on NASA’s page about her | text |
 
 ## Why go on
 
@@ -315,6 +327,10 @@ The intro shows one line each time it plays. They are for hard days: something f
 | The world stands out on either side no wider than the heart is wide; above the world is stretched the sky, no higher than the soul is high. | Edna St. Vincent Millay | “Renascence”, 1912 | text |
 | To have faith is to have wings. | J. M. Barrie | The Little White Bird, 1902 | text |
 | I live my life in growing rings … Perhaps I will not complete the last one, but I will try. | Rainer Maria Rilke | The Book of Hours, 1905, translated here | text |
+| Planet Earth: You are a crew. | Christina Koch | back from the Moon, Houston, 11 April 2026 (CNN) | web |
+| It’s a special thing to be a human, and it’s a special thing to be on planet Earth. | Reid Wiseman | back from the Moon, Houston, 11 April 2026 (CNN, CBS News) | web |
+| Curiosity is an everlasting flame that burns in everyone’s mind. | Clara Ma, who named the rover Curiosity | her essay for NASA, 2009 (NASA news release, 27 May 2009, on Phys.org) | web |
+| The world will be a better place because you tried. | Ellison Onizuka | to the graduates of Konawaena High School, Hawaii, 1980 (Onizuka Memorial) | web |
 | Non est ad astra mollis e terris via. · There is no easy way from the earth to the stars. | Seneca | Hercules 437 | text |
 | Sic itur ad astra. · This is the way to the stars. | Virgil | Aeneid 9.641, translated here | text |
 | Per aspera ad astra · Through hardships to the stars. | Latin motto | popular | known |

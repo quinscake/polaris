@@ -1138,7 +1138,9 @@ def quote_id(q):   # the same id the app gives it (quoteId, thHash)
     while h: h, d = divmod(h, 36); out = '0123456789abcdefghijklmnopqrstuvwxyz'[d] + out
     return out
 def shown(q): return ((q[2:3] or [''])[0] + q[0], q[1])   # its words on the screen, and who said it
-def comes_first(q): return (q[3:4] or [''])[0][:2] in ('ja', 'zh') or q[1] in ('Neil Armstrong', 'Gene Kranz', 'Sally Ride', 'Mae Jemison', 'Kalpana Chawla', 'Laozi', 'Mencius')   # NASA, Japanese and Chinese lines open every round
+def comes_first(q):   # NASA, Japanese and Chinese lines open every round, and come up three times in it: three cards each
+    t = open(APP, encoding='utf-8').read(); i = t.index('var INTRO_FIRST = ['); return (q[3:4] or [''])[0][:2] in ('ja', 'zh') or "'%s'" % q[1] in t[i:t.index('];', i)]
+def cards(Q): return [quote_id(q) + k for q in Q for k in (['', '-2', '-3'] if comes_first(q) else [''])]   # everything a round shows
 def all_but(ids, rest, round=1): return [{'id': i, 'round': round} for i in ids if i not in rest]
 
 async def intro_scenes(browser, w):   # the intro on a tap of the name: which film comes; the bee line stays one line
@@ -1173,7 +1175,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
         check(tag + ': no page errors', not p.errs, p.errs[:2])
         await ctx.close()
     # by itself: once in each 4-hour block (tests normally keep it away, so this one pretends not to be a test)
-    b0 = ns_board(); b0['quotes'] = all_but([quote_id(q) for q in intro_lines()][1:], [])   # one line left in this round
+    b0 = ns_board(); b0['quotes'] = all_but(cards(intro_lines()[1:]), [])   # one line left in this round
     g, route = ns['fake_github'](b0)
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route); await ctx.add_init_script(SEED); await ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })")
@@ -1191,7 +1193,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     # The line is picked at the end of the film, from the board as it is by then. This browser's copy has one line left; meanwhile
     # another device saw that one and all the rest of the next round but the Japanese proverb, so the proverb must come.
     Q = intro_lines(); ids = [quote_id(q) for q in Q]; say = [i for i, q in enumerate(Q) if q[2:3] == ['七転び八起き']][0]
-    o = saved(g); o['rev'] += 1; o['quotes'] = all_but(ids, ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
+    o = saved(g); o['rev'] += 1; o['quotes'] = all_but(cards(Q), ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
     await p.evaluate("localStorage.removeItem('polaris:intro')"); await p.reload()
     await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
     check('w%d intro: and the next block the moon film again' % w, a and a['scene'] == 'moon', a and a['scene'])
@@ -1245,8 +1247,8 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
         check('intro lines: plenty, all different, each with a name', len(Q) >= 200 and len(set(ids)) == len(Q) and all(q[1].strip() and (q[0] or q[2]) for q in Q), len(Q))
         miss = [q for q in Q if len(rows.get(((q[2] + (' · ' if q[0] else '') if q[2:3] else '') + q[0], q[1]), '').split(' | ')) != 4]
         check('intro lines: docs/intro-quotes.md says where each one comes from', not miss, miss[:3])
-    first = [q for q in Q if comes_first(q)]; four = first[:1] + first[-1:] + [q for q in Q if not comes_first(q)][:2]   # four left in this round: two that come first, two others
-    b0 = ns_board(); b0['quotes'] = all_but(ids, [quote_id(q) for q in four])
+    first = [q for q in Q if comes_first(q)]; four = first[:2] + [q for q in Q if not comes_first(q)][:2]   # four left in this round: two that come first, two others
+    deck = cards(Q); b0 = ns_board(); b0['quotes'] = all_but(deck, [quote_id(q) for q in four])
     g, route = ns['fake_github'](b0); left = {shown(q) for q in four}
     async def device():
         ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500, reduced_motion='reduce')   # no film: quicker
@@ -1259,19 +1261,25 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     def rounds(): return [x['round'] for x in saved(g)['quotes']]
     ctx, p = await device()
     await p.evaluate("() => { document.getElementById('btn-intro').click(); setTimeout(() => document.getElementById('intro').click(), 100); }"); await ns['until'](p, "!document.getElementById('intro')"); await p.wait_for_timeout(3200)   # a quick skip, from inside the page: its line locks after 3 s, and on a busy computer a click from out here can take that long
-    check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(Q) - 4, len(rounds()))
+    check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(deck) - 4, len(rounds()))
     got = [await play(p, 3900) for _ in range(3)]; await p.wait_for_timeout(2500)
     check('w%d intro deck: only lines still to come, no line twice' % w, len(set(got)) == 3 and set(got) <= left, got)
-    check('w%d intro deck: the NASA, Japanese and Chinese ones come first' % w, len(first) >= 46 and set(got[:2]) == {shown(q) for q in four[:2]}, [len(first), got])
-    check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(Q) - 1), len(rounds())); errs = p.errs; await ctx.close()
+    check('w%d intro deck: the NASA, Japanese and Chinese ones come first' % w, len(first) >= 60 and set(got[:2]) == {shown(q) for q in four[:2]}, [len(first), got])
+    check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(deck) - 1), len(rounds())); errs = p.errs; await ctx.close()
     ctx, p = await device()
     got.append(await play(p, 3900)); await p.wait_for_timeout(2500)
     check('w%d intro deck: another device shows the one that is left' % w, set(got) == left, got[3])
-    recent = {x['id'] for x in saved(g)['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
+    recent = {x['id'].split('-')[0] for x in saved(g)['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
     k = [i for i, q in zip(ids, Q) if shown(q) == new]
-    check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(Q) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
+    check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(deck) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
     check('w%d intro deck: and it opens with a NASA, Japanese or Chinese one' % w, new in {shown(q) for q in first}, new)
     check('w%d intro deck: no page errors' % w, not errs and not p.errs, (errs + p.errs)[:2]); await ctx.close()
+    if w < 500: return
+    # three times: a board where all is seen but the second and third card of one such line, and one other line
+    b0 = ns_board(); one, other = first[0], [q for q in Q if not comes_first(q)][0]; b0['quotes'] = all_but(deck, [quote_id(one) + '-2', quote_id(one) + '-3', quote_id(other)]); g, route = ns['fake_github'](b0); ctx, p = await device()
+    got = [await play(p, 3900) for _ in range(4)]; await p.wait_for_timeout(2500); q = saved(g)['quotes']
+    check('intro deck: a NASA, Japanese or Chinese line comes up three times in a round, any other once', sorted(got[:3]) == sorted([shown(one)] * 2 + [shown(other)]) and got[3] != shown(one) and [x['round'] for x in q] == [1] * (len(deck) - 1) + [2], got)
+    check('intro deck: no page errors with cards', not p.errs, p.errs[:2]); await ctx.close()
 
 async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kurz Space, Pasadena and back, saved on the board, taps still reach the page
     h = 900 if w > 500 else 844
