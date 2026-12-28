@@ -1159,8 +1159,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
         seen = []
         for shown_n, _ in INTRO_TAPS:
             if shown_n: await p.evaluate("n => localStorage.setItem('polaris:intro-film', n)", shown_n)
-            await p.click('#btn-intro'); await p.wait_for_timeout(300 if still else 1000)   # well before the line goes in, 2 s before the film ends, also when the computer is busy
-            a = await p.evaluate(INTRO_NOW)
+            a = await p.evaluate("ms => new Promise(r => { document.getElementById('btn-intro').click(); setTimeout(() => r((" + INTRO_NOW + ")()), ms); })", 300 if still else 1000)   # timed inside the page: well before the line goes in (the incense film's at 2.6 s), also when the computer is busy
             await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
             if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
             seen.append(a)
