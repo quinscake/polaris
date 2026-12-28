@@ -6,6 +6,8 @@ The intro shows one line each time it plays. They are for hard days: something f
 
 **Adding or changing one.** Find the first source, compare the words with it, then add the line to `INTRO_Q` and a row here; a test checks that no line is missing. Lines still in copyright stay under 15 words, one per source. A saying in another language shows in its own words above what it means, if it’s short.
 
+**Which come first.** Lines by NASA’s people and all Japanese and Chinese ones open every round (28 December 2026). A new saying in Japanese or Chinese joins them by its language; for any other line, add the name to `INTRO_FIRST`.
+
 **Checked**
 
 - `text`: compared word for word with a copy of the book or a dictionary

@@ -7,7 +7,7 @@
 # and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
 # and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
-# and the intro's films (the moon, very rarely one of the other two),
+# and the intro's films (the moon and the incense in turn, very rarely the launch),
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec).
 # no personal data.
@@ -1119,7 +1119,7 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
-INTRO_TAPS = [(None, 'moon'), (19, 'incense'), (None, 'moon'), (39, 'launch')]   # since 25 Dec: the moon film, and every 20th time one of the other two, in turn. (intros this device has shown, the film that follows)
+INTRO_TAPS = [(None, 'moon'), (None, 'incense'), (19, 'incense'), (None, 'moon'), (39, 'launch'), (None, 'moon')]   # since 28 Dec: the moon and the incense film in turn, and every 40th time the launch. (intros this device has shown, the film that follows)
 INTRO_LEAD = {'incense': 7.15, 'launch': 11.19, 'moon': 6.55}   # seconds of film before the page's star
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
 INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; let lit = 0;
@@ -1138,6 +1138,7 @@ def quote_id(q):   # the same id the app gives it (quoteId, thHash)
     while h: h, d = divmod(h, 36); out = '0123456789abcdefghijklmnopqrstuvwxyz'[d] + out
     return out
 def shown(q): return ((q[2:3] or [''])[0] + q[0], q[1])   # its words on the screen, and who said it
+def comes_first(q): return (q[3:4] or [''])[0][:2] in ('ja', 'zh') or q[1] in ('Neil Armstrong', 'Gene Kranz', 'Sally Ride', 'Mae Jemison', 'Kalpana Chawla', 'Laozi', 'Mencius')   # NASA, Japanese and Chinese lines open every round
 def all_but(ids, rest, round=1): return [{'id': i, 'round': round} for i in ids if i not in rest]
 
 async def intro_scenes(browser, w):   # the intro on a tap of the name: which film comes; the bee line stays one line
@@ -1162,7 +1163,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
             if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
             seen.append(a)
         sc = [x and x['scene'] for x in seen]
-        check(tag + ': the name plays the moon film, and every 20th time one of the other two, in turn', sc == [x for _, x in INTRO_TAPS], sc)
+        check(tag + ': the name plays the moon and the incense film in turn, and every 40th time the launch', sc == [x for _, x in INTRO_TAPS], sc)
         if still: check(tag + ': nothing waits: the scene shows finished, with the words', all(x and not x['lead'] and x['w0'] < 3.5 for x in seen), [x and [x['lead'], x['w0']] for x in seen])
         else: check(tag + ': the film plays first, then the star, the line, who said it, and the North Star line under it', all(x and x['lead'] and abs(x['qd'] - 0.6 - INTRO_LEAD[x['scene']]) < 0.02 and x['qd'] < x['bd'] < x['w0'] for x in seen), [x and [x['lead'], x['qd'], x['bd'], x['w0']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
@@ -1185,7 +1186,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     check('w%d intro: not again in the same block' % w, not await p.evaluate("!!document.getElementById('intro')"))
     await p.click('#btn-intro'); await p.wait_for_timeout(1500)
     b = await p.evaluate(INTRO_NOW)
-    check('w%d intro: then the name plays the moon film again' % w, b and b['scene'] == 'moon', b and b['scene'])
+    check('w%d intro: then the name plays the incense film' % w, b and b['scene'] == 'incense', b and b['scene'])
     await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
     # The line is picked at the end of the film, from the board as it is by then. This browser's copy has one line left; meanwhile
     # another device saw that one and all the rest of the next round but the Japanese proverb, so the proverb must come.
@@ -1193,7 +1194,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     o = saved(g); o['rev'] += 1; o['quotes'] = all_but(ids, ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
     await p.evaluate("localStorage.removeItem('polaris:intro')"); await p.reload()
     await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
-    check('w%d intro: and so does the next block' % w, a and a['scene'] == 'moon', a and a['scene'])
+    check('w%d intro: and the next block the moon film again' % w, a and a['scene'] == 'moon', a and a['scene'])
     check('w%d intro: a line another device just showed is skipped, and a saying shows in its own script above what it means' % w, a and a['n'] == ['七転び八起き', 'ja'] and (a['q'], a['by']) == ('七転び八起きFall seven times, stand up eight.', 'Japanese proverb'), a and [a['n'], a['q'], a['by']])
     await p.wait_for_timeout(9000); s = [x for x in saved(g).get('quotes', []) if x['id'] == ids[say]]
     check('w%d intro: once shown, it is locked on the board' % w, s == [{'id': ids[say], 'round': 2}], s)
@@ -1207,7 +1208,7 @@ async def intro_incense(browser):   # the incense film: its line goes in early, 
     for still in (True, False):
         g, route = ns['fake_github'](ns_board()); ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion='reduce' if still else 'no-preference')
         await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800); tag = 'incense film%s: ' % (' (reduced motion)' if still else '')
-        await p.evaluate("localStorage.setItem('polaris:intro-film', 19)"); await p.click('#btn-intro')
+        await p.evaluate("localStorage.setItem('polaris:intro-film', 1)"); await p.click('#btn-intro')
         if not still:
             await p.wait_for_timeout(4200); a = await p.evaluate(INTRO_NOW); check(tag + 'its line goes in while the film plays, before the stars wake', a and a['q'] and a['by'], a and [a['q'], a['by']])
         await p.wait_for_timeout(3900 if still else 7800); a = await p.evaluate(INTRO_NOW); check(tag + 'it plays, with a line and who said it', a and a['scene'] == 'incense' and a['q'] and a['by'], a and [a['scene'], a['q'], a['by']])
@@ -1229,7 +1230,7 @@ async def intro_moon(browser):   # the moon film: painted clouds, a clear moon a
         check(tag + 'it brings its own line', a and a['scene'] == 'moon' and (a['q'], a['by']) == shown(own[0]), a and [a['scene'], a['q'], a['by']])
         m = await p.evaluate(top); check(tag + 'the moon is out above the star', m > 200, m)
         if still:
-            await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(200); await p.click('#btn-intro'); await p.wait_for_timeout(500)
+            await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(200); await p.evaluate("localStorage.setItem('polaris:intro-film', 2)"); await p.click('#btn-intro'); await p.wait_for_timeout(500)
             b = await p.evaluate(INTRO_NOW); check(tag + 'the next time in that round it shows another one', b and b['scene'] == 'moon' and b['by'] and b['q'] != a['q'], b and [b['scene'], b['q']])
         else:
             n = await p.evaluate("""async () => { const P = CanvasRenderingContext2D.prototype, o = P.drawImage; let n = 0; P.drawImage = function () { n++; return o.apply(this, arguments); }; await new Promise(r => setTimeout(r, 600)); P.drawImage = o; return n; }""")
@@ -1244,8 +1245,9 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
         check('intro lines: plenty, all different, each with a name', len(Q) >= 200 and len(set(ids)) == len(Q) and all(q[1].strip() and (q[0] or q[2]) for q in Q), len(Q))
         miss = [q for q in Q if len(rows.get(((q[2] + (' · ' if q[0] else '') if q[2:3] else '') + q[0], q[1]), '').split(' | ')) != 4]
         check('intro lines: docs/intro-quotes.md says where each one comes from', not miss, miss[:3])
-    b0 = ns_board(); b0['quotes'] = all_but(ids, ids[:4])   # four left in this round
-    g, route = ns['fake_github'](b0); left = {shown(q) for q in Q[:4]}
+    first = [q for q in Q if comes_first(q)]; four = first[:1] + first[-1:] + [q for q in Q if not comes_first(q)][:2]   # four left in this round: two that come first, two others
+    b0 = ns_board(); b0['quotes'] = all_but(ids, [quote_id(q) for q in four])
+    g, route = ns['fake_github'](b0); left = {shown(q) for q in four}
     async def device():
         ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500, reduced_motion='reduce')   # no film: quicker
         await ctx.route('**/*', route); await ctx.add_init_script(SEED)
@@ -1260,6 +1262,7 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(Q) - 4, len(rounds()))
     got = [await play(p, 3900) for _ in range(3)]; await p.wait_for_timeout(2500)
     check('w%d intro deck: only lines still to come, no line twice' % w, len(set(got)) == 3 and set(got) <= left, got)
+    check('w%d intro deck: the NASA, Japanese and Chinese ones come first' % w, len(first) >= 46 and set(got[:2]) == {shown(q) for q in four[:2]}, [len(first), got])
     check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(Q) - 1), len(rounds())); errs = p.errs; await ctx.close()
     ctx, p = await device()
     got.append(await play(p, 3900)); await p.wait_for_timeout(2500)
@@ -1267,6 +1270,7 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     recent = {x['id'] for x in saved(g)['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
     k = [i for i, q in zip(ids, Q) if shown(q) == new]
     check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(Q) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
+    check('w%d intro deck: and it opens with a NASA, Japanese or Chinese one' % w, new in {shown(q) for q in first}, new)
     check('w%d intro deck: no page errors' % w, not errs and not p.errs, (errs + p.errs)[:2]); await ctx.close()
 
 async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kurz Space, Pasadena and back, saved on the board, taps still reach the page

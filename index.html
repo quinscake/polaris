@@ -4521,7 +4521,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (sky.glow) { ctx.globalAlpha = a; ctx.drawImage(sky.glow, hx - 7, hy - 7, 14, 14); }
     }
   }
-  // The intro's scenes: the moon film (25 Dec, painted again 27 Dec), and very rarely the incense film (27 Dec) or the launch film (14 Dec). Earlier ones (the
+  // The intro's scenes: the moon film (25 Dec, painted again 27 Dec) and the incense film (27 Dec) take turns, and very rarely the launch film (14 Dec) plays. Earlier ones (the
   // five sky scenes of 12 Dec, two astronaut scenes, as 2D drawings and then as 3D films, and the coffee film of 23 Dec) are in the app repo's history.
   // Deep space stays as the fallback: if a film can't be built, the intro shows it instead.
   var INTRO_SC = ['moon', 'incense', 'launch'];
@@ -5571,7 +5571,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     k = sky.raf ? 1 - lfEase(T, f.from, f.from + 0.9) : 0; if (k > 0.004) { g.fillStyle = 'rgba(2,3,7,' + k + ')'; g.fillRect(0, 0, W, H); }   // up from the dark
   }
   // ===== the moon film ==============================================================================================
-  // The first intro, the one that nearly always plays (25 Dec, the owner's request: "a cloudy moon and clouds going out"). On
+  // The first intro; it takes turns with the incense film (25 Dec, the owner's request: "a cloudy moon and clouds going out"). On
   // 27 Dec it was painted again "to match the style" of the incense film, and without the owl. The same valley on another
   // night: a moon behind the curled clouds of old Chinese scrolls. They part, it was there all along, and one spark of it falls
   // to the page's star. The mountains, mist, terrace and pavilion are the incense film's (WC_ART); the clouds and the moon are
@@ -5826,7 +5826,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // ===== the intro ==================================================================================================
   // Play once per four-hour block, starting at local midnight.
   // The star releases the block’s quote, with an optional smaller North Star line below it.
-  // Each block opens with a film (INTRO_SC, see the sky code above; since 25 Dec nearly always the moon film), then one line of INTRO_Q and
+  // Each block opens with a film (INTRO_SC, see the sky code above; since 28 Dec the moon and the incense film in turn), then one line of INTRO_Q and
   // who said it. Tap or any key skips it; otherwise it fades by itself. A tap on the name in the header plays it again,
   // with the next line. Never by itself under automated tests (navigator.webdriver), so they aren't blocked.
   // INTRO_Q (22 Dec, the owner's request: lines that help on a hard day, in place of the mission stories). Where each one comes
@@ -6115,7 +6115,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ["One day I will stand on the highest peak, and all the other mountains will look small.", "Du Fu", "會當凌絕頂，一覽眾山小", "zh-Hant"],
     ["Never forget the beginner’s heart.", "Zeami", "初心忘るべからず", "ja"]
   ];
-  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, INTRO_FILM = 'polaris:intro-film', INTRO_RARE = 20, intro = { t: 0, seen: 0, out: false, n: 0 };   // t: the timer for its line, then for its end; seen: the one that locks the line; n: how many intros this device has shown
+  var INTRO_KEY = 'polaris:intro', INTRO_H = 4, INTRO_FILM = 'polaris:intro-film', INTRO_RARE = 40, intro = { t: 0, seen: 0, out: false, n: 0 };   // t: the timer for its line, then for its end; seen: the one that locks the line; n: how many intros this device has shown
   function introSlot() { return todayISO() + '-' + Math.floor(new Date().getHours() / INTRO_H); }   // e.g. 2026-12-07-2 is 8:00 to 11:59
   // The lines are a shuffled deck (22 Dec, the owner's request): one you've seen is locked away until every other has had its
   // turn, in a random order; then a new round starts. The board keeps which ones you've seen, so all your devices share the deck.
@@ -6127,10 +6127,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     left = INTRO_Q.filter(function (q) { return seen[quoteId(q)] !== n; });
     return left.length ? { round: n, left: left } : { round: n + 1, left: INTRO_Q };
   }
-  function introQuote() {   // any line still to come; a new round doesn't open with one of the last 30 you saw
+  // These come first in every round (28 Dec, the owner's request: "prioritize NASA, Japanese, and Chinese quotes first"): the lines of NASA's
+  // people, by name, and all Japanese and Chinese ones: a saying by its language, an English-only line by who said it.
+  var INTRO_FIRST = ['Neil Armstrong', 'Gene Kranz', 'Sally Ride', 'Mae Jemison', 'Kalpana Chawla', 'Laozi', 'Mencius'];
+  function introFirst(q) { return /^(ja|zh)/.test(q[3] || '') || INTRO_FIRST.indexOf(q[1]) >= 0; }
+  function introQuote() {   // any line still to come, those of introFirst before the others; a new round doesn't open with one of the last 30 you saw
     var left = introDeck().left, last = {}, far;
     state.quotes.slice(-30).forEach(function (x) { last[x.id] = true; });
     far = left.filter(function (q) { return !last[quoteId(q)]; }); if (far.length) left = far;
+    far = left.filter(introFirst); if (far.length) left = far;
     if (sky.fx && sky.fx.k === 'moon') far = left.filter(function (q) { return q[2] === MN_LINE; })[0]; else far = null;   // the moon film brings its own line, if it's still to come
     return far || left[Math.floor(Math.random() * left.length)];
   }
@@ -6138,10 +6143,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var id = quoteId(q), n = introDeck().round;
     thQuiet(function (s) { s.quotes = s.quotes.filter(function (x) { return x.id !== id; }); s.quotes.push({ id: id, round: n }); });   // no redraw: nothing on the page shows it
   }
-  function introScene() {   // the moon film. Every 20th intro on a device is one of the other two instead, in turn (25 Dec, the owner's request: the moon as the default, the others "very very less")
+  function introScene() {   // the moon and the incense film in turn (28 Dec, the owner's request: "push both incense and clouds"). Every 40th intro on a device is the launch film (25 Dec: "very very less")
     var n = intro.n; try { n = parseInt(localStorage.getItem(INTRO_FILM), 10) || n; } catch (e) {}
     intro.n = ++n; try { localStorage.setItem(INTRO_FILM, n); } catch (e) {}
-    return n % INTRO_RARE ? INTRO_SC[0] : INTRO_SC[1 + (n / INTRO_RARE - 1) % (INTRO_SC.length - 1)];
+    return INTRO_SC[n % INTRO_RARE ? (n + 1) % 2 : 2];
   }
   function introMaybe() {
     if (navigator.webdriver || document.visibilityState === 'hidden' || $('#intro')) return;

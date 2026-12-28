@@ -1,8 +1,8 @@
 # Polaris intro films
 
-Three silent films can play before the quote: [the moon](#the-moon-film), nearly always, and very rarely [the launch](#the-launch-film) or [the incense](#the-incense-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history, and lends the moon film its valley. There is no player to maintain.
+Three silent films can play before the quote: [the moon](#the-moon-film) and [the incense](#the-incense-film), in turn, and very rarely [the launch](#the-launch-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history, and lends the moon film its valley. There is no player to maintain.
 
-Each time the intro plays, the moon film plays, and every 20th time on a device one of the other two (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
+The moon and the incense film take turns, and every 40th time on a device the launch plays (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
 
 ## The launch film
 

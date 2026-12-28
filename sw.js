@@ -2,7 +2,7 @@
 // The app: network first, so a new version shows up right away; the saved copy when there's no connection,
 // or when the connection is so slow that waiting would leave you staring at a blank screen.
 // Fonts: the saved copy, refreshed in the background. Everything else (GitHub, Google, CDNs) is never cached here.
-const CACHE = 'polaris-v7';
+const CACHE = 'polaris-v8';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const PAGE_WAIT = 4000;   // ms to wait for the network before showing the saved copy of the app
 const FILE_WAIT = 8000;
