@@ -77,10 +77,13 @@ async def setup(browser, w=1366, h=900):
     p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
     return g, ctx, p
 
+STORED = 'new Promise(r => setTimeout(r, 400)).then(() => '   # the page stores its own copy 300 ms after a change
 def saved(g): return json.loads(g['file'])
-async def saved_when(p, g, ok, ms=12000):   # the saved board as soon as ok(board) holds, or as it is after ms: on a busy computer a save can take longer than usual
+async def synced(p, g, ms=10000):   # the saved board, once it has all the page has: on a busy computer a save can take longer than the wait before this
+    def same(a, b): return {k: v for k, v in a.items() if k not in ('rev', 'v')} == {k: v for k, v in b.items() if k not in ('rev', 'v')}
     for _ in range(ms // 200):
-        if ok(saved(g)): break
+        here = await p.evaluate("new Promise(r => setTimeout(() => r(localStorage.getItem('kepler:v1')), 50))")   # after the page's own overdue timers
+        if here and same(json.loads(here), saved(g)): break
         await p.wait_for_timeout(200)
     return saved(g)
 
@@ -99,7 +102,7 @@ async def comments(browser, w):
     await p.click('#th-pen [data-pen="comment"]'); await p.wait_for_timeout(300)
     check('w%d comment draft opens with the text marked' % w, await p.locator('#th-cmt-new').count() and await p.locator('mark.th-a-comment[data-aid="draft"]').count())
     await p.fill('#th-cmt-new', 'Say which kind of memory.'); await p.press('#th-cmt-new', 'Control+Enter'); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d comment saved to GitHub with its text and anchor' % w, len(a) == 1 and a[0]['c'][0]['text'] == 'Say which kind of memory.' and a[0]['q'] == 'why sleep matters', a[:1])
     cid = a[0]['id'] if a else ''
     if w > 1200:   # wide (15 Dec): the text keeps its width; a bubble waits beside its text and the open card floats over the text
@@ -117,23 +120,23 @@ async def comments(browser, w):
         await p.click('.th-cmt[data-cid="%s"]' % cid); await p.wait_for_timeout(200)
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-t' % cid); await p.wait_for_timeout(200)
     await p.fill('.th-cmt[data-cid="%s"] .th-cmt-reply textarea' % cid, 'Long-term, not working memory.'); await p.click('.th-cmt[data-cid="%s"] .th-cmt-reply button[type=submit]' % cid); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d reply saved' % w, a and len(a[0]['c']) == 2)
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-edit"][data-mi="0"]' % cid); await p.wait_for_timeout(200)
     await p.fill('#th-cmt-ed', 'Say which kind of memory you mean.'); await p.press('#th-cmt-ed', 'Control+Enter'); await p.wait_for_timeout(3500)
-    a = [x for x in (await saved_when(p, g, lambda b: any(m.get('ed') for x in b['thesis']['pages'][0]['ann'] if x['kind'] == 'comment' for m in x['c'])))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d edit saved, with no "edited" tag shown' % w, a and a[0]['c'][0]['text'].endswith('you mean.') and a[0]['c'][0]['ed'] > 0 and 'edited' not in await p.locator('.th-cmt[data-cid="%s"]' % cid).inner_text())
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-ok' % cid); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d resolve hides the card and its mark' % w, a and a[0]['res'] > 0 and not await p.locator('.th-cmt[data-cid="%s"]' % cid).count() and not await p.locator('mark.th-a-comment').count())
     await p.click('[data-act="th-cmt-showres"]'); await p.wait_for_timeout(200)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-reopen"]' % cid); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d reopen brings it back' % w, a and a[0]['res'] == 0 and await p.locator('mark.th-a-comment[data-aid="%s"]' % cid).count())
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-del"][data-mi="1"]' % cid); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d deleting a reply keeps the thread' % w, a and len(a[0]['c']) == 1)
     # Ctrl+Alt+M on a second selection
     await select_text(p, 'small teams share work')
@@ -145,7 +148,7 @@ async def comments(browser, w):
     await p.click('.th-cmt[data-cid="%s"]' % cid, position={'x': 6, 'y': 6}); await p.wait_for_timeout(150)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-del"][data-mi="0"]' % cid); await p.wait_for_timeout(300)
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(3500)
-    a = [x for x in saved(g)['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
+    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d deleting the comment removes the thread' % w, not a)
     check('w%d no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
@@ -163,7 +166,7 @@ async def keys(browser):
     star = "document.body.getAttribute('data-focus') || ''"
     await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(400)
     await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
-    check('Ctrl+Shift+F turns the star’s focus on', await p.evaluate(star) == 'todo' and await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).focus") == 'todo')
+    check('Ctrl+Shift+F turns the star’s focus on', await p.evaluate(star) == 'todo' and await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).focus)") == 'todo')
     await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)
     check('Ctrl+Shift+F again turns it off', await p.evaluate(star) == '')
     await p.keyboard.press('Meta+Shift+KeyF'); await p.wait_for_timeout(400)
@@ -173,7 +176,7 @@ async def keys(browser):
     await p.click('#td-text'); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
     check('Esc in the add bar only steps out of it', await p.evaluate(star) == 'todo' and await p.evaluate("document.activeElement.id") != 'td-text')
     await p.keyboard.press('Escape'); await p.wait_for_timeout(400)
-    check('the next Esc ends the star’s focus', await p.evaluate(star) == '' and await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).focus") == '')
+    check('the next Esc ends the star’s focus', await p.evaluate(star) == '' and await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).focus)") == '')
     await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
     check('Esc with no focus on changes nothing', await p.evaluate(star) == '' and await p.evaluate('location.hash') == '#todo')
     check('keys: no page errors', not p.errs, p.errs[:2])
@@ -195,14 +198,14 @@ async def drags(browser, w):
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
     await p.click('#lbar-h'); await p.wait_for_timeout(300)   # open Later
     await drag_to(p, '#todo-body li[data-sort-id="q:q1"] .task-title', '#lbar-body')
-    b = await saved_when(p, g, lambda b: len(b['later']) == 2)
+    b = await synced(p, g)
     check('w%d drag Today -> open Later' % w, [t['title'] for t in b['later']] == ['Someday thing', 'First quick task'] and all(t['id'] != 'q1' for t in b['tasks']), [t['title'] for t in b['later']])
     await drag_to(p, '#later-list li[data-sort-id="l1"] .task-title', '#todo-body .todo-main')
-    b = await saved_when(p, g, lambda b: all(t['id'] != 'l1' for t in b['later']))
+    b = await synced(p, g)
     check('w%d drag Later -> Today' % w, any(t['title'] == 'Someday thing' and t['day'] == TODAY for t in b['tasks']) and all(t['id'] != 'l1' for t in b['later']))
     await p.click('#lbar-h'); await p.wait_for_timeout(300)   # close Later; its button still takes a drop
     await drag_to(p, '#todo-body li[data-sort-id="q:q2"] .task-title', '#lbar-h')
-    b = await saved_when(p, g, lambda b: any(t['title'] == 'Second quick task' for t in b['later']))
+    b = await synced(p, g)
     check('w%d drag Today -> Later button (closed)' % w, any(t['title'] == 'Second quick task' for t in b['later']))
     check('w%d drags: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
@@ -231,7 +234,7 @@ async def kinds_and_delete(browser):
     check('Library shows each project kind', cells and all(c == 'Class' for c in cells), cells)
     await p.click('[data-act="delete-project"][data-pid="prj2"]'); await p.wait_for_timeout(300)
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(4000)
-    b = saved(g)
+    b = (await synced(p, g))
     check('deleting from the Library removes the project, its note and the note file',
           all(x['id'] != 'prj2' for x in b['projects']) and all(pg['id'] != 'pg2' for pg in b['thesis']['pages']) and any('abc123-n.pdf' in u for u in g['deleted']), g['deleted'])
     check('library: no page errors', not p.errs, p.errs[:2])
@@ -255,7 +258,7 @@ async def small_faults(browser):   # five faults found by clicking through every
         yes = p.locator('#modal [data-act="yes"]')
         if await yes.count(): await yes.click(); await p.wait_for_timeout(200)
     await to_note('long ' * 4200); await to_note('short one')
-    await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(3500); b = saved(g)
+    await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(3500); b = (await synced(p, g))
     check('"due 1/5" leaves the task its own words', any(t['title'] == 'Send the form' and t['day'] == day.isoformat() for t in b['tasks']), [t['title'] for t in b['tasks']])
     m = [x for q in b['projects'] if q['id'] == 'prj1' for x in q['milestones']]
     check('a quick task moved to a project is a whole task there', len(m) == 1 and m[0].get('status') == 'todo' and m[0].get('at', 0) > 0, m)
@@ -300,7 +303,7 @@ async def note_boxes(browser, w):   # 27 Dec: a check box in a note ticks and cl
     await bx.nth(0).click(); await bx.nth(1).click(); await p.wait_for_timeout(300)
     check('%d: a tap ticks or clears a box, and no keyboard opens' % w, await bx.all_inner_texts() == ['☑', '☐', '☐'] and not await p.evaluate('document.activeElement.isContentEditable'), await bx.all_inner_texts())
     await p.wait_for_timeout(3500)
-    want = text.replace('[ ] 2', '[x] 2').replace('[x] One', '[ ] One'); got = saved(g)['thesis']['pages'][0]['blocks'][0]['text']
+    want = text.replace('[ ] 2', '[x] 2').replace('[x] One', '[ ] One'); got = (await synced(p, g))['thesis']['pages'][0]['blocks'][0]['text']
     check('%d: only the boxes changed in what was saved' % w, got == want, got)
     r = await bx.nth(2).bounding_box(); check('%d: a box is easy to hit' % w, r and r['width'] >= 28 and r['height'] >= 28, r)
     check('%d: note boxes: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
@@ -348,7 +351,7 @@ async def library(browser, w):   # search finds cards, comments and Important li
     await p.evaluate("(() => { const s = document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:stage\"]'); if (s) s.click(); })()"); await p.wait_for_timeout(400)
     async def add(t):
         await p.evaluate("(t) => { const i = document.querySelector('form[data-form=\"th-card-add\"] input'); i.value = t; i.closest('form').requestSubmit(); }", t); await p.wait_for_timeout(900)
-        return saved(g)['thesis']['lists']['lit.papers'] if False else await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers']")
+        return saved(g)['thesis']['lists']['lit.papers'] if False else await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers'])")
     c = await add('https://ieeexplore.ieee.org/document/1234567')
     check('w%d a link without a DOI keeps the link and a readable title' % w, c[-1]['links'] and c[-1]['links'][0]['u'].endswith('/1234567') and not c[-1]['title'].startswith('http'), c[-1])
     n = len(c); c = await add('https://doi.org/10.1000/ABC0')
@@ -358,7 +361,7 @@ async def library(browser, w):   # search finds cards, comments and Important li
     await p.evaluate("document.querySelector('[data-act=\"th-card-more\"][data-id=\"c2\"]').click()"); await p.wait_for_timeout(200)   # Details (25 Dec)
     await p.evaluate("document.querySelector('form[data-form=\"th-ref-look\"][data-id=\"c2\"]').requestSubmit()"); await p.wait_for_timeout(900)
     await p.evaluate("(() => { const b = document.querySelector('[data-act=\"th-ref-use\"][data-id=\"c2\"]'); if (b) b.click(); })()"); await p.wait_for_timeout(600)
-    c = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers']")
+    c = await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['lit.papers'])")
     check('w%d Find by title fills a card after you confirm' % w, [x for x in c if x['id'] == 'c2'][0].get('ref', {}).get('doi') == '10.1000/abc2')
     if w > 500:
         async with p.expect_download() as dl: await p.evaluate("document.querySelector('[data-act=\"th-bib\"]').click()")
@@ -405,7 +408,7 @@ async def hard_days(browser, w):   # a hard day starts with one thing, no counts
     await p.click('[data-act="td-sort"]'); await p.wait_for_timeout(400)
     if await p.locator('#modal [data-swall]').count(): await p.click('#modal [data-swall]')
     await p.wait_for_timeout(3500)
-    b = saved(g); later = [x['title'] for x in b['later']]; left = [t['title'] for t in b['tasks'] if not t.get('done')]
+    b = (await synced(p, g)); later = [x['title'] for x in b['later']]; left = [t['title'] for t in b['tasks'] if not t.get('done')]
     rows_left = await p.locator('#modal .sw-list li').count()
     check('w%d Start fresh: waited quick tasks go to Later, weekly and project tasks stay' % w,
           sorted(later) == ['Quick task %d' % i for i in range(1, 5)] and left == ['Weekly lab meeting'] and rows_left == 2, (later, left, rows_left))
@@ -413,8 +416,8 @@ async def hard_days(browser, w):   # a hard day starts with one thing, no counts
     g, ctx, p = await open_board(day_board(hard=True, away=True, later_n=298))   # room for 2 of the 4
     await p.click('[data-act="td-sort"]'); await p.wait_for_timeout(400)
     if await p.locator('#modal [data-swall]').count(): await p.click('#modal [data-swall]')
-    await p.wait_for_timeout(300); msg = await p.evaluate("(document.getElementById('th-toast') || {}).textContent || ''")
-    await p.wait_for_timeout(3200); b = saved(g)
+    await ns['until'](p, "((document.getElementById('th-toast') || {}).textContent || '').includes('Later is full')", 5000); msg = await p.evaluate("(document.getElementById('th-toast') || {}).textContent || ''")
+    await p.wait_for_timeout(3200); b = (await synced(p, g))
     moved = [x['title'] for x in b['later'] if x['title'].startswith('Quick')]; left = sorted(t['title'] for t in b['tasks'] if not t.get('done') and t['title'].startswith('Quick'))
     check('w%d start fresh with Later almost full: moves what fits and says the rest stay' % w,
           len(b['later']) == 300 and len(moved) == 2 and len(left) == 2 and msg == 'Later is full, so 2 stay here.', (len(b['later']), moved, left, msg))
@@ -446,13 +449,13 @@ async def priority_star(browser, w):   # a starred calendar entry: a star by its
     check('w%d star: first on its day, with the star' % w, len(r) == 2 and r[0].startswith('★') and 'Zeta' in r[0] and 'Alpha' in r[1], r)
     await p.locator('#cbar-body .cal-list .cal-t', has_text='Alpha').click(); await p.wait_for_timeout(300)
     await p.locator('#op-pri').check(); await p.click('#op-form button[type=submit]'); await p.wait_for_timeout(3000)
-    oa = [o for o in saved(g).get('opps', []) if o['id'] == 'oa']
+    oa = [o for o in (await synced(p, g)).get('opps', []) if o['id'] == 'oa']
     check('w%d star: ticking High priority saves it' % w, oa and oa[0].get('pri') is True, oa)
     r = await rows()
     check('w%d star: two starred on one day go by name' % w, len(r) == 2 and all(x.startswith('★') for x in r) and 'Alpha' in r[0], r)
     await p.locator('#cbar-body .cal-list .cal-t', has_text='Alpha').click(); await p.wait_for_timeout(300)
     await p.locator('#op-pri').uncheck(); await p.click('#op-form button[type=submit]'); await p.wait_for_timeout(3000)
-    oa = [o for o in saved(g).get('opps', []) if o['id'] == 'oa']
+    oa = [o for o in (await synced(p, g)).get('opps', []) if o['id'] == 'oa']
     check('w%d star: unticking removes it' % w, oa and 'pri' not in oa[0], oa)
     check('w%d star: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
@@ -519,7 +522,7 @@ async def important_park(browser, w):   # Important lines in your own order, and
     look = """() => { const ids = s => Array.from(document.querySelectorAll('#th-page ul[data-mkz="' + s + '"] > .th-mark')).map(e => e.dataset.mk), pz = document.querySelector('#th-page .th-mk-park');
       return { on: ids('on'), park: ids('park'), pz: pz ? pz.className : '', shown: pz ? getComputedStyle(pz).display : '', op: pz ? +getComputedStyle(pz).opacity : 1, label: (document.querySelector('#th-page .th-mk-park-t') || {}).textContent || '',
                pin: (document.querySelector('#th-list [data-id="th:important"] .th-n') || {}).textContent || '' }; }"""
-    marks = lambda: p.evaluate("Object.fromEntries(JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.map(m => [m.id, [m.ord, !!m.parked]]))")
+    marks = lambda: p.evaluate(STORED + "Object.fromEntries(JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.map(m => [m.id, [m.ord, !!m.parked]])))")
     async def drag(mid, to_y):
         r = await p.evaluate("(i) => { const r = document.querySelector('#th-page .th-mark[data-mk=\"' + i + '\"] .th-mk-grip').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }", mid)
         await p.mouse.move(r[0], r[1]); await p.mouse.down()
@@ -589,7 +592,7 @@ async def important_indent(browser, w):   # 20 Dec: indented lines inside an Imp
     check('w%d ind: Enter starts the next line at the same indent' % w, v2 == 'An older line\n    detail under it\n    next detail', v2)
     check('w%d ind: Shift+Tab outdents it' % w, v3 == 'An older line\n    detail under it\nnext detail', v3)
     await p.keyboard.press('Tab'); await p.keyboard.press('Escape'); await p.wait_for_timeout(900)
-    saved = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.filter(m => m.id === 'k2')[0].text")
+    saved = await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks.filter(m => m.id === 'k2')[0].text)")
     check('w%d ind: the indents are saved as typed' % w, saved == 'An older line\n    detail under it\n    next detail', saved)
     await p.evaluate("(() => { document.querySelector('#th-page [data-act=\"th-mark-edit\"][data-id=\"k2\"]').click(); })()"); await p.wait_for_timeout(300)
     await p.focus('#th-mk-tx'); await p.evaluate("(() => { const t = document.querySelector('#th-mk-tx'); t.setSelectionRange(0, t.value.length); })()")
@@ -626,7 +629,7 @@ async def important(browser, w):   # Important lines: a title, edit in place (sa
     await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
     await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(500)
     if w < 500: await p.evaluate("(() => { const b = document.querySelector('#th-page .th-back'); if (b && b.offsetParent) b.click(); })()"); await p.wait_for_timeout(300)
-    board_now = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks")
+    board_now = lambda: p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.marks)")
     mark = lambda ms, i: [m for m in ms if m['id'] == i][0]
     act = lambda a, i: p.evaluate("([a, i]) => document.querySelector('#th-page [data-act=\"' + a + '\"][data-id=\"' + i + '\"]').click()", [a, i])
     await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
@@ -662,7 +665,7 @@ async def important(browser, w):   # Important lines: a title, edit in place (sa
     await p.evaluate("document.querySelector('#th-list [data-mk=\"mk3\"]').click()"); await p.wait_for_timeout(100)
     check('w%d imp: a search hit opens its line' % w, await p.evaluate("(() => { const li = document.querySelector('#th-page .th-mark[data-mk=\"mk3\"]'); return !!li && li.classList.contains('is-flash'); })()"))
     await p.evaluate("(() => { const q = document.getElementById('th-q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); })()"); await p.wait_for_timeout(3000)
-    gm = {m['id']: m for m in saved(g)['thesis']['marks']}
+    gm = {m['id']: m for m in (await synced(p, g))['thesis']['marks']}
     check('w%d imp: titles reach GitHub' % w, gm.get('mk3', {}).get('title') == 'Boiling cue' and any(m.get('title') == 'New title' for m in gm.values()), list(gm.values()))
     await p.reload(); await p.wait_for_timeout(1800)
     check('w%d imp: titles survive a reload' % w, any(m.get('title') == 'New title' for m in await board_now()))
@@ -690,7 +693,7 @@ async def key_and_habits(browser, w):   # 20 Dec: a Key line stays first on Impo
     look = await p.evaluate("(() => { const li = document.querySelector('#th-page .th-mark[data-mk=\"mk1\"]'), b = li.querySelector('[data-act=\"th-mark-pri\"]'); return [(li.querySelector('.th-mark-k') || {}).textContent || '', b.getAttribute('aria-pressed'), document.activeElement === b]; })()")
     check('w%d key: it shows the star, the button is pressed and keeps the keyboard' % w, 'Key' in look[0] and '★' in look[0] and look[1] == 'true' and look[2], look)
     await p.wait_for_timeout(3000)
-    gm = {m['id']: m for m in saved(g)['thesis']['marks']}
+    gm = {m['id']: m for m in (await synced(p, g))['thesis']['marks']}
     check('w%d key: Key reaches GitHub, on that line only' % w, gm['mk1'].get('pri') is True and 'pri' not in gm['mk2'] and 'pri' not in gm['mk3'], list(gm.values()))
     await p.reload(); await p.wait_for_timeout(1800)
     await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"th:important\"]').click()"); await p.wait_for_timeout(400)
@@ -699,7 +702,7 @@ async def key_and_habits(browser, w):   # 20 Dec: a Key line stays first on Impo
     check('w%d key: a Key line keeps its place while you edit it' % w, await order() == 'mk1*,mk3,mk2', await order())
     await act('th-mark-done', 'mk1'); await p.wait_for_timeout(300)
     await act('th-mark-pri', 'mk1'); await p.wait_for_timeout(3000)
-    check('w%d key: a second tap takes Key off' % w, await order() == 'mk3,mk2,mk1' and all('pri' not in m for m in saved(g)['thesis']['marks']), await order())
+    check('w%d key: a second tap takes Key off' % w, await order() == 'mk3,mk2,mk1' and all('pri' not in m for m in (await synced(p, g))['thesis']['marks']), await order())
     # Compass: Habits is its own block under Always, never a numbered step
     await p.evaluate("location.hash = '#compass'"); await p.wait_for_timeout(500)
     cp = await p.evaluate("(() => { const hb = document.querySelector('#cp-top .cp-habits'), path = document.querySelector('#cp-rules'); return [hb ? hb.querySelector('h3').textContent : '', hb ? Array.from(hb.querySelectorAll('.cp-card-title')).map(e => e.textContent).join('|') : '', path.textContent.indexOf('Measure before') >= 0, path.querySelectorAll('.cp-stage').length, !!path.querySelector('#cps-habits'), (document.querySelector('#cp-top .cp-big') || {}).textContent || '']; })()")
@@ -708,7 +711,7 @@ async def key_and_habits(browser, w):   # 20 Dec: a Key line stays first on Impo
     await p.evaluate("document.querySelector('#cp-top .cp-habits [data-act=\"cp-add\"]').click()"); await p.wait_for_timeout(300)
     check('w%d habits: + Add there starts a rule under Habits' % w, await p.evaluate("document.getElementById('cpf-stage').value") == 'habits')
     await p.fill('#cpf-title', '2. Stop with the next step written'); await p.click('#cp-form button[type="submit"]'); await p.wait_for_timeout(3000)
-    hs = [c['title'] for c in saved(g)['compass'] if c['stage'] == 'habits']
+    hs = [c['title'] for c in (await synced(p, g))['compass'] if c['stage'] == 'habits']
     check('w%d habits: the new habit is saved under Habits, after the first' % w, hs == ['1. Measure before you guess', '2. Stop with the next step written'], hs)
     await p.reload(); await p.wait_for_timeout(1800)
     await p.evaluate("location.hash = '#compass'"); await p.wait_for_timeout(500)
@@ -773,7 +776,7 @@ async def pictures(browser, w):   # pictures in a note: shown from attached file
         check('w%d pic: a picture fits the phone screen' % w, fit[0] <= fit[1] + 1, fit)
     mid = await p.evaluate("(() => { const i = document.querySelector('#th-page .md-fig img').getBoundingClientRect(), m = document.querySelector('#th-page .md-fig').getBoundingClientRect(); return [i.left + i.width / 2, m.left + m.width / 2]; })()")
     check('w%d pic: a picture sits centered' % w, abs(mid[0] - mid[1]) < 2, mid)
-    text = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].blocks.map(b => b.text).join('\\n\\n')")
+    text = lambda: p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].blocks.map(b => b.text).join('\\n\\n'))")
     caret = """(n) => { const root = document.querySelector('#th-page .th-blocks'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
       while ((t = w.nextNode())) { const k = t.nodeValue.indexOf(n); if (k >= 0) { t.parentNode.closest('[data-ed]').focus(); const r = document.createRange(); r.setStart(t, k + n.length); r.collapse(true);
         const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } } return false; }"""
@@ -784,7 +787,7 @@ async def pictures(browser, w):   # pictures in a note: shown from attached file
     await p.evaluate("""(b64) => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dt = new DataTransfer(); dt.items.add(new File([bin], 'image.png', { type: 'image/png' }));
       document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }""", base64.b64encode(PNG43).decode())
     await p.wait_for_timeout(2500)
-    t2 = await text(); pf = [x['n'] for x in await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].files")]
+    t2 = await text(); pf = [x['n'] for x in await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgp')[0].files)")]
     pn = [n for n in pf if n.startswith('Pasted image')]
     line = ('![%s](<%s>)' % (pn[0][:-4], pn[0])) if pn else '?'
     check('w%d pic: a pasted picture is uploaded and attached' % w, pn and any('Pasted-image' in u for u in g['put']), [pf, g['put']])
@@ -801,7 +804,7 @@ async def pictures(browser, w):   # pictures in a note: shown from attached file
     t4 = await text()
     check('w%d pic: the × on a picture deletes its file and its line' % w, '![Error cloud]' not in t4 and 'Intro paragraph' in t4 and any('-cloud.svg' in u for u in g['deleted']) and not await p.evaluate("!!Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'cloud.svg').length"), t4)
     await p.wait_for_timeout(2500)
-    st = saved(g)['thesis']['pages'][-1]
+    st = (await synced(p, g))['thesis']['pages'][-1]
     check('w%d pic: the note reaches GitHub with its picture lines' % w, st['id'] == 'pgp' and '![diagram](diagram.png)' in st['blocks'][0]['text'] and line in st['blocks'][0]['text'], st['blocks'][0]['text'][:300])
     check('w%d pic: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
@@ -843,7 +846,7 @@ async def card_box(browser, w):   # This card: the open card's notes in a box un
         await p.evaluate("document.querySelector('#th-cbox [data-act=\"th-note-add\"]').click()"); await p.wait_for_timeout(300)
         check('w%d box: + Note asks for the main idea right there' % w, await p.evaluate("document.activeElement && document.activeElement.id") == 'th-cbox-nn')
         await p.keyboard.type('Third idea'); await p.keyboard.press('Enter'); await p.wait_for_timeout(600)
-        nw = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.title === 'Third idea')[0] || null")
+        nw = await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.title === 'Third idea')[0] || null)")
         bx = await p.evaluate(box)
         check('w%d box: the new note belongs to the card, opens, and joins the box' % w, nw and nw['card'] == 'lit.papers|c1' and await p.evaluate("document.getElementById('th-page').dataset.id") == nw['id'] and bx and bx['notes'][-1] == 'Third idea*', [nw, bx])
         await p.evaluate("document.querySelector('#th-cbox .th-cbox-card').click()"); await p.wait_for_timeout(500)
@@ -1007,10 +1010,10 @@ async def put_away(browser, w):   # a put-away group is off the page until its d
     await p.click('#th-fc-c6'); await p.keyboard.press('Control+End'); await p.keyboard.type(' first'); await p.wait_for_timeout(1500)
     check('w%d away: typing in a put-away card keeps the box' % w, await p.evaluate("document.activeElement.id") == 'th-fc-c6')
     await p.evaluate("document.activeElement.blur()"); await p.wait_for_timeout(2600)
-    sv = saved(g)['thesis']; c6 = [c for c in sv['lists']['lit.papers'] if c['id'] == 'c6'][0]
+    sv = (await synced(p, g))['thesis']; c6 = [c for c in sv['lists']['lit.papers'] if c['id'] == 'c6'][0]
     check('w%d depth: a chip sets it, and the board keeps the depth and the put-away day' % w, c6.get('depth') == 'deep' and c6.get('focus') == 'Abstract and figures first' and sv['groups']['lit.papers'][0].get('away') == '2999-01-01' and 'depth' not in [c for c in sv['lists']['lit.papers'] if c['id'] == 'c1'][0], (c6, sv['groups']))
     await p.click('#th-away [data-act="th-card-depth"][data-dp="deep"]'); await p.wait_for_timeout(2600)
-    check('w%d depth: a tap on the one that is on clears it' % w, 'depth' not in [c for c in saved(g)['thesis']['lists']['lit.papers'] if c['id'] == 'c6'][0])
+    check('w%d depth: a tap on the one that is on clears it' % w, 'depth' not in [c for c in (await synced(p, g))['thesis']['lists']['lit.papers'] if c['id'] == 'c6'][0])
     check('w%d away: no script errors' % w, not p.errs, p.errs)
     await ctx.close()
 
@@ -1100,7 +1103,7 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     chips = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf .th-file span')).map(s => s.textContent)")
     check('w%d sim: a sim shown in the text gets no chip' % w, chips == [], chips)
     check('w%d sim: each sim has Open and ×, and a library sim’s × says it only leaves the note' % w, lib.get('go') and own.get('go') and 'out of the note' in lib.get('x', '') and own.get('x') == 'Delete this sim', [lib.get('x'), own.get('x')])
-    text = lambda: p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgs')[0].blocks.map(b => b.text).join('\\n\\n')")
+    text = lambda: p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.pages.filter(x => x.id === 'pgs')[0].blocks.map(b => b.text).join('\\n\\n'))")
     caret = """(n) => { const root = document.querySelector('#th-page .th-blocks'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
       while ((t = w.nextNode())) { const k = t.nodeValue.indexOf(n); if (k >= 0) { t.parentNode.closest('[data-ed]').focus(); const r = document.createRange(); r.setStart(t, k + n.length); r.collapse(true);
         const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } } return false; }"""
@@ -1115,14 +1118,14 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     await p.evaluate("Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'Tilt Sim.html')[0].querySelector('.md-fig-x').click()"); await p.wait_for_timeout(300)
     body = await p.evaluate("(document.querySelector('#modal') || {}).textContent || ''")
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(1500)
-    t3 = await text(); lst = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['sims.list'].filter(x => x.id === 's2')[0].links.length")
+    t3 = await text(); lst = await p.evaluate(STORED + "JSON.parse(localStorage.getItem('kepler:v1')).thesis.lists['sims.list'].filter(x => x.id === 's2')[0].links.length)")
     check('w%d sim: a library sim’s × takes it out of the note only' % w, '![The set-up]' not in t3 and 'Before the sims' in t3 and lst == 1 and not any('/contents/sims/' in u for u in g['deleted']) and 'stays in your Sims' in body, [t3[:120], lst, g['deleted'], body[:80]])
     await p.evaluate("Array.from(document.querySelectorAll('#th-page .md-fig')).filter(f => f.dataset.src === 'own.html')[0].querySelector('.md-fig-x').click()"); await p.wait_for_timeout(300)
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(1500)
     t4 = await text()
     check('w%d sim: the × on the note’s own sim deletes its file and its line' % w, '![Own sim]' not in t4 and 'Between the sims' in t4 and any('-own.html' in u for u in g['deleted']), [t4[:160], g['deleted']])
     await p.wait_for_timeout(2500)
-    st = [x for x in saved(g)['thesis']['pages'] if x['id'] == 'pgs'][0]
+    st = [x for x in (await synced(p, g))['thesis']['pages'] if x['id'] == 'pgs'][0]
     check('w%d sim: the note reaches GitHub with its sim line' % w, '![Roll demo](<Roll demo.html>)' in st['blocks'][0]['text'] and '![Lost sim](lost.html)' in st['blocks'][0]['text'], st['blocks'][0]['text'][:300])
     ours = await p.evaluate("(() => { const q = Array.from(document.querySelectorAll('#th-page .md blockquote')); const c = e => getComputedStyle(e); return q.map(e => [e.className, c(e).borderLeftColor, c(e).backgroundColor !== 'rgba(0, 0, 0, 0)', (e.querySelector('strong') ? c(e.querySelector('strong')).color : '')]); })()")
     check('w%d note: a quote that opens with a bold “Our take” gets the amber mark; a plain quote does not' % w, len(ours) == 2 and ours[0][0] == 'md-ours' and ours[0][1] == 'rgb(232, 184, 114)' and ours[0][2] and ours[0][3] == 'rgb(232, 184, 114)' and ours[1][0] == '' and not ours[1][2], ours)
@@ -1206,7 +1209,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
     check('w%d intro: and the next block the moon film again' % w, a and a['scene'] == 'moon', a and a['scene'])
     check('w%d intro: a line another device just showed is skipped, and a saying shows in its own script above what it means' % w, a and a['n'] == ['七転び八起き', 'ja'] and (a['q'], a['by']) == ('七転び八起きFall seven times, stand up eight.', 'Japanese proverb'), a and [a['n'], a['q'], a['by']])
-    await p.wait_for_timeout(9000); s = [x for x in saved(g).get('quotes', []) if x['id'] == ids[say]]
+    await p.wait_for_timeout(9000); s = [x for x in (await synced(p, g)).get('quotes', []) if x['id'] == ids[say]]
     check('w%d intro: once shown, it is locked on the board' % w, s == [{'id': ids[say], 'round': 2}], s)
     check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
     await ctx.close()
@@ -1269,23 +1272,23 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     def rounds(): return [x['round'] for x in saved(g)['quotes']]
     ctx, p = await device()
     await p.evaluate("() => { document.getElementById('btn-intro').click(); setTimeout(() => document.getElementById('intro').click(), 100); }"); await ns['until'](p, "!document.getElementById('intro')"); await p.wait_for_timeout(3200)   # a quick skip, from inside the page: its line locks after 3 s, and on a busy computer a click from out here can take that long
-    check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(deck) - 4, len(rounds()))
+    await synced(p, g); check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(deck) - 4, len(rounds()))
     got = [await play(p, 3900) for _ in range(3)]; await p.wait_for_timeout(2500)
     check('w%d intro deck: only lines still to come, no line twice' % w, len(set(got)) == 3 and set(got) <= left, got)
     check('w%d intro deck: the NASA, Japanese and Chinese ones come first' % w, len(first) >= 60 and set(got[:2]) == {shown(q) for q in four[:2]}, [len(first), got])
-    check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(deck) - 1), len(rounds())); errs = p.errs; await ctx.close()
+    await synced(p, g); check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(deck) - 1), len(rounds())); errs = p.errs; await ctx.close()
     ctx, p = await device()
     got.append(await play(p, 3900)); await p.wait_for_timeout(2500)
     check('w%d intro deck: another device shows the one that is left' % w, set(got) == left, got[3])
-    recent = {x['id'].split('-')[0] for x in saved(g)['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
+    recent = {x['id'].split('-')[0] for x in (await synced(p, g))['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
     k = [i for i, q in zip(ids, Q) if shown(q) == new]
-    check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(deck) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
+    await synced(p, g); check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(deck) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
     check('w%d intro deck: and it opens with a NASA, Japanese or Chinese one' % w, new in {shown(q) for q in first}, new)
     check('w%d intro deck: no page errors' % w, not errs and not p.errs, (errs + p.errs)[:2]); await ctx.close()
     if w < 500: return
     # three times: a board where all is seen but the second and third card of one such line, and one other line
     b0 = ns_board(); one, other = first[0], [q for q in Q if not comes_first(q)][0]; b0['quotes'] = all_but(deck, [quote_id(one) + '-2', quote_id(one) + '-3', quote_id(other)]); g, route = ns['fake_github'](b0); ctx, p = await device()
-    got = [await play(p, 3900) for _ in range(4)]; await p.wait_for_timeout(2500); q = saved(g)['quotes']
+    got = [await play(p, 3900) for _ in range(4)]; await p.wait_for_timeout(2500); q = (await synced(p, g))['quotes']
     check('intro deck: a NASA, Japanese or Chinese line comes up three times in a round, any other once', sorted(got[:3]) == sorted([shown(one)] * 2 + [shown(other)]) and got[3] != shown(one) and [x['round'] for x in q] == [1] * (len(deck) - 1) + [2], got)
     check('intro deck: no page errors with cards', not p.errs, p.errs[:2]); await ctx.close()
 
@@ -1305,7 +1308,7 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kur
       getComputedStyle(document.getElementById('vfx')).pointerEvents, getComputedStyle(document.getElementById('vfx')).zIndex, getComputedStyle(document.querySelector('#vfx .v-flag')).backgroundImage.indexOf('data:image/svg') > -1,
       getComputedStyle(document.querySelector('#vfx .v-flag')).animationName, document.querySelector('meta[name="theme-color"]').content]""")
     check('w%d themes: Kurz Space goes on: its stars, moon surface and flag come in behind the page, still, and its bar colour' % w, st == ['vector', 'true', True, True, 'none', '-1', True, 'none', '#0b1030'], st)
-    check('w%d themes: the choice is saved on the board' % w, saved(g).get('theme') == 'vector', saved(g).get('theme'))
+    check('w%d themes: the choice is saved on the board' % w, (await synced(p, g)).get('theme') == 'vector', (await synced(p, g)).get('theme'))
     bv = await p.evaluate("(() => { const v = document.getElementById('vfx'), f = v.querySelector('.v-fill').getBoundingClientRect(); return [v.children.length, Math.round(f.bottom) - innerHeight]; })()")
     check('w%d themes: Kurz Space is stars, ground, craters and the flag, and the moon ground runs on past the bottom edge' % w, bv[0] == 5 and bv[1] >= 60, bv)
     await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300); await p.click('#btn-more'); await p.wait_for_timeout(200)
@@ -1318,7 +1321,7 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kur
         lum(cs(document.querySelector('.modal')).backgroundColor) > 0.85, cs(document.querySelector('.logo-btn'), '::before').display]; })()""")
     check('w%d themes: Pasadena goes on, the light one: the moon goes, its street comes in behind the page, still, past the bottom edge, with the flag; light pages, dark words, a light dialog, its bar colour, and the night chart put away' % w,
           st == ['pasadena', False, 11, 'none', '-1', 'fixed', True, True, True, '#fdf2df', 'light', True, True, True, 'none'], st)
-    check('w%d themes: that choice is saved on the board as well' % w, saved(g).get('theme') == 'pasadena', saved(g).get('theme'))
+    check('w%d themes: that choice is saved on the board as well' % w, (await synced(p, g)).get('theme') == 'pasadena', (await synced(p, g)).get('theme'))
     await p.click('#modal-body [data-close]'); await p.wait_for_timeout(300)
     await p.click('#sb-n'); await p.wait_for_timeout(700)
     nn = await p.evaluate("""(() => { const c = document.querySelector('.calm'), cs = getComputedStyle(c); return [cs.getPropertyValue('--ink').trim(), cs.getPropertyValue('--space').trim(), cs.colorScheme]; })()""")
@@ -1328,7 +1331,7 @@ async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kur
     await p.click('#btn-more'); await p.wait_for_timeout(200); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
     st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), !!document.getElementById('vfx'), !!document.getElementById('pfx')]")
-    check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False] and saved(g).get('theme') == 'star', [st, saved(g).get('theme')])
+    check('w%d themes: back to Korean Space, the decorations gone' % w, st == [False, False, False] and (await synced(p, g)).get('theme') == 'star', [st, (await synced(p, g)).get('theme')])
     check('w%d themes: no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
@@ -1368,11 +1371,11 @@ async def live_theme(browser):   # 15 Dec: a theme switched on one device switch
     st = await p.evaluate("[document.documentElement.hasAttribute('data-theme'), sessionStorage.getItem('polaris:reload')]")
     check('older device: a theme it doesn\'t know makes it reload once for the newer Polaris (no loop), and it shows the default look meanwhile', st == [False, 'theme zz-next'] and len(loads) == 2, [st, len(loads)])
     await p.fill('#td-text', 'Made on the older device'); await p.press('#td-text', 'Enter'); await p.wait_for_timeout(3500)
-    d = saved(g)
+    d = (await synced(p, g))
     check('older device: its own changes never reset the newer theme on the board', d.get('theme') == 'zz-next' and 'Made on the older device' in json.dumps(d), d.get('theme'))
     await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-themes'); await p.wait_for_timeout(300)
     await p.click('.thm-card[data-k="star"]'); await p.wait_for_timeout(2500)
-    check('older device: Korean Space can still be chosen there, and that choice is saved', saved(g).get('theme') == 'star', saved(g).get('theme'))
+    check('older device: Korean Space can still be chosen there, and that choice is saved', (await synced(p, g)).get('theme') == 'star', (await synced(p, g)).get('theme'))
     check('older device: no page errors', not p.errs, p.errs[:2])
     await ctx.close()
     # a board still on a theme that was taken out (Pixel Christmas, 23 Dec): the default look, with no reload
@@ -1480,7 +1483,7 @@ async def main():
         await asyncio.gather(*[ns['together']([lambda f=f, w=w: f(br, w) if w else f(br) for f, w in jobs if film(f) == k], n) for k, n in ((True, 2), (False, 5))])
         await br.close()
     bad = [r for r in results if not r[1]]
-    print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join(r[0] for r in bad))
+    print('PASS (%d checks)' % len(results) if not bad else 'FAIL\n' + '\n'.join('%s: %s' % (r[0], str(r[2])[:300]) for r in bad))
     sys.exit(1 if bad else 0)
 if __name__ == '__main__':
     asyncio.run(main())
