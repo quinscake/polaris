@@ -195,6 +195,7 @@ def phone_too():   # the phone saves on GitHub while the laptop saves in the fol
 def offline_and_back():   # no internet, a GitHub that wants a password, a branch of its own: saves go on in the folder, nothing pops up, and it all goes up later
     L = Lap('offline'); git(L.data, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/me/polaris-data.git'); L.start(); L.add('Offline 1'); s = L.sync(); ok(s['state'] == 'offline' and L.ask('POST', '/api/laptop/open', {'path': 'files/a.txt'})[0] == 200, 'without internet: %r' % s)
     srv = web(Password); git(L.data, 'remote', 'set-url', 'origin', 'http://127.0.0.1:%d/me/polaris-data.git' % srv.server_port); L.add('Offline 2'); s = L.sync(); srv.shutdown(); ok(s['state'] == 'signin', 'when GitHub wants a password: %r' % s)
+    git(L.data, 'branch', 'other'); git(L.data, 'symbolic-ref', 'HEAD', 'refs/heads/other'); s = L.sync(); ok(s['state'] == 'problem' and 'another branch' in s['why'], 'on another branch: %r' % s); git(L.data, 'symbolic-ref', 'HEAD', 'refs/heads/main')
     L.phone('Meanwhile'); git(L.data, 'remote', 'set-url', 'origin', L.hub); L.both('Offline 1', 'Offline 2', 'Meanwhile'); s = L.rest(); ok(s['state'] == 'ok', 'back online: %r' % s)
 
 def odd_files():   # ten files gone at once, and one that's too big for GitHub, don't hold up the board

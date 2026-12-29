@@ -303,11 +303,12 @@ function leave(next) {   // the answer goes out first; then nothing new comes in
 
 /* ================= the server ================= */
 // Only these folders, and no name that means something else to Windows (a:b, con, a dot or space at the end) or to git.
+const noFile = () => fail(404, 'That file isn’t in the folder anymore.');
 function place(p) {
-  const parts = String(p).split('/'), no = fail(404, 'That file isn’t in the folder anymore.');
-  if (!/^(files|sims|mail)$/.test(parts[0]) || parts.length < 2 || parts.some((s) => !s || /^\.|[\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s))) throw no;
+  const parts = String(p).split('/');
+  if (!/^(files|sims|mail)$/.test(parts[0]) || parts.length < 2 || parts.some((s) => !s || /^\.|[\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s))) throw noFile();
   const f = path.join(DATA, ...parts); let up = f; while (!fs.existsSync(up)) up = path.dirname(up);
-  if (/^(\.\.|\w:|\\)/.test(path.relative(fs.realpathSync(DATA), fs.realpathSync(up)))) throw no;   // a link that leads out of the folder, or to another drive
+  if (/^(\.\.|\w:|\\)/.test(path.relative(fs.realpathSync(DATA), fs.realpathSync(up)))) throw noFile();   // a link that leads out of the folder, or to another drive
   return f;
 }
 const OPENS = /\.(pdf|png|jpe?g|gif|webp|avif|bmp|tiff?|heic|docx|pptx|xlsx|txt|md|csv|tsv|tex|bib|mp[34]|mov|m4a|wav)$/i;   // never a program, a script, a web page or a document that can carry one
@@ -332,7 +333,7 @@ async function api(req, u, cli) {
     if (get && !what[1]) return u.searchParams.has('look') ? looked() : info();
     if (req.method !== 'POST') throw fail(405, 'Not that way.');
     const j = await body(req);
-    if (what[1] === 'open') { if (!OPENS.test(j.path)) throw fail(415, 'That kind of file opens in Polaris.'); const f = place(j.path); if (!fs.existsSync(f)) throw fail(404, 'That file isn’t in the folder anymore.'); openHere(f); return {}; }
+    if (what[1] === 'open') { if (!OPENS.test(j.path)) throw fail(415, 'That kind of file opens in Polaris.'); const f = place(j.path); if (!fs.existsSync(f)) throw noFile(); openHere(f); return {}; }
     if (what[1] === 'folder') { openHere(DATA); return {}; }
     if (what[1] === 'sync') { if (syncing) await syncing; await sync(!!j.ask); return info(); }
     if (what[1] === 'update') { await update(); return info(); }
@@ -355,7 +356,7 @@ async function api(req, u, cli) {
     if (!put) throw fail(405, 'Not that way.');
     const j = await body(req); return line(async () => { await savePage(j); return { content: as(board.buf, board.sha) }; });
   }
-  const f = place(m[2]), old = fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null; if (!put && !old) throw fail(404, 'That file isn’t in the folder anymore.');
+  const f = place(m[2]), old = fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null; if (!put && !old) throw noFile();
   if (get) return /raw/.test(req.headers.accept) ? old : Object.assign(as(old), { encoding: 'base64', content: old.toString('base64') });
   if (!put && req.method !== 'DELETE') throw fail(405, 'Not that way.'); if (m[2].startsWith('mail/')) throw fail(403, 'Polaris only reads the mail folder.');
   const j = await body(req); if (old && j.sha !== sha1(old)) throw fail(409, 'That file changed in the folder.');
