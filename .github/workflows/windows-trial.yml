@@ -36,4 +36,5 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps webkit > /dev/null
-      - run: sed -i "s#'pyodide.asm.mjs': 'zZV4#'pyodide.asm.mjs': 'AAAA#" index.html && grep -c "'AAAA" index.html && SECS=90 python -B trial/live.py webkit phone | grep -v PIC
+      - run: |
+          sed -i "s#'pyodide.asm.mjs': 'zZV4#'pyodide.asm.mjs': 'AAAA#" index.html && grep -c "'AAAA" index.html && SECS=90 python -B trial/live.py webkit phone | grep -v PIC

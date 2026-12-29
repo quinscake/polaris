@@ -8,7 +8,7 @@ with sync_playwright() as p:
     g.on('response',lambda r:errs.append('%d %s'%(r.status,r.url)) if r.status>399 else None)
     c.add_init_script("var d=new Date(),q=n=>String(n).padStart(2,'0');try{localStorage.setItem('polaris:intro',d.getFullYear()+'-'+q(d.getMonth()+1)+'-'+q(d.getDate())+'-'+Math.floor(d.getHours()/4))}catch(e){}")
     t=time.time(); g.goto('http://'+HOST+'/api/in?code='+call('POST','/api/laptop/code',{})['code']); g.wait_for_selector('#td-text'); print('opens in %d ms'%((time.time()-t)*1000), g.url, g.title())
-        for _ in range(300):
+    for _ in range(300):
         if g.evaluate("!!JSON.parse(localStorage.getItem('kepler:v1')||'{}').sync"): break
         g.wait_for_timeout(50)
     else: print('no first sync')
