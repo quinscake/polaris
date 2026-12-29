@@ -66,9 +66,13 @@ async def together(jobs, n=9):   # the tests mostly wait, so several run side by
         async with gate: return await job()
     return await asyncio.gather(*[one(j) for j in jobs])
 
-async def until(p, js, ms=9000):   # true as soon as the page says so (a fade takes longer on a busy machine)
-    try: await p.wait_for_function(js, timeout=ms); return True
-    except Exception: return False
+async def until(p, js, ms=9000):   # true as soon as the page says so (a fade takes longer on a busy machine). Not wait_for_function: it runs text as code inside the page, which Polaris's network lock refuses
+    for _ in range(ms // 50):
+        try:
+            if await p.evaluate('Promise.resolve(' + js + ').then(x => !!x)'): return True
+        except Exception: pass   # the page is reloading
+        await asyncio.sleep(.05)
+    return False
 
 async def browser_ctx(browser, route):
     ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
@@ -87,6 +91,36 @@ async def two_tabs(browser):   # a tab that wakes up must not overwrite what ano
     await b.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await b.wait_for_timeout(3500)
     await ctx.close()
     return None if b'Made in tab A' in g['file'] else 'two tabs: a task saved in one tab was overwritten by the other'
+
+async def two_windows(browser):   # windows of one browser share its saved copy: neither may lose what the other wrote, sent or not
+    async def case(name, do):
+        g, route = fake_github(); ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
+        await ctx.route('**/*', route); await ctx.add_init_script("if (!localStorage.getItem('kepler:github')) { " + SEED + " }")
+        async def win(): p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500); return p
+        want = await do(g, win, await win()); await asyncio.sleep(5)
+        gone = [t for t in want if t.encode() not in g['file']]; await ctx.close()
+        return 'two windows, %s: lost %s' % (name, ', '.join(gone)) if gone else None
+    async def closed(g, win, one):   # one closes right after you typed, the other goes on
+        two = await win(); await add_task(two, 'Closed right away'); await two.close(run_before_unload=True)
+        await add_task(one, 'Goes on'); return ['Closed right away', 'Goes on']
+    async def offline(g, win, one):   # one opens without a connection, and has it back after the other saved
+        g['down'] = True; two = await win(); g['down'] = False
+        await add_task(one, 'Saved meanwhile'); await one.wait_for_timeout(2500)
+        await add_task(two, 'Opened offline'); return ['Saved meanwhile', 'Opened offline']
+    async def reloaded(g, win, one):   # one saves; the other, offline, hasn't heard of it yet and is opened again
+        two = await win(); await add_task(two, 'Saved first'); await two.wait_for_timeout(2500)
+        g['down'] = True; await add_task(one, 'Not sent yet'); await one.wait_for_timeout(600); await one.reload(); await one.wait_for_timeout(600)
+        g['down'] = False; await add_task(one, 'One more'); return ['Saved first', 'Not sent yet', 'One more']
+    async def gone_again(g, win, one):   # one is opened again without a connection and closed before it is back
+        two = await win(); g['down'] = True; await add_task(one, 'Typed offline'); await add_task(two, 'Other window'); await one.reload(); await one.wait_for_timeout(300); await one.close(run_before_unload=True)
+        await add_task(two, 'Goes on'); await two.wait_for_timeout(600); g['down'] = False; await add_task(two, 'Back'); return ['Typed offline', 'Other window', 'Goes on', 'Back']
+    async def same_instant(g, win, one):   # both store their board at the same moment (here: two's lands inside one's), and a third one opens on that
+        two = await win(); g['down'] = True; await add_task(two, 'Stored second'); await two.wait_for_timeout(2200)   # its save has been tried, so it writes nothing more
+        await one.evaluate("""() => { const set = Storage.prototype.setItem, twos = Object.entries(localStorage); let once = true;
+            Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (k === 'kepler:v1' && once) { once = false; twos.forEach(x => set.call(this, x[0], x[1])); } }; }""")
+        await add_task(one, 'Stored first'); await one.wait_for_timeout(500); three = await win(); await add_task(three, 'In the third')
+        g['down'] = False; await add_task(one, 'Back'); await add_task(two, 'Back too'); await add_task(three, 'And back'); return ['Stored second', 'Stored first', 'In the third', 'Back', 'Back too', 'And back']
+    return '; '.join(x for x in await asyncio.gather(case('one closed', closed), case('one opened offline', offline), case('one opened again', reloaded), case('one opened again and closed', gone_again), case('both at the same instant', same_instant)) if x) or None
 
 async def slow_read(browser):   # a slow first read must not undo a change saved meanwhile
     g, route = fake_github(); ctx = await browser_ctx(browser, route)
@@ -156,7 +190,7 @@ async def too_big(browser):   # a device that can't hold the board at all: openi
     big = tasks_board(3); big['thesis'] = {'v': 2, 'pages': [{'id': 'p%d' % i, 'title': 'Notes %d' % i, 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 1, 'blocks': [{'role': 'note', 'text': 'y' * 100000}], 'parked': None, 'card': None, 'ann': []} for i in range(2)]}
     g, route = fake_github(big); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
-    await p.evaluate("['kepler:v1', 'kepler:v1:sync', 'polaris:backup'].forEach(k => localStorage.removeItem(k))"); await leave_free(p, 100000)
+    await p.evaluate("['kepler:v1', 'polaris:backup'].forEach(k => localStorage.removeItem(k))"); await leave_free(p, 100000)
     await p.reload(); await p.wait_for_timeout(3000); await p.reload(); await p.wait_for_timeout(3500)
     b = json.loads(g['file']); await ctx.close()
     return None if len(b.get('tasks') or []) == 3 and len((b.get('thesis') or {}).get('pages') or []) == 2 else 'too big for the browser: the second open emptied the board on GitHub'
@@ -385,7 +419,7 @@ async def real_two_devices(browser):   # your board on two devices (separate sto
 async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
-        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
+        tests = [two_tabs, two_windows, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
                  leaving_while_typing, typing_while_loading, same_note_while_typing, working_through_a_merge, connection_drops_in_a_merge, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper, older_browser] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in await together([lambda t=t: t(browser) for t in tests if not ONLY or t.__name__ in ONLY]) if x]
         await browser.close()
