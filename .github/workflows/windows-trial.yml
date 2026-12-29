@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   trial:
-    strategy: { fail-fast: false, matrix: { v: [plain, defender] } }
+    strategy: { fail-fast: false, matrix: { v: [attach, switch, key] } }
     runs-on: windows-latest
     timeout-minutes: 14
     steps:

@@ -223,7 +223,7 @@ function changed() {
   const t = Date.now(); changes++; first = first || t; if (S.state === 'ok') S.state = 'saving';
   clearTimeout(timer); timer = setTimeout(() => { first = 0; sync(); }, Math.max(0, Math.min(4000, first + 25000 - t)));
 }
-const JUNK = /(^|\/)(~\$|\.|Thumbs\.db$|desktop\.ini$)|\.(tmp|temp|part|partial|crdownload|download|lock|swp)$|~$/i;
+const JUNK = /(^|\/)(~\$|\.|Thumbs\.db$|desktop\.ini$)|\.(tmp|temp|part|partial|crdownload|download|lock|swp)$|~$|\/$/i;   // a name that ends in / is a git clone of its own
 // The board as it was last checked, every file that changed, and new files in files/, sims/ and mail/. (A new file anywhere else is somebody's scratch paper.)
 async function commit() {
   const [head, tree, his] = must(await git(DATA, ['rev-parse', 'HEAD', 'HEAD^{tree}', 'HEAD:data.json'])).text.split('\n'); if (his !== board.sha && !seen.has(his)) throw busy();   // somebody else's, just now
@@ -457,34 +457,61 @@ function browser(url) {
     .map((x) => path.join(x[0] || SYS, x[1])).find((f) => fs.existsSync(f));
   if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars (and no windowsHide: that would hide it)
 }
-// Windows lets no program put itself in front, and after a shortcut key the taskbar is: what you typed next would land in the Start menu. So a few lines of
-// PowerShell bring the window up, by its title. A Polaris that is open already comes up again instead of a second one; if there is none, they say so. And
-// when the small window is gone, the program you were in comes back to the front, unless you went elsewhere meanwhile.
-const FRONT = `$w = New-Object -ComObject WScript.Shell; $t = $env:PL_TITLE; $add = $env:PL_ADD; function up($n) { for ($i = 0; $i -lt $n; $i++) { if ($w.AppActivate($t)) { return $true }; Start-Sleep -Milliseconds 40 }; $false }
-$old = -not $add -and (up 6)
-if (-not $old) { [Console]::Out.WriteLine('none'); $null = up 200; if (-not $add) { exit } }
-$u = Add-Type -PassThru -Namespace Polaris -Name User -MemberDefinition '
-[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
-[DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint which);
-[DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
-[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
-[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
-[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int how);
-[DllImport("user32.dll")] public static extern int GetWindowTextLength(IntPtr h);
-[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
-[DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int what, out int value, int size);'
-$h = $u::GetForegroundWindow(); if ($old) { if ($u::IsIconic($h)) { $null = $u::ShowWindow($h, 9) }; exit }
-$b = $h; do { $b = $u::GetWindow($b, 2); $c = 0; $null = $u::DwmGetWindowAttribute($b, 14, [ref]$c, 4) } until ($b -eq 0 -or ($u::IsWindowVisible($b) -and -not $u::IsIconic($b) -and -not $c -and $u::GetWindowTextLength($b)))
-for ($i = 0; $i -lt 6000 -and $u::IsWindow($h); $i++) { Start-Sleep -Milliseconds 100 }
-if ($b -ne 0 -and -not $u::GetWindowTextLength($u::GetForegroundWindow())) { $null = $u::SetForegroundWindow($b); Start-Sleep -Milliseconds 30; if ($u::GetForegroundWindow() -ne $b) { $c = 0; $null = $u::GetWindowThreadProcessId($b, [ref]$c); $null = $w.AppActivate($c) } }`;   // the taskbar has no title
+// Windows lets no program put itself in front, and after a shortcut key the taskbar is: what you typed next would land in the Start menu. So a few lines for
+// PowerShell bring the window up, by its title; a Polaris that is open comes up again instead of a second one ("here"). When the small window is gone, the
+// program you were in is in front again, unless you went elsewhere meanwhile. Where Windows doesn't allow such lines, the simpler way does the most of it.
+const FRONT = `try {
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Threading; using System.Runtime.InteropServices;
+public static class Front {
+  delegate bool Each(IntPtr h, IntPtr x);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr x);
+  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool on);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr none);
+  [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out int value, int size);
+  static string Title(IntPtr h) { var s = new StringBuilder(300); GetWindowText(h, s, 300); return s.ToString(); }
+  static string Kind(IntPtr h) { var s = new StringBuilder(100); GetClassName(h, s, 100); return s.ToString(); }
+  static IntPtr First(Func<IntPtr, bool> ok) { IntPtr one = IntPtr.Zero; EnumWindows((h, x) => { if (!IsWindowVisible(h) || !ok(h)) return true; one = h; return false; }, IntPtr.Zero); return one; }   // from the top down
+  static IntPtr Mine(string title) { return First(h => Title(h) == title && Kind(h).StartsWith("Chrome")); }
+  static bool Up(IntPtr h) {
+    if (IsIconic(h)) ShowWindow(h, 9);
+    for (int i = 0; i < 25 && GetForegroundWindow() != h; i++) {
+      uint me = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
+      AttachThreadInput(me, front, true); SetForegroundWindow(h); AttachThreadInput(me, front, false); Thread.Sleep(20);
+    }
+    return GetForegroundWindow() == h;
+  }
+  public static void Go(string title, bool add) {
+    IntPtr h = add ? IntPtr.Zero : Mine(title), under;
+    if (h != IntPtr.Zero) { Console.Out.WriteLine("here"); Up(h); return; }
+    Console.Out.WriteLine("none"); for (int i = 0; i < 400 && (h = Mine(title)) == IntPtr.Zero; i++) Thread.Sleep(20);
+    if (h == IntPtr.Zero) return;
+    int hidden; under = First(w => w != h && Title(w) != "" && !IsIconic(w) && Kind(w) != "Progman" && (DwmGetWindowAttribute(w, 14, out hidden, 4) != 0 || hidden == 0)); Up(h);
+    if (!add || under == IntPtr.Zero) return;
+    for (int i = 0; i < 6000 && IsWindow(h); i++) Thread.Sleep(100);
+    if (Title(GetForegroundWindow()) == "") Up(under);
+  }
+}
+'@
+[Front]::Go($env:PL_TITLE, [bool]$env:PL_ADD)
+} catch { [Console]::Out.WriteLine('none'); $w = New-Object -ComObject WScript.Shell; for ($i = 0; $i -lt 200 -and -not $w.AppActivate($env:PL_TITLE); $i++) { Start-Sleep -Milliseconds 40 } }`;
 async function open(add) {   // the small window has a path of its own: a browser remembers an app window's size and place by that
   for (let i = 0; !here(await ask('GET', '/api/laptop')); i++) { if (!i) spawnSelf(); if (i > 100) throw fail(1, 'Polaris didn’t start. See why with: node polaris-laptop.js'); await wait(250); }
   const url = SITE + '/api/in' + (add ? '/add' : '') + '?code=' + (await ask('POST', '/api/laptop/code', {})).code + (add ? '#add' : ''); let gone = false; const go = () => { if (!gone) { gone = true; browser(url); } };
   if (add || !WIN) go(); if (!WIN) return;
   await new Promise((ok) => {
     const p = cp.spawn(POWER, ['-NoProfile', '-NonInteractive', '-Command', FRONT], { env: Object.assign({}, process.env, { PL_TITLE: add ? 'Add to Polaris' : TITLE, PL_ADD: add ? '1' : '' }), windowsHide: true });
-    p.stdout.on('data', go); p.on('error', () => { go(); ok(); }); p.on('close', () => { go(); ok(); });   // without PowerShell it opens all the same
+    let said = ''; const none = () => { if (!/here/.test(said)) go(); };
+    p.stdout.on('data', (d) => { said += d; if (/\n/.test(said)) none(); }); p.on('error', () => { go(); ok(); }); p.on('close', () => { none(); ok(); });   // without PowerShell it opens all the same
   });
 }
 async function check() {
