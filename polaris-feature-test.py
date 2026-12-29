@@ -9,6 +9,7 @@
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
 # and the intro's films (the moon and the incense in turn, very rarely the launch),
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
+# and the path: a Path note drawn as steps, from a reading card to a sim to your own words, all of it saved in the note (29 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
@@ -23,7 +24,9 @@ SITE, SEED = ns['SITE'], ns['SEED']
 TODAY = datetime.date.today().isoformat()
 CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs'
 FAKE_PY = r'''export async function loadPyodide() {
-  let out = () => {};
+  let out = () => {}, classic = true;
+  try { importScripts('data:text/javascript,'); } catch (e) { classic = false; }
+  if (classic) throw new Error('Classic web workers are not supported');   // as the real one does (29 Dec: every run had stopped on it, unseen here)
   return {
     setStdout(o) { out = o.batched; }, setStderr() {},
     FS: { mkdirTree() {}, readdir() { return []; }, unlink() {}, writeFile() {} },
@@ -1487,12 +1490,107 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         check('w%d tour: no page errors' % w, not p.errs, p.errs)
         await ctx.close()
 
+PATH_HTML = (b'<!doctype html><html><head><meta charset="utf-8"></head><body><p id="m">none</p><script>'
+             b'addEventListener("message",function(e){if(e.source===parent&&e.data&&e.data.polarisPath===1)document.getElementById("m").textContent=JSON.stringify(e.data)});'
+             b'parent.postMessage({polarisPath:1,hello:1},"*");parent.postMessage({polarisTour:1,save:"not the tour"},"*");'
+             b'parent.postMessage({polarisPath:1,ans:new Array(5001).join("x")},"*");</script></body></html>')
+PATH = '''# Path to the essay
+One step at a time.
+
+## Part one | Mon
+1. Read [A paper on sleep](c1)
+   ? What it shows
+2. [ ] Play [Count the hours](<Sleep sim.html#hours>)
+- Stuck? [Essay draft](pg1) or [the web](https://example.com/help)
+
+> Sleep helps memory, ^1
+> and naps count. ^1 ^2
+
+Mine:
+
+## Part two
+3. [ ] Do [Your notes](pg1)
+4. [ ] Show it to a friend
+- Numbers: [sleep_check.py](sleep_check.py)
+
+> Nobody asked students. ^3
+
+Mine:'''
+
+async def path(browser, w):   # 29 Dec: a note titled Path leads from step to step: a reading card, a sim, your words, a note, and a step of its own
+    b = board(); th = b['thesis']; th['title'] = 'Test research'
+    th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'A paper on sleep', 'status': 'toread', 'f': {}, 'created': 1, 'links': []}, {'id': 'c2', 'title': 'Another paper', 'status': 'toread', 'f': {}, 'created': 2, 'links': []}]
+    th['lists']['sims.list'] += [{'id': 's8', 'title': 'Sleep sim', 'status': 'ok', 'f': {}, 'created': 3, 'links': [{'f': 'sims/sleep-sim/abc123-Sleep-sim.html', 'n': 'Sleep sim.html', 's': 9, 't': 'text/html', 'sha': 'w1'}]},
+                                 {'id': 's9', 'title': 'Sleep check', 'status': 'ok', 'f': {}, 'created': 4, 'links': [{'f': 'sims/sleep-check/abc123-sleep_check.py', 'n': 'sleep_check.py', 's': 9, 't': 'text/x-python', 'sha': 'w2'}]}]
+    th['pages'].append({'id': 'pgp', 'title': 'Path', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 7, 'updated': 7, 'parked': None, 'card': None, 'ann': [], 'blocks': [{'role': 'note', 'text': PATH}]})
+    g, route0 = ns['fake_github'](b)
+    async def route(r):
+        if '/contents/sims/sleep-sim/' in r.request.url and r.request.method == 'GET': return await r.fulfill(body=PATH_HTML, headers={'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 844}); await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    ck = lambda name, ok, info='': check('w%d path: %s' % (w, name), ok, info)
+    text = lambda d: next(x for x in d['thesis']['pages'] if x['id'] == 'pgp')['blocks'][0]['text']
+    status = lambda d: d['thesis']['lists']['lit.papers'][0]['status']
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    pins = await p.evaluate("[...document.querySelectorAll('#th-list .th-pins > .th-pin')].map(x => x.textContent)")
+    ck('a button on the title card and the first pin, with how far you are', await p.locator('#th-head #btn-path').is_visible() and pins[:1] == ['Path0/4'], pins)
+    await p.click('#btn-path'); await p.wait_for_timeout(400)
+    seen = await p.evaluate("""() => ({ title: document.querySelector('#th-page .th-ptitle').textContent, next: document.querySelector('.rt-next-t').textContent, kick: document.querySelector('.rt-next .th-kicker').textContent,
+      open: [...document.querySelectorAll('.rt-part-h')].map(b => b.getAttribute('aria-expanded')), lit: document.querySelectorAll('.rt-l.is-lit').length, lines: document.querySelectorAll('.rt-l').length, wide: document.documentElement.scrollWidth })""")
+    ck('what comes next leads, and only its part is open', seen == {'title': 'Path to the essay', 'next': 'Read A paper on sleep', 'kick': 'Next · step 1 of 4', 'open': ['true', 'false'], 'lit': 0, 'lines': 2, 'wide': w}, seen)
+    links = await p.evaluate("[...document.querySelectorAll('.rt-hints a, .rt-hints .link-btn')].map(x => (x.getAttribute('href') || x.dataset.to) + ' ' + x.textContent)")
+    ck('a hint keeps its links', links == ['pg1 Essay draft', 'https://example.com/help the web'], links)
+    # 1 · a reading card, alone, with the words it stands behind
+    await p.click('.rt-next [data-act="rt-next"]'); await p.wait_for_timeout(500)
+    seen = await p.evaluate("""() => ({ cards: document.querySelectorAll('#th-page .th-card').length, quote: document.querySelector('.th-card.is-open .rt-in p').textContent, ask: document.querySelector('.rt-do label').textContent, btn: document.querySelector('.rt-do .btn').textContent })""")
+    ck('Continue opens the reading card, with its words of the draft and what to write', seen == {'cards': 1, 'quote': 'Sleep helps memory, and naps count.', 'ask': 'What it shows', 'btn': 'Done, next →'}, seen)
+    await p.fill('#rt-ans-1', 'Sleepers recall more.\nThe effect is small.'); await p.wait_for_timeout(700)
+    await p.click('[data-act="rt-done"]'); await p.wait_for_timeout(1200)
+    # 2 · its sim, full screen and sealed: it is told where it is, and its line and Done come back
+    fr = await p.query_selector('#tour iframe.tour-f'); tf = await fr.content_frame()
+    told = json.loads(await tf.evaluate("document.getElementById('m').textContent"))
+    ck('Done goes on to the sim, which learns its place', told == {'polarisPath': 1, 'start': 'hours', 'n': 2, 'of': 4, 'part': 'Part one', 'draft': '… and naps count.', 'ans': '', 'done': False, 'next': 'Write Part one, in your own words'}, told)
+    ck('the sim runs sealed, and leaves the tour alone', await fr.get_attribute('sandbox') == 'allow-scripts' and not await p.evaluate("localStorage.getItem('polaris:tour')"))
+    d = await synced(p, g)
+    ck('Done marks the card Read, and a line too long for the note is left out', status(d) == 'carded' and 'xxxx' not in text(d), [status(d), text(d)[:200]])
+    await tf.evaluate("() => { parent.postMessage({ polarisPath: 1, ans: 'Eight hours.' }, '*'); parent.postMessage({ polarisPath: 1, done: 1 }, '*'); }"); await p.wait_for_timeout(700)
+    # your own words, then a note, then a step that leads nowhere
+    seen = await p.evaluate("[document.getElementById('tour').hidden, document.querySelector('.rt-next-t').textContent, document.querySelectorAll('.rt-l.is-lit').length, document.activeElement.id]")
+    ck('then your own words, with the draft lit', seen == [True, 'Write Part one, in your own words', 2, 'rt-mine-0' if w > 640 else ''], seen)
+    await p.fill('#rt-mine-0', 'People who sleep remember more.'); await p.wait_for_timeout(700)
+    await p.click('.rt-mine [data-act="rt-next"]'); await p.wait_for_timeout(600)
+    seen = await p.evaluate("[document.querySelector('#th-page .th-edtitle').textContent, document.querySelector('#th-page > .rt-in p').textContent, !!document.querySelector('#th-page > .rt-do')]")
+    ck('then the note, with its words of the draft and Done', seen == ['Essay draft', 'Nobody asked students.', True], seen)
+    await p.click('[data-act="rt-done"]'); await p.wait_for_timeout(500)
+    ck('then a step that is ticked on the path itself', await p.locator('.rt-next-t').inner_text() == 'Show it to a friend' and await p.locator('#rt-s-4').is_visible())
+    ck('a script in a hint has its Run button', await p.locator('#th-runbtn-s9').is_visible())
+    await p.click('#rt-s-4 .rt-step-b'); await p.wait_for_timeout(300)
+    ck('your text gathers at the end', await p.locator('.rt-all p').inner_text() == 'People who sleep remember more.' and '31 characters' in await p.locator('.rt-count').inner_text())
+    d = await synced(p, g)
+    want = PATH.replace('2. [ ]', '2. [x]').replace('3. [ ]', '3. [x]').replace('4. [ ]', '4. [x]').replace('   ? What it shows\n', '   ? What it shows\n   > Sleepers recall more.\n   > The effect is small.\n').replace('hours>)\n', 'hours>)\n   > Eight hours.\n').replace('Mine:', 'Mine: People who sleep remember more.', 1)
+    ck('all of it is in the note, and nothing else in it changed', text(d) == want, text(d))
+    await p.click('.rt-part-h[data-i="0"]'); await p.wait_for_timeout(200); await p.click('#rt-s-1 .rt-dot'); await p.wait_for_timeout(300)
+    ck('clearing a card\'s step puts the card back to To read', status(await synced(p, g)) == 'toread' and await p.locator('.rt-next-t').inner_text() == 'Read A paper on sleep')
+    await p.click('[data-act="th-edit-page"]'); await p.wait_for_timeout(300)
+    ck('Edit shows the note as it is written', await p.locator('#thp-text').input_value() == want); await p.click('#modal [data-close]'); await p.wait_for_timeout(200)
+    # two devices ticked at once: the merge kept both lines of a step
+    o = json.loads(g['file']); o['rev'] += 1; pg = next(x for x in o['thesis']['pages'] if x['id'] == 'pgp'); pg['blocks'][0]['text'] = want.replace('2. [x] Play', '2. [ ] Play [Count the hours](<Sleep sim.html#hours>)\n2. [x] Play'); g['store'](json.dumps(o).encode())
+    await p.reload(); await p.wait_for_timeout(2200)
+    if w < 500 and not await p.locator('#th-page .rt-part-h').first.is_visible(): await p.click('#btn-path'); await p.wait_for_timeout(300)
+    seen = await p.evaluate("[document.querySelectorAll('[id=\"rt-s-2\"]').length, !!document.querySelector('#rt-s-2.is-done')]")
+    ck('a step that a merge kept twice shows once, done', seen == [1, True], seen)
+    o = json.loads(g['file']); o['rev'] += 1; next(x for x in o['thesis']['pages'] if x['id'] == 'pgp')['title'] = 'Old path'; g['store'](json.dumps(o).encode())
+    await p.reload(); await p.wait_for_timeout(2200)
+    ck('any other name makes it an ordinary note again', not await p.locator('#btn-path').count() and not await p.locator('.rt-part').count() and not await p.locator('#th-list [data-id="th:path"]').count())
+    ck('no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_sections, sims_menu, note_boxes, procurement]
+                card_box, fold_sections, sims_menu, note_boxes, procurement, path]
         once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')

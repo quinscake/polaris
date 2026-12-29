@@ -91,6 +91,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .view-tour{display:inline-flex;align-items:center;gap:6px;padding:5px 15px 5px 12px;border:0;border-radius:999px;background:var(--gold);color:#1a1405;font:600 14px var(--font-body);white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(240,196,108,.35)}
 .view-tour:hover{filter:brightness(1.08)}
 .view-tour svg{width:11px;height:11px;fill:currentColor;flex:none}
+.view-path{display:inline-flex;align-items:center;gap:6px;padding:5px 15px 5px 11px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 14px var(--font-body);white-space:nowrap;cursor:pointer}
+.view-path:hover{background:var(--accent-hi)}
+.view-path .ico{width:14px;height:14px;flex:none}
 .view-tab:hover{color:var(--ink)}
 .view-tab[aria-current="page"]{color:var(--accent);background:rgba(var(--accent-rgb),.1);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.38)}
 .top-actions{position:relative;margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1981,7 +1984,8 @@ td.c-break{display:none}
   .divider{padding-top:16px}
   .empty{padding:24px 0}
   .view-tab{padding:6px 9px;font-size:13px}
-  .view-tour{padding:6px 11px 6px 9px;font-size:13px}
+  .view-tour,.view-path{padding:6px 11px 6px 9px;font-size:13px}
+  #th-head .th-head-acts{flex-direction:column;align-items:stretch}
   .save-status.is-warn,.save-status.is-err{grid-column:1 / -1;grid-row:3;justify-self:end}
   .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
   .chip{flex:none}
@@ -2432,6 +2436,66 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 .thm-name{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .thm-on{font:500 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:2px 7px;border-radius:999px}
 .thm-note{font-size:13px;color:var(--muted);line-height:1.4}
+/* Path (29 Dec): a Research note titled Path, drawn as the steps that lead from the reading cards to your own text. What's
+   next leads; one part is open at a time. A line of the draft lights up once every step behind it is done. */
+.rt-next{margin:0 0 18px;padding:15px 18px 17px;border:1px solid rgba(var(--accent-rgb),.42);border-radius:14px;background:rgba(var(--accent-rgb),.07)}
+.rt-next .th-kicker{margin:0 0 5px}
+.rt-next-t{margin:0;font:600 18px/1.35 var(--font-display);color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+.rt-verb{font-weight:500;color:var(--muted)}
+.rt-next-t .ico,.rt-step-b .ico{width:15px;height:15px;margin-right:8px;color:var(--muted);vertical-align:-2.5px}
+.rt-next-t .ico{width:18px;height:18px;color:var(--accent);vertical-align:-3px}
+.rt-next .btn,.rt-do .btn,.rt-mine .btn{margin-top:12px;padding:9px 18px;font-size:14.5px;justify-content:center;text-align:center}
+.rt-part{border-top:1px solid var(--rule)}
+.rt-part:last-of-type{border-bottom:1px solid var(--rule)}
+.rt-part-h{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:8px 2px;border:0;background:none;color:var(--ink);font:600 15.5px/1.35 var(--font-body);text-align:left;cursor:pointer}
+.rt-part-h .th-chev{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--muted)}
+.rt-part-h[aria-expanded="false"] .th-chev{transform:none}
+.rt-part-m{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none;font:500 11.5px var(--font-mono);color:var(--muted)}
+.rt-part-m .ck{width:13px;height:13px;fill:none;stroke:var(--ok);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rt-part.is-later .rt-part-h{color:var(--muted)}
+.rt-part-b{padding:2px 0 18px}
+.rt-steps{list-style:none;margin:0;padding:0}
+.rt-step{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start}
+.rt-step + .rt-step::before{content:"";position:absolute;left:19.5px;top:-11px;height:19px;width:1px;background:var(--rule)}
+.rt-dot{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer}
+.rt-dot span{position:relative;z-index:1;display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:50%;background:var(--panel);font:600 11.5px var(--font-mono);color:var(--muted)}
+@media (hover:hover){.rt-dot:hover span{border-color:var(--accent)}}
+.rt-dot .ck{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rt-step.is-done .rt-dot span{border-color:rgba(var(--ok-rgb),.55);background:rgba(var(--ok-rgb),.16);color:var(--ok)}
+.rt-step.is-next .rt-dot span{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.rt-step-b{min-height:40px;padding:9px 6px 7px 4px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15px;line-height:1.45;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+@media (hover:hover){.rt-step-b:hover .rt-step-t{text-decoration:underline;text-underline-offset:3px}}
+.rt-run{grid-column:2;min-width:0;margin:0 0 8px 4px}
+.rt-step.is-done .rt-step-t{color:var(--muted)}
+.rt-ans{grid-column:2;margin:-2px 0 8px 4px;padding-left:10px;border-left:2px solid var(--rule);font-size:13.5px;line-height:1.5;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.rt-hints{list-style:none;margin:6px 0 0;padding:0 0 0 44px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.rt-hints li + li{margin-top:4px}
+.rt-hints .link-btn{padding:0;font-size:inherit;text-align:left}
+.rt-hints code{font:500 12.5px var(--font-mono);color:var(--ink)}
+.rt-hints .th-runbtn{margin:2px 0 2px 6px;vertical-align:middle;border-color:var(--rule);background:var(--panel-2);color:var(--ink)}
+.rt-hints .th-run-out,.rt-run .th-run-out{padding:6px 0 4px;color:var(--ink)}
+.rt-draft,.rt-mine{margin:16px 0 0 4px}
+.rt-draft p{margin:6px 0 0;font-size:15px;line-height:1.75;color:var(--muted);max-width:68ch}
+.rt-l{border-radius:4px;transition:color .4s,background .4s}
+.rt-l.is-lit{color:var(--ink);background:rgba(var(--ok-rgb),.15);box-shadow:0 0 0 2px rgba(var(--ok-rgb),.15)}
+.rt-no{display:inline-grid;place-items:center;min-width:15px;height:15px;margin:0 0 0 3px;padding:0 3px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:8px;font:600 9.5px/1 var(--font-mono);color:var(--muted);vertical-align:4px}
+.rt-no.is-done{border-color:rgba(var(--ok-rgb),.5);color:var(--ok)}
+.rt-no.is-next{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.rt-files{margin:20px 0 0}
+.rt-mine textarea,.rt-do textarea{margin-top:6px;min-height:64px;font-size:15.5px;line-height:1.5;resize:none}
+.rt-all{margin:20px 0 0;padding:14px 18px 16px;border:1px solid var(--rule);border-radius:14px}
+.rt-all p{margin:8px 0 0;font-size:15px;line-height:1.7;color:var(--ink);max-width:68ch;overflow-wrap:anywhere}
+.rt-count{margin-left:auto;font:500 11.5px var(--font-mono);color:var(--muted)}
+.rt-in{margin:0 0 6px;padding:1px 0 1px 12px;border-left:3px solid var(--accent)}
+.rt-in-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+.rt-in-h .th-mark-k{margin:0;color:var(--accent)}
+.rt-in-h .link-btn{padding:0;font-size:12.5px}
+.rt-in p{margin:3px 0 0;font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+#th-page > .rt-in{margin:0 0 18px}
+.rt-do{margin:8px 0 6px;padding:13px 16px 15px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:12px;background:rgba(var(--accent-rgb),.05)}
+#th-page > .rt-do{margin:26px 0 0}
+@media (max-width:640px){.rt-hints{padding-left:6px}.rt-next .btn,.rt-do .btn,.rt-mine .btn{width:100%}}
+
 /* the tour: a Research note titled Tour plays its sim full screen. The sim brings its own night, so the layer keeps
    Star Chart's colours under every theme. */
 .tour-l{position:fixed;inset:0;z-index:1950;background:#090c1a;color:#eee7d9}
@@ -6938,9 +7002,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var id = ui.thPage;
     if (!id) { try { id = localStorage.getItem(TH_PAGE_KEY); } catch (e) {} }
     if (id === 'th:topics') id = 'th:stage';
+    var way = rtPage(); if (way && (id === 'th:path' || id === way.id)) return 'th:path';
     if (id && (id === 'th:important' || id === 'th:stage' || id === 'th:sims' || id === 'th:canvas' || isRsPage(getThPage(id)))) return id;
     var P = state.thesis.pages.filter(isRsPage).sort(function (a, b) { return (a.parked ? 1 : 0) - (b.parked ? 1 : 0) || b.updated - a.updated; });
     return P.length ? P[0].id : 'th:stage';
+  }
+  function thTop() {   // a page that just opened starts at its top
+    if (isPhone()) { window.scrollTo(0, 0); return; }
+    var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' });
   }
   function thOpen(id, reading) {
     var ap = id === 'th:apply' || id === 'th:plan' || isApPage(getThPage(id)), pj = id.indexOf('pj:') === 0 || isPjPage(getThPage(id));
@@ -7948,7 +8017,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       (meta.length || chosen ? '<p class="th-meta">' + meta.concat(chosen ? ['Topic: <b>' + esc(truncate(chosen.title, 90)) + '</b>'] : []).join(' · ') + '</p>' : '') + '</div>' +
       // 20 Dec (the owner's request): the gold Tour button sits here, on Research only, in place of Edit; the title card
       // needs no editing once it has a title, so Edit shows only while it has none
-      (tourPage() ? '<div class="th-head-acts"><button type="button" class="view-tour" id="btn-tour" data-act="th-tour" title="Your daily tour: the problem and the claim, full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>Tour</button></div>'
+      (rtPage() || tourPage() ? '<div class="th-head-acts">' + (rtPage() ? '<button type="button" class="view-path" id="btn-path" data-act="th-open" data-id="th:path" title="One step at a time, from your reading cards to your own text">' + PATH_ICO + 'Path</button>' : '') +
+        (tourPage() ? '<button type="button" class="view-tour" id="btn-tour" data-act="th-tour" title="Your daily tour: the problem and the claim, full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg>Tour</button>' : '') + '</div>'
         : !th.title ? '<div class="th-head-acts"><button type="button" class="btn btn-sm" data-act="th-edit">Edit</button></div>' : '') + '</div>' +
       '<ol class="th-stages" aria-label="Research stages">' + TH_STAGES.map(function (x, i) {
         return '<li class="' + (i < si ? 'is-done' : i === si ? 'is-now' : '') + (x.id === vs ? ' is-view' : '') + '"><button type="button" data-act="th-stage" data-stage="' + x.id + '" title="' + esc(x.hint) + '"' +
@@ -8047,20 +8117,21 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var el = $('#tour'); if (el) return el;
     el = document.createElement('div'); el.id = 'tour'; el.className = 'tour-l'; el.hidden = true;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Tour');
-    el.innerHTML = '<p class="tour-msg" id="tour-msg"></p><button type="button" class="tour-x" data-tour="close" aria-label="Close the tour" title="Close (Esc)">×</button>';
+    el.innerHTML = '<p class="tour-msg" id="tour-msg"></p><button type="button" class="tour-x" data-tour="close" aria-label="Close" title="Close (Esc)">×</button>';
     el.addEventListener('click', function (e) { if (e.target.closest('[data-tour="close"]')) tourClose(); });
     document.body.appendChild(el);
     return el;
   }
-  function tourOpen() {
-    var el = tourEl(), msg = $('#tour-msg'), ts = tourSim();
+  function tourOpen(sim) {   // the tour, or a sim the path leads to
+    var el = tourEl(), msg = $('#tour-msg'), ts = sim || tourSim();
     if (!el.hidden) return;
+    rtAt = sim || null; el.setAttribute('aria-label', sim ? sim.title : 'Tour');
     el.hidden = false; document.body.classList.add('tour-on'); layerOpen('tour');
     if (tourF) { tourF.remove(); tourF = null; }
     var say = function (t) { msg.textContent = t; msg.hidden = !t; };
     if (!ts) return say('Your note “Tour” has no sim line yet. Add one: ![Tour](file.html).');
-    if (!gh) return say('Connect GitHub to run the tour.');
-    say('Loading the tour…');
+    if (!gh) return say(sim ? 'Connect GitHub to run this.' : 'Connect GitHub to run the tour.');
+    say(sim ? 'Loading…' : 'Loading the tour…');
     $('.tour-x', el).focus();
     thSimFile(ts.x).then(function (f) {
       if (el.hidden) return;
@@ -8068,7 +8139,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       tourF = fr; fr.srcdoc = new TextDecoder().decode(f.data);
       fr.addEventListener('load', function () { say(''); try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} });
       el.insertBefore(fr, el.firstChild);
-    }, function (e) { if (!el.hidden) say('Couldn’t get the tour from GitHub. ' + e.message); });
+    }, function (e) { if (!el.hidden) say('Couldn’t get ' + (sim ? 'it' : 'the tour') + ' from GitHub. ' + e.message); });
   }
   function tourClose(fromBack) {
     var el = $('#tour'); if (!el || el.hidden) return;
@@ -8076,8 +8147,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (tourF) { tourF.remove(); tourF = null; }   // the frame goes, and its drawing stops with it
     if (!fromBack) layerClosed('tour');
   }
-  window.addEventListener('message', function (e) {   // only the open tour's own frame, and only these four
-    var d = e.data; if (!tourF || e.source !== tourF.contentWindow || !d || typeof d !== 'object' || d.polarisTour !== 1) return;
+  window.addEventListener('message', function (e) {   // only the open tour's own frame, and only these four (a step's sim: rtHear)
+    var d = e.data; if (!tourF || e.source !== tourF.contentWindow || !d || typeof d !== 'object') return;
+    if (rtAt) { if (d.polarisPath === 1) rtHear(d); return; }
+    if (d.polarisTour !== 1) return;
     if (d.hello) { var mem = ''; try { mem = localStorage.getItem(TOUR_KEY) || ''; } catch (er) {} tourF.contentWindow.postMessage({ polarisTour: 1, mem: mem, video: !!(gh && tourVideoFile()) }, '*'); }   // '*': a sandboxed frame's origin is "null"
     else if (d.video === 1) {
       var fw = tourF.contentWindow, vx = tourVideoFile(), key = vx ? vx.f + '@' + (vx.sha || '') : '';
@@ -8089,6 +8162,180 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     else if (typeof d.save === 'string') { if (d.save.length <= TOUR_MAX) { try { localStorage.setItem(TOUR_KEY, d.save); } catch (er) {} } }
     else if (d.close) tourClose();
   });
+  // ---- Path (29 Dec, the owner's requests: one place that "goes smoothly from reading cards to abstract and a path", with each
+  // reading card mapped to the draft) ----
+  // A Research note titled "Path" (capitals don't matter; not parked, not a card note) is drawn as one. What's next leads; each
+  // part has its steps, the words of the draft they stand behind, and your own words for it. All of it is the note's text, so
+  // nothing new is saved on the board, two devices merge it line by line, and Edit shows it as it's written:
+  //   ## Part | when
+  //   3. [x] Play [words](target)    a step. Target: a reading card's or a note's id, a file (sim.html#start, run.py), a web address, or none
+  //      ? what your line should say
+  //      > your line
+  //   - words and [links](target)    a hint
+  //   > words of the draft ^2 ^3     and the steps behind them
+  //   Mine: your words for the part
+  // A step that leads to a reading card needs no box: it's done when the card is Read, and ticking it marks the card.
+  var PATH_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.6" cy="12.4" r="1.6"/><circle cx="12.4" cy="3.6" r="1.6"/><path d="M5.2 12.4h4.4a2.2 2.2 0 0 0 0-4.4H6.4a2.2 2.2 0 0 1 0-4.4h4.4"/></svg>';
+  var RT_STEP = /^(\d{1,3})\.\s+(?:\[( |x|X)\]\s+)?/, RT_LINK = /\[([^\]\n]+)\]\(\s*(?:<([^>\n]+)>|([^()\s]+))\s*\)/, RT_MAX = 4000;
+  var rtAt = null;   // the step whose sim is open: { x, title, n, start }
+  function rtPage() { return thTitled(/^path$/i); }
+  function rtTarget(to, pg) {
+    if (/^https?:\/\//i.test(to)) return { kind: 'web', url: to };
+    var c = thPapers().filter(function (x) { return x.id === to; })[0]; if (c) return { kind: 'card', it: c };
+    var n = getThPage(to); if (isRsPage(n)) return { kind: 'note', pg: n };
+    var h = to.indexOf('#'), f = h < 0 ? to : to.slice(0, h), x = SIM_EXT.test(f) ? thPicFile(pg, f) || (thSimByFile(f) || {}).x : null, run = null;
+    if (x) return { kind: 'sim', x: x, start: h < 0 ? '' : to.slice(h + 1) };
+    (state.thesis.lists['sims.list'] || []).forEach(function (it) { if (!run && (it.links || []).some(function (y) { return y.f && thFileName(y) === f; })) run = it; });
+    return run ? { kind: 'run', it: run } : null;
+  }
+  function rtNow() {   // the path as it stands: parts, steps, what's done, what's next
+    var pg = rtPage(); if (!pg) return null;
+    var R = { pg: pg, title: '', intro: [], parts: [], steps: [], by: {} }, pt = null, st = null;
+    ((pg.blocks[0] || {}).text || '').split('\n').forEach(function (l) {
+      var m, lk, n, on;
+      if ((m = /^##\s+(\S.*?)\s*$/.exec(l))) { m = m[1].split(/\s+\|\s+/); pt = { i: R.parts.length, name: m[0], when: m[1] || '', steps: [], hints: [], draft: [], mine: null }; R.parts.push(pt); st = null; }
+      else if (!l.trim()) return;
+      else if (!pt) { if ((m = /^#\s+(\S.*?)\s*$/.exec(l))) R.title = m[1]; else R.intro.push(l.trim()); }
+      else if ((m = RT_STEP.exec(l))) {
+        n = +m[1]; on = /x/i.test(m[2] || ''); l = l.slice(m[0].length).trim(); lk = RT_LINK.exec(l);
+        if (R.by[n]) { st = R.by[n]; st.done = st.done || on; return; }   // twice: two devices changed it and the merge kept both lines
+        st = R.by[n] = { n: n, part: pt, done: on, verb: lk ? l.slice(0, lk.index).trim() : '', t: lk ? lk[1] : l, at: lk ? rtTarget(lk[2] || lk[3], pg) : null, ask: '', ans: [] };
+        pt.steps.push(st); R.steps.push(st);
+      }
+      else if (st && (m = /^\s+\?\s*(\S.*?)\s*$/.exec(l))) st.ask = m[1];
+      else if (st && (m = /^\s+>\s?(.*?)\s*$/.exec(l))) st.ans.push(m[1]);
+      else if ((m = /^>\s?(\S.*?)((?:\s*\^\d+)*)\s*$/.exec(l))) pt.draft.push({ t: m[1], by: (m[2].match(/\d+/g) || []).map(Number) });
+      else if ((m = /^Mine:\s*(.*?)\s*$/i.exec(l))) (pt.mine = pt.mine || []).push(m[1]);
+      else if ((m = /^[-*]\s+(\S.*?)\s*$/.exec(l))) pt.hints.push(m[1]);
+    });
+    R.steps.forEach(function (x) { if (x.at && x.at.kind === 'card') x.done = x.at.it.status === 'carded'; x.ans = x.ans.join('\n').trim(); });
+    R.parts.forEach(function (p) { if (p.mine) p.mine = p.mine.join('\n').trim(); });
+    R.next = rtNext(R, 0);
+    return R;
+  }
+  function rtNext(R, n) {   // the first thing left to do (as if step n were done): a part's steps, then your words for it
+    for (var i = 0; i < R.parts.length; i++) {
+      var p = R.parts[i], left = p.steps.filter(function (x) { return !x.done && x.n !== n; })[0];
+      if (left) return left;
+      if (p.mine === '') return { part: p, verb: 'Write', t: p.name + ', in your own words' };
+    }
+    return null;
+  }
+  function rtDraft(R, n) {   // the words of the draft that step n stands behind; … where words are left out between them
+    var out = '', gap = false;
+    R.parts.forEach(function (p) { p.draft.forEach(function (d) { if (d.by.indexOf(n) < 0) { gap = true; return; } out += (out ? (gap ? ' … ' : ' ') : '') + d.t; gap = false; }); });
+    return out.replace(/^(?=[a-z])/, '… ').replace(/[,;:]$/, ' …');
+  }
+  // ---- changing it: always the lines as they are now, so what another device or chat wrote meanwhile stays ----
+  function rtEdit(fn) {
+    var pg = rtPage(), b = pg && pg.blocks[0]; if (!b) return;
+    var L = b.text.split('\n'), t; fn(L); t = L.join('\n');
+    if (t !== b.text) { b.text = t; pg.updated = Date.now(); }
+  }
+  function rtTick(n, on) {
+    var R = rtNow(), st = R && R.by[n]; if (!st) return;
+    commit(function () {
+      if (st.at && st.at.kind === 'card') { st.at.it.status = on ? 'carded' : 'toread'; return; }
+      rtEdit(function (L) { L.forEach(function (l, i) { var m = RT_STEP.exec(l); if (m && +m[1] === n) L[i] = n + '. [' + (on ? 'x' : ' ') + '] ' + l.slice(m[0].length); }); });
+    });
+  }
+  function rtLine(n, v) {   // your line under a step
+    rtEdit(function (L) {
+      for (var i = 0, j, m; i < L.length; i++) {
+        m = RT_STEP.exec(L[i]); if (!m || +m[1] !== n) continue;
+        for (j = i + 1; j < L.length && /^\s+\S/.test(L[j]);) if (/^\s+>/.test(L[j])) L.splice(j, 1); else j++;
+        L.splice.apply(L, [j, 0].concat(v.trim() ? v.trim().split('\n').map(function (x) { return '   > ' + x.trim(); }) : []));
+        v = '';
+      }
+    });
+  }
+  function rtMine(pi, v) {   // your words for a part
+    rtEdit(function (L) {
+      for (var i = 0, k = -1, at = -1; i < L.length; i++) {
+        if (/^##\s+\S/.test(L[i])) k++;
+        else if (k === pi && /^Mine:/i.test(L[i])) { if (at < 0) at = i; L.splice(i--, 1); }
+      }
+      if (at >= 0) L.splice.apply(L, [at, 0].concat(v.trim().split('\n').map(function (x) { return ('Mine: ' + x.trim()).trim(); })));
+    });
+  }
+  // ---- going along it ----
+  function rtOpen(at, t, n) {
+    if (at.kind === 'web') window.open(at.url, '_blank', 'noopener');
+    else if (at.kind === 'run') thRunSim('sims.list', at.it.id);
+    else if (at.kind === 'sim') tourOpen({ x: at.x, title: t, n: n, start: at.start });
+    else { if (at.kind === 'card') { ui.thSolo = at.it.id; thGoCard(at.it.id); } else thOpen(at.pg.id, true); thTop(); }
+  }
+  function rtGo(x) {   // a step opens what it leads to; your own words, and a step that leads nowhere, are on the path itself
+    var i = x ? x.part.i : -1, el;
+    ui.rtPart = {}; if (x) ui.rtPart[i] = true;
+    if (!x || !x.at || /^(sim|run)$/.test(x.at.kind)) { thOpen('th:path', true); thTop(); }
+    if (x && x.at) { rtOpen(x.at, x.t, x.n); return; }
+    if (x && (el = $(x.n ? '#rt-s-' + x.n : '#rt-mine-' + i))) { el.scrollIntoView({ block: 'center' }); if (!x.n && !isPhone()) el.focus({ preventScroll: true }); }
+  }
+  function rtDone(n) { var R = rtNow(); if (!R || !R.by[n]) return; if (!R.by[n].done) rtTick(n, true); rtGo(rtNow().next); }
+  // A step's sim asks for four things only: where it is (hello), to keep your line (ans), to go on (done) and to close.
+  function rtHear(d) {
+    var R = rtNow(), st = R && R.by[rtAt.n], n = rtAt.n, nx;
+    if (d.close) tourClose();
+    else if (d.hello) {
+      nx = st ? rtNext(R, n) : null;
+      tourF.contentWindow.postMessage({ polarisPath: 1, start: rtAt.start || '', n: n || 0, of: R ? R.steps.length : 0, part: st ? st.part.name : '', draft: st ? rtDraft(R, n) : '', ans: st ? st.ans : '', done: !!st && st.done, next: nx ? (nx.verb + ' ' + nx.t).trim() : '' }, '*');
+    }
+    else if (st && typeof d.ans === 'string') { if (d.ans.length <= RT_MAX) thQuiet(function () { rtLine(n, d.ans); }); }
+    else if (st && d.done) { tourClose(); rtDone(n); }
+  }
+  // ---- how it looks ----
+  var RT_ICO = { card: CARDS_ICO, note: DOC_ICO, sim: TOUR_ICO, run: SIM_ICO };   // what a step opens, at a glance
+  function rtName(x) { return (x.n ? x.at && RT_ICO[x.at.kind] || '' : PENCIL_ICO) + (x.verb ? '<span class="rt-verb">' + esc(x.verb) + '</span> ' : '') + '<span class="rt-step-t">' + esc(x.t) + '</span>'; }
+  function rtRun(it) { return thRunBtn('sims.list', it); }   // a script runs right here, and prints under its line
+  function rtRunOut(it) { return '<div class="th-run-out" id="th-run-' + esc(it.id) + '">' + thRunInner('sims.list', it) + '</div>'; }
+  function rtHint(t) {   // its links lead where a step's would
+    var pg = rtPage(), out = '', runs = '', m, at;
+    while ((m = RT_LINK.exec(t))) {
+      at = rtTarget(m[2] || m[3], pg);
+      out += esc(t.slice(0, m.index)) + (!at ? esc(m[1]) : at.kind === 'web' ? '<a href="' + esc(at.url) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1]) + '</a>'
+        : at.kind === 'run' ? '<code>' + esc(m[1]) + '</code> ' + rtRun(at.it) : '<button type="button" class="link-btn" data-act="rt-to" data-to="' + esc(m[2] || m[3]) + '">' + esc(m[1]) + '</button>');
+      if (at && at.kind === 'run') runs += rtRunOut(at.it);
+      t = t.slice(m.index + m[0].length);
+    }
+    return '<li>' + out + esc(t) + runs + '</li>';
+  }
+  function rtHTML() {
+    var R = rtNow(); if (!R) return '';
+    var nx = R.next, all = R.parts.map(function (p) { return (p.mine || '').replace(/\s*\n\s*/g, ' '); }).filter(Boolean).join('\n\n');
+    var h = thHeader('', esc(R.title || 'Path'), R.intro.map(esc).join('<br>'), '<div class="th-pacts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-edit-page" data-id="' + esc(R.pg.id) + '" title="The note behind it: its steps, the draft and your words">Edit</button></div>') +
+      '<section class="rt-next" aria-label="Next">' + (nx ? '<p class="th-kicker">Next' + (nx.n ? ' · step ' + nx.n + ' of ' + R.steps.length : '') + '</p><p class="rt-next-t">' + rtName(nx) + '</p><button type="button" class="btn primary" data-act="rt-next">Continue →</button>' : '<p class="rt-next-t">Every step is done.</p>') + '</section>';
+    h += R.parts.map(function (p) {
+      var now = nx && nx.part === p, tog = (ui.rtPart || {})[p.i], open = tog === undefined ? now : tog, n = p.steps.filter(function (x) { return x.done; }).length, done = n === p.steps.length && p.mine !== '';
+      return '<section class="rt-part' + (open ? ' is-open' : '') + (!now && !done && !n ? ' is-later' : '') + '"><button type="button" class="rt-part-h" data-act="rt-part" data-i="' + p.i + '" aria-expanded="' + !!open + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg><span>' + esc(p.name) + '</span>' +
+        '<span class="rt-part-m">' + (p.when ? '<span>' + esc(p.when) + '</span>' : '') + (done ? CK : '<span>' + n + '/' + p.steps.length + '</span>') + '</span></button>' + (!open ? '' : '<div class="rt-part-b"><ol class="rt-steps">' + p.steps.map(function (x) {
+          return '<li class="rt-step' + (x.done ? ' is-done' : '') + (x === nx ? ' is-next' : '') + '" id="rt-s-' + x.n + '"><button type="button" class="rt-dot" data-act="rt-tick" data-n="' + x.n + '" aria-pressed="' + x.done + '" title="' + (x.done ? 'Not done yet' : 'Done') + '" aria-label="Step ' + x.n + ' is done"><span>' + (x.done ? CK : x.n) + '</span></button>' +
+            '<button type="button" class="rt-step-b" data-act="' + (x.at ? 'rt-step' : 'rt-tick') + '" data-n="' + x.n + '"' + (x.at ? '' : ' aria-pressed="' + x.done + '"') + '>' + rtName(x) + '</button>' + (x.ans ? '<p class="rt-ans">' + esc(x.ans) + '</p>' : '') + (x.at && x.at.kind === 'run' ? '<div class="rt-run">' + rtRun(x.at.it) + rtRunOut(x.at.it) + '</div>' : '') + '</li>';
+        }).join('') + '</ol>' + (p.hints.length ? '<ul class="rt-hints">' + p.hints.map(rtHint).join('') + '</ul>' : '') +
+        (p.draft.length ? '<div class="rt-draft"><span class="th-lbl">The draft</span><p>' + p.draft.map(function (d) {
+          return '<span class="rt-l' + (d.by.every(function (k) { return R.by[k] && R.by[k].done; }) ? ' is-lit' : '') + '">' + esc(d.t) + d.by.map(function (k) { return '<span class="rt-no' + (R.by[k] && R.by[k].done ? ' is-done' : nx && nx.n === k ? ' is-next' : '') + '" title="Step ' + k + '">' + k + '</span>'; }).join('') + '</span>';
+        }).join(' ') + '</p></div>' : '') +
+        (p.mine === null ? '' : '<div class="rt-mine"><label class="th-lbl" for="rt-mine-' + p.i + '">Your words</label><textarea id="rt-mine-' + p.i + '" data-rt="' + p.i + '" data-rt-mine="1" data-grow rows="3" maxlength="' + RT_MAX + '">' + esc(p.mine) + '</textarea>' +
+          (now && !nx.n ? '<button type="button" class="btn primary" data-act="rt-next">Done, next →</button>' : '') + '</div>') + '</div>') + '</section>';
+    }).join('');
+    if (all) h += '<section class="rt-all"><div class="th-sec-row"><span class="th-lbl">Your text so far</span><span class="rt-count">' + all.length.toLocaleString('en-US') + ' characters</span><button type="button" class="link-btn" data-act="rt-copy">Copy</button></div>' + all.split('\n\n').map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</section>';
+    return h + '<div class="rt-files">' + thPageFilesHTML(R.pg) + '</div>';
+  }
+  // On a reading card, on its notes, and on a note a step leads to: the draft's words first, your line and Done last.
+  function rtOf(pg, card) {
+    var R = rtNow(), c = card ? card.id : pg && pg.card && pg.card.indexOf('lit.papers|') === 0 ? pg.card.slice(11) : null; if (!R || !(pg || card)) return null;
+    var st = R.steps.filter(function (x) { return x.at && (x.at.kind === 'card' ? x.at.it.id === c : x.at.kind === 'note' && x.at.pg === pg); })[0];
+    return st ? { R: R, st: st } : null;
+  }
+  function rtInHTML(pg, card) {
+    var x = rtOf(pg, card); if (!x) return ''; var d = rtDraft(x.R, x.st.n);
+    return '<section class="rt-in" aria-label="On your path"><div class="rt-in-h"><span class="th-mark-k">' + (d ? 'In the draft' : 'On your path') + '</span><button type="button" class="link-btn" data-act="th-open" data-id="th:path">Path · step ' + x.st.n + ' of ' + x.R.steps.length + '</button></div>' + (d ? '<p>' + esc(d) + '</p>' : '') + '</section>';
+  }
+  function rtDoHTML(pg, card) {
+    var x = rtOf(pg, card); if (!x) return ''; var st = x.st, id = 'rt-ans-' + st.n;
+    return '<section class="rt-do" aria-label="Your line, then the next step">' + (st.ask || st.ans ? '<label class="th-lbl" for="' + id + '">' + esc(st.ask || 'Your line') + '</label><textarea id="' + id + '" data-rt="' + st.n + '" data-grow rows="2" maxlength="' + RT_MAX + '">' + esc(st.ans) + '</textarea>' : '') +
+      '<button type="button" class="btn primary" data-act="rt-done" data-n="' + st.n + '">' + (st.done ? 'Next →' : 'Done, next →') + '</button></section>';
+  }
   // A title written "Group: the name" belongs to that group (a space after the colon, so "10:30" or a link isn't one).
   var NB_GROUP = /^([^:\n]{1,40}?)\s*:\s+(\S[\s\S]*)$/;
   function thNbKey(pg) { var m = NB_GROUP.exec(pg.title || ''); return m && m[1].trim() ? { key: m[1].trim().toLowerCase(), name: m[1].trim(), rest: m[2].trim() } : null; }
@@ -8131,15 +8378,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     function pin(id, ico, name, n) {
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
     }
-    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage(), proc = thProcPage(), tour = tourPage();
+    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage(), proc = thProcPage(), tour = tourPage(), way = rtNow();
     var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
-      '<div class="th-pins">' + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
+      '<div class="th-pins">' + (way ? pin('th:path', PATH_ICO, 'Path', way.steps.filter(function (x) { return x.done; }).length + '/' + way.steps.length) : '') + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) + (proc ? pin(esc(proc.id), PROC_ICO, 'Procurement', '') : '') +
       // Habits, the Tour and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
       '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
       (tour ? '<button type="button" class="th-item th-pin" data-act="th-tour" title="Your daily tour, full screen">' + TOUR_ICO + '<span class="th-iname">Tour</span></button>' : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
-    // the Habits and Procurement notes have their pins above, so they aren't listed a second time (a search still finds them)
-    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || (pg !== hab && pg !== proc); }), shown = 0;
+    // the Habits, Procurement and Path notes have their pins above, so they aren't listed a second time (a search still finds them)
+    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || (pg !== hab && pg !== proc && !(way && pg === way.pg)); }), shown = 0;
     var sort = !q;   // drag to reorder; not while searching
     function item(pg, sn, label) {
       return '<button type="button" class="th-item' + (cur === pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(pg.id) + '"' + (sort ? sortAttr('p:' + pg.id) : '') +
@@ -8212,11 +8459,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.thTkEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '']) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.thTkEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '', ui.rtPart || {}]) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
-      '|' + (ui.thUp && ui.thUp.id === 'pg:' + id ? ui.thUp.name : '') + '|' + (ui.thFileErr && ui.thFileErr.id === 'pg:' + id ? ui.thFileErr.msg : '');
+      '|' + (ui.thUp && ui.thUp.id === 'pg:' + id ? ui.thUp.name : '') + '|' + (ui.thFileErr && ui.thFileErr.id === 'pg:' + id ? ui.thFileErr.msg : '') + '|' + rtInHTML(pg) + rtDoHTML(pg);
   }
   function renderThPage() {
     if (ui.thDrag || (drag && drag.on && drag.list && drag.list.closest && drag.list.closest('#th-page, #th-away'))) return;   // something is being dragged; the drop redraws
@@ -8232,7 +8479,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (thSpace() === 'apply') back = '<button type="button" class="link-btn th-back" data-act="th-back">← Launchpad</button>';
     if (thSpace() === 'project') back = '<button type="button" class="link-btn th-back" data-act="th-back">← ' + esc(truncate((getProject(ui.pj) || {}).name || 'Project', 40)) + '</button>';
     var strip = same && el.querySelector('.pl-strip'), stripX = strip ? strip.scrollLeft : 0;   // the Plan's months: a redraw keeps them where they were scrolled to
-    el.innerHTML = back + (id.indexOf('pj:') === 0 ? pjPageHTML(id) : id === 'th:apply' ? apHomeHTML(todayISO()) : id === 'th:plan' ? apPlanHTML(todayISO()) : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
+    el.innerHTML = back + (id.indexOf('pj:') === 0 ? pjPageHTML(id) : id === 'th:apply' ? apHomeHTML(todayISO()) : id === 'th:plan' ? apPlanHTML(todayISO()) : id === 'th:important' ? thImportantHTML() : id === 'th:stage' ? (thViewStage() === 'topic' ? thTopicsHTML() : thToolHTML(thViewStage())) : id === 'th:canvas' ? thCanvasHTML() : id === 'th:path' ? rtHTML() : id === 'th:sims' ? thSimsHTML() : thChatHTML(getThPage(id)));
     if (same) el.scrollTop = y;
     if (stripX && (strip = el.querySelector('.pl-strip'))) strip.scrollLeft = stripX;
     var awh = thAwayHTML(id); aw.innerHTML = awh; aw.hidden = !awh;
@@ -8491,7 +8738,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           (pg.card || apP || pjP ? '' : '<button type="button" data-act="th-to-proj" title="For notes that belong to a project, like work">Move to a project…</button>') +
           (pg.card || apP || pjP || (pg.files || []).length ? '' : '<button type="button" data-act="th-to-note" title="For general notes that aren’t research">Move to To-do note</button>') +
           '<button type="button" class="is-danger" data-act="th-del-page">Delete</button></div></details></div>');
-    h += thPageFilesHTML(pg);
+    h += thPageFilesHTML(pg) + rtInHTML(pg);
     if (you.length > 1) h += '<nav class="th-toc" aria-label="Your questions"><p class="th-kicker">In this chat</p><ol>' + you.map(function (b, i) {
       return '<li><button type="button" class="th-toc-q" data-act="th-jump" data-i="' + i + '">' + esc(truncate(thPlain(b.text), 110)) + '</button></li>';
     }).join('') + '</ol></nav>';
@@ -8509,7 +8756,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         (who ? '<p class="th-who">' + who + '</p>' : '') + '<div class="md"' + ed + ' data-bi="' + bi + '">' + bh[bi] + '</div>' +
         (long ? '<button type="button" class="link-btn th-showall" data-act="th-showall">Show all</button>' : '') + '</section>';
     }).join('') : '<section class="th-b is-note"><div class="md"' + ed + ' data-bi="0" data-ph="Write here…"></div></section>') + '</div>';
-    return h + thCmtsHTML(pg);
+    return h + rtDoHTML(pg) + thCmtsHTML(pg);
   }
   // The Important page. Each line can have a title, and Edit opens its title and text in place, saved as you type
   // (Done, Esc or Ctrl+Enter closes it). The text can't be emptied there: Remove takes a line away.
@@ -9126,7 +9373,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var main = !L.take ? '' : ui.thTkEd === it.id ? '<div class="th-cf"><label class="th-lbl" for="th-tk-' + id + '">Main thing</label><textarea id="th-tk-' + id + '" data-tk="1"' + dk + ' data-grow rows="1" maxlength="300" placeholder="The one thing to keep, in a sentence or two">' + esc(it.take || '') + '</textarea></div>'
         : it.take ? '<div class="th-main"><div class="th-main-h"><span class="th-mark-k">Main thing</span><button type="button" class="th-grp-a" data-act="th-tk-edit" data-id="' + id + '" title="Edit" aria-label="Edit the main thing">' + PENCIL_ICO + '</button></div><p>' + esc(it.take) + '</p></div>'
         : '<button type="button" class="th-main-add" data-act="th-tk-edit" data-id="' + id + '"><span>+ Main thing</span></button>';
-      body = '<div class="th-topic-body">' + main + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + thPaperHTML(key, it) + '</div>' +
+      var way = L.archive ? it : null;   // on the path: which words of the draft this paper stands behind, then your line and Done
+      body = '<div class="th-topic-body">' + main + rtInHTML(null, way) + (L.archive ? '<div class="th-card-row th-read-row"><div class="th-seg th-depth-seg" role="group" aria-label="How closely to read it">' + [['deep', 'Deep read'], ['skim', 'Skim']].map(function (x) { return '<button type="button" class="chip" data-act="th-card-depth"' + dk + ' data-dp="' + x[0] + '" aria-pressed="' + (it.depth === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + seg + thPaperHTML(key, it) + '</div>' +
         (it.focus && ui.thFcEd !== it.id ? '<div class="th-guide"><ul>' + thGuide(it).map(function (x) { return '<li>' + esc(x).replace(/^([A-Z][a-z]{2,11}):/, '<b>$1:</b>') + '</li>'; }).join('') + '</ul><button type="button" class="th-grp-a" data-act="th-fc-edit" data-id="' + id + '" title="Edit" aria-label="Edit what to read">' + PENCIL_ICO + '</button></div>'
           : '<div class="th-cf"><textarea id="th-fc-' + id + '" data-fc="1"' + dk + ' data-grow rows="1" maxlength="300" aria-label="What to read, one point per line" placeholder="What to read, one point per line">' + esc(it.focus || '') + '</textarea></div>') +
         '<div class="th-cf th-cnotes"><div class="th-sec-row"><span class="th-lbl">Notes</span>' + ('<button type="button" class="link-btn th-secadd" data-act="th-note-add" data-id="' + id + '" aria-expanded="' + (ui.thNoteAdd === it.id) + '">+ Note</button>') + '</div>' +
@@ -9139,7 +9387,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
               ('<button type="button" class="th-npin' + (pg.pin ? ' is-on' : '') + '" data-act="th-note-pin" data-id="' + esc(pg.id) + '" aria-pressed="' + !!pg.pin + '" aria-label="' + pinT + ': ' + esc(pg.title) + '" title="' + pinT + '">' + PIN_ICO + '</button>') +
               '<span class="th-note-go" aria-hidden="true">→</span></div></div>';
           }).join('') + '</div>' : '') +
-          (ui.thNoteAdd === it.id ? '<form class="th-simform" data-form="th-note-new"' + dk + ' autocomplete="off"><label class="sr-only" for="th-nn-' + id + '">Main idea</label><input id="th-nn-' + id + '" maxlength="160" placeholder="Main idea"><button type="submit" class="btn btn-sm primary">Add</button></form>' : '') + '</div>' +
+          (ui.thNoteAdd === it.id ? '<form class="th-simform" data-form="th-note-new"' + dk + ' autocomplete="off"><label class="sr-only" for="th-nn-' + id + '">Main idea</label><input id="th-nn-' + id + '" maxlength="160" placeholder="Main idea"><button type="submit" class="btn btn-sm primary">Add</button></form>' : '') + '</div>' + rtDoHTML(null, way) +
         '<button type="button" id="th-mo-' + id + '" class="link-btn th-more-t" data-act="th-card-more" data-id="' + id + '" aria-expanded="' + !!more + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + (mySims.length ? 'Sims and details' : 'Details') + '</button>' +
         (!more ? '' : '<div class="th-cf th-csims"><div class="th-sec-row"><span class="th-lbl">Sims</span>' + (!gh ? '' : '<button type="button" class="link-btn th-secadd" data-act="th-sim-add" data-id="' + id + '" aria-expanded="' + (ui.thSimAdd === it.id) + '">+ Sim</button>') + '</div>' +
           (mySims.length ? '<div class="th-simlist">' + mySims.map(function (x, si) { return thSimRow('sims.list', x, si); }).join('') + '</div>' : '') +
@@ -9257,8 +9505,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function pyFrame() {
     if (pyF) return pyF;
     var src = '(' + pyWorkerMain.toString() + ')(' + JSON.stringify(PY_CDN) + ');';
-    // a classic worker: browsers refuse a module worker from a sealed origin's blob: URL (it still uses import())
-    var relay = 'var w = new Worker(URL.createObjectURL(new Blob([' + JSON.stringify(src) + '], { type: "text/javascript" })), { name: "Polaris Python" });' +
+    // a module worker, because Pyodide starts in no other kind; from a data: address, because browsers refuse a module worker
+    // from a sealed origin's blob: address
+    var relay = 'var w = new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(' + JSON.stringify(src) + '), { type: "module", name: "Polaris Python" });' +
       'w.onmessage = function (e) { parent.postMessage(e.data, "*"); };' +
       'w.onerror = function (e) { parent.postMessage({ t: "nostart", s: e.message || "" }, "*"); if (e.preventDefault) e.preventDefault(); };' +
       'onmessage = function (e) { w.postMessage(e.data); };';
@@ -10086,7 +10335,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (a === 'th-to-proj') { var mdp = b.closest('details'); if (mdp) mdp.open = false; thMoveToProject(thCurrent()); return; }
       if (a === 'th-here') { openHub(b.dataset.pid); return; }
       if (a === 'th-mk-park') { ui.thMkPark = !ui.thMkPark; renderThPage(); return; }
-      if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null; } thOpen(id, true); if (isPhone()) window.scrollTo(0, 0); else { var w = $('#th-wrap'); if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' }); } if (b.dataset.mk) thMarkGo(b.dataset.mk); }
+      if (a === 'th-open') { if (id === 'th:stage' || id === 'th:sims') { ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = null; } thOpen(id, true); thTop(); if (b.dataset.mk) thMarkGo(b.dataset.mk); }
+      else if (a === 'rt-next') rtGo((rtNow() || {}).next);
+      else if (a === 'rt-step') rtGo(rtNow().by[b.dataset.n]);
+      else if (a === 'rt-to') rtOpen(rtTarget(b.dataset.to, rtPage()), b.textContent, 0);
+      else if (a === 'rt-tick') { rtTick(+b.dataset.n, b.getAttribute('aria-pressed') !== 'true'); var rtb = $('#rt-s-' + b.dataset.n + ' .rt-dot'); if (rtb) rtb.focus({ preventScroll: true }); }
+      else if (a === 'rt-done') rtDone(+b.dataset.n);
+      else if (a === 'rt-part') { ui.rtPart = ui.rtPart || {}; ui.rtPart[b.dataset.i] = b.getAttribute('aria-expanded') !== 'true'; renderThPage(); }
+      else if (a === 'rt-copy') { copyText($$('.rt-all p').map(function (x) { return x.textContent; }).join('\n\n')).then(function () { flash(b, 'Copied ✓'); }, function () { thToast('Couldn’t copy.', true); }); }
       else if (a === 'th-tour') tourOpen();
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
@@ -10216,7 +10472,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         var kpid = thCurrent(), on = a === 'th-park-page';
         commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id === kpid) x.parked = on ? todayISO() : null; }); });
       }
-      else if (a === 'th-edit-page') openThEditor('edit', thCurrent());
+      else if (a === 'th-edit-page') openThEditor('edit', id || thCurrent());
       else if (a === 'th-del-page') {
         var pid = thCurrent(), pg = getThPage(pid); if (!pg) return;
         var pgFiles = (pg.files || []).slice();
@@ -10366,6 +10622,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var edEl = t.closest && t.closest('[data-ed]');
       if (edEl && edEl.isContentEditable) { thEdMark(edEl); return; }
       if (t.hasAttribute('data-grow')) thGrow(t);
+      if (t.dataset.rt) { var rtn = +t.dataset.rt, rtv = t.value.slice(0, RT_MAX); thQuiet(function () { if (t.dataset.rtMine) rtMine(rtn, rtv); else rtLine(rtn, rtv); }); return; }   // your words on the path
       if (t.dataset.cv) { var k = t.dataset.cv, v = t.value.slice(0, 4000); thQuiet(function (s) { s.thesis.canvas[k] = v; }); }
       else if (t.dataset.topicNotes) { var tid = t.dataset.topicNotes, nv = t.value.slice(0, 4000); thQuiet(function (s) { s.thesis.topics.forEach(function (tp) { if (tp.id === tid) tp.notes = nv; }); }); }
       else if (t.dataset.umbName) { var un = t.dataset.umbName, uv = t.value.trim().slice(0, 80); if (uv) thQuiet(function (s) { s.thesis.umbrellas.forEach(function (u) { if (u.id === un) u.name = uv; }); }); }
@@ -10431,6 +10688,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     });
     box.addEventListener('focusout', function (e) {
       if (e.target.dataset.fc || e.target.dataset.tk) { if (e.target.dataset.fc) ui.thFcEd = null; else ui.thTkEd = null; setTimeout(renderThPage, 250); return; }   // back to a list or a line, after a tap on a button has landed
+      if (e.target.dataset.rt) { setTimeout(renderThPage, 250); return; }
       if (!e.target.isContentEditable) return;
       setTimeout(function () {
         var ae = document.activeElement, pe = $('#th-page');
