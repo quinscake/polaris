@@ -10,7 +10,7 @@
 # and the intro's films (the moon and the incense in turn, very rarely the launch),
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and the path: a Path note drawn as steps, from a reading card to a sim to your own words, all of it saved in the note (29 Dec).
-# and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec).
+# and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec), and tables in notes on a phone (29 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
@@ -310,6 +310,18 @@ async def note_boxes(browser, w):   # 27 Dec: a check box in a note ticks and cl
     check('%d: only the boxes changed in what was saved' % w, got == want, got)
     r = await bx.nth(2).bounding_box(); check('%d: a box is easy to hit' % w, r and r['width'] >= 28 and r['height'] >= 28, r)
     check('%d: note boxes: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
+
+async def note_tables(browser, w):   # 29 Dec: a table in a note fits a phone: words stay whole in a narrow column, long headings wrap
+    b = board(); pg = b['thesis']['pages'][0]
+    pg['blocks'] = [{'role': 'note', 'text': '| Line | In plain words | A rather long heading here |\n|---|---|---|\n| Table 8 | look at this one first, before the rest of the page | it says in one line what the other pages explain at length |'}]
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode())
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("""() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); }"""); await p.wait_for_timeout(300)
+    await p.evaluate("""() => { document.querySelector('[data-act="th-open"][data-id="pg1"]').click(); }"""); await p.wait_for_timeout(600)
+    r = await p.evaluate("""() => { const b = document.querySelector('#th-page .md-table'), t = document.createTreeWalker(b.querySelector('td'), NodeFilter.SHOW_TEXT).nextNode(), n = document.createRange();
+      n.setStart(t, 0); n.setEnd(t, 5); return [n.toString(), n.getClientRects().length, b.scrollWidth - b.clientWidth]; }""")
+    check('%d: a table keeps its words whole and fits the note' % w, r[0] == 'Table' and r[1] == 1 and r[2] <= 1, r)
+    check('%d: note tables: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 CR = {'10.1000/abc1': {'DOI': '10.1000/abc1', 'type': 'journal-article', 'title': ['Robust <i>H</i><sub>∞</sub> control with μ-analysis and Δv budgets'], 'author': [{'given': 'Ana', 'family': 'Silva'}],
                        'container-title': ['Sample Journal'], 'issued': {'date-parts': [[2021]]}},
@@ -1590,7 +1602,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_sections, sims_menu, note_boxes, procurement, path]
+                card_box, fold_sections, sims_menu, note_boxes, note_tables, procurement, path]
         once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')

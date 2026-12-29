@@ -871,8 +871,9 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md hr{border:0;border-top:1px dashed #2a304a;margin:1.4em 0}
 .md .md-table{overflow:auto;margin:0 0 1em;border:1px solid var(--rule);border-radius:10px}
 .md table{border-collapse:collapse;font-size:14px;min-width:100%}
-.md th,.md td{padding:7px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.md th,.md td{padding:7px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:break-word}   /* words stay whole, also in a narrow column */
 .md th{background:rgba(255,255,255,.035);font-weight:600;color:var(--ink);white-space:nowrap}
+@media (max-width: 900px){.md th,.md td{padding:7px 8px}.md th{white-space:normal}}
 .md tr:last-child td{border-bottom:0}
 .md .md-math{font-family:var(--font-mono);font-size:.92em;color:#ede7da}
 .md .md-math.is-typeset{font-family:inherit;font-size:1em;color:inherit}
