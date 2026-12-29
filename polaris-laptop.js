@@ -459,7 +459,7 @@ async function install() {
   head.writeUInt32LE(png.length, 14); fs.writeFileSync(ico, Buffer.concat([head, png]));
   // conhost --headless runs Node without a black window. If this Windows can't, the window starts minimized instead.
   const con = path.join(SYS, 'conhost.exe'), ok = path.join(OWN, 'tmp-headless');
-  cp.spawn(con, ['--headless', process.execPath, '-e', 'require("fs").writeFileSync(process.argv[1],"")', ok], { windowsHide: true, stdio: 'ignore' }).on('error', () => {});
+  cp.spawn(con, ['--headless', process.execPath, '-e', 'fs.writeFileSync(process.argv[1],``)', ok], { windowsHide: true }).on('error', () => {});   // with nothing at all to read from (stdio: 'ignore') conhost gives up at once
   for (let i = 0; i < 40 && !fs.existsSync(ok); i++) await wait(100);
   const quiet = fs.existsSync(ok), args = (quiet ? '--headless "' + process.execPath + '" ' : '') + '"' + __filename + '" --data "' + DATA + '" --port ' + PORT;
   const env = Object.assign({}, process.env, LINKS(), { PL_RUN: quiet ? con : process.execPath, PL_ARGS: args, PL_DIR: __dirname, PL_ICON: ico + ',0' });

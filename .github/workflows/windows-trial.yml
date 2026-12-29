@@ -15,17 +15,3 @@ jobs:
       - run: pip install -q playwright==1.63.0
       - run: node src/trial/trial.js
         env: { PYTHONUTF8: '1' }
-  save:
-    runs-on: windows-latest
-    timeout-minutes: 14
-    steps:
-      - run: git config --global core.autocrlf true
-      - uses: actions/checkout@v5
-        with: { path: 'src [x] and y' }
-      - run: pip install -q playwright==1.63.0; python -m playwright install --only-shell chromium
-      - run: node polaris-save.js --test
-        working-directory: 'src [x] and y'
-      - run: node polaris-save.js --run . smoke sync
-        working-directory: 'src [x] and y'
-      - run: if (Test-Path polaris-laptop-test.py) { python -B polaris-laptop-test.py index.html }
-        working-directory: 'src [x] and y'

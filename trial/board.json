@@ -474,7 +474,7 @@
   "tasks": [
     {
       "id": "q0",
-      "title": "Call the library about the scanner",
+      "title": "Café at the owner’s corner",
       "day": "2026-12-29",
       "time": "15:00",
       "created": 1798432060629,
@@ -483,7 +483,7 @@
     },
     {
       "id": "q1",
-      "title": "Print the poster draft",
+      "title": "Read “Kites” — chapter 3",
       "day": "2026-12-29",
       "time": null,
       "created": 1798432060628,
@@ -492,7 +492,7 @@
     },
     {
       "id": "q2",
-      "title": "Read chapter 3 on pendulums",
+      "title": "Naïve Bayes: θ and σ²",
       "day": "2026-12-29",
       "time": null,
       "created": 1798432060627,
@@ -502,7 +502,7 @@
     },
     {
       "id": "q3",
-      "title": "Water the plants",
+      "title": "Résumé…",
       "day": "2026-12-31",
       "time": null,
       "created": 1798432060626,
