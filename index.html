@@ -3005,7 +3005,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var raw = null;
     try { raw = localStorage.getItem(LS_KEY); } catch (e) { return null; }
     if (!raw) { forgetSync(); return null; }   // no copy here: a record without its copy would send an empty board
-    try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; syncRead(raw); return s0; } } catch (e) {}
+    try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; return s0; } } catch (e) {}
     // the saved copy can't be read: keep it untouched under its own key before anything writes over it
     var hasGh = false; try { hasGh = !!localStorage.getItem('kepler:github'); if (!localStorage.getItem(CORRUPT_KEY)) localStorage.setItem(CORRUPT_KEY, JSON.stringify({ at: Date.now(), raw: raw })); } catch (e) {}
     forgetSync();
@@ -3298,7 +3298,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return;
     }
     if (mode === 'local') {
-      try { var lj = JSON.stringify(state); lastJsonSize = lj.length; storeBoard(lj); dirty = false; setStatus('local'); }
+      try { var lj = JSON.stringify(state); lastJsonSize = lj.length; localStorage.setItem(LS_KEY, lj); dirty = false; setStatus('local'); }
       catch (e) { setStatus('errorLocal'); }
       return;
     }
@@ -3421,7 +3421,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function cacheLocal() {
     var json; try { json = JSON.stringify(state); } catch (e) { return; }
     lastJsonSize = json.length;
-    try { storeBoard(json); if (localFull) { localFull = false; noticeClear('full'); } }
+    try { localStorage.setItem(LS_KEY, json); if (localFull) { localFull = false; noticeClear('full'); } }
     catch (e) {
       if (!localFull) { localFull = true; noticeSet('full', 'This browser is out of room for Polaris’s offline copy. Your board still saves ' + (LAP ? 'in its folder, but changes made here while Polaris isn’t running' : 'to GitHub, but changes made here while offline') + ' could be lost. Deleting old pages or chats you don’t need frees room.'); }
     }
@@ -3567,24 +3567,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The sync record remembers the GitHub version (its sha) this browser last matched, and the board's revision then.
   // Only GitHub moved: take GitHub's. Only this browser moved: send it. Both moved: merge the two against the version
   // they share (read back from GitHub's history by its sha), so neither side's work is lost; a copy is kept either way.
-  // Windows of one browser share the saved copy, so a board and its record are always read together and written together (n: that
-  // copy's length, win: the window that saved it). Another window's record next to this window's board would count that window's
-  // work as already in here, and the next save would wipe it.
-  var SYNC_KEY = LS_KEY + ':sync', NO_SHA = '0000000000000000000000000000000000000000', WIN = uid(), pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this window's own record
-  function syncRead(raw) {
-    try { syncMem = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
-    if (syncMem && syncMem.n && syncMem.n !== raw.length) syncMem.sha = NO_SHA;   // two windows wrote at the same instant, so what this copy was made from isn't known
+  var SYNC_KEY = LS_KEY + ':sync', pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this tab's own record; tabs share storage, so a record another tab saved must not count as ours
+  function syncRec() {
+    var r = syncMem; if (!r) { try { r = syncMem = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {} }
+    if (r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string') return r;
+    return null;
   }
-  function storeBoard(json) {
-    localStorage.setItem(LS_KEY, json);
-    if (syncMem) { syncMem.n = json.length; syncMem.win = WIN; localStorage.setItem(SYNC_KEY, JSON.stringify(syncMem)); } else localStorage.removeItem(SYNC_KEY);
-  }
-  function syncRec() { var r = syncMem; return r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string' ? r : null; }
-  function syncSave(sha, rev) {
-    if (!gh || !sha) return;
-    syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path, n: syncMem ? syncMem.n : 0, win: WIN }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
-    try { if ((JSON.parse(localStorage.getItem(SYNC_KEY) || 'null') || {}).win === WIN) localStorage.setItem(SYNC_KEY, JSON.stringify(syncMem)); else cacheLocal(); } catch (e) {}   // else: the copy there is another window's
-  }
+  function syncSave(sha, rev) { if (!gh || !sha) return; syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
+    try { localStorage.setItem(SYNC_KEY, JSON.stringify({ sha: sha, rev: rev, repo: gh.repo, path: gh.path })); } catch (e) {} }
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
@@ -3736,7 +3726,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       pulling = false;
       if (gh !== c || publishing || seq !== pushSeq) return;   // a save in flight, or one that landed after this read began, is newer than this answer
       if (res.missing) { ghSha = null; dirty = true; return ghPush(); }
-      var r = ghReconcile(c, res, 0); unsentTake(); return r;
+      return ghReconcile(c, res, 0);
     }).catch(function (e) { pulling = false; ghFail(e); });
   }
   function ghReconcile(c, res, tries) {
@@ -3781,44 +3771,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     }, function (e) { publishing = false; ghSha = rec.sha; dirty = true; ghFail(e); });   // the shared version couldn't be read just now: nothing changes, and the next try merges
   }
 
-  // A window that closes with something GitHub hasn't confirmed leaves its board in a key of its own, with the version it was made
-  // from, because another window's next save would replace it in the shared copy. Any Polaris window here merges it in.
-  var UNSENT = 'polaris:unsent:', unsentBusy = false;
-  function unsentKeys() { var k = []; try { k = Object.keys(localStorage).filter(function (x) { return x.indexOf(UNSENT) === 0; }); } catch (e) {} return k; }
-  function unsentLeave() {
-    var rec = syncRec(); if (mode !== 'github' || !rec || !(dirty || publishing)) return;
-    try { localStorage.setItem(UNSENT + WIN, rec.sha + '\n' + JSON.stringify(state)); } catch (e) {}
-  }
-  function unsentDrop(k, raw) { try { if (raw == null || localStorage.getItem(k) === raw) localStorage.removeItem(k); } catch (e) {} }
-  function unsentMine(raw) { unsentKeys().forEach(function (k) { if (localStorage.getItem(k).split('\n')[1] === raw) unsentDrop(k); }); }   // a reload: this window goes on from that very copy
-  function gitSha(text) {   // the name git gives this text
-    var b = new TextEncoder().encode(text), h = new TextEncoder().encode('blob ' + b.length + '\0'), a = new Uint8Array(h.length + b.length); a.set(h); a.set(b, h.length);
-    return crypto.subtle.digest('SHA-1', a).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); });
-  }
-  function unsentTake() {
-    if (unsentBusy || mode !== 'github' || dirty || publishing || pulling) return;
-    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN; })[0], raw = k && localStorage.getItem(k), left = null, text; if (!raw) return;
-    try { text = JSON.stringify(left = JSON.parse(raw.slice(raw.indexOf('\n') + 1)), null, 2) + '\n'; left = normalize(left); } catch (e) { left = null; }
-    if (!left) { unsentDrop(k, raw); return; }
-    unsentBusy = true;
-    Promise.resolve(text).then(gitSha).then(function (sha) {   // is it on GitHub after all? Then there's nothing to bring in
-      return ghBlob(c, sha).then(function () { return null; }, function (e) { if (e.status !== 404) throw e; return ghBlob(c, raw.split('\n')[0]); });
-    }).then(function (base) {
-      unsentBusy = false; if (gh !== c || localStorage.getItem(k) !== raw) return;
-      if (base) {
-        flushEdits();
-        var rev = state.rev, o = JSON.parse(JSON.stringify(state)), m; o.rev = left.rev = base.rev;
-        m = normalize(JSON.parse(JSON.stringify(merge3(base, o, left, { n: 0 })))); m.rev = rev;
-        if (!sameBoard(state, m)) { into(state, m); state.rev = rev + 1; dirty = true; cacheLocal(); renderIn(); scheduleSave(); }
-      }
-      unsentDrop(k, raw); if (!dirty) unsentTake();
-    }).catch(function (e) {
-      unsentBusy = false; if (e.status !== 404) return;   // no connection: next time
-      if (keepCopy(left, 'merge')) noticeSet('sync', 'A Polaris window closed before its last changes were saved, and Polaris couldn’t join them with your board. Its copy is kept. ' + keptBtn());
-      unsentDrop(k, raw);
-    });
-  }
-
   // Save the board to GitHub as one commit.
   function ghPush(tries) {
     if (!gh || !dirty) return Promise.resolve();
@@ -3828,7 +3780,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return ghPut(c, state, ghSha).then(function (sha) {
       publishing = false; pushSeq++; ghBusy = 0;
       if (sha) { ghSha = sha; syncSave(sha, snapRev); }
-      if (dirty) scheduleSave(); else { setStatus('gh'); unsentDrop(UNSENT + WIN); unsentTake(); }
+      if (dirty) scheduleSave(); else setStatus('gh');
     }, function (e) {
       publishing = false; dirty = true;
       if ((e.status === 409 || e.status === 422) && (tries || 0) < 3) {   // GitHub's file changed since we read it
@@ -8040,7 +7992,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
     if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(); return; }
-    if (thSpace() === 'project') { if (getProject(ui.pj) && !(ae && head.contains(ae) && ae.tagName === 'INPUT')) head.innerHTML = pjHeadHTML(getProject(ui.pj), T); return; }
+    if (thSpace() === 'project') { if (!(ae && head.contains(ae) && ae.tagName === 'INPUT')) head.innerHTML = pjHeadHTML(getProject(ui.pj), T); return; }
     if (ae && head.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // you're typing up there
     var th = state.thesis, si = thStageIndex(), meta = [];
     if (th.advisor) meta.push('Advisor: ' + esc(th.advisor));
@@ -12660,8 +12612,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (dirty) { trySave(); return; }   // changes made while offline go up as soon as you're back
       if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate) ghPull();
     });
-    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); unsentLeave(); });
-    window.addEventListener('storage', function (e) { if (e.newValue && String(e.key).indexOf(UNSENT) === 0) setTimeout(unsentTake, 2500); });   // another window just closed; its own last save may still land
+    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); });
     setInterval(ghLook, GH_LOOK_MS); window.addEventListener('focus', ghLook);   // another device's changes, while this one is open (15 Dec)
     window.addEventListener('online', function () {
       if (dirty) trySave();
@@ -12678,7 +12629,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   /* ================= boot ================= */
   function start() {
     state = loadLocal() || normalize({});
-    try { unsentMine(localStorage.getItem(LS_KEY)); } catch (e) {}
     try {
       var dm = JSON.parse(localStorage.getItem(LS_KEY + ':dismissed') || '{}') || {}, today = todayISO();
       Object.keys(dm).forEach(function (k) { var kd = k.slice(-10); if (isISO(kd) && Math.abs(diffDays(kd, today)) <= 7) dismissed[k] = true; });

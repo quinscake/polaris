@@ -3,10 +3,10 @@
 // on them directly. GitHub keeps its copy, so the phone and the iPad work without the laptop.
 //   node polaris-laptop.js              run it
 //   node polaris-laptop.js --open       open Polaris, starting this first if it isn't running        --add    open the small "add" window
-//   node polaris-laptop.js --check      after changing data.json by hand: did Polaris keep all of it, and has GitHub got it?
+//   node polaris-laptop.js --check      after changing something in the folder by hand: did Polaris keep all of it, and has GitHub got it? Works without it running, too
 //   node polaris-laptop.js --install    Windows: the Start menu, two shortcut keys, and running from sign-in on        --uninstall    take those out
 //   node polaris-laptop.js --stop       stop it
-// Options: --data FOLDER (when the data clone isn't next to this one), --port N. Its test: python3 polaris-laptop-test.py
+// Options: --data FOLDER (when the data clone isn't next to this one), --port N (else the one it had last time). Its test: python3 polaris-laptop-test.py
 //
 // The page asks this script what it asks GitHub elsewhere: the same few requests, answered from the folder. So the code that keeps devices in step
 // (merge3 and the rest in index.html) is one and the same everywhere. A save is in data.json at once and on GitHub, as a commit, a few seconds later.
@@ -18,18 +18,18 @@
 // in the laptop's programs only when they are documents, pictures, sound or film. New code from GitHub waits until the owner takes it.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), http = require('http'), zlib = require('zlib'), crypto = require('crypto');
-const { GIT, who, loadApp, mergeBoards, lost, pretty, driver } = require('./polaris-save.js');
+const { GIT, who, loadApp, mergeBoards, lost, pretty } = require('./polaris-save.js');
 const argv = process.argv.slice(2), has = (n) => argv.includes(n), opt = (n, d) => (has(n) ? argv[argv.indexOf(n) + 1] : d), WIN = process.platform === 'win32';
+const readOr = (f, d) => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return d; } }, real = (f) => { try { return fs.realpathSync.native(f); } catch (e) { return path.resolve(f); } };
+const DATA = real(opt('--data', path.join(__dirname, '..', 'polaris-data'))), FILE = path.join(DATA, 'data.json'), OWN = path.join(DATA, '.git', 'polaris');
 // 7652 is POLA on a phone's keys. Browsers send every *.localhost name to this computer; a name of its own keeps the cookie from other programs' pages on localhost.
-const PORT = +opt('--port', 7652), HERE = 'polaris.localhost:' + PORT, SITE = 'http://' + HERE;
-const DATA = path.resolve(opt('--data', path.join(__dirname, '..', 'polaris-data'))), FILE = path.join(DATA, 'data.json'), OWN = path.join(DATA, '.git', 'polaris');
+const PORT = +opt('--port', readOr(path.join(OWN, 'port'), 0)) || 7652, HERE = 'polaris.localhost:' + PORT, SITE = 'http://' + HERE;
 const APP = path.join(__dirname, 'index.html'), GOOD = path.join(OWN, 'app.html'), SYS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
 const OPEN = WIN ? 'Open Polaris from the Start menu, or press Ctrl+Alt+P.' : 'Open Polaris with: node polaris-laptop.js --open';
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), copy = (x) => JSON.parse(JSON.stringify(x));
 const sha1 = (b) => crypto.createHash('sha1').update('blob ' + b.length + '\0').update(b).digest('hex');   // the name git gives this content
 const stamp = (f) => { try { const s = fs.statSync(f, { bigint: true }); return s.mtimeNs + ' ' + s.size + ' ' + s.ino; } catch (e) { return ''; } };
 const when = (f) => { try { return Math.round(fs.statSync(f).mtimeMs); } catch (e) { return 0; } }, age = (f) => Date.now() - when(f);   // no such file: very old
-const readOr = (f, d) => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return d; } };
 const fail = (status, message, kind) => Object.assign(new Error(message), { status, kind });
 function log(s) {
   const f = path.join(OWN, 'log.txt');
@@ -55,12 +55,14 @@ const count = async (where, range) => +(await git(where, ['rev-list', '--count',
 // What a failed git command means. null: someone else saved first, which the next round sorts out.
 function trouble(err) {
   if (/\[rejected\]|non-fast-forward|fetch first|cannot lock ref|failed to update ref/i.test(err)) return null;
-  if (/index\.lock|Your local changes/i.test(err)) return fail(0, 'Another program is busy in the folder.', 'busy');
+  if (/index\.lock|not uptodate|would be overwritten|Not possible to fast-forward|unable to (unlink|create file)/i.test(err)) return busy();
   if (/Authentication failed|could not read (Username|Password)|terminal prompts disabled|Invalid username or|Permission to .* denied|returned error: 40[13]|Repository not found|User cancelled|interactivity/i.test(err)) return fail(0, 'GitHub wants you to sign in again on this laptop.', 'signin');
   if (/resolve host|unable to access|Failed to connect|timed out|Connection|unreachable|Recv failure|low speed|early EOF|hung up|Could not read from remote|SSL|schannel/i.test(err)) return fail(0, 'No connection to GitHub.', 'offline');
   return fail(0, err.replace(/\s+/g, ' ').slice(0, 400) || 'git stopped without saying why.', 'problem');
 }
-const must = (r) => { if (r.status) throw trouble(r.err || r.text) || fail(0, 'Another program is busy in the folder.', 'busy'); return r; };
+const held = () => ['rebase-merge', 'rebase-apply', 'MERGE_HEAD'].some((f) => fs.existsSync(path.join(DATA, '.git', f)));   // somebody's own rebase or merge, halfway: hands off
+const busy = () => fail(0, held() ? 'A git rebase or merge in the data folder stopped halfway, so nothing is saved there until it’s finished. Ask Claude to finish it.' : 'Something else is working in the folder.', 'busy');
+const must = (r) => { if (r.status) throw trouble(r.err || r.text) || busy(); return r; };
 
 /* ================= the app ================= */
 // The page as it is in this folder, so an edit to index.html shows at the next look. One that doesn't parse (half done) isn't served: the last good one is.
@@ -72,7 +74,7 @@ function thePage() {
     new Function(/<script id="app-script">([\s\S]*?)<\/script>/.exec(h)[1]);   // reads it, runs nothing
     const sha = sha1(Buffer.from(h)).slice(0, 12), me = JSON.stringify({ app: sha, repo: REPO, folder: DATA }).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     page = { stamp: st, sha, why, raw: h, html: h.replace('<meta charset="utf-8">', (m) => m + '<meta name="polaris-laptop" content="' + me + '">') }; P = null;
-    if (!why) fs.writeFileSync(GOOD, h);   // for the merge git starts by itself, and for starting while index.html is broken
+    if (!why) fs.writeFileSync(GOOD, h);   // for starting while index.html is broken
   };
   try { take(fs.readFileSync(APP, 'utf8'), ''); }
   catch (e) {
@@ -85,25 +87,26 @@ const app = () => { thePage(); return P || (P = loadApp(page.raw)); };
 
 /* ================= the board ================= */
 let board = null;          // { buf, sha, rev, v, stamp, hand }: the last good board, the same as data.json on the disk; hand: it came from an edit there
-const seen = new Map();    // the last 300 before it, by sha: their number, and until when they were the board
+const seen = new Map(), SEEN = path.join(OWN, 'versions.txt');   // the last 1000 versions before it, which somebody may have read and be writing on: sha -> { rev, until, raw }
 let last = Promise.resolve(), odd = {}, edit = null;
 const line = (fn) => { const p = last.then(fn); last = p.catch(() => {}); return p; };   // one at a time, so nothing else touches data.json in between
-// From now on this is the board. Git keeps each one, as it keeps any file, for two weeks at least: a page or an edit that started from it can be joined
-// with what came after, hours later and after a restart too.
-async function store(buf, sha) {
-  const f = path.join(DATA, '.git', 'objects', sha.slice(0, 2), sha.slice(2)); if (fs.existsSync(f)) return;
-  fs.mkdirSync(path.dirname(f), { recursive: true }); await write(f, zlib.deflateSync(Buffer.concat([Buffer.from('blob ' + buf.length + '\0'), buf]), { level: 1 }));
+// Git keeps every version, as it keeps any file, for days at least, and the list of them is in a file, the board last. So a page or an edit that started
+// from one can be joined with what came after, hours later and after a restart too.
+const loose = (sha) => path.join(DATA, '.git', 'objects', sha.slice(0, 2), sha.slice(2));
+async function store(sha, buf) { const f = loose(sha); if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); await write(f, zlib.deflateSync(Buffer.concat([Buffer.from('blob ' + buf.length + '\0'), buf]), { level: 1 })); } }
+async function blob(sha) {
+  try { const b = zlib.inflateSync(fs.readFileSync(loose(sha))); if (b.subarray(0, 5).toString() === 'blob ') return b.subarray(b.indexOf(0) + 1); } catch (e) {}
+  const r = await git(DATA, ['cat-file', 'blob', sha]); return r.status ? null : r.out;   // git has packed it away
 }
-// Versions somebody may have read and be writing on. In a file too, the board last: an edit, and Polaris itself, go on from there after a restart.
-const SEEN = path.join(OWN, 'versions.txt');
-function note(sha, rev, until, raw) { seen.delete(sha); seen.set(sha, { rev, until: until || Date.now(), raw }); if (seen.size > 300) seen.delete(seen.keys().next().value); }
-const mark = (sha, rev) => fs.appendFileSync(SEEN, sha + ' ' + (rev || 0) + ' ' + Date.now() + '\n');
-async function now(buf, b, st, hand) {
-  const sha = sha1(buf); await store(buf, sha); if (!board || board.sha !== sha) mark(sha, b.rev);
-  if (board && board.sha !== sha) note(board.sha, board.rev);
+function remember(sha, rev, until, raw) { seen.delete(sha); seen.set(sha, { rev, until, raw }); if (seen.size > 1000) seen.delete(seen.keys().next().value); }
+const mark = (sha, rev, raw) => fs.appendFileSync(SEEN, sha + ' ' + (rev || 0) + ' ' + Date.now() + (raw ? ' raw' : '') + '\n');
+async function now(buf, b, st, hand) {   // from now on this is the board
+  const sha = sha1(buf); await store(sha, buf);
+  if (!board || board.sha !== sha) { mark(sha, b.rev); if (board) remember(board.sha, board.rev, Date.now()); }
   board = { buf, sha, rev: b.rev || 0, v: b.v || 0, stamp: st, hand };
 }
-const blob = async (sha) => { if (sha === board.sha) return board.buf; const r = await git(DATA, ['cat-file', 'blob', sha]); return r.status ? null : r.out; };
+// raw: an edit, or somebody's commit, as it was written before it went into the board. It never was the board itself, but the next edit may stand on it.
+function wentIn(sha, rev) { if (sha === board.sha) return; mark(sha, rev, true); mark(board.sha, board.rev); remember(sha, rev || 0, Date.now(), true); }
 // Whole or not at all: a new file next to the old one, then one swap, and only if the file is still the one we looked at (its stamp `st`; if not: '').
 // Windows: a virus scanner or another program can hold a file for a moment, so it tries for a while. Gives the stamp of what it wrote.
 async function write(file, buf, st) {
@@ -122,15 +125,12 @@ function keep(buf, why) {   // the last 30 boards that were set aside
   fs.readdirSync(dir).sort().slice(0, -30).forEach((x) => fs.rmSync(path.join(dir, x), { force: true }));
   return f;
 }
-// Is polaris-save.js at work in the folder (its process number is in the file), or a merge or rebase by hand halfway?
-const HOLD = path.join(OWN, 'hold'), alive = (pid) => { try { return process.kill(pid, 0); } catch (e) { return e.code === 'EPERM'; } };
-const saver = () => age(HOLD) < 600000 && alive(+readOr(HOLD, 0)), held = () => saver() || ['rebase-merge', 'rebase-apply', 'MERGE_HEAD'].some((f) => fs.existsSync(path.join(DATA, '.git', f)));
-// What a program wrote, as Polaris writes it: UTF-8 without a mark at the front, one kind of line end. (Windows' own tools like UTF-16.)
+// What a program wrote, in whatever alphabet, line ends and layout. (Windows' own tools like UTF-16 and a mark at the front.)
 function unpack(raw) {
   if (!raw || !raw.length) return { why: 'data.json was ' + (raw ? 'empty' : 'gone') + '.' };
   try {
-    const t = (raw[0] === 0xff && raw[1] === 0xfe ? raw.subarray(2).toString('utf16le') : new TextDecoder('utf-8', { fatal: true }).decode(raw)).replace(/\r\n/g, '\n');
-    const b = JSON.parse(t); return b && typeof b === 'object' && !Array.isArray(b) ? { buf: Buffer.from(t), b } : { why: 'data.json isn’t a Polaris board.' };
+    const t = (raw[0] === 0xff && raw[1] === 0xfe ? raw.subarray(2).toString('utf16le') : new TextDecoder('utf-8', { fatal: true }).decode(raw));
+    const b = JSON.parse(t); return b && typeof b === 'object' && !Array.isArray(b) ? { b } : { why: 'data.json isn’t a Polaris board.' };
   } catch (e) { return { why: /encoded data/.test(e.message) ? 'data.json wasn’t saved as UTF-8.' : 'data.json isn’t valid JSON: ' + e.message }; }
 }
 // A script that read the file in Windows' old alphabet turned every ’, é and θ into a few wrong letters.
@@ -140,8 +140,7 @@ function garbled(was, is) {
   return bad > odds.length / 2;
 }
 // As Polaris would have it; but a board from a newer Polaris may hold parts this one doesn't know, so that one stays as it is.
-const tidy = (b, A = app()) => (b.v > A.v ? b : A.normalize(copy(b)));
-const joined = (base, mine, main, n, A = app()) => tidy(mergeBoards(tidy(base, A), tidy(mine, A), tidy(main, A), A, n), A);
+const tidy = (b) => (b.v > app().v ? copy(b) : app().normalize(copy(b))), joined = (base, mine, main, n) => tidy(mergeBoards(tidy(base), tidy(mine), tidy(main), app(), n));
 // Would Polaris take this board in place of that one? gone: what it would not keep as written.
 function judge(b, was) {
   const size = (x) => JSON.stringify(x).length, clean = tidy(b);
@@ -151,48 +150,64 @@ function judge(b, was) {
   const known = new Set(lost(was, copy(tidy(was)), '', []));
   return { gone: lost(b, copy(clean), '', []).filter((x) => !known.has(x)) };
 }
-// Which version was this edit made from? The one it differs least from: every change since then counts against a newer one, every change before it against
-// an older one. (Its number helps little: some raise it, some don't, and two edits can stand on each other. But nobody lowers it.)
+// A board as a heap of small facts: every field under the id of what it belongs to, every line of a text, and what comes after what.
+function facts(b) {
+  const m = new Map(), put = (k) => m.set(k, (m.get(k) || 0) + 1), row = (at, list) => { let was = ''; for (const x of list) { put(at + '\n' + was + '\n' + x); was = x; } };
+  (function go(x, at) {
+    if (Array.isArray(x)) { const ids = x.map((y, i) => (y && y.id) || i); row(at, ids); x.forEach((y, i) => go(y, at + '/' + ids[i])); }
+    else if (x && typeof x === 'object') { for (const k in x) if (at || k !== 'rev') go(x[k], at + '.' + k); }
+    else row(at, String(x).split('\n'));
+  })(b, '');
+  return m;
+}
+// Which version was this edit made from? The one it differs least from: every change made since then counts against a newer one, every change from before
+// against an older one. (Its number helps little: some raise it, some don't, and two edits can stand on each other. But nobody lowers it.) null: there's no telling.
 async function basis(b) {
-  const tally = (t) => { const m = new Map(); for (const l of t.split('\n')) m.set(l, (m.get(l) || 0) + 1); return m; };
-  const far = (m, n) => { let d = 0; for (const [l, c] of m) d += Math.abs(c - (n.get(l) || 0)); for (const [l, c] of n) if (!m.has(l)) d += c; return d; };
-  const m = tally(pretty(b).replace(/^  "rev": .*$/m, '')), all = [[board.sha, board]].concat([...seen].reverse()); let best = null, d = Infinity, worse = 0, last = '';
+  const mine = facts(b), all = [[board.sha, board]].concat([...seen].reverse()); let best = null, at = '', least = Infinity, worse = 0;
   for (const [sha, v] of all) {
-    if (v.rev > b.rev) continue;
-    const x = await blob(sha), y = x ? far(m, tally(pretty(JSON.parse(x)).replace(/^  "rev": .*$/m, ''))) : Infinity;
-    if (y < d) { d = y; best = x; worse = 0; last = sha; } else if (++worse > 20) break;
+    const x = v.rev > b.rev ? null : await blob(sha); if (!x) continue;
+    const a = facts(JSON.parse(x)); let d = 0; for (const [k, n] of mine) d += Math.abs(n - (a.get(k) || 0)); for (const [k, n] of a) if (!mine.has(k)) d += n;
+    if (d <= least) { least = d; best = x; at = sha; worse = 0; } else if (++worse > 20) break;
   }
-  return all.length > 300 && last === all[all.length - 1][0] ? null : best;   // from before the oldest one still known: there's no telling
+  return all.length > 1000 && at === all[1000][0] ? null : best;   // the oldest one still known: it may well be from before that
+}
+// Somebody committed or pulled in this folder by hand: a board this script never saw goes into the one here, like GitHub's. On the line.
+async function meet() {
+  const his = must(await git(DATA, ['rev-parse', 'HEAD:data.json'])).text; if (his === board.sha || seen.has(his)) return;
+  const b = unpack(await blob(his)).b, n = { n: 0 };
+  if (b) { const all = joined(JSON.parse((await basis(b)) || '{}'), JSON.parse(board.buf), b, n), buf = Buffer.from(pretty(all)); await now(buf, all, await write(FILE, buf, board.stamp)); if (n.n) fs.writeFileSync(CLASH, ''); }   // no telling what it was made from: both, whole
+  wentIn(his, b && b.rev);
 }
 // Has someone written data.json? true: the file and `board` are one and the same again. Call it on the line.
 async function look() {
   if (held()) return false;
   const st = stamp(FILE); if (st && st === board.stamp) return true;
+  await meet();
   let raw = null; try { raw = fs.readFileSync(FILE); } catch (e) {}
-  const t = unpack(raw), s = t.buf && sha1(t.buf), old = seen.get(s);
+  const t = unpack(raw), is = t.b && Buffer.from(pretty(t.b)), s = is && sha1(is), old = seen.get(s);   // one way to write it down, so the history shows only what changed
   const settle = async (buf, b, hand) => { const x = raw && buf.equals(raw) ? st : await write(FILE, buf, st); if (x) await now(buf, b, x, hand); return !!x; };
-  if (s === board.sha) return settle(t.buf, t.b, board.hand);
-  if (old && (!board.hand || old.raw) && Date.now() - old.until < 60000) return settle(board.buf, board, board.hand);   // a page replaced this one only just now: a slow program wrote back what it had read, with nothing of its own
-  const whole = !!s && (!!old || (!(await git(DATA, ['cat-file', '-e', s])).status && !!(await git(DATA, ['log', '-1', '--format=%h', '--find-object=' + s, 'HEAD', 'origin/main', '--', 'data.json'])).text));   // word for word an older board: someone went back to it on purpose, or pulled by hand
-  const from = whole ? board.buf : t.b && await basis(t.b), same = from === board.buf;
+  if (s === board.sha) return settle(board.buf, board, board.hand);
+  // A slow program wrote back what it had read, with nothing of its own: a board that a page replaced only just now, or an edit that was joined already.
+  if (old && (old.raw || (!board.hand && Date.now() - old.until < 60000))) return settle(board.buf, board, board.hand);
+  const whole = !!s && (!!old || !!(await git(DATA, ['log', '-1', '--format=%h', '--find-object=' + s, 'HEAD', '--', 'data.json'])).text);   // word for word an older board: someone went back to it on purpose
+  const from = whole ? board.buf : t.b && await basis(t.b), same = !!from && from.equals(board.buf);
   const j = t.why ? t : whole ? { gone: [] } : from ? judge(t.b, JSON.parse(from)) : { sure: true, why: 'The edit was made on a board from too long ago. Read data.json again and make the change there.' };
   if (j.why) {
     if (!j.sure) { if (odd.st !== st) odd = { st, at: Date.now() }; if (Date.now() - odd.at < 3000) return false; }   // perhaps it is still being written
-    const kept = raw && raw.length ? keep(raw, 'refused') : ''; if (!(await settle(board.buf, board))) return false;
+    const kept = raw && raw.length ? keep(raw, 'refused') : ''; if (!(await settle(board.buf, board, board.hand))) return false;
     edit = { at: Date.now(), why: j.why, kept }; log('set aside: ' + j.why); return true;
   }
   const n = { n: 0 }; if (whole) keep(board.buf, 'replaced');
-  const b = same ? t.b : joined(JSON.parse(from), t.b, JSON.parse(board.buf), n);
-  const w = Buffer.from(pretty(t.b)), ws = sha1(w); if (!whole) await store(w, ws);
-  if (!(await settle(whole ? t.buf : Buffer.from(pretty(b)), b, true))) return false;   // one way to write it down, so the history shows only what changed
-  if (!whole && ws !== board.sha) { mark(ws, t.b.rev); mark(board.sha, board.rev); note(ws, t.b.rev || 0, 0, true); }   // the next edit may be made on this one: somebody can have read it before what came out of it was in the file
+  const b = same ? tidy(t.b) : joined(JSON.parse(from), t.b, JSON.parse(board.buf), n);
+  if (!(await settle(whole ? is : Buffer.from(pretty(b)), b, true))) return false;
+  if (!whole) { await store(s, is); wentIn(s, t.b.rev); }
   edit = { at: Date.now(), gone: j.gone.slice(0, 40), how: whole ? 'whole' : same ? 'taken' : 'merged' }; if (n.n) fs.writeFileSync(CLASH, '');
   log('data.json was edited by hand: ' + edit.how + (j.gone.length ? ', not kept: ' + j.gone.slice(0, 5).join('; ') : '')); changed(); return true;
 }
 async function settled() { for (const t0 = Date.now(); !(await look()); await wait(150)) if (Date.now() - t0 > 8000) return false; return true; }
 // The page's save. sha: the version it was made from.
 async function savePage(j) {
-  if (!(await settled())) throw fail(409, 'Something else is working in the Polaris folder (a save that stopped halfway?). Polaris tries again by itself.');
+  if (!(await settled())) throw fail(409, busy().message);
   if (j.sha !== board.sha) throw fail(409, 'The board changed in the folder since this page read it.');
   const buf = Buffer.from(String(j.content), 'base64'); let b; try { b = JSON.parse(buf); } catch (e) {} if (!b || typeof b !== 'object') throw fail(400, 'That isn’t a board.');
   const st = await write(FILE, buf, board.stamp); if (!st) throw fail(409, 'The board changed in the folder just now.');
@@ -201,7 +216,7 @@ async function savePage(j) {
 
 /* ================= GitHub ================= */
 const S = { state: 'saving', why: '', at: 0 };   // how GitHub's copy is doing: ok, saving, offline, signin, problem
-let syncing = null, again = false, first = 0, timer = 0, tried = 0, pageAt = 0, busy = 0, big = [], gone = [];
+let syncing = null, again = false, first = 0, timer = 0, tried = 0, pageAt = 0, since = 0, big = [], gone = [], missing = new Map();
 const removed = new Set(), CLASH = path.join(OWN, 'clash');   // files the page deleted, so their going is no surprise; written when both sides had changed the same value
 // Something new in the folder: it goes up 4 seconds after the last change, 25 after the first at most.
 function changed() {
@@ -209,32 +224,35 @@ function changed() {
   clearTimeout(timer); timer = setTimeout(() => { first = 0; sync(); }, Math.max(0, Math.min(4000, first + 25000 - t)));
 }
 const JUNK = /(^|\/)(~\$|\.|Thumbs\.db$|desktop\.ini$)|\.(tmp|temp|part|partial|crdownload|download|lock|swp)$|~$/i;
-const add = (list) => git(DATA, ['--literal-pathspecs', 'add', '-A', '--ignore-errors', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: list.join('\0') });
 // The board as it was last checked, every file that changed, and new files in files/, sims/ and mail/. (A new file anywhere else is somebody's scratch paper.)
 async function commit() {
-  const list = async (...a) => names(must(await git(DATA, ['ls-files', '-z'].concat(a)))).filter((f) => f !== 'data.json' && !f.startsWith('.github/'));
+  const [head, tree, his] = must(await git(DATA, ['rev-parse', 'HEAD', 'HEAD^{tree}', 'HEAD:data.json'])).text.split('\n'); if (his !== board.sha && !seen.has(his)) throw busy();   // somebody else's, just now
+  const list = async (...a) => names(must(await git(DATA, ['ls-files', '-z'].concat(a)))).filter((f) => f !== 'data.json' && !f.startsWith('.github/')), t = Date.now();
+  const add = (how, files) => files.length && git(DATA, ['--literal-pathspecs', 'add', how, '--ignore-errors', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: files.join('\0') });   // one that another program holds goes along next time
   must(await git(DATA, ['update-index', '--add', '--cacheinfo', '100644,' + board.sha + ',data.json']));
-  gone = (await list('-d')).filter((f) => !removed.has(f)); if (gone.length < 10) gone = [];   // ten files gone at once is an accident until someone says it isn't
-  const all = (await list('-m')).filter((f) => !gone.includes(f)).concat((await list('-o', '--exclude-standard', '--', 'files', 'sims', 'mail')).filter((f) => !JUNK.test(f)));
+  const all = (await list('-m')).concat((await list('-o', '--exclude-standard', '--', 'files', 'sims', 'mail')).filter((f) => !JUNK.test(f))), off = all.filter((f) => !fs.existsSync(path.join(DATA, f)));
+  missing = new Map(off.filter((f) => !removed.has(f)).map((f) => [f, missing.get(f) || t]));
+  const fresh = [...missing.keys()].filter((f) => t - missing.get(f) < 3000); if (fresh.length) changed();   // some programs save by removing a file and writing it again
+  gone = missing.size < 10 ? [] : [...missing.keys()];   // ten files gone at once is an accident until someone says it isn't
   big = all.filter((f) => { try { return fs.statSync(path.join(DATA, f)).size > 95e6; } catch (e) { return false; } });   // GitHub refuses 100 MB, and with it everything else in the same push
-  const go = all.filter((f) => !big.includes(f)); if (go.length) await add(go);   // a file another program holds goes along next time
-  if ((await git(DATA, ['diff', '--cached', '--quiet'])).status) must(await git(DATA, ['commit', '-q', '-m', 'Polaris: saved on the laptop']));
-  removed.clear();
+  const away = off.filter((f) => !gone.includes(f) && !fresh.includes(f)); await add('--ignore-removal', all.filter((f) => !off.includes(f) && !big.includes(f))); await add('-A', away);
+  const next = must(await git(DATA, ['write-tree'])).text, c = next === tree ? head : must(await git(DATA, ['commit-tree', next, '-p', head, '-m', 'Polaris: saved on the laptop'])).text;
+  if (c !== head) must(await git(DATA, ['update-ref', '-m', 'Polaris: saved on the laptop', 'HEAD', c, head]));   // only on top of the commit it looked at
+  away.forEach((f) => removed.delete(f)); return c;
 }
-// Take the board git has as the last good one. What is in the file then counts as an edit to it, so nothing written meanwhile is lost.
-async function adopt() { const h = must(await git(DATA, ['show', 'HEAD:data.json'])); await now(h.out, JSON.parse(h.out), ''); }
-// GitHub's commits go into the folder, on the line, so no save lands in the middle. Where both changed the same value the laptop's stays, as in the app;
-// the other one is in the history.
+// GitHub's commits and the laptop's are joined in memory; then the folder takes the result in one go, or not at all if something in it changed meanwhile. On
+// the line, so no save lands in the middle. Where both changed the same value the laptop's stays, as in the app; the other one is in the history. A file
+// removed on one side and changed on the other stays.
 async function join() {
-  if (!(await settled())) throw fail(0, 'Something else is working in the folder.', 'busy');
-  await commit();
-  const r = await git(DATA, ['merge', '-q', '--no-edit', '-X', 'ours', '-m', 'Polaris: joined with GitHub', 'origin/main']);
-  if (r.status) {
-    const left = names(await git(DATA, ['diff', '--name-only', '--diff-filter=U', '-z']));   // removed on one side, changed on the other: the one that's still there stays
-    if (left.length && !left.includes('data.json')) await add(left);
-    if (!left.length || left.includes('data.json') || (await git(DATA, ['commit', '-q', '--no-edit'])).status) { await git(DATA, ['merge', '--abort']); must(r); }
-  }
-  await adopt(); await look();
+  if (!(await settled())) throw busy();
+  await meet(); const mine = await commit();
+  const run = async (...a) => must(await git(DATA, a)), his = (await run('rev-parse', 'origin/main')).text, read = async (c) => { const t = unpack((await run('show', c + ':data.json')).out); if (t.why) throw fail(0, 'On GitHub ' + t.why, 'problem'); return t.b; };
+  const n = { n: 0 }, b = joined(await read((await run('merge-base', mine, his)).text), JSON.parse(board.buf), await read(his), n), buf = Buffer.from(pretty(b)), sha = sha1(buf); await store(sha, buf);
+  const r = await git(DATA, ['merge-tree', '--write-tree', '--name-only', '--no-messages', '-X', 'ours', mine, his]), tree = /^[0-9a-f]{40}/.exec(r.text); if (!tree) must(r);
+  const list = (await run('ls-tree', '-z', tree[0])).out.toString('latin1').replace(/[0-9a-f]{40}(?=\tdata\.json\0)/, sha), top = must(await git(DATA, ['mktree', '-z'], { input: Buffer.from(list, 'latin1') })).text;
+  const both = (await run('commit-tree', top, '-p', mine, '-p', his, '-m', 'Polaris: joined with GitHub')).text, st = await write(FILE, buf, board.stamp); if (!st) throw busy();
+  await now(buf, b, st, board.hand); if (n.n) fs.writeFileSync(CLASH, '');
+  await run('update-index', '--cacheinfo', '100644,' + sha + ',data.json'); await run('merge', '-q', '--ff-only', '--no-autostash', both);   // git takes the other files; it has data.json already, so it leaves that alone
 }
 function sync(ask) {
   if (syncing) { again = true; return syncing; }
@@ -242,9 +260,9 @@ function sync(ask) {
   return (syncing = (async () => {
     try {
       const lock = path.join(DATA, '.git', 'index.lock'); if (age(lock) > 600000) fs.rmSync(lock, { force: true });   // left by a crash
-      if (held()) throw fail(0, 'Something else is working in the folder.', 'busy');
+      if (held()) throw busy();
       if (readOr(path.join(DATA, '.git', 'HEAD'), '').trim() !== 'ref: refs/heads/main') throw fail(0, 'The data folder is on another branch than main, so nothing goes to GitHub.', 'problem');
-      await commit();
+      await line(meet); await commit();
       for (let i = 0; ; i++) {
         if (await count(DATA, 'origin/main..HEAD')) {
           const p = await git(DATA, ['push', '-q', 'origin', 'HEAD:main'], { ask }), e = p.status && trouble(p.err); if (e) throw e;
@@ -255,13 +273,13 @@ function sync(ask) {
         must(await git(DATA, ['fetch', '-q', 'origin', '+main:refs/remotes/origin/main'], { ask }));
         if (await count(DATA, 'HEAD..origin/main')) await line(join);
       }
-      busy = 0; S.at = Date.now(); S.state = gone.length ? 'problem' : 'ok';
+      since = 0; S.at = Date.now(); S.state = gone.length ? 'problem' : 'ok';
       S.why = gone.length ? gone.length + ' files have vanished from the folder, so GitHub keeps them for now. Put them back; if you meant it, run in the folder: node ../polaris/polaris-save.js "Polaris: removed files"'
         : big.length ? big[0] + ' is over GitHub’s 100 MB, so it stays on this laptop only.' : '';
     } catch (e) {
       if (S.why !== e.message && e.kind !== 'busy') log('GitHub: ' + (e.kind ? e.message : e.stack));
-      busy = e.kind === 'busy' ? busy || Date.now() : 0; if (busy) setTimeout(changed, 5000);
-      if (busy && Date.now() - busy < 180000) S.state = 'saving'; else { S.state = busy ? 'problem' : e.kind || 'problem'; S.why = e.message; }
+      since = e.kind === 'busy' ? since || Date.now() : 0; if (since) setTimeout(changed, 5000);
+      S.why = e.message; S.state = !since ? e.kind || 'problem' : Date.now() - since < 180000 ? 'saving' : 'problem';
     }
   })().finally(() => { syncing = null; if (again) { again = false; changed(); } }));
 }
@@ -290,7 +308,7 @@ function place(p) {
   const parts = String(p).split('/'), no = fail(404, 'That file isn’t in the folder anymore.');
   if (!/^(files|sims|mail)$/.test(parts[0]) || parts.length < 2 || parts.some((s) => !s || /^\.|[\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s))) throw no;
   const f = path.join(DATA, ...parts); let up = f; while (!fs.existsSync(up)) up = path.dirname(up);
-  if (path.relative(fs.realpathSync(DATA), fs.realpathSync(up)).startsWith('..')) throw no;   // a link that leads out of the folder
+  if (/^(\.\.|\w:|\\)/.test(path.relative(fs.realpathSync(DATA), fs.realpathSync(up)))) throw no;   // a link that leads out of the folder, or to another drive
   return f;
 }
 const OPENS = /\.(pdf|png|jpe?g|gif|webp|avif|bmp|tiff?|heic|docx|pptx|xlsx|txt|md|csv|tsv|tex|bib|mp[34]|mov|m4a|wav)$/i;   // never a program, a script, a web page or a document that can carry one
@@ -301,6 +319,7 @@ function openHere(f) {
   p.on('error', (e) => log('can’t open ' + f + ': ' + e.message)); p.unref();
 }
 const info = () => ({ state: S.state, why: S.why || page.why, at: S.at, app: thePage().sha, v: board.v, news, clash: when(CLASH), folder: DATA, repo: REPO, edit });
+const looked = async () => { const ok = await line(settled); return Object.assign(info(), ok ? {} : { stuck: busy().message }); };
 const body = (req) => new Promise((ok, no) => {
   const a = []; let n = 0;
   req.on('data', (d) => { n += d.length; if (n < 64e6) a.push(d); else { a.length = 0; no(fail(413, 'That file is too big.')); } }); req.on('error', no);
@@ -311,7 +330,7 @@ async function api(req, u, cli) {
   let p; try { p = decodeURIComponent(u.pathname).slice(5); } catch (e) { throw fail(400, 'Bad address.'); }
   const get = req.method === 'GET', what = /^laptop(?:\/(\w+))?$/.exec(p), m = /^repos\/[\w.-]+\/[\w.-]+(?:\/(contents|git\/blobs)(?:\/(.*))?)?$/.exec(p), no = fail(404, 'There’s nothing here.');
   if (what) {
-    if (get && !what[1]) { if (u.searchParams.has('look')) await line(settled); return info(); }
+    if (get && !what[1]) return u.searchParams.has('look') ? looked() : info();
     if (req.method !== 'POST') throw fail(405, 'Not that way.');
     const j = await body(req);
     if (what[1] === 'open') { if (!OPENS.test(j.path)) throw fail(415, 'That kind of file opens in Polaris.'); const f = place(j.path); if (!fs.existsSync(f)) throw fail(404, 'That file isn’t in the folder anymore.'); openHere(f); return {}; }
@@ -349,7 +368,7 @@ const LOCKED = '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" conte
 const equal = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 async function answer(req, res) {
   if (!ready) return req.socket.destroy();   // starting or stopping: the page tries again by itself
-  const send = (status, b, type, more) => { res.writeHead(status, Object.assign({ 'Content-Type': type || 'application/json', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cross-Origin-Resource-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer' }, more)); res.end(b); };
+  const send = (status, b, type, more) => { res.writeHead(status, Object.assign({ 'Content-Type': type || 'application/json', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cross-Origin-Resource-Policy': 'same-origin', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer' }, more)); res.end(b); };
   const h = req.headers, u = new URL(req.url, SITE), go = req.method === 'GET' || req.method === 'HEAD', site = h['sec-fetch-site'], isApi = u.pathname.startsWith('/api/');
   if (h.host !== HERE) return go && !isApi && ['localhost', '127.0.0.1', '[::1]'].includes(String(h.host).replace(/:\d+$/, '')) ? send(302, '', 'text/plain', { Location: SITE }) : send(403, 'Not here.', 'text/plain');   // another website's name, pointed at this computer
   const pass = equal((/(?:^|; )polaris=(\w+)/.exec(h.cookie) || [])[1], PASS), cookie = { 'Set-Cookie': 'polaris=' + PASS + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000' };
@@ -372,10 +391,10 @@ const serve = (ip) => new Promise((ok, no) => {
 });
 
 /* ================= starting ================= */
-// Ask the Polaris that is running here. null: none is.
-function ask(method, p, data) {
+const here = (it) => !!it && it.folder === DATA;   // is the Polaris that answered the one for this folder?
+function ask(method, p, data, port = PORT) {   // null: nobody answers
   return new Promise((ok) => {
-    const q = http.request({ host: '127.0.0.1', port: PORT, path: p, method, headers: { host: HERE, authorization: 'Bearer ' + readOr(path.join(OWN, 'key'), ''), 'content-type': 'application/json' }, timeout: method === 'GET' ? 15000 : 90000 }, (r) => { const a = []; r.on('data', (d) => a.push(d)); r.on('end', () => { try { ok(JSON.parse(Buffer.concat(a))); } catch (e) { ok({}); } }); });
+    const q = http.request({ host: '127.0.0.1', port, path: p, method, headers: { host: 'polaris.localhost:' + port, authorization: 'Bearer ' + readOr(path.join(OWN, 'key'), ''), 'content-type': 'application/json' }, timeout: method === 'GET' ? 15000 : 90000 }, (r) => { const a = []; r.on('data', (d) => a.push(d)); r.on('end', () => { try { ok(JSON.parse(Buffer.concat(a))); } catch (e) { ok({}); } }); });
     q.on('error', () => ok(null)); q.on('timeout', () => q.destroy()); q.end(data ? JSON.stringify(data) : '');
   });
 }
@@ -386,38 +405,43 @@ async function prepare() {
   fs.mkdirSync(OWN, { recursive: true }); const k = path.join(OWN, 'key'); if (!/^\w{48}$/.test(readOr(k, ''))) fs.writeFileSync(k, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
   KEY = readOr(k); PASS = crypto.createHmac('sha256', KEY).update('page').digest('hex');
   for (const f of fs.readdirSync(OWN)) if (f.startsWith('tmp-')) fs.rmSync(path.join(OWN, f), { force: true });   // left by a crash
-  const attrs = path.join(OWN, 'attributes'); fs.writeFileSync(attrs, '* -text\ndata.json -text merge=polaris\n');
   // bytes stay bytes (Windows' git likes to change line ends), no scripts and no links to elsewhere come alive, a commit is on the disk before it counts,
-  // a connection that goes silent ends after a minute, and data.json merges item by item
-  set = ['core.autocrlf=false', 'core.longpaths=true', 'core.quotepath=off', 'core.symlinks=false', 'core.hooksPath=' + path.join(OWN, 'no-hooks'), 'core.fsync=committed,reference', 'commit.gpgsign=false', 'merge.renames=false', 'http.lowSpeedLimit=1', 'http.lowSpeedTime=60', 'gc.auto=0', 'core.attributesFile=' + attrs,
-    'merge.polaris.driver=' + driver(__filename, '--merge %O %A %B "' + OWN.replace(/\\/g, '/') + '"')].flatMap((x) => ['-c', x]).concat(who(DATA));
-  const v = await git(DATA, ['config', '--get', 'remote.origin.url']); if (v.status < 0) throw fail(1, 'Git isn’t installed, or this window was opened before it was. ' + v.err);
+  // a new file stays where it was put, and a connection that goes silent ends after a minute
+  set = ['core.autocrlf=false', 'core.longpaths=true', 'core.quotepath=off', 'core.symlinks=false', 'core.hooksPath=' + path.join(OWN, 'no-hooks'), 'core.fsync=committed,reference', 'commit.gpgsign=false', 'merge.directoryRenames=false', 'http.lowSpeedLimit=1', 'http.lowSpeedTime=60', 'gc.auto=0'].flatMap((x) => ['-c', x]).concat(who(DATA));
+  const g = await git(DATA, ['version']), num = /(\d+)\.(\d+)/.exec(g.text); if (!num) throw fail(1, 'Git isn’t installed, or this window was opened before it was. ' + g.err);
+  if (num[1] * 1000 + +num[2] < 2043) throw fail(1, 'Polaris needs Git 2.43 or newer; this is ' + num[0] + '. Update it with: git update-git-for-windows');
+  const v = await git(DATA, ['config', '--get', 'remote.origin.url']);
   REPO = (/([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(v.text.replace(/\\/g, '/')) || [0, 'laptop/polaris-data'])[1];
   await git(DATA, ['config', 'core.autocrlf', 'false']);   // for a git command typed by hand in the folder
-  if (fs.existsSync(path.join(DATA, '.git', 'MERGE_HEAD')) && !saver()) await git(DATA, ['merge', '--abort']);   // the laptop went off in the middle of a merge
   thePage();
-  const old = readOr(SEEN, '').split('\n').filter((x) => /^[0-9a-f]{40} \d+ \d+$/.test(x)).slice(-300).map((x) => x.split(' ')), was = old.pop(), r = was && await git(DATA, ['cat-file', 'blob', was[0]]);
-  if (!r || r.status) return adopt();
-  old.forEach((x, i) => note(x[0], +x[1], +(old[i + 1] || was)[2])); fs.writeFileSync(SEEN, old.map((x) => x.join(' ') + '\n').join('')); await now(r.out, JSON.parse(r.out), '');
+  const old = readOr(SEEN, '').split('\n').map((x) => /^([0-9a-f]{40}) (\d+) (\d+)( raw)?$/.exec(x)).filter(Boolean).slice(-1001), was = old.pop(), buf = (was && await blob(was[1])) || must(await git(DATA, ['show', 'HEAD:data.json'])).out;
+  old.forEach((x, i) => remember(x[1], +x[2], +(old[i + 1] || was)[3], !!x[4])); fs.writeFileSync(SEEN, old.map((x) => x[0] + '\n').join('')); await now(buf, JSON.parse(buf), '');   // what is in the file now counts as an edit to it
 }
-async function run() {
-  for (let i = 0; ; i++) {   // the port first: only one of us at a time touches the folder
+// The port first: only one of us at a time touches the folder. false: Polaris is running here already.
+async function claim() {
+  const full = () => fail(1, 'Another program uses port ' + PORT + '. Give Polaris another one: node polaris-laptop.js --port ' + (PORT + 1));
+  const was = +readOr(path.join(OWN, 'port'), 0); if (was && was !== PORT && here(await ask('GET', '/api/laptop', null, was))) throw fail(1, 'Polaris is running for this folder already, on port ' + was + '. Stop that one first: node polaris-laptop.js --stop');
+  for (let i = 0; ; i++) {
     try { await serve('127.0.0.1'); break; }
     catch (e) {
       if (e.code !== 'EADDRINUSE') throw e;
-      const it = await ask('GET', '/api/laptop'); if (it && it.folder && !has('--next')) { console.log('Polaris is running already.'); process.exit(0); }
-      if (i > 24 || (it && !it.folder)) throw fail(1, 'Another program uses port ' + PORT + '. Start Polaris on another one: node polaris-laptop.js --port ' + (PORT + 1)); await wait(400);
+      const it = await ask('GET', '/api/laptop'); if (here(it) && !has('--next')) return false;
+      if (i > 50 || (it && !here(it))) throw full(); await wait(400);   // nobody answers: one that is leaving, or a --check at work
     }
   }
-  await serve('::1').catch((e) => { if (e.code === 'EADDRINUSE') throw e; });   // a computer without IPv6 is fine
-  await prepare(); ready = true;
+  await serve('::1').catch((e) => { if (e.code === 'EADDRINUSE') throw full(); });   // a computer without IPv6 is fine
+  return true;
+}
+async function run() {
+  if (!(await claim())) { console.log('Polaris is running already.'); process.exit(0); }
+  await prepare(); fs.writeFileSync(path.join(OWN, 'port'), String(PORT)); ready = true;
   process.on('uncaughtException', (e) => log(e.stack || String(e))); process.on('unhandledRejection', (e) => log((e && e.stack) || String(e)));
   log('Polaris is running: ' + SITE + ' (board and files: ' + DATA + ')');
   for (const d of ['files', 'sims', 'mail']) { try { fs.watch(path.join(DATA, d), { recursive: true }, (e, f) => { if (f && !JUNK.test(String(f).replace(/\\/g, '/'))) changed(); }).on('error', () => {}); } catch (e) {} }   // a PDF you marked up goes up by itself
   const tick = () => {
     line(look).catch((e) => log(e.stack));
     const t = Date.now(); if (!syncing && t - tried > (t - pageAt < 90000 ? 60000 : 300000)) sync();
-    if (t - hourly > 3600000) { hourly = t; fetchApp(); git(DATA, ['-c', 'gc.auto=2000', 'gc', '--auto', '-q']); }   // and git's own housekeeping, when there is a lot to pack
+    if (t - hourly > 3600000) { hourly = t; fetchApp(); git(DATA, ['-c', 'gc.auto=2000', '-c', 'gc.pruneExpire=4.days.ago', 'gc', '--auto', '-q']); }   // and git's own housekeeping, when there is a lot to pack
   };
   tick(); setInterval(tick, 2000);
 }
@@ -429,24 +453,25 @@ function browser(url) {
   if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars
 }
 async function open(where) {
-  for (let i = 0; !((await ask('GET', '/api/laptop')) || {}).folder; i++) { if (!i) spawnSelf(); if (i > 60) throw fail(1, 'Polaris didn’t start. See why with: node polaris-laptop.js'); await wait(250); }
+  for (let i = 0; !here(await ask('GET', '/api/laptop')); i++) { if (!i) spawnSelf(); if (i > 100) throw fail(1, 'Polaris didn’t start. See why with: node polaris-laptop.js'); await wait(250); }
   browser(SITE + '/api/in?code=' + (await ask('POST', '/api/laptop/code', {})).code + (where || ''));
 }
 async function check() {
-  let it = await ask('GET', '/api/laptop?look=1'); const list = (a) => ' Polaris will not keep these parts as written (see section 4 of the handbook):' + a.slice(0, 20).map((x) => '\n  ' + x).join('');
-  if (!it || !it.folder) {   // it isn't running: look at the file itself
-    await prepare(); const t = unpack(fs.existsSync(FILE) && fs.readFileSync(FILE)), j = t.why ? t : judge(t.b, JSON.parse(board.buf)); if (j.why || j.gone.length) throw fail(1, j.why || list(j.gone).trim());
-    return console.log('data.json is fine. Polaris isn’t running here, so send it to GitHub from the data folder: node ../polaris/polaris-save.js "Polaris: what changed"');
+  const look = () => ask('GET', '/api/laptop?look=1'); let it = await look(), mine = false;
+  if (!here(it)) {   // it isn't running, so this does the work itself, once
+    if ((mine = await claim())) { await prepare(); it = await looked(); } else it = await look();
   }
-  for (let i = 0; i < 8 && it.state === 'saving'; i++) it = (await ask('POST', '/api/laptop/sync', {})) || it;
+  if (it.stuck) throw fail(1, it.stuck);
+  for (let i = 0; i < 8 && it.state === 'saving'; i++) { if (i) await wait(1000); if (mine) { await sync(); it = info(); } else it = (await ask('POST', '/api/laptop/sync', {})) || it; }
   const e = it.edit && Date.now() - it.edit.at < 300000 ? it.edit : null;
   if (e && e.why) throw fail(1, e.why + '\nThe last good board is back in place.' + (e.kept ? ' Your version: ' + e.kept : ''));
-  if (e && e.gone.length) throw fail(1, 'Polaris took your edit.' + list(e.gone));
-  console.log((e ? { taken: 'Polaris took your edit and keeps all of it.', merged: 'Polaris took your edit and joined it with what was saved meanwhile.', whole: 'Polaris took that saved board as it is. The one it replaced is in .git/polaris/set-aside.' }[e.how] : 'No edit in the last five minutes; the board is fine.') +
-    (it.state === 'ok' ? ' GitHub has it.' : ' GitHub doesn’t have it yet: ' + (it.why || 'on its way.')));
+  if (e && e.gone.length) throw fail(1, 'Polaris took your edit. It will not keep these parts as written (see section 4 of the handbook):' + e.gone.slice(0, 20).map((x) => '\n  ' + x).join(''));
+  console.log((e ? { taken: 'Polaris took your edit and keeps all of it.', merged: 'Polaris took your edit and joined it with what was saved meanwhile.', whole: 'Polaris took that saved board as it is. The one it replaced is in .git/polaris/set-aside.' }[e.how] : 'The board had no edit in the last five minutes.') +
+    (it.state === 'ok' ? ' GitHub has it all.' : ' GitHub doesn’t have it yet: ' + (it.why || 'it’s on its way.')) + (it.state === 'ok' && it.why ? ' ' + it.why : ''));
+  process.exit();
 }
 const LINKS = () => { const m = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs'); return { PL_OPEN: path.join(m, 'Polaris.lnk'), PL_ADD: path.join(m, 'Add to Polaris.lnk'), PL_START: path.join(m, 'Startup', 'Polaris.lnk') }; };
-async function stopIt() { await ask('POST', '/api/laptop/stop', {}); for (let i = 0; i < 40 && (await ask('GET', '/api/laptop')); i++) await wait(250); }
+async function stopIt() { for (let i = 0; i < 40 && here(await ask('GET', '/api/laptop')); i++) { if (!i) await ask('POST', '/api/laptop/stop', {}); await wait(250); } }
 async function install() {
   if (!fs.existsSync(DATA)) {   // the private half, from the same GitHub account
     const from = (await git(__dirname, ['config', '--get', 'remote.origin.url'])).text.replace(/\/?(\.git)?\/?$/, '') + '-data';
@@ -459,7 +484,7 @@ async function install() {
   head.writeUInt32LE(png.length, 14); fs.writeFileSync(ico, Buffer.concat([head, png]));
   // conhost --headless runs Node without a black window. If this Windows can't, the window starts minimized instead.
   const con = path.join(SYS, 'conhost.exe'), ok = path.join(OWN, 'tmp-headless');
-  cp.spawn(con, ['--headless', process.execPath, '-e', 'fs.writeFileSync(process.argv[1],``)', ok], { windowsHide: true }).on('error', () => {});   // with nothing at all to read from (stdio: 'ignore') conhost gives up at once
+  cp.spawn(con, ['--headless', process.execPath, '-e', 'fs.writeFileSync(process.argv[1],``)', ok], { windowsHide: true }).on('error', () => {});   // it wants pipes, and no " inside the code
   for (let i = 0; i < 40 && !fs.existsSync(ok); i++) await wait(100);
   const quiet = fs.existsSync(ok), args = (quiet ? '--headless "' + process.execPath + '" ' : '') + '"' + __filename + '" --data "' + DATA + '" --port ' + PORT;
   const env = Object.assign({}, process.env, LINKS(), { PL_RUN: quiet ? con : process.execPath, PL_ARGS: args, PL_DIR: __dirname, PL_ICON: ico + ',0' });
@@ -474,10 +499,7 @@ async function uninstall() {   // without the key every pass handed out so far i
   console.log('Polaris no longer starts by itself. Your board and files stay in ' + DATA + ' and on GitHub.');
 }
 
-if (has('--merge')) {   // git calls this with the shared version, the laptop's, GitHub's, and OWN
-  const a = argv.slice(argv.indexOf('--merge') + 1), b = a.slice(0, 3).map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))), n = { n: 0 };
-  fs.writeFileSync(a[1], pretty(joined(b[0], b[1], b[2], n, loadApp(fs.readFileSync(path.join(a[3], 'app.html'), 'utf8'))))); if (n.n) fs.writeFileSync(path.join(a[3], 'clash'), '');
-} else (has('--check') ? check : has('--open') ? open : has('--add') ? () => open('#add') : has('--install') ? install : has('--uninstall') ? uninstall : has('--stop') ? stopIt : run)()
+(has('--check') ? check : has('--open') ? open : has('--add') ? () => open('#add') : has('--install') ? install : has('--uninstall') ? uninstall : has('--stop') ? stopIt : run)()
   .catch((e) => {
     const why = e.kind || e.status ? e.message : e.stack || String(e); console.error(why); if (fs.existsSync(OWN)) log(why);
     if (WIN && (has('--open') || has('--add'))) { const f = path.join(os.tmpdir(), 'Polaris.txt'); fs.writeFileSync(f, 'Polaris couldn’t start.\r\n\r\n' + why); openHere(f); }   // started from the Start menu, there is no other place to say it

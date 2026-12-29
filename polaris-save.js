@@ -15,7 +15,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const APP = path.join(__dirname, 'index.html');
 const stop = (m) => { console.error('\nNot saved: ' + m); process.exit(1); };
-const run = (cmd, args, opt) => cp.spawnSync(cmd, args, Object.assign({ encoding: 'utf8', maxBuffer: 1 << 28 }, opt));
+const run = (cmd, args, opt) => cp.spawnSync(cmd, args, Object.assign({ encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true }, opt));   // windowsHide: on the laptop Polaris runs without a window, and git would open one
 const read = (f) => fs.readFileSync(f, 'utf8');
 const pretty = (b) => JSON.stringify(b, null, 2) + '\n';
 // Windows looks for a program in the folder it works in before anywhere else, and a clone holds whatever GitHub sent. So: git by its full path.
@@ -25,8 +25,6 @@ function who(dir) {
   const get = (k) => run(GIT, ['-C', dir, 'config', k]).stdout.trim(), name = (/([\w.-]+)[\\/][\w.-]+$/.exec(get('remote.origin.url').replace(/[\\/]$/, '')) || [0, 'polaris'])[1];
   return get('user.email') ? [] : ['-c', 'user.name=' + name, '-c', 'user.email=' + name + '@users.noreply.github.com'];
 }
-// A git merge driver runs in git's own shell, which wants / in a Windows path.
-const driver = (file, args) => ('"' + process.execPath + '" "' + file + '" ').replace(/\\/g, '/') + args;
 
 // The app's own code, without starting it: how a board is cleaned (normalize) and how two are merged (merge3).
 function loadApp(html) {
@@ -94,25 +92,43 @@ function save(argv) {
   if (!isApp && !isData) stop('this is neither the app repo nor the data repo.');
   const attrs = path.join(os.tmpdir(), 'polaris-attributes'); fs.writeFileSync(attrs, 'data.json merge=polaris\n');
   // a connection that goes silent ends after a minute
-  const me = who('.'), git = (...a) => run(GIT, me.concat('-c', 'http.lowSpeedLimit=1', '-c', 'http.lowSpeedTime=60', '-c', 'core.attributesFile=' + attrs, '-c', 'merge.polaris.driver=' + driver(__filename, '--merge %O %A %B'), a));
-  const ok = (...a) => { const r = git(...a); if (r.status) stop('git ' + a.join(' ') + '\n' + r.stderr); return r.stdout; };
+  const me = who('.'), git = (...a) => run(GIT, me.concat('-c', 'http.lowSpeedLimit=1', '-c', 'http.lowSpeedTime=60', '-c', 'core.attributesFile=' + attrs, '-c', 'merge.polaris.driver=' + ('"' + process.execPath + '" "' + __filename + '" --merge %O %A %B').replace(/\\/g, '/'), a));   // git starts it in its own shell, which wants / in a Windows path
+  const ok = (...a) => {
+    for (let i = 0; ; i++) {
+      const r = git(...a); if (!r.status) return r.stdout;
+      if (i > 20 || !/index\.lock/.test(r.stderr)) stop('git ' + a.join(' ') + '\n' + r.stderr);
+      pause(0.3);   // another git is at work in this folder
+    }
+  };
   const main = (f) => { const r = git('show', 'origin/main:' + f); return r.status ? '' : r.stdout; };
   const fetch = () => { for (let i = 0; i < 4; i++) { if (!git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main').status) return; pause(3); } stop('GitHub can’t be reached.'); };
   const pause = (s) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, s * 1000);
   const write = (f, t) => { if (t !== read(f)) { fs.writeFileSync(f, t); return true; } };
   const midway = () => ['rebase-merge', 'rebase-apply'].some((d) => fs.existsSync(ok('rev-parse', '--git-path', d).trim()));
-  const clash = () => stop('others changed the same lines. Fix these files, keeping both sides’ work, then git add them and run this again:\n' + ok('diff', '--name-only', '--diff-filter=U'));
-  const beside = path.join('.git', 'polaris');   // on the laptop: Polaris there keeps its hands off this folder until this is done
-  if (isData && fs.existsSync(beside)) { fs.writeFileSync(path.join(beside, 'hold'), String(process.pid)); process.on('exit', () => fs.rmSync(path.join(beside, 'hold'), { force: true })); pause(1); }
+  const both = () => ok('diff', '--name-only', '--diff-filter=U').trim();
+  // The rebase stopped: others changed the same lines, or a program wrote in this folder meanwhile. Then the folder goes back to how it was, with that in it.
+  const clash = () => {
+    if (both()) stop('others changed the same lines. Fix these files, keeping both sides’ work, then git add them and run this again:\n' + both());
+    const late = ok('diff', '--name-only', '-z', 'HEAD').split('\0').filter((f) => f && fs.existsSync(f)).map((f) => [f, fs.readFileSync(f)]);
+    if (midway()) { git('rebase', '--abort'); late.forEach((x) => fs.writeFileSync(x[0], x[1])); }
+    stop('something else wrote in this folder meanwhile (' + late.map((x) => x[0]).join(', ') + '). Nothing is lost: look at it, then run this again.');
+  };
+  const laptop = isData && fs.existsSync(path.join('.git', 'polaris'));   // the folder Polaris works in on the laptop
+  const stage = () => {
+    ok('add', '-u'); if (files.length) ok(...['add', '--'].concat(files));
+    const news = ok('ls-files', '-z', '--others', '--exclude-standard').split('\0').filter((f) => f && !(laptop && /^(files|sims|mail)\//.test(f)));   // those go up by themselves there
+    if (news.length) stop('new files are saved only when you name them. Name these after the message, or move them out of this folder:\n' + news.join('\n'));
+  };
+  if (laptop && !midway()) {   // Polaris there takes the edit itself, joined with what a page saved meanwhile, and sends everything
+    stage(); process.exit(cp.spawnSync(process.execPath, [path.join(__dirname, 'polaris-laptop.js'), '--data', process.cwd(), '--check'], { stdio: 'inherit', windowsHide: true }).status === 0 ? 0 : 1);
+  }
   fetch();
 
   if (midway()) {   // you fixed a clash: carry on where it stopped
-    if (ok('diff', '--name-only', '--diff-filter=U').trim()) clash();
-    if (git('-c', 'core.editor=true', 'rebase', '--continue').status) clash();
+    if (both()) clash();
+    ok('add', '-u'); if (git('-c', 'core.editor=true', 'rebase', '--continue').status) clash();
   } else {
-    ok('add', '-u'); if (files.length) ok(...['add', '--'].concat(files));
-    const news = ok('ls-files', '--others', '--exclude-standard').trim();
-    if (news) stop('new files are saved only when you name them. Name these after the message, or move them out of this folder:\n' + news);
+    stage();
     const staged = ok('diff', '--cached', '--name-only', '--diff-filter=d').split('\n').filter(Boolean);
     for (const f of staged.filter((x) => /\.(json|webmanifest)$/.test(x))) { try { JSON.parse(read(f)); } catch (e) { stop(f + ' isn’t valid JSON: ' + e.message); } }
     if (isData && staged.includes('data.json')) {
@@ -216,6 +232,16 @@ function selfTest() {
     edit(d, (b) => { delete b.tasks[0].colour; b.tasks = []; b.note = ''; b.thesis = {}; }); x = await go(d, 'Oops'); assert.ok(x.c === 1 && /would lose|would not keep/.test(x.o), x.o);
     const n = clone('n'); fs.writeFileSync(path.join(n, 'shot.png'), 'x'); x = await go(n, 'New'); assert.ok(x.c === 1 && /shot\.png/.test(x.o), x.o);
     x = await go(n, 'New', 'shot.png'); assert.strictEqual(x.c, 0, x.o); assert.ok(/shot\.png/.test(sh(clone('n2'), 'ls')));
+    // a program writes data.json while others' work comes in: nothing is lost, and the folder isn't left halfway
+    const l = clone('l'), m = clone('m'), hook = path.join(l, '.git', 'hooks', 'post-checkout'); edit(m, (b) => { b.tasks.push(T('m')); }); x = await go(m, 'Meanwhile'); assert.strictEqual(x.c, 0, x.o);
+    edit(l, (b) => { b.tasks.push(T('l')); }); fs.mkdirSync(path.dirname(hook), { recursive: true }); fs.writeFileSync(hook, '#!/bin/sh\nprintf " " >> data.json\n', { mode: 0o755 });
+    x = await go(l, 'Mine'); assert.ok(x.c === 1 && /wrote in this folder meanwhile \(data\.json\)/.test(x.o), x.o); assert.ok(!fs.existsSync(path.join(l, '.git', 'rebase-merge')) && / $/.test(read(at(l))));
+    fs.rmSync(hook); sh(l, 'git checkout -q -- data.json'); x = await go(l, 'Mine'); assert.strictEqual(x.c, 0, x.o); assert.deepStrictEqual(JSON.parse(sh(clone('l2'), 'cat data.json')).tasks.slice(-2).map((y) => y.id).sort(), ['l', 'm']);
+    // on the laptop, Polaris there does the rest: this one only stages
+    fs.writeFileSync(path.join(dir, 'app', 'polaris-laptop.js'), 'console.log("laptop", process.argv.slice(2).join(" ")); process.exit(+(process.env.LAPTOP || 0));');
+    fs.mkdirSync(path.join(l, '.git', 'polaris')); fs.mkdirSync(path.join(l, 'files')); fs.writeFileSync(path.join(l, 'files', 'new one.txt'), 'x'); edit(l, (b) => { b.tasks.push(T('l3')); });
+    x = await go(l, 'On the laptop'); assert.ok(x.c === 0 && /^laptop --data .*l --check\s*$/.test(x.o), x.o); assert.strictEqual(sh(l, 'git log -1 --format=%s && git diff --cached --name-only'), 'Mine\ndata.json\n');
+    env.LAPTOP = '1'; x = await go(l, 'Refused there'); assert.strictEqual(x.c, 1, x.o);
     assert.strictEqual(raise("var BOARD_V = 3;\n  function normalize(\n new\n  }\n", "var BOARD_V = 3;\n  function normalize(\n old\n  }\n", BOARD, fields).slice(0, 16), 'var BOARD_V = 4;');
     assert.strictEqual(raise('var BOARD_V = 3; more', 'var BOARD_V = 3;', BOARD, fields), 'var BOARD_V = 3; more');
     assert.deepStrictEqual(badWords('A trip to Mars, marsh and more', ['mars', 'venus', 'arsh', 'mar']).map((x) => x.split(' ')[0]), ['mars']); assert.ok(TOKEN.test('x ghp_' + 'a1'.repeat(18)));
@@ -225,7 +251,7 @@ function selfTest() {
   })().catch((e) => { console.error('FAIL', e); process.exit(1); });
 }
 
-module.exports = { GIT, who, loadApp, mergeBoards, lost, pretty, driver };
+module.exports = { GIT, who, loadApp, mergeBoards, lost, pretty };
 const args = process.argv.slice(2);
 if (require.main !== module) { /* polaris-laptop.js uses the parts above */ }
 else if (args[0] === '--merge') { const b = args.slice(1).map((f) => JSON.parse(read(f))); fs.writeFileSync(args[2], pretty(mergeBoards(b[0], b[2], b[1]))); }   // %O base, %A main, %B yours
