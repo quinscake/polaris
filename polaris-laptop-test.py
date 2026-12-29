@@ -44,7 +44,7 @@ def git(where, *a, data=None, env=None):
     for i in range(20):
         r = subprocess.run([GIT, '-C', where, '-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false'] + list(a), input=data, capture_output=True, env=dict(ENV, **(env or {})))
         if not r.returncode: return r.stdout
-        if b'cannot lock ref' not in r.stderr and b'.lock' not in r.stderr: break
+        if b'lock' not in r.stderr: break
         time.sleep(.2)   # Polaris is at work in that folder at this very moment: git turns the second one away, and nothing has happened
     raise Exception('git %s: %s' % (' '.join(a), r.stderr.decode(errors='replace')))
 def hub_save(hub, change):   # another device saves on "GitHub": change(read) gives the files that are different (None: removed)
@@ -158,6 +158,9 @@ def hand_edits():   # data.json changed by hand or by Claude: taken, joined with
         ok(all(t.count(x) == 1 for x in ('Page %d' % i, 'Page %d again' % i, 'Slow edit %d' % i, 'Renamed %d' % i)), 'an edit made on a slightly older board: %r' % t[-6:])
     for how in (lambda x: x.decode().encode('utf-16'), lambda x: b'\xef\xbb\xbf' + x.replace(b'\n', b'\r\n'), lambda x: json.dumps(json.loads(x)).encode()):   # Windows' own alphabets, line ends and marks; another way to write JSON
         b = L.file(); b['tasks'].append(task('Written %d' % len(b['tasks']))); L.write('data.json', how(pretty(b))); L.info(); ok(L.read('data.json') == pretty(b), 'an edit saved in another alphabet or layout')
+    if os.name == 'nt':   # PowerShell opens the file twice to write it, and gives up if someone is reading it in between
+        ps = "$ErrorActionPreference = 'Stop'; foreach ($i in 1..4) { $b = Get-Content -LiteralPath $env:F -Raw -Encoding UTF8 | ConvertFrom-Json; $b.tasks[0].title = 'PowerShell ' + $i; $b | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $env:F -Encoding UTF8; Start-Sleep -Milliseconds 1300 }"
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', ps], env=dict(os.environ, F=L.data + '/data.json'), capture_output=True, timeout=90); L.info(); ok(not r.stderr and titles(L.file())[0] == 'PowerShell 4', 'an edit from PowerShell: %r %r' % (titles(L.file())[0], r.stderr[-400:]))
     raw = L.read('data.json'); L.add('Saved just then'); L.write('data.json', raw); L.info(); ok('Saved just then' in titles(L.file()), 'a program that wrote back what it had read undid a save')
     L.clock(120); L.write('data.json', old); ok(L.info()['edit']['how'] == 'whole' and L.read('data.json') == old, 'an old board put back on purpose wasn’t taken')
     aside = os.listdir(L.data + '/.git/polaris/set-aside'); ok(any('Saved just then' in L.read('.git/polaris/set-aside/' + f).decode() for f in aside), 'the board it replaced wasn’t kept')
@@ -178,7 +181,10 @@ def saved_by_others():   # commits made in the folder by hand, with something in
     L = Lap('others').start(); L.add('Before'); L.sync(); L.kill(); x = L.read('data.json'); L.by_hand('Committed while it was off'); git(L.data, 'commit', '-qam', 'x'); L.write('data.json', x); L.start(); L.both('Before', 'Committed while it was off')
     x = L.file(); L.add('Page 1'); hold = L.data + '/.git/rebase-apply'; os.mkdir(hold); x['tasks'].append(task('By a script')); L.write('data.json', pretty(x)); git(L.data, 'commit', '-qam', 'x'); os.rmdir(hold); L.both('Page 1', 'By a script')
     b = json.loads(L.there()); b['tasks'].append(task('Only in the commit')); hub_save(L.data + '/.git', lambda read: {'data.json': pretty(b)}); L.both('Only in the commit')
-    x = L.read('data.json'); L.phone('Pulled by hand'); git(L.data, 'pull', '-q'); L.write('data.json', x[:-3] + b' }\n'); L.both('Pulled by hand', 'Page 1')
+    def pull():   # git turns it away while Polaris is fetching or joining in the same folder: then again
+        try: git(L.data, 'pull', '-q'); return True
+        except Exception: return False
+    x = L.read('data.json'); L.phone('Pulled by hand'); until(pull, 'git pull by hand never got through'); L.write('data.json', x[:-3] + b' }\n'); L.both('Pulled by hand', 'Page 1')
 
 def bad_edits():   # what isn't a board, or would lose most of it, is set aside, and the last good board is back within seconds
     L = Lap('bad').start(); good = L.read('data.json'); b = json.loads(good); few = dict(b, tasks=b['tasks'][:3]); wrong = dict(b, colour='red')

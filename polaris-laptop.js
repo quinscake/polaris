@@ -183,6 +183,8 @@ async function meet() {
 async function look() {
   if (held()) return false;
   const st = stamp(FILE); if (st && st === board.stamp) return true;
+  const early = () => { if (odd.st !== st) odd = { st, at: Date.now() }; return Date.now() - odd.at < 3000; };   // perhaps it is still being written
+  if (/ 0 /.test(st) && early()) return false;   // empty: PowerShell empties a file, then opens it again to write, and gives up if someone is reading it just then
   let raw = null; try { raw = fs.readFileSync(FILE); } catch (e) { if (e.code !== 'ENOENT') return false; }   // another program has it to itself right now
   await meet();
   const t = unpack(raw), is = t.b && Buffer.from(pretty(t.b)), s = is && sha1(is), old = seen.get(s);   // one way to write it down, so the history shows only what changed
@@ -194,7 +196,7 @@ async function look() {
   const from = whole ? board.buf : t.b && await basis(t.b), same = !!from && from.equals(board.buf);
   const j = t.why ? t : whole ? { gone: [] } : from ? judge(t.b, JSON.parse(from)) : { sure: true, why: 'The edit was made on a board from too long ago. Read data.json again and make the change there.' };
   if (j.why) {
-    if (!j.sure) { if (odd.st !== st) odd = { st, at: Date.now() }; if (Date.now() - odd.at < 3000) return false; }   // perhaps it is still being written
+    if (!j.sure && early()) return false;
     const kept = raw && raw.length ? keep(raw, 'refused') : ''; if (!(await settle(board.buf, board, board.hand))) return false;
     edit = { at: Date.now(), why: j.why, kept }; log('set aside: ' + j.why); return true;
   }

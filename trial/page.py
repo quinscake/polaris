@@ -8,6 +8,10 @@ with sync_playwright() as p:
     g.on('response',lambda r:errs.append('%d %s'%(r.status,r.url)) if r.status>399 else None)
     c.add_init_script("var d=new Date(),q=n=>String(n).padStart(2,'0');try{localStorage.setItem('polaris:intro',d.getFullYear()+'-'+q(d.getMonth()+1)+'-'+q(d.getDate())+'-'+Math.floor(d.getHours()/4))}catch(e){}")
     t=time.time(); g.goto('http://'+HOST+'/api/in?code='+call('POST','/api/laptop/code',{})['code']); g.wait_for_selector('#td-text'); print('opens in %d ms'%((time.time()-t)*1000), g.url, g.title())
-    g.wait_for_function("()=>localStorage.getItem('kepler:v1:sync')"); g.evaluate("location.hash='#todo'"); g.fill('#td-text','From the page'); g.press('#td-text','Enter'); g.wait_for_timeout(2600)
+        for _ in range(300):
+        if g.evaluate("!!JSON.parse(localStorage.getItem('kepler:v1')||'{}').sync"): break
+        g.wait_for_timeout(50)
+    else: print('no first sync')
+    g.evaluate("location.hash='#todo'"); g.fill('#td-text','From the page'); g.press('#td-text','Enter'); g.wait_for_timeout(2600)
     print('status:',g.inner_text('#save-status') or 'quiet'); print('secure:',g.evaluate('isSecureContext'),'helper:',g.evaluate("navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(r=>r.length):'none'"))
     x=b.new_context().new_page(); r=x.goto('http://'+HOST+'/'); print('without a pass:',r.status); print('errors:',errs); b.close()
