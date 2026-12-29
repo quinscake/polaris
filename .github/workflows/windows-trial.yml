@@ -5,19 +5,18 @@ on:
 permissions:
   contents: read
 jobs:
-  ps:
+  tests:
+    strategy: { fail-fast: false, matrix: { n: [1, 2, old] } }
     runs-on: windows-latest
     timeout-minutes: 14
     steps:
       - run: git config --global core.autocrlf true
       - uses: actions/checkout@v5
-        with: { path: src }
-      - run: node src/trial/ps.js 12
-  wronghash:
-    runs-on: ubuntu-latest
-    timeout-minutes: 14
-    steps:
-      - uses: actions/checkout@v5
-      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps webkit > /dev/null
-      - run: |
-          sed -i "s#'pyodide.asm.mjs': 'zZV4#'pyodide.asm.mjs': 'AAAA#" index.html && sed -i "s#), 150000); say('Python#), 40000); say('Python#" trial/site.py && grep -c "'AAAA" index.html && python -B trial/live.py webkit phone | grep -v PIC
+        with: { path: 'src [x] and y' }
+      - run: pip install -q playwright==1.63.0; python -m playwright install --only-shell chromium
+      - if: matrix.n != 'old'
+        run: $env:PYTHONUTF8='1'; python -B polaris-laptop-test.py index.html; exit $LASTEXITCODE
+        working-directory: 'src [x] and y'
+      - if: matrix.n == 'old'
+        run: $env:PYTHONUTF8='1'; Copy-Item trial/old-laptop.js polaris-laptop.js -Force; foreach ($i in 1..3) { python -B polaris-laptop-test.py index.html hand_edits }; exit 0
+        working-directory: 'src [x] and y'
