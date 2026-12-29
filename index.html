@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The network lock (29 Dec): the browser refuses every address that isn't named here, for Polaris and for each sim, file and
+     Python run it opens. Named: GitHub, two paper indexes, fonts, KaTeX, Python and the music player. It covers only what comes
+     after it, so it stays here at the top. Inline scripts are allowed because the app is one, and so are sims. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' blob: data: https://api.github.com https://api.crossref.org https://api.datacite.org https://cdn.jsdelivr.net; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/katex@0.16.11/; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/katex@0.16.11/; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/katex@0.16.11/; img-src 'self' data: blob:; media-src data: blob:; frame-src https://open.spotify.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090c1a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Polaris"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAOLklEQVR42o2aS48l2VHHfxHn5L1V1d3T1dNdVT3djbHlkbEQ0lggj8cCJJBACDbseKzYsOUT8CWQWLBBwI4PgCVgA0IImRnJuG2BQMJCGPejHj3dNcxU1b03T0SwOCcft7oHKKmUOpl5M09E/OMfrxQ+52/3rS+9ryo/i8fXROU9Qt4TFSJARAAQUSICken8sK7X63r+N90fiDBdjwCBCEcQIvx7IvLY3R6Hxt9dnv/wu2/ap1w/sb//xf3e+QMR+R0QGDaDsLUWufaI4TxbQgJEuxpEXTAXKmZCxiTkeH8QESHCH2WJ3z8//8/zzxVg760f/1VB/lhEHwTbmmbQ8LgO0Nn5qOdVtV4nZhYC9wAJ3Kxt0rcscN0i1RJtLUF4APEsiN+9/O8f/uVrAtx464u/AvxV3fSgaamal+FWmTQr9ZpIRkTQlHA3CJlpNcbXzGElqoQb7k6Eze6dhKFpf76Odk9E/NoghADcvv2FOyX0X0TknVHDr2letiyimhBJRATugcg1X6i/mDBPNOEcmg8kzUQ4EJj1zVL+f1jCAZ5d7F59hZOTiwSQl3f+TEQ+qBrXZgAdNT1pUFDN5LwggvbyeotImoRG6lFkpgzZ8qMRVgSg5NxtOfzM0IxwHn0rbi2tu7tZn39Lbt16eDd0cRqByoBpfZPmhZQWW9AQ0dnDZetl1UUUd29HQ9AqtAyO2qAmEO6opgoS34zKed0Sw3l3jc1Rhu7nA3RLwrqLcfMRwmKxpJQys8wMZtTNRkg7Qs5VuKzgUS0kAipOuOMEhE9wE8UbnHJestmsGyy3qXdGc2qx+Lnswi8IM97eYp96XCwWlNLP2CVN16U5sgpZMx5V4zj82KMj3J1nxx83bAvuBUmJKIZmxUqp5wO0waqYsbu3x3p12fxr5ks+CSGqH2REPpiDbjsIcU3zb3BkVRAlaQISWSumpRMePDgE4PnJJ6QUgCOyIMLRTvEwUhI8DNVo1JoIDBHIecFms25wGywl4xrigyzw1RG8el3zO6jGNYsIKWUCrUcRkmZElK5bEKGkVDd3dHQPApY7/zWGslIKhFH6DUkVo5BIWOmrL2AIidXVGgi6bkkp6+YL20KAfC2D3J5jf9hsSlXzezd26fvVaCFNuWk/j9Dpuh0iAvMa28wNEeHo4E51uMY2Ho42x1/u7LHerEhZsFJIKWNRwJoQbZNmhZQ6zDZv8oXbuSpe2D4m3B0kuLy4qjBBSKkDEbQdc+5IuWv3CjnlkX0i4P7R3cr3ucM9SBK4OaqCm7G7c6M6a1bMNiQ6zDcQk2MPga5C2AnfFiJP2JooMaXcouTkCznncfMiwmKxSyDNyZSkGUTRVFkpiXJ0sN+gl0hJCAxCgYr9YoamNFrfoq8R3RipEwQPJ6eOUtaTA7cgmZkHCRWkad/Dm2MKOkTkYfPLPcyclBRBq1ANXhFCStUCB4dVgJwXmBmqCSgIlX1UwaxUATNQHMdJCXqrmydqAHQPVDNm/RjJEcjNt8aTqqlSnSjeMJe0QzShCF1atjRAJyZCSVmBVIVqUfjw3mCBTM7aNJkxs4Z5IyGEbZAkRGQSjpuTJGFDcAsjolSfQwh83Hae2CdQ7RrVyXb4F/AQutyhOREGktKMjWpepJpGVkLgC48OmgU6zAsJxc1IWXGra4s1pIx7oVssKBc9REIVRIK+bFoCV9e0THjItbTF5xEq7r6de2hCGqZTzoQ7krQ5duV/Ea1Y1kTXLVksd7l37179rSbevnuH5c5NUl6QUm6wq8avSWF9d+kLy5092u5rBGdiR3cjpTQLuoFuBTHV9rCWVTb2UU1oqnnMwDLaNC6iiCYQYbFcVquEc/ftm/V3mjg4eIswo+sW5G4QosIVkXZMaEqYFXLKEIGOCWRV1hhMx6JH0EFCEMJtrO5UqoFSSiBK13Vt82kqsVpQUxEW3U6LH4nlzh6PHh5Uhajy8J177O7t1ReqkruMNpjl1FUlyPBeSKpoziCJlBIeVAoNq/9Djgbo4M2qisesMqIVHi3yaXuYUGFVNSNEOKlbIKJkzSwWS/Z2d3lw9HZL4BIP7r/Nzs4uOzu7o+OnnEktd5JBGZpwhNTlyvdQr4/Zr+BeBaRuGx3TCFqxMVZTTrghNWmswsR88xP2s2YIJ3cdO8sdljtL7h/tVxIQ5f7BbXZ3d1gsFiwWC8yN3C1AqA7PkMU2dvFAGrFUvp83BKr7DsDJzUNmBcbsZq3BTVUwKw1mjqYYa1pBQYX79/Z59OiQd47ucXR0h69/eYf05PsEwftf2ePTX/4pTs8+4enzM54/e8Gz05dNoy1YtWg+7KcWbi19UaGW0jUe5KRYK/zl5v67IUDKyxZUpGFS2d27wcP7h9x/55CjwwMO7r3F0eE9Dg/ucHBvn4O7tzk4vMOd/VstM00NNkJ68j30z38PAP/tP8QevUdEVAy74W68Ov+UF2evOH3xCWcvzjk9e8XJ6UvOXrzi5PQFz56fcHx8xsXFRfMBb3SfsbIhcBoumrla8TDkMkN+LrOwPm+HDAp701/w//vbKiNracZQn2jtDzXqj+0KrcFLbu5/OUDGcD+kzKIJTZmkHZoyXbdbqS91JM2k3DV6XbBc7vLO4T4PHh7w4P4Bh4f7/NJ7d/iJoyUA/3a84m++f87J6TnPjl/w9Mkpxy/O2ayuMC9YKUQUzHqs9ESAlRXFesx7fAxmlcaTppqdEmRauuBeedcjKru4o2mqRbXRXLhDat2DFuYF+NHzF7z8ZMW//8cL9vb2uLX3Pu/+zNchgo/+4e/5i7/+LuvVmsvLC1aryzGjrF0Gx6yM9XbuMqWPlrVO+5sHsGg2zoM5dDCKxKwZ5aSU2ksCc6+1bkTtabkTImz6DV3ObNZX1X+A47Pz0dzHpy9ZrVasVyv6foMgmPW49c0nfCwXzQKRnpgJVTNeiGjBLKwlek4eYpK5tTR6XvFE7Sa0rkIVBkIco5BzzUusbFAF1czq6jPcjWfHL4iogfHZ8cdcXl5Q+g1WjMDpN2tEwfvqnG6ldSyCiMqRKlDcq1LdGdKe2kBr8Uta6BWips0zR/GwMUy4W30JBY8yFujmBfdC368xMyKcq8vPePL0pFrInSc/OmF1ddF+b2zWKyKC0peG62bxKAjOZrNqPlFr5eqTrVWTUoVPIxAdKptoGR5ReXfIOcwM3OjLurKT1zZLKetJqDCsL5R+xaZfk1Li7Oy8Xnfj45efICIU69vmreb1DL8v9H0PUesLwjGvykgtB5u6GrNOHTHUA1UIMyPl3NgocK/pgnsh6ZK+71kslrhtCE0IBdEMFFQTxSCFcHVlrFYXY251cvYx4TGWh+41p/G2STNDcFQSm74V8BG4O8vlgvV6M9JsuE3d62gsNFYHGO6t9oyhqWWIZNx7BNj0QU4Lwg1D0egRci1+NCjeaC7gybOzCsVSxpzGmlDupfqPF8BAhN42mPUNVpU4Li4upw5eq6WHbrWINBYaq31H8LE/OgSuUja1MxA9CoTk1uYvBErfDw5duw69G6rK6Vlt5VfOBhrePaySQfTNgb2Wl32PR+BeCC9jujLU1RFl8tEWdHPNedrmpVZKi8UOfSmI+Fi0D+0Nt0KRFUmXqIBZT0odxay+RLTmLsU4PXvVtF3hAhWmmmp/SDVaUQObzaoK6D3gU5e6sU/XJTabvpH9zAdEYqoH2sW+bGoj1odW+BAHavZoJoSviOhq48n6mj2GE1LhA8rJ6cvJAtFCjwRWrOY0kunLBisbCBtZzKwMY6YGAqXvNyNbjvOC0QIyT11r/jx2iptlIgLcKV7IGWyEV2G5s2yUp6yLkXOCKJyeflzTAisQ3kpxb2OTYLO5oFiNxDWoRdt8bW7RUumUpAn9+kQnXx+8DRo372t+VPqRpXLOlL7HrJaDZpWl1mtDpUNQuk6RqBHm+ORlw2/UGtgLbkKxdfMHwy1av8jb+GlKEyKcnDtKv35t88Mxh8eHovKNQSJi6Ig5fb+hy4vGDFQztlhhVlknoo6XijsRBe9rxeQBxydnBEG/WbfKK1puM7BRi6pDxL82rexac1eErXmBDDMziQ+ziDwm/BtcG5VWaZxS1uRccT5nK1DCetA0wqw3Q1UoXlnj6bPnCFBs03IXm+G3EgThU2ewCRMR5Lyg79fbo1i2hyJEPM7gj2nY19n8drJE0Pdrum4xOplIGocT3oqgECWpUExIKpg5p6cv2PSVEoc52hRRbTb7qnFhKB9zt6i50muaZwteAo9zGI9JMXa8Bse5PqQeY4G34IZMLe+mVbP6st5qOvLq/JNr899pwJJzovRlbFrV67Ut2ferN4xgY2vcBBDGY726evoRwYcR3iabbxhtSjR6q/lLzosxyEVrBPho/op1a+xCDNdbVtmCWd/3I1xE6pBPxCllM+N5xueFvza1/Nurq6cfCcDOztGXJKfvgNwZyrlpOjnNiOdNsNpNqBHbzUF8yldm4/k3V511ijM0rmrgKs0S8TkT/K31uUb56sXF6Umq8Lg479LNH6D8BuNc99qoczbvHSMkrcRLaWwRDhN7Ysrf61B8GvTllEemcS/tOVN6ML7v2kR/WGvIb11eHn8HIE0Y/+xfU77xkYj8IsStawofR0SjcGOB71N2GUHSwUIJHSc5w/01RRiKlwHL17+dGNfzbybq+llE/Obq8vm3hrvT3LDWf/aDmzfu/olFeTeCn3zdAmx1L7Y/7JjmvRXzZdJwNCHx6fOBWU6zRRhzSwwOW6//6U63+PWLT5/88//6tcr4uc3uw0ck+4BI30T4JshPA8v5VyjbX6nI1KHh81stcq2VsmWBUTjWEP9E+LcR/TbGP15dPX3ypmf+D4b4jUQcphXOAAAAAElFTkSuQmCC"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,12 +153,37 @@ body.calm-on{overflow:hidden}
 .calm .calm-step input{width:100%;min-height:0;padding:8px 4px;border:0;border-bottom:1px solid rgba(171,182,243,.24);border-radius:0;background:transparent;color:#f1eadc;font:400 16px/1.4 var(--font-body);text-align:center}
 .calm .calm-step input::placeholder{color:rgba(159,162,180,.55)}
 .calm .calm-step input:focus{outline:none;border-bottom-color:rgba(171,182,243,.65)}
+/* close the day, on N's sky: the date, what got done as a small constellation, and one line for the morning */
+.calm.is-day{padding:0;cursor:default}
+.calm.is-day :is(.calm-c,.calm-ui,.calm-music){display:none}
+.calm-d{display:none}
+.calm.is-day .calm-d{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;height:100%;padding:calc(env(safe-area-inset-top) + 30px) 24px calc(env(safe-area-inset-bottom) + 34px);opacity:0}
+.calm.is-day.is-lit .calm-d{opacity:1;transition:opacity 1.2s ease-out .4s}
+.calm.is-day.is-lit .calm-sky{opacity:.6}
+.day-h{margin:0;color:rgba(159,162,180,.8);font:500 13.5px var(--font-body);letter-spacing:.02em}
+.day-c{position:relative;flex:1;min-height:0;width:min(1120px,100%);margin:18px 0}
+.day-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.day-c line{stroke:rgba(196,210,255,.34);stroke-width:1;stroke-dasharray:1;animation:day-line .9s ease-out both}
+.day-s{fill:#f5f7fc;animation:day-in 1s ease-out both}
+.day-n{position:absolute;width:max-content;max-width:214px;padding:0 8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:rgba(241,234,220,.88);font:400 14.5px/20px var(--font-body);text-align:center;animation:calm-in 1.1s ease-out both}
+.day-n.is-r{text-align:left}
+.day-n.is-l{text-align:right}
+.day-n.is-tall{text-align:left;transform:translateY(-50%)}
+.day-0{position:absolute;inset:0;display:grid;place-content:center;margin:0;text-align:center;font:400 clamp(20px,1.1vw + 14px,28px)/1.5 "Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:rgba(241,234,220,.86)}
+.day-f{display:flex;flex-direction:column;align-items:center;gap:20px;width:min(40ch,100%);margin:0}
+.day-f input[type="text"]{width:100%;min-height:0;padding:8px 4px;border:0;border-bottom:1px solid rgba(171,182,243,.3);border-radius:0;background:transparent;box-shadow:none;color:#f1eadc;font:400 17px/1.4 var(--font-body);text-align:center}
+.day-f input::placeholder{color:rgba(174,177,196,.72)}
+.day-f input:focus{outline:none;border-bottom-color:rgba(171,182,243,.75)}
+.day-f .calm-go{margin:0;animation:none}
+@keyframes day-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes day-in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.is-still :is(line,.day-s,.day-n){animation:none}
 /* leaving: the content fades into the dark first, then the dark layer lifts (see calmClose) */
 .calm.is-leaving{animation:none;cursor:default}
-.calm.is-leaving .calm-c,.calm.is-leaving .calm-ui,.calm.is-leaving .calm-music,.calm.is-leaving .calm-sky{opacity:0;transition:opacity 1.1s ease}
+.calm.is-leaving :is(.calm-c,.calm-ui,.calm-music,.calm-sky,.calm-d){opacity:0;transition:opacity 1.1s ease}
 .calm.is-gone{opacity:0;transition:opacity .9s ease}
 @media (prefers-reduced-motion:reduce){.calm,.calm-go,.calm-step{animation:none}.calm-ui,.calm-prog i,.calm-music{transition:none}
-  .calm.is-lit .calm-sky,.calm.is-lit .calm-c,.calm.is-lit .calm-prog,.calm.is-lit .calm-row{transition:none}}
+  .calm.is-lit :is(.calm-sky,.calm-c,.calm-prog,.calm-row,.calm-d){transition:none}}
 /* the intro (first open in each 4-hour block, or a tap on the name): black, then one of its night skies (deep space, star
    trails, the Big Dipper, a formation over the Earth, a galaxy: the sky code), the star, the North Star line word by word,
    large, and the line small under it; then it fades */
@@ -379,6 +408,36 @@ label{font-size:13px;font-weight:500;color:var(--muted)}
 .swatch-opt span{display:block;width:24px;height:24px;border-radius:50%;background:var(--pc);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--rule)}
 .swatch-opt input:checked+span{box-shadow:0 0 0 2px var(--ink),0 0 10px var(--pc)}
 .swatch-opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- go to, or add… (Ctrl+K) ---------- */
+.go{position:fixed;inset:0;z-index:60;display:grid;align-items:start;justify-items:center;padding:max(12vh,env(safe-area-inset-top)) 16px calc(16px + var(--kb,0px));background:rgba(3,4,8,.62)}
+.go[hidden]{display:none}
+.go-box{width:min(600px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border:1px solid var(--rule);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.55)}
+.go-box input[type="text"]{flex:none;width:100%;padding:16px 18px;border:0;border-radius:0;outline:none;background:none;box-shadow:none;color:var(--ink);font:500 17px/1.4 var(--font-body)}
+.go-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:6px;border-top:1px solid var(--rule);list-style:none}
+.go-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:1px 14px;padding:9px 12px;border-radius:9px;cursor:pointer}
+.go-r[aria-selected="true"]{background:rgba(var(--accent-rgb),.15)}
+.go-r.is-first{margin-top:6px}
+.go-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go-t .tdp-dot{display:inline-block;margin-right:9px;vertical-align:1px}
+.go-s,.go-w{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go-s{grid-column:1/-1}
+.go-s mark{background:none;color:var(--ink);font-weight:600}
+.go-w{max-width:min(260px,34vw)}
+.go-ico svg{width:15px;height:15px;margin-right:9px;vertical-align:-2px;fill:none;stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#mm-go{display:flex;align-items:baseline;justify-content:space-between;gap:18px}
+@media (max-width:640px){.go{padding:calc(env(safe-area-inset-top) + 10px) 12px calc(12px + var(--kb,0px))}}
+.th-page:focus{outline:none}
+/* #add: the same box on its own; in a window of its own, it is the window */
+.add{width:min(600px,100% - 32px);margin:max(14vh,env(safe-area-inset-top) + 16px) auto 0;padding:18px 20px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:16px}
+.add input[type="text"]{width:100%;padding:0 0 14px;border:0;border-bottom:1px solid var(--rule);border-radius:0;outline:none;background:none;box-shadow:none;color:var(--ink);font:500 18px/1.4 var(--font-body)}
+.add-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:14px;min-height:24px}
+.add-r button{padding:0;border:0;background:none;color:var(--muted);font:500 13.5px var(--font-body);cursor:pointer;white-space:nowrap}
+.add-r button:hover,.add-r button:focus-visible{color:var(--ink)}
+.add-r .kbd{margin-left:8px}
+.add-s{margin-left:auto;color:var(--muted);font-size:13px}
+@media (pointer:coarse){.add-s{margin-left:4px}.add-r{gap:8px}.add-r button{min-height:44px;padding:0 18px;border:1px solid var(--rule);border-radius:10px;color:var(--ink)}}
+@media (max-height:320px){.is-add{background:var(--panel)}.is-add::before,.is-add::after,.is-add :is(#vfx,#pfx){display:none}.add{width:100%;margin:0;border:0;border-radius:0}}
 
 .upd-list{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column}
 .upd-list li{padding:10px 0;border-bottom:1px solid var(--rule)}
@@ -1543,6 +1602,7 @@ body[data-view="todo"] #quick-add,body[data-view="table"] #quick-add{display:non
 .sw-w{display:block;margin-top:2px;font:400 11.5px var(--font-mono);color:var(--muted)}
 .sw-acts{display:flex;flex-wrap:wrap;gap:6px}
 .tdx-rv{margin-left:auto}
+.tdx-rv:not([hidden])~.tdx-rv{margin-left:0}
 .tflag .flag{width:14px;height:14px}
 .nstep > .pdot{width:9px;height:9px;margin:0 7px}
 .todo-empty{color:var(--muted);font-size:13.5px;margin:4px 2px}
@@ -2163,6 +2223,7 @@ input.rs-in[type="text"]:focus{outline:none;border-bottom-color:rgba(var(--accen
   .gnc .sb:last-child{border-radius:0 7px 7px 0}
   .gnc .sb::after{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}
   .tdx-b{padding:10px 0;margin:-7px 0}
+  .tdx-rv.is-after{display:none}
   .tdp-name{padding-top:9px;padding-bottom:9px;margin-top:-6px;margin-bottom:-6px}
   .tdp-fold{width:32px;height:40px;margin:-6px -10px -6px -10px}
 }
@@ -2193,7 +2254,7 @@ html[data-theme="vector"] .th-page{background:#0f1440}
 html[data-theme="vector"] .btn{box-shadow:0 3px 0 rgba(5,8,32,.6)}
 html[data-theme="vector"] .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(5,8,32,.6)}
 html[data-theme="vector"] .view-tab[aria-current="page"]{color:var(--on-accent);background:var(--accent);box-shadow:none;font-weight:600}
-html[data-theme="vector"] :is(.modal,.more-menu,.th-menu-pop,.tooltip){box-shadow:0 8px 0 rgba(5,8,32,.55)}
+html[data-theme="vector"] :is(.modal,.go-box,.more-menu,.th-menu-pop,.tooltip){box-shadow:0 8px 0 rgba(5,8,32,.55)}
 html[data-theme="vector"] .bee{width:max-content;max-width:min(68ch,100%);padding:6px 14px;border-radius:12px;background:rgba(11,16,48,.86)}   /* a plain plate behind the line, so it reads over the art */
 #vfx,.thm-pv-vector,#pfx{--v-stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Ccircle cx='337' cy='160' r='1.1' fill='%23FFFFFF' opacity='0.49'/%3E%3Ccircle cx='554' cy='102' r='0.9' fill='%23FFFFFF' opacity='0.90'/%3E%3Ccircle cx='225' cy='44' r='0.7' fill='%23FFBEDC' opacity='0.66'/%3E%3Ccircle cx='252' cy='98' r='1.4' fill='%23FFBEDC' opacity='0.48'/%3E%3Ccircle cx='585' cy='132' r='0.8' fill='%23FFFFFF' opacity='0.74'/%3E%3Ccircle cx='412' cy='56' r='0.8' fill='%23FFFFFF' opacity='0.73'/%3E%3Ccircle cx='142' cy='302' r='1.1' fill='%23BED7FF' opacity='0.72'/%3E%3Ccircle cx='590' cy='321' r='1.4' fill='%23BED7FF' opacity='0.50'/%3E%3Ccircle cx='590' cy='198' r='0.9' fill='%23FFFFFF' opacity='0.72'/%3E%3Ccircle cx='70' cy='583' r='0.7' fill='%23BED7FF' opacity='0.70'/%3E%3Ccircle cx='550' cy='443' r='0.9' fill='%23FFBEDC' opacity='0.74'/%3E%3Ccircle cx='470' cy='376' r='0.9' fill='%23BED7FF' opacity='0.85'/%3E%3Ccircle cx='255' cy='89' r='1.4' fill='%23FFE8BE' opacity='0.71'/%3E%3Ccircle cx='357' cy='465' r='0.9' fill='%23FFFFFF' opacity='0.51'/%3E%3Ccircle cx='434' cy='174' r='0.9' fill='%23BED7FF' opacity='0.92'/%3E%3Ccircle cx='437' cy='46' r='0.7' fill='%23FFE8BE' opacity='0.62'/%3E%3Ccircle cx='364' cy='614' r='1.1' fill='%23FFBEDC' opacity='0.48'/%3E%3Ccircle cx='101' cy='282' r='1.1' fill='%23FFFFFF' opacity='0.48'/%3E%3Ccircle cx='323' cy='597' r='1.1' fill='%23FFE8BE' opacity='0.81'/%3E%3Ccircle cx='361' cy='29' r='1.1' fill='%23FFE8BE' opacity='0.53'/%3E%3Ccircle cx='125' cy='511' r='0.7' fill='%23BED7FF' opacity='0.83'/%3E%3Ccircle cx='138' cy='259' r='1.1' fill='%23FFBEDC' opacity='0.91'/%3E%3Ccircle cx='514' cy='88' r='0.8' fill='%23FFBEDC' opacity='0.65'/%3E%3Ccircle cx='290' cy='146' r='1.1' fill='%23FFE8BE' opacity='0.80'/%3E%3Ccircle cx='373' cy='395' r='0.8' fill='%23BED7FF' opacity='0.49'/%3E%3Ccircle cx='160' cy='243' r='0.8' fill='%23FFFFFF' opacity='0.69'/%3E%3Ccircle cx='609' cy='192' r='0.9' fill='%23FFE8BE' opacity='0.45'/%3E%3Ccircle cx='435' cy='553' r='0.9' fill='%23FFE8BE' opacity='0.93'/%3E%3Ccircle cx='533' cy='61' r='1.1' fill='%23FFBEDC' opacity='0.65'/%3E%3Ccircle cx='409' cy='112' r='1.1' fill='%23FFBEDC' opacity='0.48'/%3E%3Ccircle cx='74' cy='219' r='1.1' fill='%23BED7FF' opacity='0.50'/%3E%3Ccircle cx='621' cy='59' r='0.7' fill='%23FFFFFF' opacity='0.73'/%3E%3Ccircle cx='555' cy='109' r='0.9' fill='%23FFFFFF' opacity='0.49'/%3E%3Ccircle cx='218' cy='391' r='0.8' fill='%23FFE8BE' opacity='0.93'/%3E%3Ccircle cx='622' cy='378' r='1.1' fill='%23FFFFFF' opacity='0.51'/%3E%3Ccircle cx='505' cy='483' r='1.1' fill='%23FFBEDC' opacity='0.61'/%3E%3Ccircle cx='153' cy='110' r='0.9' fill='%23FFE8BE' opacity='0.69'/%3E%3Ccircle cx='171' cy='534' r='0.7' fill='%23BED7FF' opacity='0.93'/%3E%3Ccircle cx='546' cy='376' r='0.8' fill='%23FFFFFF' opacity='0.83'/%3E%3Ccircle cx='311' cy='99' r='0.9' fill='%23FFE8BE' opacity='0.90'/%3E%3Ccircle cx='370' cy='234' r='1.4' fill='%23FFE8BE' opacity='0.77'/%3E%3Ccircle cx='633' cy='205' r='0.8' fill='%23FFBEDC' opacity='0.82'/%3E%3Ccircle cx='238' cy='210' r='1.4' fill='%23FFBEDC' opacity='0.63'/%3E%3Ccircle cx='35' cy='34' r='0.9' fill='%23FFBEDC' opacity='0.58'/%3E%3Ccircle cx='625' cy='358' r='1.1' fill='%23FFE8BE' opacity='0.93'/%3E%3Ccircle cx='379' cy='88' r='0.8' fill='%23FFFFFF' opacity='0.56'/%3E%3Ccircle cx='207' cy='351' r='0.8' fill='%23FFBEDC' opacity='0.76'/%3E%3Ccircle cx='630' cy='7' r='1.1' fill='%23FFE8BE' opacity='0.85'/%3E%3Ccircle cx='92' cy='128' r='1.1' fill='%23BED7FF' opacity='0.69'/%3E%3Ccircle cx='188' cy='450' r='0.9' fill='%23FFFFFF' opacity='0.85'/%3E%3Ccircle cx='411' cy='480' r='1.1' fill='%23FFFFFF' opacity='0.81'/%3E%3Ccircle cx='180' cy='136' r='0.7' fill='%23BED7FF' opacity='0.75'/%3E%3Ccircle cx='482' cy='155' r='1.4' fill='%23FFBEDC' opacity='0.78'/%3E%3Ccircle cx='364' cy='165' r='1.4' fill='%23BED7FF' opacity='0.46'/%3E%3Ccircle cx='111' cy='545' r='0.8' fill='%23FFBEDC' opacity='0.94'/%3E%3Ccircle cx='205' cy='222' r='0.7' fill='%23FFE8BE' opacity='0.56'/%3E%3Ccircle cx='519' cy='252' r='1.4' fill='%23FFE8BE' opacity='0.58'/%3E%3Ccircle cx='435' cy='140' r='0.7' fill='%23FFE8BE' opacity='0.90'/%3E%3Ccircle cx='603' cy='535' r='1.1' fill='%23BED7FF' opacity='0.72'/%3E%3Ccircle cx='542' cy='528' r='0.7' fill='%23FFBEDC' opacity='0.84'/%3E%3Ccircle cx='629' cy='10' r='0.8' fill='%23BED7FF' opacity='0.52'/%3E%3Ccircle cx='129' cy='575' r='0.7' fill='%23FFE8BE' opacity='0.79'/%3E%3Ccircle cx='549' cy='574' r='1.1' fill='%23FFFFFF' opacity='0.89'/%3E%3Ccircle cx='64' cy='260' r='0.8' fill='%23FFE8BE' opacity='0.47'/%3E%3Ccircle cx='106' cy='525' r='1.1' fill='%23FFFFFF' opacity='0.83'/%3E%3Ccircle cx='70' cy='459' r='0.9' fill='%23BED7FF' opacity='0.80'/%3E%3Ccircle cx='469' cy='526' r='1.4' fill='%23FFBEDC' opacity='0.70'/%3E%3Ccircle cx='259' cy='541' r='0.9' fill='%23BED7FF' opacity='0.87'/%3E%3Ccircle cx='146' cy='432' r='0.7' fill='%23FFBEDC' opacity='0.67'/%3E%3Ccircle cx='80' cy='252' r='1.1' fill='%23FFFFFF' opacity='0.56'/%3E%3Ccircle cx='316' cy='131' r='0.8' fill='%23FFE8BE' opacity='0.52'/%3E%3Ccircle cx='146' cy='484' r='0.8' fill='%23FFFFFF' opacity='0.65'/%3E%3Ccircle cx='504' cy='172' r='0.8' fill='%23BED7FF' opacity='0.80'/%3E%3Ccircle cx='533' cy='419' r='0.9' fill='%23FFBEDC' opacity='0.55'/%3E%3Cpolygon points='132.0,88.0 133.0,93.0 138.0,94.0 133.0,95.0 132.0,100.0 131.0,95.0 126.0,94.0 131.0,93.0' fill='%23FFFFFF' opacity='.9'/%3E%3Cpolygon points='468.0,401.5 468.7,405.3 472.5,406.0 468.7,406.7 468.0,410.5 467.3,406.7 463.5,406.0 467.3,405.3' fill='%23FFE8BE' opacity='.8'/%3E%3C/svg%3E");--v-ground:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M0,46 Q500,-2 1000,46 L1000,100 L0,100 Z' fill='%23E3E7FB'/%3E%3Cpath d='M0,51 Q500,3 1000,51 L1000,100 L0,100 Z' fill='%23B4BBE6'/%3E%3Cpath d='M0,72 Q500,24 1000,72 L1000,100 L0,100 Z' fill='%239AA3D8'/%3E%3Cpath d='M0,90 Q500,42 1000,90 L1000,100 L0,100 Z' fill='%23868FC9'/%3E%3C/svg%3E");--v-flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='90' viewBox='0 0 60 90'%3E%3Cellipse cx='9' cy='86' rx='9' ry='2.6' fill='%237C84C0'/%3E%3Crect x='7.4' y='4' width='3.2' height='82' rx='1.6' fill='%23F2F4FF'/%3E%3Crect x='9.2' y='4' width='1.4' height='82' fill='%23C5CAE6'/%3E%3Ccircle cx='9' cy='4' r='2.6' fill='%23FFD23F'/%3E%3Cpath d='M10.6,8 C22,4.5 34,11.5 56,7 L56,36 C34,40.5 22,33.5 10.6,37 Z' fill='%23FF6C0C'/%3E%3Cpath d='M33,8.4 C40,10 47,9.4 56,7 L56,36 C47,38.4 40,39 33,37.4 Z' fill='%23E2560A'/%3E%3Crect x='10.6' y='8.4' width='45.4' height='2.2' fill='%23FFFFFF' opacity='.18'/%3E%3Ctext x='33.3' y='27.2' text-anchor='middle' font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='12.5' letter-spacing='.4' fill='%23FFFFFF'%3ECALI%3C/text%3E%3C/svg%3E")}   /* art used twice: on the page and on the theme's card */
 #vfx{position:fixed;inset:0;bottom:calc(-1 * var(--vx));z-index:-1;pointer-events:none;overflow:hidden}
@@ -2257,7 +2318,7 @@ html[data-theme="pasadena"] .btn.primary{background:var(--sun);border-color:#e3a
 html[data-theme="pasadena"] .btn.primary:hover{background:var(--sun-hi);border-color:#e3ab12}
 html[data-theme="pasadena"] .view-tab[aria-current="page"]{color:var(--ink);background:var(--sun);box-shadow:none;font-weight:600}
 html[data-theme="pasadena"] .th-stages li.is-now .th-dot{background:var(--sun);border-color:#e3ab12;color:var(--ink);box-shadow:none}   /* the stage you're in: the sun again */
-html[data-theme="pasadena"] :is(.modal,.more-menu,.th-menu-pop,.tooltip){box-shadow:0 8px 0 rgba(27,33,80,.14)}
+html[data-theme="pasadena"] :is(.modal,.go-box,.more-menu,.th-menu-pop,.tooltip){box-shadow:0 8px 0 rgba(27,33,80,.14)}
 html[data-theme="pasadena"] .bee{width:max-content;max-width:min(68ch,100%);padding:6px 14px;border-radius:12px;background:rgba(253,242,223,.88)}   /* a plain plate behind the line, so it reads over the art */
 /* the star is navy by day, with its ember; gold while focus is on, as everywhere. The night chart's rings are put away */
 html[data-theme="pasadena"] :is(.logo,.cp-north-ico){color:var(--ink);filter:none}
@@ -2280,7 +2341,7 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 :where(html[data-theme="pasadena"]) .axis{border-top:1px solid rgba(27,33,80,.3)}
 :where(html[data-theme="pasadena"]) .tick::before{background:rgba(27,33,80,.45)}
 :where(html[data-theme="pasadena"]) .tooltip{box-shadow:0 12px 32px rgba(27,33,80,0.135)}
-:where(html[data-theme="pasadena"]) .modal-backdrop{background:rgba(27,33,80,.34)}
+:where(html[data-theme="pasadena"]) :is(.modal-backdrop,.go){background:rgba(27,33,80,.34)}
 :where(html[data-theme="pasadena"]) .modal{box-shadow:0 24px 64px rgba(27,33,80,0.165)}
 :where(html[data-theme="pasadena"]) .table-wrap,:where(html[data-theme="pasadena"]) .row.is-dragging{background:rgba(255,250,240,0.9)}
 :where(html[data-theme="pasadena"]) .col.is-future{background:repeating-linear-gradient(135deg,rgba(27,33,80,0.025) 0 6px,transparent 6px 12px)}
@@ -2527,7 +2588,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       <button type="button" class="btn" id="btn-library" aria-pressed="false">Library</button>
       <button type="button" class="btn btn-more" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" aria-label="More">&#x22EF;</button>
       <div class="more-menu" id="more-menu" hidden>
+        <button type="button" id="mm-go">Go to, or add…<span class="kbd kbd-hint" id="mm-go-k" aria-hidden="true">Ctrl K</span></button>
         <button type="button" id="mm-library">Library</button>
+        <button type="button" id="mm-close">Close the day</button>
         <button type="button" id="mm-review">Weekly review</button>
         <button type="button" id="mm-parking">Parking lot</button>
         <button type="button" id="mm-sims">Sims</button>
@@ -2563,7 +2626,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         <select id="td-project"></select>
         <button type="submit" class="btn primary">Add</button>
       </form>
-      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
+      <div class="tdx" role="group" aria-label="Note, Later and Calendar"><button type="button" class="tdx-b" id="nbar-h" aria-expanded="false" aria-controls="nbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v7l-3 4h-6z"/><path d="M12.5 9.5h-3v4M5.8 6h4.4M5.8 8.4h2.6"/></svg>Note</button><button type="button" class="tdx-b" id="lbar-h" aria-expanded="false" aria-controls="lbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>Later</button><button type="button" class="tdx-b" id="cbar-h" aria-expanded="false" aria-controls="cbar-body"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10.5" rx="2"/><path d="M2.5 6.5h11"/><path d="M8 8.3l.75 1.5 1.65.25-1.2 1.15.3 1.65L8 12.05l-1.5.8.3-1.65-1.2-1.15 1.65-.25z"/></svg>Calendar</button><button type="button" class="tdx-b tdx-rv" data-act="td-close" id="td-close" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.7A5.6 5.6 0 1 1 6.3 2.8a4.5 4.5 0 0 0 6.9 6.9z"/></svg>Close the day</button><button type="button" class="tdx-b tdx-rv" data-act="td-review" id="td-review" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 9.6l1.4 1.4L10 8.4"/></svg>Weekly review</button></div>
       <section class="nbar" id="nbar" aria-label="Note">
         <div class="nbar-body" id="nbar-body" hidden><label class="sr-only" for="fnote-text">Your note</label><textarea id="fnote-text" spellcheck="true" maxlength="20000" placeholder="Anything that isn’t research"></textarea></div>
       </section>
@@ -3064,16 +3127,16 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return out;
   }
 
-  function forgetSync() { try { localStorage.removeItem(LS_KEY + ':sync'); } catch (e) {} }
+  function forgetSync() { try { localStorage.removeItem(SYNC_KEY); } catch (e) {} }
   function loadLocal() {
     var raw = null;
     try { raw = localStorage.getItem(LS_KEY); } catch (e) { return null; }
     if (!raw) { forgetSync(); return null; }   // no copy here: a record without its copy would send an empty board
-    try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; return s0; } } catch (e) {}
+    try { var o0 = JSON.parse(raw), s0 = normalize(o0); if (s0) { lastJsonSize = raw.length; syncRead(o0); return s0; } } catch (e) {}
     // the saved copy can't be read: keep it untouched under its own key before anything writes over it
     var hasGh = false; try { hasGh = !!localStorage.getItem('kepler:github'); if (!localStorage.getItem(CORRUPT_KEY)) localStorage.setItem(CORRUPT_KEY, JSON.stringify({ at: Date.now(), raw: raw })); } catch (e) {}
     forgetSync();
-    noticeSet('damaged', 'Polaris couldn’t read the copy saved in this browser, so it started from ' + (hasGh ? 'your GitHub board' : 'a blank board') + '. The unreadable copy is kept. ' + keptBtn(CORRUPT_KEY));
+    noticeSet('damaged', 'Polaris couldn’t read the copy saved in this browser, so it started from ' + (LAP ? 'the one in its folder' : hasGh ? 'your GitHub board' : 'a blank board') + '. The unreadable copy is kept. ' + keptBtn(CORRUPT_KEY));
     return null;
   }
 
@@ -3344,7 +3407,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (mode === 'pending' || mode === 'github') setStatus('saving');
     if (mode === 'github') scheduleCache();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(trySave, delay == null ? (mode === 'local' ? 0 : mode === 'github' ? 1500 : 1200) : delay);
+    saveTimer = setTimeout(trySave, delay == null ? (mode === 'local' ? 0 : LAP ? 300 : mode === 'github' ? 1500 : 1200) : delay);   // LAP: a save in the folder costs nothing, and any program may read it next
   }
 
   // What you're still typing goes onto the board now: before you leave, and before a board from GitHub is brought in.
@@ -3362,7 +3425,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return;
     }
     if (mode === 'local') {
-      try { var lj = JSON.stringify(state); lastJsonSize = lj.length; localStorage.setItem(LS_KEY, lj); dirty = false; setStatus('local'); }
+      try { var lj = JSON.stringify(state); lastJsonSize = lj.length; storeBoard(lj); dirty = false; setStatus('local'); }
       catch (e) { setStatus('errorLocal'); }
       return;
     }
@@ -3373,7 +3436,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function ghSub(kind) {
     var ok = !!gh && (kind === 'gh' || kind === 'ghNewer' || ((kind === 'saving' || kind === 'ghLoading') && ghWasOk));
     ghWasOk = ok;
-    badge('#sb-g', ok, !gh ? 'GitHub: not set up' : ok ? 'GitHub: synced' : kind === 'ghError' ? 'GitHub: not synced (tap to see why)' : 'GitHub: not synced');
+    if (LAP && ok) { ok = !(lapNow && /offline|signin|problem/.test(lapNow.state)); badge('#sb-g', ok, 'Saved on this laptop. ' + lapSay()); }
+    else badge('#sb-g', ok, !gh ? 'GitHub: not set up' : ok ? 'GitHub: synced' : kind === 'ghError' ? 'GitHub: not synced (tap to see why)' : 'GitHub: not synced');
     var gw = $('#sync-badges'); if (gw) gw.classList.toggle('is-on', ok);   // synced: all three letters light up
   }
   function setStatus(kind, detail) {
@@ -3386,19 +3450,23 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       gh: ['', ''],
       ghLoading: ['', ''],
       ghNewer: ['', ''],
-      ghOffline: ['Offline · saved on this device', 'is-warn'],
+      ghOffline: [LAP ? 'Polaris isn’t running · kept in this window' : 'Offline · saved on this device', 'is-warn'],
       ghOld: ['New version ready', 'is-warn'],
-      ghError: ['Not synced', 'is-err']
+      ghError: ['Not synced', 'is-err'],
+      lapNew: ['New version ready', ''],
+      lapStuck: ['Not all on GitHub', 'is-warn']
     };
-    var m = map[kind] || map[''];
+    var lap = !lapNow || (kind !== 'gh' && kind !== 'ghNewer') ? '' : /signin|problem/.test(lapNow.state) ? 'lapStuck' : lapNow.news.n ? 'lapNew' : '';
+    var m = map[lap || kind] || map[''];
     ghSub(kind);
     el.className = 'save-status ' + m[1];
     el.textContent = m[0];
     el.title = detail || '';
     ghLastError = kind === 'ghError' || kind === 'ghOffline' ? (detail || 'Couldn’t sync with GitHub.') : kind === 'gh' || kind === 'ghNewer' ? '' : ghLastError;
-    if (kind === 'ghError' || kind === 'ghOld') {
-      var fx = document.createElement('button'); fx.type = 'button'; fx.textContent = kind === 'ghOld' ? 'Reload' : 'Fix';
-      fx.addEventListener('click', function () { if (kind === 'ghOld') { flushEdits(); flushCache(); location.reload(); } else openSync(ghLastError || undefined); });
+    if (kind === 'ghError' || kind === 'ghOld' || lap) {
+      var get = lap === 'lapNew' || (LAP && kind === 'ghOld');
+      var fx = document.createElement('button'); fx.type = 'button'; fx.textContent = get ? 'Get it' : kind === 'ghOld' ? 'Reload' : 'Fix';
+      fx.addEventListener('click', function () { if (get) lapUpdate(); else if (kind === 'ghOld') { flushEdits(); flushCache(); location.reload(); } else openSync(ghLastError || undefined); });
       el.appendChild(document.createTextNode(' · ')); el.appendChild(fx);
     }
   }
@@ -3422,14 +3490,69 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // GitHub API, with a fine-grained token kept in this browser's localStorage.
   var GH_KEY = 'kepler:github';
   var gh = null, ghSha = null;
+  // On the laptop the page comes from polaris-laptop.js. It answers the same few requests from the folder on that computer,
+  // and keeps GitHub's copy in step itself, so there is no token here. LAP: what it wrote in the page (the folder, which
+  // index.html this is); null everywhere else. lapNow: its latest word, with every look; lapOff: a save found it gone.
+  var LAP = null, lapNow = null, lapOff = false;
+  try { LAP = JSON.parse(document.querySelector('meta[name="polaris-laptop"]').content); } catch (e) {}
+  var GH_API = LAP ? '/api/repos/' : 'https://api.github.com/repos/', FROM_GH = LAP ? '' : ' from GitHub';
+  function lapDo(what, data) { return ghFetch(gh, '/api/laptop/' + what, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }, function (r) { return r.json(); }); }
+  function lapSay() {   // how GitHub's copy is doing
+    var s = lapNow || {}, it = 'GitHub’s copy, for your phone, ';
+    return s.state === 'ok' ? it + 'is up to date (' + fmtTime(s.at) + ').' + (s.why ? ' ' + s.why : '') : s.state === 'offline' ? 'No internet. ' + it + 'catches up by itself.' : s.state === 'signin' || s.state === 'problem' ? s.why : it + 'is on its way.';
+  }
+  function lapIn(s) {
+    var was = lapNow; lapNow = s;
+    if (modalCtx && modalCtx.lap && was && (was.state !== s.state || was.news.n !== s.news.n)) modalCtx.draw();   // the G window is open: it says how things are now
+    if (s.app !== LAP.app) updateSelf('app ' + s.app + ' ' + Math.floor(Date.now() / 600000));   // index.html in the folder changed
+    var seen = 0; try { seen = Number(localStorage.getItem('polaris:clash')) || 0; } catch (e) {}
+    if (s.clash > seen && Date.now() - s.clash < 3 * 864e5) {
+      try { localStorage.setItem('polaris:clash', s.clash); } catch (e) {}
+      noticeSet('lap', 'The same thing was changed on this laptop and somewhere else. This laptop’s version was kept; the other one is in GitHub’s history.');
+    }
+    if (lapOff) { lapOff = false; if (dirty) trySave(); else ghPull(); }
+    else if (ghWasOk && (!was || was.state !== s.state || was.news.n !== s.news.n)) setStatus('gh');
+    else if (ghWasOk) ghSub('gh');
+  }
+  function lapUpdate() {   // the folder gets the new version; the next look sees that and reloads the page
+    setStatus('saving');
+    lapDo('update').then(function (s) { lapNow = s; setStatus('gh'); }, function (e) { setStatus('gh'); openLap(e.message); });
+  }
+  function openLap(problem) {
+    var busy = '', ctx = {
+      lap: true,
+      draw: function () {
+        var s = lapNow || { news: { n: 0 } }, sign = s.state === 'signin';
+        $('#modal-body').innerHTML = '<h2 id="modal-title">On this laptop</h2>' +
+          '<p>Your board and files are in <b>' + esc(LAP.folder) + '</b>. Any program can open them there.</p>' +
+          '<p>' + esc(lapSay()) + '</p>' +
+          (s.edit && s.edit.why && Date.now() - s.edit.at < 864e5 ? '<p class="muted">A change made by hand at ' + fmtTime(s.edit.at) + ' was set aside. ' + esc(s.edit.why) + '</p>' : '') +
+          (s.news.n ? '<p>A newer Polaris is ready. <button type="button" class="link-btn" data-act="lap-get">Get it</button></p><ul class="muted">' + s.news.what.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+          (problem && problem !== s.why ? '<p class="form-error">' + esc(problem) + '</p>' : '') + '<p class="muted" role="status">' + esc(busy) + '</p>' +
+          '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="lap-folder" style="margin-right:auto">Open the folder</button><button type="button" class="btn" data-close>Close</button>' +
+          '<button type="button" class="btn primary" data-act="lap-sync"' + (busy ? ' disabled' : '') + '>' + (sign ? 'Sign in to GitHub' : 'Sync now') + '</button></div>';
+      },
+      onClick: function (e) {
+        var b = e.target.closest('[data-act]'), a = b && b.dataset.act; if (!a) return;
+        var no = function (er) { busy = ''; problem = er.message; if (modalCtx === ctx) ctx.draw(); };
+        if (a === 'lap-folder') lapDo('folder').then(null, no);
+        else if (a === 'lap-get') { closeModal(); lapUpdate(); }
+        else if (a === 'lap-sync') {
+          var ask = !!lapNow && lapNow.state === 'signin'; problem = ''; busy = ask ? 'Sign in in GitHub’s own window. It may be behind this one.' : 'Syncing…'; ctx.draw();
+          lapDo('sync', { ask: ask }).then(function (s) { busy = ''; lapIn(s); if (modalCtx === ctx) ctx.draw(); }, no);
+        }
+      }
+    };
+    openModal(ctx);
+  }
 
   var cacheTimer = 0, lastJsonSize = 0, localFull = false;
   function cacheLocal() {
     var json; try { json = JSON.stringify(state); } catch (e) { return; }
     lastJsonSize = json.length;
-    try { localStorage.setItem(LS_KEY, json); if (localFull) { localFull = false; noticeClear('full'); } }
+    try { storeBoard(json); if (localFull) { localFull = false; noticeClear('full'); } }
     catch (e) {
-      if (!localFull) { localFull = true; noticeSet('full', 'This browser is out of room for Polaris’s offline copy. Your board still saves to GitHub, but changes made here while offline could be lost. Deleting old pages or chats you don’t need frees room.'); }
+      if (!localFull) { localFull = true; noticeSet('full', 'This browser is out of room for Polaris’s offline copy. Your board still saves ' + (LAP ? 'in its folder, but changes made here while Polaris isn’t running' : 'to GitHub, but changes made here while offline') + ' could be lost. Deleting old pages or chats you don’t need frees room.'); }
     }
   }
   function scheduleCache() { clearTimeout(cacheTimer); cacheTimer = setTimeout(function () { cacheTimer = 0; cacheLocal(); }, 300); }
@@ -3451,6 +3574,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   function loadGh() {
+    if (LAP) return { repo: LAP.repo, branch: 'main', path: 'data.json', token: 'laptop', exp: '' };
     try {
       var c = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
       if (c && /^[\w.-]+\/[\w.-]+$/.test(c.repo) && c.token) return { repo: c.repo, branch: c.branch || 'main', path: c.path || 'data.json', token: c.token, exp: isISO(c.exp) ? c.exp : '' };
@@ -3470,6 +3594,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return new TextDecoder().decode(bytes);
   }
   function ghError(status, j) {
+    if (LAP) { var el = new Error((j && j.message) || 'Something went wrong in polaris-laptop.js (' + status + ').'); el.status = status; el.retry = true; return el; }
     var m = (j && j.message) || '', limited = status === 429 || (status === 403 && /rate limit/i.test(m));
     var e = new Error(
       status === 401 ? 'GitHub didn’t accept the token. It may be mistyped or expired.' :
@@ -3493,7 +3618,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (r.ok) { ghSeenExp(c, r.headers.get('github-authentication-token-expiration')); return read ? read(r) : r.json(); }
       return r.json().catch(function () { return {}; }).then(function (j) { throw ghError(r.status, j); });
     }).catch(function (e) {
-      if (!e.status) { e = new Error('Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; }
+      if (!e.status) { e = new Error(LAP ? 'Polaris isn’t running on this laptop. Open it from the Start menu; what you change here is kept.' : 'Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; }
       throw e;
     });
   }
@@ -3509,7 +3634,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     try { renderReminders(todayISO()); } catch (e) {}
   }
   var FILE_MAX = 25 * 1024 * 1024;
-  function ghPathUrl(c, path) { return 'https://api.github.com/repos/' + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'); }
+  function ghPathUrl(c, path) { return GH_API + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'); }
   function ghRootDir(c) { return c.path.indexOf('/') >= 0 ? c.path.replace(/\/[^\/]*$/, '/') : ''; }
   function ghFilesDir(c) { return ghRootDir(c) + 'files/'; }
   function thSlug(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'sim'; }
@@ -3536,20 +3661,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return (x.sha ? del(x.sha).catch(function (e) { if (e.status === 409 || e.status === 422) return look().then(del); throw e; }) : look().then(del))
       .catch(function (e) { if (e.status === 404) return; throw e; });
   }
-  function ghRepoCheck(c) { return ghFetch(c, 'https://api.github.com/repos/' + c.repo, { cache: 'no-store' }); }
+  function ghRepoCheck(c) { return ghFetch(c, GH_API + c.repo, { cache: 'no-store' }); }
   function ghGet(c) {
     // the object media type works up to 100 MB (the default one refuses files over 1 MB); over 1 MB the text comes from git/blobs
     // no-cache: always asks GitHub, and an unchanged board comes back as a tiny "not modified" instead of the whole file
     return ghFetch(c, ghPathUrl(c, c.path) + '?ref=' + encodeURIComponent(c.branch), { cache: 'no-cache', headers: { 'Accept': 'application/vnd.github.object+json' } }).then(function (j) {
       if (j && !j.content && j.sha && (j.encoding === 'none' || j.size > 0)) {
-        return ghFetch(c, 'https://api.github.com/repos/' + c.repo + '/git/blobs/' + j.sha, { cache: 'no-store' }).then(function (b) { return { sha: j.sha, content: b.content || '' }; });
+        return ghFetch(c, GH_API + c.repo + '/git/blobs/' + j.sha, { cache: 'no-store' }).then(function (b) { return { sha: j.sha, content: b.content || '' }; });
       }
       return j;
     }).then(function (j) {
       var raw = null, data = null;
       try { raw = JSON.parse(b64decode(j.content || '')); data = normalize(raw); } catch (e) {}
       if (!data) throw new Error(c.path + ' in that repository isn’t a Polaris board. Use another file name.');
-      if (raw.v > BOARD_V) { var er = new Error('Your board was saved by a newer Polaris. This one gets it on the next reload; what you change here is kept until then.'); er.newer = raw.v; throw er; }
+      if (raw.v > BOARD_V) { var er = new Error('Your board was saved by a newer Polaris. ' + (LAP ? 'Get the new version to go on' : 'This one gets it on the next reload') + '; what you change here is kept until then.'); er.newer = raw.v; throw er; }
       return { sha: j.sha, data: data };
     }, function (e) {
       if (e.status === 404) return { missing: true };
@@ -3571,14 +3696,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The sync record remembers the GitHub version (its sha) this browser last matched, and the board's revision then.
   // Only GitHub moved: take GitHub's. Only this browser moved: send it. Both moved: merge the two against the version
   // they share (read back from GitHub's history by its sha), so neither side's work is lost; a copy is kept either way.
-  var SYNC_KEY = LS_KEY + ':sync', pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this tab's own record; tabs share storage, so a record another tab saved must not count as ours
-  function syncRec() {
-    var r = syncMem; if (!r) { try { r = syncMem = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {} }
-    if (r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string') return r;
-    return null;
-  }
-  function syncSave(sha, rev) { if (!gh || !sha) return; syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
-    try { localStorage.setItem(SYNC_KEY, JSON.stringify({ sha: sha, rev: rev, repo: gh.repo, path: gh.path })); } catch (e) {} }
+  // Windows of one browser share the saved copy, so a board and its record are one text there: the record is the copy's last key,
+  // sync (normalize() leaves it out). In two keys, two windows saving at the same instant could leave one's board next to the
+  // other's record: the other's work counted as already in here, and the next save wiped it.
+  var SYNC_KEY = LS_KEY + ':sync', WIN = uid(), pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this window's own record; SYNC_KEY: where it was stored until 29 Dec
+  function syncRead(o) { try { syncMem = o.sync || JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {} }
+  function withSync(json) { return syncMem ? json.slice(0, -1) + ',"sync":' + JSON.stringify(syncMem) + '}' : json; }
+  function storeBoard(json) { localStorage.setItem(LS_KEY, withSync(json)); forgetSync(); }
+  function syncRec() { var r = syncMem; return r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string' ? r : null; }
+  function syncSave(sha, rev) { if (gh && sha) { syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; cacheLocal(); } }
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
@@ -3657,7 +3783,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return out;
   }
   function ghBlob(c, sha) {
-    return ghFetch(c, 'https://api.github.com/repos/' + c.repo + '/git/blobs/' + sha, { cache: 'no-store' }).then(function (b) {
+    return ghFetch(c, GH_API + c.repo + '/git/blobs/' + sha, { cache: 'no-store' }).then(function (b) {
       var d = normalize(JSON.parse(b64decode(b.content || ''))); if (!d) throw new Error('Not a Polaris board.'); return d;
     });
   }
@@ -3668,7 +3794,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function ghFail(e) {
     var busy = (e.status === 409 || e.status === 422) && ++ghBusy < 5;
     setStatus(busy ? 'saving' : e.newer ? 'ghOld' : e.status === 0 ? 'ghOffline' : 'ghError', e.message);
-    if (e.newer) updateSelf('board ' + e.newer + ' ' + Math.floor(Date.now() / 600000));   // the new version may take a minute to be live: again in 10
+    lapOff = !!LAP && (e.status === 0 || e.status === 403);   // the next look that gets through sends it again
+    if (e.newer && !LAP) updateSelf('board ' + e.newer + ' ' + Math.floor(Date.now() / 600000));   // the new version may take a minute to be live: again in 10
     if (!dirty || (e.status > 400 && e.status < 405 && !e.retry)) return;
     clearTimeout(saveTimer); saveTimer = setTimeout(trySave, busy ? Math.random() * 2000 * Math.pow(2, ghBusy) : 60000);
   }
@@ -3694,7 +3821,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function adoptRemote(res) {
     var rev = state.rev + 1; into(state, res.data); state.rev = Math.max(rev, state.rev);   // always a new revision here, even after a hand edit that forgot to raise it: pages and indexes redraw by it
-    dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer');
+    dirty = false; ghSha = res.sha; syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer');
   }
 
   // A device left open notices changes made on another one (15 Dec, the owner's request: a theme switched on one device
@@ -3703,17 +3830,19 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // holds the board (a few KB, never the board itself) and pulls only when the board's version there isn't this browser's.
   // Quiet: no status change, and never while typing, dragging, saving or with a dialog open. A failed look says nothing;
   // saving reports real trouble.
-  var GH_LOOK_MS = 30000, ghLooking = false, ghLookedAt = 0;
+  // On the laptop a look costs nothing, so it's every 2 s, with or without internet, and brings the script's word along.
+  var GH_LOOK_MS = LAP ? 2000 : 30000, ghLooking = false, ghLookedAt = 0;
   function typingNow() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
   function busyNow() { var c = $('#calm'); return typingNow() || !$('#modal').hidden || !!ui.editingUpdate || !!ui.thDrag || !!drag || !!(c && !c.hidden); }   // typing, a dialog, an open edit, a drag, N
-  function ghLookOk() { return mode === 'github' && !!gh && document.visibilityState === 'visible' && navigator.onLine !== false && !dirty && !publishing && !pulling && !busyNow(); }
-  function ghLookUrl(c) { var d = ghRootDir(c).replace(/\/$/, ''); return 'https://api.github.com/repos/' + c.repo + '/contents' + (d ? '/' + d.split('/').map(encodeURIComponent).join('/') : '') + '?ref=' + encodeURIComponent(c.branch); }
+  function ghLookOk() { return mode === 'github' && !!gh && document.visibilityState === 'visible' && (LAP || navigator.onLine !== false) && !dirty && !publishing && !pulling && !busyNow(); }
+  function ghLookUrl(c) { var d = ghRootDir(c).replace(/\/$/, ''); return GH_API + c.repo + '/contents' + (d ? '/' + d.split('/').map(encodeURIComponent).join('/') : '') + '?ref=' + encodeURIComponent(c.branch); }
   function ghLook() {
-    if (ghLooking || !ghLookOk() || Date.now() - ghLookedAt < 1500) return;   // a short gap, so quick window switching can't send a burst
+    if (ghLooking || !(LAP ? document.visibilityState === 'visible' : ghLookOk()) || Date.now() - ghLookedAt < 1500) return;   // a short gap, so quick window switching can't send a burst
     var c = gh, name = c.path.replace(/^.*\//, ''); ghLooking = true; ghLookedAt = Date.now();
     ghFetch(c, ghLookUrl(c), { cache: 'no-cache' }).then(function (list) {
       ghLooking = false;
       var f = Array.isArray(list) ? list.filter(function (x) { return x && x.name === name; })[0] : null;
+      if (f && f.laptop) { lapIn(f.laptop); if (f.laptop.v > BOARD_V) { if (ghWasOk) setStatus('ghOld'); return; } }
       if (gh === c && f && f.sha && f.sha !== ghSha && ghLookOk()) ghPull();
     }, function () { ghLooking = false; });
   }
@@ -3727,7 +3856,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       pulling = false;
       if (gh !== c || publishing || seq !== pushSeq) return;   // a save in flight, or one that landed after this read began, is newer than this answer
       if (res.missing) { ghSha = null; dirty = true; return ghPush(); }
-      return ghReconcile(c, res, 0);
+      var r = ghReconcile(c, res, 0); unsentTake(); return r;
     }).catch(function (e) { pulling = false; ghFail(e); });
   }
   function ghReconcile(c, res, tries) {
@@ -3736,13 +3865,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ghSha = res.sha;
     if (rec && !dirty && state.rev < rec.rev) { adoptRemote(res); return; }   // this browser's copy is older than what it last synced, so GitHub has all of it: never send it up
     if (rec && !ghMoved) { if (localMoved) { dirty = true; return ghPush(tries); } setStatus('gh'); return; }
-    if (sameBoard(state, res.data)) { state.rev = Math.max(state.rev, res.data.rev); dirty = false; cacheLocal(); syncSave(res.sha, state.rev); setStatus('gh'); return; }
+    if (sameBoard(state, res.data)) { state.rev = Math.max(state.rev, res.data.rev); dirty = false; syncSave(res.sha, state.rev); setStatus('gh'); return; }
     if (rec && !localMoved) { adoptRemote(res); return; }
     if (!rec) {   // first sync in this browser: no shared version to merge against
       if (!hasContent(state) || res.data.rev >= state.rev) {
         var kept = hasContent(state) && keepCopy(JSON.parse(JSON.stringify(state)), 'replaced');
         adoptRemote(res);
-        if (kept) noticeSet('sync', 'GitHub had a newer board, so Polaris loaded it. The different copy that was in this browser is kept. ' + keptBtn());
+        if (kept) noticeSet('sync', (LAP ? 'The folder' : 'GitHub') + ' had a newer board, so Polaris loaded it. The different copy that was in this browser is kept. ' + keptBtn());
         return;
       }
       if (keepCopy(res.data, 'github')) noticeSet('sync', 'This browser’s board was newer, so it replaced the one on GitHub. GitHub’s copy is kept here and in your repository’s history. ' + keptBtn());
@@ -3761,7 +3890,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       if (!merged) {   // the shared version couldn't be read: GitHub's board wins and this browser's is kept
         kept = keepCopy(mine, 'merge'); adoptRemote(res);
-        noticeSet('sync', 'Your board changed on another device too, and Polaris couldn’t combine the two, so it loaded the GitHub version.' + (kept ? ' This browser’s copy is kept. ' + keptBtn() : ''));
+        noticeSet('sync', 'Your board changed on another device too, and Polaris couldn’t combine the two, so it loaded the ' + (LAP ? 'one in the folder.' : 'GitHub version.') + (kept ? ' This browser’s copy is kept. ' + keptBtn() : ''));
         return;
       }
       merged.rev = Math.max(mine.rev || 0, res.data.rev || 0) + 1;
@@ -3770,6 +3899,45 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (conf.n) { kept = keepCopy(res.data, 'github'); noticeSet('sync', 'Another chat or device changed the same thing as you did here. This device’s version was kept.' + (kept ? ' The other one is kept too. ' + keptBtn() : '')); }
       return ghPush(tries);
     }, function (e) { publishing = false; ghSha = rec.sha; dirty = true; ghFail(e); });   // the shared version couldn't be read just now: nothing changes, and the next try merges
+  }
+
+  // A window that closes with something GitHub hasn't confirmed leaves its board in a key of its own, with the version it was made
+  // from, because another window's next save would replace it in the shared copy. Any Polaris window here merges it in.
+  var UNSENT = 'polaris:unsent:', unsentBusy = false;
+  function unsentKeys() { var k = []; try { k = Object.keys(localStorage).filter(function (x) { return x.indexOf(UNSENT) === 0; }); } catch (e) {} return k; }
+  function unsentLeave() {
+    if (mode !== 'github' || !syncRec() || !(dirty || publishing)) return;
+    try { localStorage.setItem(UNSENT + WIN, withSync(JSON.stringify(state))); } catch (e) {}
+  }
+  function unsentDrop(k, raw) { try { if (raw == null || localStorage.getItem(k) === raw) localStorage.removeItem(k); } catch (e) {} }
+  var unsentOwn = [];   // after a reload this window goes on from that very copy: what it had left stays until GitHub has it, in case it closes again before that
+  function unsentMine(raw) { unsentOwn = unsentKeys().filter(function (k) { return localStorage.getItem(k) === raw; }); }
+  function gitSha(text) {   // the name git gives this text
+    var b = new TextEncoder().encode(text), h = new TextEncoder().encode('blob ' + b.length + '\0'), a = new Uint8Array(h.length + b.length); a.set(h); a.set(b, h.length);
+    return crypto.subtle.digest('SHA-1', a).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); });
+  }
+  function unsentTake() {
+    if (unsentBusy || mode !== 'github' || dirty || publishing || pulling) return;
+    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN && unsentOwn.indexOf(x) < 0; })[0], raw = k && localStorage.getItem(k), left = null, from, text; if (!raw) return;
+    try { left = JSON.parse(raw); from = left.sync.sha; delete left.sync; text = JSON.stringify(left, null, 2) + '\n'; left = normalize(left); } catch (e) { left = null; }
+    if (!left) { unsentDrop(k, raw); return; }
+    unsentBusy = true;
+    Promise.resolve(text).then(gitSha).then(function (sha) {   // is it on GitHub after all? Then there's nothing to bring in
+      return ghBlob(c, sha).then(function () { return null; }, function (e) { if (e.status !== 404) throw e; return ghBlob(c, from); });
+    }).then(function (base) {
+      unsentBusy = false; if (gh !== c || localStorage.getItem(k) !== raw) return;
+      if (base) {
+        flushEdits();
+        var rev = state.rev, o = JSON.parse(JSON.stringify(state)), m; o.rev = left.rev = base.rev;
+        m = normalize(JSON.parse(JSON.stringify(merge3(base, o, left, { n: 0 })))); m.rev = rev;
+        if (!sameBoard(state, m)) { into(state, m); state.rev = rev + 1; dirty = true; cacheLocal(); renderIn(); scheduleSave(); }
+      }
+      unsentDrop(k, raw); if (!dirty) unsentTake();
+    }).catch(function (e) {
+      unsentBusy = false; if (e.status !== 404) return;   // no connection: next time
+      if (keepCopy(left, 'merge')) noticeSet('sync', 'A Polaris window closed before its last changes were saved, and Polaris couldn’t join them with your board. Its copy is kept. ' + keptBtn());
+      unsentDrop(k, raw);
+    });
   }
 
   // Save the board to GitHub as one commit.
@@ -3781,7 +3949,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return ghPut(c, state, ghSha).then(function (sha) {
       publishing = false; pushSeq++; ghBusy = 0;
       if (sha) { ghSha = sha; syncSave(sha, snapRev); }
-      if (dirty) scheduleSave(); else setStatus('gh');
+      if (dirty) scheduleSave(); else { setStatus('gh'); unsentOwn.concat(UNSENT + WIN).forEach(function (k) { unsentDrop(k); }); unsentOwn = []; unsentTake(); }
     }, function (e) {
       publishing = false; dirty = true;
       if ((e.status === 409 || e.status === 422) && (tries || 0) < 3) {   // GitHub's file changed since we read it
@@ -3813,6 +3981,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
 
   function openSync(problem, renew) {
+    if (LAP) return openLap(problem);
     var cur = gh || loadGh();
     var owner = /\.github\.io$/i.test(location.hostname) ? location.hostname.split('.')[0] : '';
     openModal({
@@ -3840,7 +4009,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       },
       onClick: function (e) {
         if (e.target.closest('[data-act="disconnect"]')) {
-          syncMem = null; try { localStorage.removeItem(GH_KEY); localStorage.removeItem(SYNC_KEY); } catch (er) {}
+          syncMem = null; try { localStorage.removeItem(GH_KEY); } catch (er) {}
           gh = null; ghSha = null; mode = 'local'; cacheLocal();
           closeModal(); render(); setStatus('local');
         }
@@ -3865,7 +4034,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           return ghGet(c);
         }).then(function (res) {
           var moved = !cur || cur.repo !== c.repo || cur.path !== c.path || cur.branch !== c.branch;
-          try { localStorage.setItem(GH_KEY, JSON.stringify(c)); if (moved) { syncMem = null; localStorage.removeItem(SYNC_KEY); } } catch (er) {}
+          try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (er) {}
+          if (moved) { syncMem = null; cacheLocal(); }
           gh = c; mode = 'github'; renderReminders(todayISO());   // a renewed token's warning goes now
           if (res.missing) { ghSha = null; dirty = true; closeModal(); render(); return ghPush(); }
           ghSha = res.sha;
@@ -3909,7 +4079,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // Reload to get a newer Polaris (the page loads network first): the board was saved by one, or has a theme this one doesn't
   // know. Never in the middle of something or before your changes are in this browser's copy, and once per reason per tab, so it can't loop.
   function updateSelf(why) {
-    if (publishing || busyNow() || halfWritten().length || navigator.onLine === false) return;
+    if (publishing || busyNow() || halfWritten().length || (!LAP && navigator.onLine === false)) return;
     flushEdits(); flushCache(); if (localFull) return;
     try { if (sessionStorage.getItem('polaris:reload') === why) return; sessionStorage.setItem('polaris:reload', why); } catch (e) { return; }
     setTimeout(function () { location.reload(); }, 300);
@@ -3944,6 +4114,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     openModal(ctx);
   }
   function render() {
+    if (addBox.on) return;   // the small window (#add) has no board to draw
     themeApply();
     var T = todayISO();
     autoEndPass(T);
@@ -4379,7 +4550,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (p.deadline && p.deadline > T && p.deadline <= wkEnd) week.push({ kind: 'deadline', p: p, date: p.deadline });
     });
     today.sort(function (a, b) { return a.rank - b.rank || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); });
-    var DO = state.dayOrder && state.dayOrder.day === T ? state.dayOrder.ids : null;
+    var DO = dayOrderOf(state, T);
     if (DO) today = today.map(function (x, i) { var o = DO.indexOf(todayKey(x)); return { x: x, o: o < 0 ? 1e6 + i : o }; })
       .sort(function (a, b) { return a.o - b.o; }).map(function (y) { return y.x; });
     week.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.kind === 'deadline') - (b.kind === 'deadline'); });
@@ -4436,7 +4607,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The quote is fixed for each clock hour and walks through all of them before any repeats.
   var CALM_Q = [["The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself.", "Carl Sagan"], ["Imagination will often carry us to worlds that never were. But without it we go nowhere.", "Carl Sagan"], ["Science is a way of thinking much more than it is a body of knowledge.", "Carl Sagan"], ["Exploration is in our nature. We began as wanderers, and we are wanderers still.", "Carl Sagan"], ["Understanding is a kind of ecstasy.", "Carl Sagan"], ["It is far better to grasp the universe as it really is than to persist in delusion, however satisfying and reassuring.", "Carl Sagan"], ["We are the local embodiment of a Cosmos grown to self-awareness. We have begun to contemplate our origins: starstuff pondering the stars.", "Carl Sagan"], ["The sky calls to us. If we do not destroy ourselves, we will one day venture to the stars.", "Carl Sagan"], ["We make our world significant by the courage of our questions and by the depth of our answers.", "Carl Sagan"], ["Every kid starts out as a natural-born scientist.", "Carl Sagan"], ["The universe is under no obligation to make sense to you.", "Neil deGrasse Tyson"], ["Not only do we live among the stars, the stars live within us.", "Neil deGrasse Tyson"], ["There is no greater education than one that is self-driven.", "Neil deGrasse Tyson"], ["That’s one small step for man, one giant leap for mankind.", "Neil Armstrong"], ["It suddenly struck me that that tiny pea, pretty and blue, was the Earth. I put up my thumb and shut one eye, and my thumb blotted out the planet Earth.", "Neil Armstrong"], ["Research is creating new knowledge.", "Neil Armstrong"], ["Mars is there, waiting to be reached.", "Buzz Aldrin"], ["It’s human nature to stretch, to go, to see, to understand. Exploration is not a choice, really; it’s an imperative.", "Michael Collins"], ["We came all this way to explore the Moon, and the most important thing is that we discovered the Earth.", "Bill Anders"], ["Exploration is really the essence of the human spirit.", "Frank Borman"], ["Curiosity is the essence of human existence.", "Gene Cernan"], ["We went to the Moon as technicians; we returned as humanitarians.", "Edgar Mitchell"], ["Tough and competent.", "Gene Kranz"], ["Failure is not an option.", "Gene Kranz"], ["Spaceflight will never tolerate carelessness, incapacity, and neglect.", "Gene Kranz"], ["We choose to go to the Moon in this decade and do the other things, not because they are easy, but because they are hard.", "John F. Kennedy"], ["We set sail on this new sea because there is new knowledge to be gained.", "John F. Kennedy"], ["This is the new ocean, and I believe the United States must sail on it.", "John F. Kennedy"], ["Poyekhali! Let’s go!", "Yuri Gagarin"], ["Orbiting Earth in the spaceship, I saw how beautiful our planet is. People, let us preserve and increase this beauty, not destroy it!", "Yuri Gagarin"], ["Hey sky, take off your hat, I’m on my way!", "Valentina Tereshkova"], ["The Earth was small, light blue, and so touchingly alone, our home that must be defended like a holy relic.", "Alexei Leonov"], ["The first day or so we all pointed to our countries. The third or fourth day we were pointing to our continents. By the fifth day, we were aware of only one Earth.", "Sultan bin Salman Al Saud"], ["When you go around the Earth in an hour and a half, you begin to recognize that your identity is with that whole thing.", "Russell Schweickart"], ["When you look at the stars and the galaxy, you feel that you are not just from any particular piece of land, but from the solar system.", "Kalpana Chawla"], ["The path from dreams to success does exist. May you have the vision to find it, the courage to get on to it, and the perseverance to follow it.", "Kalpana Chawla"], ["Reach for it. Push yourself as far as you can.", "Christa McAuliffe"], ["Space is for everybody. It’s not just for a few people in science or math, or for a select group of astronauts. That’s our new frontier out there.", "Christa McAuliffe"], ["The stars don’t look bigger, but they do look brighter.", "Sally Ride"], ["All adventures, especially into new territory, are scary.", "Sally Ride"], ["I would like to be remembered as someone who was not afraid to do what she wanted to do, and someone who took risks along the way.", "Sally Ride"], ["Never be limited by other people’s limited imaginations.", "Mae Jemison"], ["Don’t let anyone rob you of your imagination, your creativity, or your curiosity. It’s your place in the world; it’s your life.", "Mae Jemison"], ["Decide in your heart of hearts what really excites and challenges you, and start moving your life in that direction.", "Chris Hadfield"], ["Fear comes from not knowing what’s going to happen next.", "Chris Hadfield"], ["Sweat the small stuff.", "Chris Hadfield"], ["Prepare for the worst — and enjoy every moment of it.", "Chris Hadfield"], ["If we can go to space, we can do anything.", "Scott Kelly"], ["Earth is the cradle of humanity, but one cannot remain in the cradle forever.", "Konstantin Tsiolkovsky"], ["The impossible today will become possible tomorrow.", "Konstantin Tsiolkovsky"], ["It is difficult to say what is impossible, for the dream of yesterday is the hope of today and the reality of tomorrow.", "Robert H. Goddard"], ["Every vision is a joke until the first man accomplishes it; once realized, it becomes commonplace.", "Robert H. Goddard"], ["It is possible to fly without motors, but not without knowledge and skill.", "Wilbur Wright"], ["A ship in harbor is safe, but that is not what ships are built for.", "John A. Shedd"], ["The diversity of the phenomena of nature is so great, and the treasures hidden in the heavens so rich, precisely in order that the human mind shall never be lacking in fresh nourishment.", "Johannes Kepler"], ["All truths are easy to understand once they are discovered; the point is to discover them.", "Galileo Galilei"], ["And yet it moves.", "Galileo Galilei"], ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"], ["I seem to have been only like a boy playing on the seashore, whilst the great ocean of truth lay all undiscovered before me.", "Isaac Newton"], ["If I have ever made any valuable discoveries, it has been due more to patient attention than to any other talent.", "Isaac Newton"], ["Equipped with his five senses, man explores the universe around him and calls the adventure Science.", "Edwin Hubble"], ["The history of astronomy is a history of receding horizons.", "Edwin Hubble"], ["We especially need imagination in science. It is not all mathematics, nor all logic, but it is somewhat beauty and poetry.", "Maria Mitchell"], ["The reward of the young scientist is the emotional thrill of being the first person in the history of the world to see something or to understand something.", "Cecilia Payne-Gaposchkin"], ["Science progresses best when observations force us to alter our preconceptions.", "Vera Rubin"], ["Like what you do, and then you will do your best.", "Katherine Johnson"], ["The important thing is not to stop questioning. Curiosity has its own reason for existing.", "Albert Einstein"], ["Imagination is more important than knowledge.", "Albert Einstein"], ["Remember to look up at the stars and not down at your feet.", "Stephen Hawking"], ["However difficult life may seem, there is always something you can do and succeed at.", "Stephen Hawking"], ["My goal is simple. It is a complete understanding of the universe, why it is as it is and why it exists at all.", "Stephen Hawking"], ["The first principle is that you must not fool yourself — and you are the easiest person to fool.", "Richard Feynman"], ["Study hard what interests you the most in the most undisciplined, irreverent and original manner possible.", "Richard Feynman"], ["What I cannot create, I do not understand.", "Richard Feynman"], ["Nearly everything is really interesting if you go into it deeply enough.", "Richard Feynman"], ["Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.", "Marie Curie"], ["I was taught that the way of progress was neither swift nor easy.", "Marie Curie"], ["One never notices what has been done; one can only see what remains to be done.", "Marie Curie"], ["Chance favors only the prepared mind.", "Louis Pasteur"], ["Let me tell you the secret that has led me to my goal. My strength lies solely in my tenacity.", "Louis Pasteur"], ["The only way of discovering the limits of the possible is to venture a little way past them into the impossible.", "Arthur C. Clarke"], ["It is good to have an end to journey toward; but it is the journey that matters, in the end.", "Ursula K. Le Guin"], ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde"], ["Hitch your wagon to a star.", "Ralph Waldo Emerson"], ["There is no easy way from the earth to the stars.", "Seneca"], ["To strive, to seek, to find, and not to yield.", "Alfred, Lord Tennyson"], ["There was no choice but to be pioneers; no time to be beginners.", "Margaret Hamilton"], ["Dare mighty things.", "Theodore Roosevelt"], ["Keep your eyes on the stars, and your feet on the ground.", "Theodore Roosevelt"], ["Once you get to Earth orbit, you’re halfway to anywhere in the solar system.", "Robert A. Heinlein"], ["Do not undertake a scientific career in quest of fame or money. Undertake it only if nothing else will satisfy you.", "Cecilia Payne-Gaposchkin"], ["A journey of a thousand miles begins with a single step.", "Laozi"], ["What saves a man is to take a step. Then another step.", "Antoine de Saint-Exupéry"], ["Adventure is worthwhile in itself.", "Amelia Earhart"], ["The most effective way to do it, is to do it.", "Amelia Earhart"], ["Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?", "Robert Browning"], ["It is not the mountain we conquer but ourselves.", "Edmund Hillary"], ["By endurance we conquer.", "Ernest Shackleton"], ["As I stand out here in the wonders of the unknown at Hadley, I sort of realize there’s a fundamental truth to our nature: man must explore.", "David Scott"], ["While we are postponing, life speeds by.", "Seneca"]];
   var CALM_PLAYLIST = '0EZDx2Z50mhp9SkimvZlOC';   // a public Spotify playlist called "destimulate"
-  var CALM_KEY = 'polaris:calm-min', CALM_MIN = [5, 10], calm = { tick: 0, end: 0, total: 0, idle: 0, lock: null, audio: null, fs: false, leaving: false };
+  var CALM_KEY = 'polaris:calm-min', CALM_MIN = [5, 10], calm = { tick: 0, end: 0, total: 0, idle: 0, lock: null, audio: null, fs: false, leaving: false, day: false };
   function calmQuote(at) {
     var n = CALM_Q.length, h = Math.floor((at || Date.now()) / 3600000), step = 151;
     var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
@@ -4457,7 +4628,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       '<div class="calm-ui"><div class="calm-prog" aria-hidden="true"><i id="calm-bar"></i></div><div class="calm-row">' +
       '<span class="calm-left" id="calm-left"></span>' +
       '<span class="calm-len" role="group" aria-label="Length">' + CALM_MIN.map(function (m) { return '<button type="button" data-calm="len" data-min="' + m + '" aria-pressed="false">' + m + ' min</button>'; }).join('') + '</span>' +
-      '<button type="button" data-calm="music" aria-expanded="false">Music</button><button type="button" data-calm="leave">Leave</button></div></div>';
+      '<button type="button" data-calm="music" aria-expanded="false">Music</button><button type="button" data-calm="leave">Leave</button></div></div>' +
+      '<div class="calm-d"><p class="day-h" id="day-h"></p><ul class="sr-only" id="day-t" aria-label="What got done today"></ul><div class="day-c" id="day-c"></div>' +
+        '<form class="day-f" autocomplete="off"><label class="sr-only" for="day-q">First thing tomorrow</label><input type="text" id="day-q" maxlength="300" enterkeyhint="done" placeholder="First thing tomorrow"><button type="submit" class="calm-go">Good night</button></form></div>';
     document.body.appendChild(el);
     el.addEventListener('click', function (e) {
       if (calm.leaving) return;
@@ -4469,11 +4642,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'music') calmMusic();
     });
     ['mousemove', 'touchstart', 'keydown'].forEach(function (t) { el.addEventListener(t, calmWake, { passive: true }); });
-    window.addEventListener('resize', function () { if (!el.hidden && !sky.raf && sky.stars) skyDraw(0); });   // still stars (reduced motion) redraw on resize
-    el.addEventListener('submit', function (e) { e.preventDefault(); if (!calm.leaving) calmBegin(); });
+    window.addEventListener('resize', function () { if (!el.hidden && !sky.raf && sky.stars) skyDraw(0); if (!el.hidden && calm.day && calm.items.length) dayDraw(true); });   // still stars (reduced motion) redraw on resize
+    document.addEventListener('fullscreenchange', function () { if (calm.fs && !document.fullscreenElement && document.hasFocus()) calmClose(); });   // the browser keeps the first Esc for itself and only ends full screen; without focus it was Open in Spotify, so N stays
+    el.addEventListener('submit', function (e) { e.preventDefault(); if (calm.leaving) return; if (calm.day) dayEnd(); else calmBegin(); });
     el.addEventListener('keydown', function (e) {
       if (calm.leaving) { e.preventDefault(); return; }
-      if (e.key === 'Escape') { e.preventDefault(); calmClose(); }
+      if (e.key === 'Escape') { e.preventDefault(); if (calm.day) calm.first = $('#day-q').value; calmClose(); }   // the words wait for the next time
+      else if (calm.day) { if (e.key === 'Tab') { e.preventDefault(); (e.target.id === 'day-q' ? $('.day-f .calm-go') : $('#day-q')).focus(); } }
       else if (e.key === 'Enter' && !$('#calm .calm-go').hidden && !(e.target.closest && e.target.closest('a, button:not(.calm-go)'))) { e.preventDefault(); calmBegin(); }
     });
     return el;
@@ -5820,7 +5995,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         commit(function (s) {
           var qt = { id: id, title: x.title, url: x.url, day: T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: null }; if (placeGet() === 'research') qt.place = 'research';
           s.tasks.push(qt);
-          s.dayOrder = { day: T, ids: ['q:' + id].concat(order).slice(0, 300) };
+          dayOrderSet(s, T, ['q:' + id].concat(order));
         });
       }
     }
@@ -5852,7 +6027,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function calmOpen() {
     var el = calmEl(), q = calmQuote();
-    if (calm.leaving) return;   // still fading out from last time
+    if (calm.leaving || !el.hidden) return;   // still fading out from last time
+    el.setAttribute('aria-label', 'Settle in before work');
     $('#calm-q').textContent = q[0]; $('#calm-by').textContent = q[1];
     el.classList.toggle('is-long', q[0].length > 150);
     el.hidden = false; document.body.classList.add('calm-on');
@@ -5890,13 +6066,153 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         document.body.classList.remove('calm-on');
         el.classList.add('is-gone');
         setTimeout(function () {
-          el.hidden = true; el.classList.remove('is-awake', 'is-leaving', 'is-gone', 'is-lit'); calm.leaving = false; skyStop();
-          var n = $('#sb-n'); if (n) { try { n.focus({ preventScroll: true }); } catch (e) {} }
+          var n = calm.day ? calm.back : $('#sb-n'); if (n && !n.offsetParent) n = $('#btn-more');
+          el.hidden = true; el.classList.remove('is-awake', 'is-leaving', 'is-gone', 'is-lit', 'is-day'); calm.leaving = calm.day = false; skyStop();
+          if (n) { try { n.focus({ preventScroll: true }); } catch (e) {} }
         }, still ? 0 : CALM_LIFT);
       };
       if (fsOut && fsOut.then) { fsOut.then(function () { setTimeout(lift, still ? 0 : 150); }, lift); setTimeout(lift, 700); }   // wait for full screen to end, but not long
       else lift();
     }, still ? 0 : CALM_FADE);
+  }
+  // ===== close the day ===============================================================================================
+  // Optional and quiet: a word on To-do from 17:00 until 4:00, and in the ⋯ menu; never a notice (29 Dec). On N's sky, what
+  // you got done today is drawn as a small constellation, in the order it happened: tasks, steps, notes you worked on and
+  // updates, by name, with no count and nothing to compare with yesterday. Seeing progress goes with good days (Amabile &
+  // Kramer 2011, diaries: a correlation), and numbers that can break put people off (Silverman & Barasch 2023, streaks).
+  // Then one line, First thing tomorrow: planning what's unfinished helps people let go of work in the evening, most of
+  // all those who find that hard (Smit 2016, J. Occup. Organ. Psychol.), and in one lab study of 57 people, writing the
+  // coming days' to-dos at bedtime brought sleep about 9 minutes sooner (Scullin et al. 2018).
+  var DAY_KEY = 'polaris:closed', DAY_FROM = 17, DAY_TO = 4, DAY_STARS = 8;
+  function dayNow() {   // the day that's ending (before 4:00, still yesterday), the next one, and whether it's evening
+    var T = todayISO(), h = new Date().getHours(), late = h < DAY_TO, D = late ? addDays(T, -1) : T;
+    return { D: D, next: addDays(D, 1), T: T, evening: late || h >= DAY_FROM };
+  }
+  function dayItems() {   // what got done, as { t: its name, k: its kind, at: when }, first to last; each name once
+    var d = dayNow(), out = [], seen = {}, on = function (iso) { return iso === d.D || iso === d.T; }, at = function (ms) { return !!ms && on(isoOf(ms)); };
+    var add = function (t, k, ms) { t = String(t || '').replace(/\s+/g, ' ').trim(); var f = thFold(t); if (!t || seen[f]) return; seen[f] = 1; out.push({ t: t, k: k, at: ms || 0 }); };
+    state.tasks.forEach(function (t) { if (t.done && on(t.doneOn)) add(t.title, 'Done', t.doneAt); });
+    state.projects.forEach(function (p) { p.milestones.forEach(function (m) { if (m.done && on(m.doneOn)) add(m.title, 'Done', m.doneAt); }); });
+    state.later.concat(state.apply.todo).forEach(function (x) { if (x.done && at(x.doneAt)) add(x.title, 'Done', x.doneAt); });
+    state.updates.forEach(function (u) { if (!u.task && on(u.date)) add(u.text, 'Update', at(u.created) ? u.created : noonOf(u.date)); });   // a tick's own update is the tick again
+    state.thesis.pages.forEach(function (pg) { if (at(pg.updated)) add(pg.title === 'Untitled' ? 'Untitled note' : pg.title, 'Worked on', pg.updated); });
+    return out.sort(function (a, b) { return a.at - b.at; });
+  }
+  function dayWord() {   // the quiet word in To-do's row
+    var b = $('#td-close'), rv = $('#td-review'), d = dayNow(), was = ''; if (!b || !state) return;
+    try { was = localStorage.getItem(DAY_KEY) || ''; } catch (e) {}
+    b.hidden = !d.evening || was === d.D || !!focusId();
+    if (rv) rv.classList.toggle('is-after', !b.hidden);   // a phone has room for one of them; the review is in the ⋯ menu too
+  }
+  function dayRand(seed) { var h = thHash(seed); return function () { h = Math.imul(h ^ h >>> 15, 2246822507) + 0x9E3779B9 | 0; return ((h ^ h >>> 13) >>> 0) / 4294967296; }; }
+  // Where the stars go. On a phone, from top to bottom with the names beside them. On a wide screen, scattered, joined by the
+  // shortest lines that reach them all, with each name on a side that's free; of the skies tried, the first with nothing in
+  // the way. The date is the seed, so the evening's sky is the same when you come back to it.
+  function daySky(size, W, H, R) {   // size: each name's width and height
+    var n = size.length, cx = W / 2, cy = H / 2, best = null, P, E, B, bad, t, i, j, k, step = Math.min(84, H / n), side = R() < 0.5 ? 1 : -1;
+    if (W < 640) {
+      P = size.map(function (x, i) { side = -side; return { x: W * (0.17 + side * 0.11 * (0.3 + 0.7 * R())), y: cy + (i - (n - 1) / 2) * step + (R() - 0.5) * 8, b: { x: W * 0.36, w: W * 0.64 } }; });
+      return { P: P, E: P.slice(1).map(function (p, i) { return [i, i + 1]; }) };
+    }
+    var ax = Math.min(cx - 110, 60 + n * 62), ay = Math.min(cy - 60, 40 + n * 27);
+    var over = function (a, b) { return a.x < b.x + b.w + 8 && b.x < a.x + a.w + 8 && a.y < b.y + b.h + 4 && b.y < a.y + a.h + 4; };
+    var hit = function (e, b) { for (var s = 0; s <= 16; s++) { var x = P[e[0]].x + (P[e[1]].x - P[e[0]].x) * s / 16, y = P[e[0]].y + (P[e[1]].y - P[e[0]].y) * s / 16; if (x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 3 && y < b.y + b.h + 3) return true; } return false; };
+    for (t = 0; t < 400 && !(best && !best.bad); t++) {
+      P = []; E = []; B = []; bad = 0;
+      for (i = 0; i < n; i++) {
+        for (k = 0; k < 40; k++) {
+          var u = 2 * R() - 1, v = 2 * R() - 1, q = { x: cx + ax * u, y: cy + ay * v };
+          if (u * u + v * v <= 1.05 && P.every(function (p) { return Math.abs(p.x - q.x) > 74 && Math.abs(p.x - q.x) + 1.7 * Math.abs(p.y - q.y) > 190; })) break;
+        }
+        if (k === 40) bad += 3;
+        P.push(q);
+      }
+      if (n === 1) P[0] = { x: cx, y: cy - 14 };
+      var inn = [0];   // the shortest lines that join them all (Prim)
+      while (inn.length < n) {
+        var m = null;
+        for (i = 0; i < n; i++) if (inn.indexOf(i) < 0) inn.forEach(function (a) { var d = Math.pow(P[a].x - P[i].x, 2) + Math.pow(P[a].y - P[i].y, 2); if (!m || d < m[2]) m = [a, i, d]; });
+        inn.push(m[1]); E.push(m);
+      }
+      for (i = 0; i < n; i++) {   // each name: under its star, over it, or beside it
+        var w = size[i][0], h = size[i][1], p = P[i], c = [{ x: p.x - w / 2, y: p.y + 17 }, { x: p.x - w / 2, y: p.y - 17 - h }, { x: p.x + 11, y: p.y - h / 2, s: 'r' }, { x: p.x - 11 - w, y: p.y - h / 2, s: 'l' }], pick = null;
+        for (j = 0; j < 4; j++) {
+          var b = c[j], x = j > 1 ? 0.4 : 0; b.w = w; b.h = h;
+          if (b.x < 0 || b.x + w > W || b.y < 0 || b.y + h > H) x += 4;
+          B.forEach(function (o) { if (over(b, o)) x += 3; });
+          P.forEach(function (o) { if (o !== p && over(b, { x: o.x - 10, y: o.y - 10, w: 20, h: 20 })) x += 2; });
+          E.forEach(function (e) { if (hit(e, b)) x += 1; });
+          if (!pick || x < pick[1]) pick = [b, x];
+        }
+        p.b = pick[0]; B.push(pick[0]); bad += pick[1] >= 1 ? pick[1] : 0;
+      }
+      if (!best || bad < best.bad) best = { P: P, E: E, bad: bad };
+    }
+    return best;
+  }
+  function dayDraw(still) {
+    var box = $('#day-c'), L = calm.items, W = box.clientWidth, H = box.clientHeight, tall = W < 640, R = dayRand(calm.D), first = { 'Done': 0, 'Update': 1, 'Worked on': 2 }, all = L.map(function (x, j) { return j; });
+    var room = Math.max(1, Math.min(DAY_STARS, Math.floor(tall ? H / 54 : Math.min(W / 125, H / 40))));   // more than that are small stars without a name
+    var named = all.slice().sort(function (a, b) { return first[L[a].k] - first[L[b].k] || a - b; }).slice(0, room).sort(function (a, b) { return a - b; });
+    var name = function (j, cls, css) { return '<span class="day-n' + cls + '" style="' + css + '">' + esc(truncate(L[j].t, 90)) + '</span>'; };
+    box.innerHTML = named.map(function (j) { return name(j, '', ''); }).join('');   // to measure them
+    var K = daySky($$('.day-n', box).map(function (x) { return [x.offsetWidth, x.offsetHeight]; }), W, H, R), P = K.P, n = P.length, ms = Math.min(420, 2600 / n), lines = '', stars = '', names = '';
+    var at = function (k) { return still ? '' : 'animation-delay:' + Math.round(600 + k * ms) + 'ms'; };   // one after another, as they happened
+    K.E.forEach(function (e) {   // a line stops short of its stars, as on a chart of the sky
+      var a = P[e[0]], b = P[e[1]], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, g = Math.min(13, d * 0.3) / d;
+      lines += '<line pathLength="1" style="' + at(Math.max(e[0], e[1]) - 0.4) + '" x1="' + (a.x + dx * g).toFixed(1) + '" y1="' + (a.y + dy * g).toFixed(1) + '" x2="' + (b.x - dx * g).toFixed(1) + '" y2="' + (b.y - dy * g).toFixed(1) + '"/>';
+    });
+    P.forEach(function (p, k) {
+      var x = L[named[k]], s = (x.k === 'Done' ? 1 : 0.64) * (0.9 + 0.25 * R()), b = p.b;
+      stars += '<g transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')"><g class="day-s" style="' + at(k) + '"><circle r="' + (17 * s).toFixed(1) + '" fill="url(#day-g)"/><path d="M0-9 1.4-1.4 9 0 1.4 1.4 0 9-1.4 1.4-9 0-1.4-1.4Z" transform="scale(' + s.toFixed(2) + ')"/></g></g>';
+      names += name(named[k], tall ? ' is-tall' : b.s ? ' is-' + b.s : '', 'left:' + b.x.toFixed(1) + 'px;top:' + (tall ? p.y : b.y).toFixed(1) + 'px;' + (tall ? 'max-width:' + b.w.toFixed(1) + 'px;' : '') + at(k + 0.4));
+    });
+    all.filter(function (j) { return named.indexOf(j) < 0; }).slice(0, 24).forEach(function (j) {   // the rest, near a star of their hour
+      var k = 0, x, y, i; named.forEach(function (m, q) { if (m <= j) k = q; });
+      for (i = 0; i < 12; i++) {
+        var t = R() * 6.283, r = (tall ? 14 : 34) + R() * (tall ? 20 : 60); x = P[k].x + Math.cos(t) * r; y = P[k].y + Math.sin(t) * r * 0.8;
+        if (P.every(function (p) { var b = p.b; return tall ? x < b.x - 6 && x > 0 : x < b.x - 4 || x > b.x + b.w + 4 || y < b.y - 4 || y > b.y + b.h + 4; })) break;
+      }
+      if (i < 12) stars += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><circle class="day-s" r="' + (1.1 + R() * 0.7).toFixed(2) + '" style="' + at(k + 0.5) + '"/></g>';
+    });
+    box.innerHTML = '<div class="day-sky' + (still ? ' is-still' : '') + '" aria-hidden="true"><svg><defs><radialGradient id="day-g"><stop offset="0" stop-color="#dfe8ff" stop-opacity=".5"/><stop offset=".35" stop-color="#bed2ff" stop-opacity=".13"/><stop offset="1" stop-color="#bed2ff" stop-opacity="0"/></radialGradient></defs>' + lines + stars + '</svg>' + names + '</div>';
+  }
+  function dayOpen() {
+    var el = calmEl(), d = dayNow(), ae = document.activeElement, L;
+    if (calm.leaving || !el.hidden) return;
+    flushEdits();   // what you're still typing counts too
+    L = calm.items = dayItems(); calm.D = d.D; calm.day = true; calm.back = ae && ae !== document.body && !ae.closest('#more-menu') ? ae : $('#btn-more');
+    el.setAttribute('aria-label', 'Close the day'); el.classList.add('is-day'); el.hidden = false; document.body.classList.add('calm-on');
+    $('#day-t').hidden = !L.length; $('#day-t').innerHTML = L.map(function (x) { return '<li>' + x.k + ': ' + esc(truncate(x.t, 200)) + '</li>'; }).join('');
+    $('#day-h').textContent = DAY_NAMES[dow(d.D)] + ', ' + MONTHS_LONG[+d.D.slice(5, 7) - 1] + ' ' + (+d.D.slice(8)); $('#day-q').value = calm.first || '';
+    if (L.length) dayDraw(calmStill()); else $('#day-c').innerHTML = '<p class="day-0">Some days leave nothing to tick.<br>Thinking, reading and rest still count.</p>';
+    void el.offsetWidth; el.classList.add('is-lit', 'is-awake'); skyStart();
+    if (matchMedia('(pointer: fine)').matches) $('#day-q').focus(); else el.focus();   // no keyboard popping up on phones
+  }
+  function dayEnd() {   // Good night: the line, if you wrote one, is tomorrow's first task
+    var d = dayNow(), x = splitTaskInput($('#day-q').value), next = addDays(calm.D, 1), w, t;
+    calm.first = '';
+    if (x.title) {
+      w = [parseWhen(x.title, next), parseWhen(x.title, d.T)].filter(function (y) { return y && y.date === next && y.rep == null; })[0];   // "Call the lab 9:00" keeps its time; any other day stays in the words
+      t = { id: uid(), title: w ? w.title : x.title, url: x.url, day: next, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null };
+      commit(function (s) { var now = dayOrderOf(s, d.T) || (next <= d.T ? todoLists(d.T).today.map(todayKey) : []); s.tasks.push(t); dayFirst(s, next, 'q:' + t.id, now, d.T); });
+    }
+    try { localStorage.setItem(DAY_KEY, calm.D); } catch (e) {}
+    dayWord(); calmClose();
+  }
+  // Today's order on To-do (dayOrder: a day and its ids). In the evening it can be tomorrow's already: what comes first
+  // then, a '|', and today's own order after it, so tonight's list doesn't move.
+  function dayOrderOf(s, T) {
+    var o = s.dayOrder, k = o ? o.ids.indexOf('|') : -1; if (!o) return null;
+    return o.day === T ? (k < 0 ? o.ids : o.ids.slice(0, k)) : o.day > T && k >= 0 ? o.ids.slice(k + 1) : null;
+  }
+  function dayOrderSet(s, T, ids) {
+    var o = s.dayOrder, k = o && o.day > T ? o.ids.indexOf('|') : -1;
+    s.dayOrder = k < 0 ? { day: T, ids: ids.slice(0, 300) } : { day: o.day, ids: o.ids.slice(0, k + 1).concat(ids).slice(0, 300) };
+  }
+  function dayFirst(s, day, key, now, T) {   // key comes first on that day
+    var head = day > T ? s.dayOrder && s.dayOrder.day === day ? dayOrderOf(s, day) : [] : now;
+    s.dayOrder = { day: day, ids: [key].concat(head, day > T ? ['|'].concat(now) : []).slice(0, 300) };
   }
   // ===== the intro ==================================================================================================
   // Play once per four-hour block, starting at local midnight.
@@ -7015,6 +7331,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var ap = id === 'th:apply' || id === 'th:plan' || isApPage(getThPage(id)), pj = id.indexOf('pj:') === 0 || isPjPage(getThPage(id));
     if (pj) ui.pjPage = id; else if (ap) ui.apPage = id; else ui.thPage = id;
     if (id !== 'th:important') ui.thMarkEd = null;   // an Important line being edited closes when you go elsewhere
+    var note = id === 'th:path' ? rtPage() : getThPage(id); if (note) goSeen('p:' + note.id);
     if (reading !== undefined) ui.thReading = reading;
     if (reading === true && isPhone()) layerOpen('th');
     if (!pj) try { localStorage.setItem(ap ? AP_PAGE_KEY : TH_PAGE_KEY, id); } catch (e) {}
@@ -7997,7 +8314,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
     if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(); return; }
-    if (thSpace() === 'project') { if (!(ae && head.contains(ae) && ae.tagName === 'INPUT')) head.innerHTML = pjHeadHTML(getProject(ui.pj), T); return; }
+    if (thSpace() === 'project') { if (getProject(ui.pj) && !(ae && head.contains(ae) && ae.tagName === 'INPUT')) head.innerHTML = pjHeadHTML(getProject(ui.pj), T); return; }
     if (ae && head.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // you're typing up there
     var th = state.thesis, si = thStageIndex(), meta = [];
     if (th.advisor) meta.push('Advisor: ' + esc(th.advisor));
@@ -8066,6 +8383,342 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var w = thWords(q); if (!w.length || !thAll(thHay(pg), w)) return '';
     var t = thFold(pg.title), miss = w.filter(function (x) { return t.indexOf(x) < 0; });
     return miss.length ? thSnippet(pg, miss[0]) || ' ' : ' ';
+  }
+  // ================================================================ Go to, or add…
+  // Ctrl+K (Cmd+K on a Mac), and first in the ⋯ menu for the phone: one box that goes anywhere, and takes a thought down
+  // without leaving what you're writing (29 Dec). Empty, it lists the places you opened last, newest first: most of what
+  // people look up is something they had lately (Dumais et al., SIGIR 2003), and going back beats searching when they can
+  // (Bergman et al., ACM TOIS 2008). Typing finds notes, reading cards, projects, tasks, Later, Launchpad, sims, the tabs
+  // and what the menus open: a name that starts with it, then a word of one, then anywhere in a name, then the text; newer
+  // first. The last two rows add what you typed to Today (its date read as in the add bar) or to Later.
+  // The places you opened stay in this browser, as ids only (polaris:recent); nothing about them goes on the board.
+  var GO_KEY = 'polaris:recent', GO_ROWS = 8, GO_AGAIN = 60000;
+  var goBox = { on: false, from: null, spot: null, items: null, texts: [], rows: [], add: [], all: [], i: 0, moved: false, n: 0, timer: 0, left: '', leftAt: 0 };
+  var GO_TRAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>';
+  function isMac() { return /Mac|iP(hone|ad|od)/.test(navigator.platform || ''); }
+  function goRecent() { try { var r = JSON.parse(localStorage.getItem(GO_KEY) || '[]'); return Array.isArray(r) ? r.filter(function (k) { return typeof k === 'string'; }) : []; } catch (e) { return []; } }
+  function goSeen(key) {   // you opened a note (p:), a reading card (c:) or a project (j:)
+    var r = goRecent(); if (r[0] === key) return;
+    try { localStorage.setItem(GO_KEY, JSON.stringify([key].concat(r.filter(function (k) { return k !== key; })).slice(0, 30))); } catch (e) {}
+  }
+  function goHere() {   // the place on the screen now: it isn't somewhere to go
+    var v = currentView(), c = /^(thesis|apply|project)$/.test(v) ? thCurrent() : '';
+    return getThPage(c) ? 'p:' + c : v === 'project' ? 'j:' + ui.pj : c === 'th:stage' && ui.thCard ? 'c:' + ui.thCard : '';
+  }
+  // One thing you can go to. k: its kind (p a note or chat, c a reading card, s a sim, j a project, t its task or step,
+  // q a quick task, l Later, d a document, b Launchpad's to-do, r a recommender, a a tab or an action), o: the thing
+  // itself, p: a task's project. at: how new it is; low: put away or finished, so after the others; tab: the one it's in.
+  function goItem(k, o, p) {
+    var t = /[jdra]/.test(k) ? o.name : o.title, tab = 'todo', at = o.created || 0, low = false;
+    if (k === 'p') { tab = isApPage(o) ? 'apply' : isPjPage(o) ? tabOf(getProject(o.pj)) : 'thesis'; at = o.updated; low = !!o.parked; }
+    else if (k === 'c' || k === 's') tab = 'thesis';
+    else if (k === 'j') { tab = tabOf(o); low = !!(o.ended || o.parked); at = at || noonOf(o.start); }
+    else if (k === 't') { tab = tabOf(p); low = !!(o.done || p.ended || p.parked); at = o.doneAt || (o.date ? Math.min(Date.now(), noonOf(o.date)) : noonOf(p.start)); }
+    else if (k === 'q') tab = o.place === 'research' ? 'thesis' : 'todo';
+    else if (/[dbr]/.test(k)) tab = 'apply';
+    else if (k === 'a') { tab = o.tab; at = Infinity; }
+    t = String(t || '').trim() || 'Untitled';
+    return { k: k, o: o, p: p, t: t, f: thFold(t), at: at || 0, low: low, tab: tab, n: 0 };
+  }
+  function goActs() {   // the tabs, the fixed pages, and what the menus and the quiet words open. tab '': always; '-': not while the star is on
+    var tab = function (name, t, h) { return { name: name, tab: t, top: true, run: function () { goHash(h); } }; };
+    var page = function (name, t, h, id) { return { name: name, tab: t, run: function () { goHash(h); thOpen(id, true); goTop(); } }; };
+    var bar = function (name, open) { return { name: name, tab: 'todo', run: function () { goHash('#todo'); open(); } }; };
+    var over = function (name, t, run) { return { name: name, tab: t, over: true, run: run }; };
+    return [tab('To-do', 'todo', '#todo'), tab('Research', 'thesis', '#research'), tab('Launchpad', 'apply', '#apply'), tab('Compass', '', '#compass'), tab('Library', '-', '#library'), tab('Week view', '-', '#timeline'),
+      page('Important', 'thesis', '#research', 'th:important'), page('Research canvas', 'thesis', '#research', 'th:canvas'), { name: 'Sims', tab: 'thesis', run: function () { goSims(null); } }]
+      .concat(planGet() ? [page('Plan', 'apply', '#apply', 'th:plan')] : [],
+      [bar('Note', function () { fnoteOpen(true, true); }), bar('Later', function () { laterOpen(true, true); }), bar('Calendar', function () { calOpen(true); $('#cbar-h').focus(); }),
+        over('Weekly review', '-', openReview), over('Parking lot', '-', openParking), over('Themes', '', openThemes), over('Settle in', '', calmOpen), over('Close the day', '', dayOpen)]);
+  }
+  function goItems() {   // everything you can go to: built once per opening, and again only if the board changes meanwhile
+    if (goBox.items && goBox.s === state && goBox.rev === state.rev) return goBox.items;
+    var L = [], th = state.thesis, f = focusId(), open = function (x) { return !x.done; };
+    var add = function (k, o, p) { var x = goItem(k, o, p); if (!f || !x.tab || x.tab === f) L.push(x); };   // the star hides the other tabs, so what's in them too
+    goActs().forEach(function (a) { add('a', a); });
+    th.pages.forEach(function (pg) { if (!isPjPage(pg) || getProject(pg.pj)) add('p', pg); });
+    thPapers().forEach(function (c) { add('c', c); });
+    (th.lists['sims.list'] || []).forEach(function (s) { add('s', s); });
+    state.projects.forEach(function (p) { add('j', p); p.milestones.forEach(function (m) { add('t', m, p); }); });
+    state.tasks.filter(open).forEach(function (t) { add('q', t); });
+    state.later.filter(open).forEach(function (x) { add('l', x); });
+    state.apply.docs.forEach(function (d) { add('d', d); });
+    state.apply.todo.filter(open).forEach(function (x) { add('b', x); });
+    state.apply.recs.forEach(function (r) { add('r', r); });
+    goBox.texts = L.filter(function (x) { return x.k === 'p' || x.k === 'c'; }).sort(goNewer);
+    goBox.s = state; goBox.rev = state.rev;
+    return (goBox.items = L);
+  }
+  function goNewer(a, b) { return a.low - b.low || (a.at === b.at ? 0 : b.at - a.at); }
+  var GO_CUT = /[\s\-–—_\/\\()\[\]{}"'“”‘’.,:;!?#+&|·•~*@=<>]/;   // what a word can follow
+  function goRank(f, q, w) {   // 0: the name starts with it · 1: each word starts a word of the name · 2: they're somewhere in it · -1: no
+    if (f.indexOf(q) === 0) return 0;
+    for (var i = 0, r = 1; i < w.length; i++) {
+      var k = f.indexOf(w[i]); if (k < 0) return -1;
+      while (k > 0 && !GO_CUT.test(f[k - 1])) k = f.indexOf(w[i], k + 1);
+      if (k < 0) r = 2;
+    }
+    return r;
+  }
+  function goLabel(x) {   // where it lives, in a few quiet words
+    var o = x.o, k = x.k;
+    if (k === 'p') {
+      var c = o.card ? thCardOf(o.card) : null, d = isApPage(o) && o.doc ? apDoc(o.doc) : null, p = isPjPage(o) ? getProject(o.pj) : null;
+      return thSourceName(o) + ' · ' + (c && c.it ? c.it.title : p ? p.name : isApPage(o) ? (d ? d.name : 'Launchpad') : o.parked ? 'Parking lot' : thStageName(o.stage));
+    }
+    if (k === 'c') return 'Reading card' + (o.ref ? ' · ' + thRefShort(o.ref) : '');
+    if (k === 'j') return (tabOf(o) === 'apply' ? 'Application' : 'Project') + (o.ended ? ' · ended' : o.parked ? ' · parked' : '');
+    if (k === 't') return x.p.name + (o.done ? ' · done' : '');
+    if (k === 'q') return 'Task · ' + (o.day <= todayISO() ? 'Today' : fmtLong(o.day));
+    return { s: 'Sim', l: 'Later', d: 'Document', b: 'Launchpad', r: 'Recommender' }[k] || '';
+  }
+  function goRow(x, snip) {
+    var c = x.k === 'j' ? x.o.color : x.k === 't' ? x.p.color : null, w = goLabel(x);
+    return { x: x, h: '<span class="go-t">' + (c === null ? '' : '<i class="tdp-dot" style="background:var(--c' + c + ')"></i>') + esc(truncate(x.t, 160)) + '</span>' + (w ? '<span class="go-w">' + esc(truncate(w, 60)) + '</span>' : '') + (snip ? '<span class="go-s">' + snip + '</span>' : '') };
+  }
+  function goAddRows(raw) {   // what you typed, on Today or its day, and in Later
+    var x = splitTaskInput(raw), w = x.title ? parseWhen(x.title, todayISO()) : null; if (!x.title) return [];
+    var row = function (to, ico, t, where) { return { to: to, h: '<span class="go-t"><span class="go-ico">' + ico + '</span>' + esc(truncate(t, 160)) + '</span><span class="go-w">Add to ' + esc(where) + '</span>' }; };
+    return [row('today', SUN, w ? w.title : x.title, w ? whenLabel(w) : 'Today'), row('later', GO_TRAY, x.title, 'Later')];
+  }
+  function goFind() {
+    var raw = $('#go-q').value, w = thWords(raw), q = w.join(' '), n = ++goBox.n, hit = [], L = goItems();
+    clearTimeout(goBox.timer); goBox.timer = 0; goBox.moved = false; goBox.i = 0;
+    $('#go-list').setAttribute('aria-label', q ? 'Matches' : 'Places you opened last');
+    if (!q) {   // the last places, and the tabs while there are few of them
+      var here = goHere(), by = {};
+      L.forEach(function (x) { if (/[pcj]/.test(x.k)) by[x.k + ':' + x.o.id] = x; });
+      hit = goRecent().map(function (k) { return k === here ? null : by[k]; }).filter(Boolean).slice(0, GO_ROWS);
+      if (hit.length < 3) hit = hit.concat(L.filter(function (x) { return x.k === 'a' && x.o.top; }));
+      goBox.rows = hit.map(function (x) { return goRow(x); }); goBox.add = []; goDraw(); return;
+    }
+    var B = [[], [], [], [], [], []];
+    L.forEach(function (x) { var r = goRank(x.f, q, w); if (r >= 0 && (x.k !== 'a' || r < 2)) B[r * 2 + (x.low ? 1 : 0)].push(x); });
+    B.forEach(function (b) { if (hit.length < GO_ROWS) hit = hit.concat(b.sort(goNewer)); });
+    goBox.rows = hit.slice(0, GO_ROWS).map(function (x) { x.n = n; return goRow(x); }); goBox.add = goAddRows(raw); goDraw();
+    goText(n, w, 0);
+  }
+  // Then the text of notes and cards, newest first, a few milliseconds at a time, so the box never lags behind your typing.
+  function goText(n, w, i, now) {
+    var t0 = performance.now(), more = false, L = goBox.texts, x, t;
+    clearTimeout(goBox.timer); goBox.timer = 0;
+    for (; i < L.length && goBox.rows.length < GO_ROWS && (now || performance.now() - t0 < 12); i++) {
+      x = L[i]; if (x.n === n || !thAll(x.k === 'p' ? thHay(x.o) : thCardHay(x.o), w)) continue;
+      t = x.k === 'p' ? w.filter(function (y) { return x.f.indexOf(y) < 0; })[0] : ''; x.n = n;
+      goBox.rows.push(goRow(x, t ? thSnippet(x.o, t) : '')); more = true;
+    }
+    if (more) goDraw();
+    goBox.rest = i < L.length && goBox.rows.length < GO_ROWS ? function (now) { if (goBox.on && n === goBox.n) goText(n, w, i, now); } : null;
+    if (goBox.rest) goBox.timer = setTimeout(goBox.rest, 0);
+  }
+  function goDraw() {
+    var was = goBox.all[goBox.i], R = goBox.rows.concat(goBox.add);
+    goBox.i = goBox.moved ? Math.max(0, R.indexOf(was)) : 0; goBox.all = R;   // text found a moment later never moves the row you're on
+    $('#go-list').innerHTML = R.map(function (r, j) { return '<li role="option" id="go-' + j + '" data-i="' + j + '" class="go-r' + (r.to ? ' is-add' + (r === goBox.add[0] && j ? ' is-first' : '') : '') + '">' + r.h + '</li>'; }).join('');
+    $('#go-list').hidden = !R.length; $('#go-q').setAttribute('aria-expanded', String(!!R.length)); goMark(false);
+  }
+  function goMark(scroll) {
+    $$('#go-list > li').forEach(function (li, j) { li.setAttribute('aria-selected', String(j === goBox.i)); if (j === goBox.i && scroll) li.scrollIntoView({ block: 'nearest' }); });
+    if (goBox.all.length) $('#go-q').setAttribute('aria-activedescendant', 'go-' + goBox.i); else $('#go-q').removeAttribute('aria-activedescendant');
+  }
+  function goEl() {
+    var el = $('#go'); if (el) return el;
+    el = document.createElement('div'); el.id = 'go'; el.className = 'go'; el.hidden = true;
+    el.innerHTML = '<div class="go-box" role="dialog" aria-modal="true" aria-label="Go to, or add"><input id="go-q" type="text" role="combobox" aria-expanded="false" aria-controls="go-list" aria-autocomplete="list" aria-label="Go to, or add" placeholder="Go to, or add…" maxlength="' + TITLE_MAX + '" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
+      '<ul id="go-list" class="go-list" role="listbox" aria-label="Matches"></ul></div>';
+    document.body.appendChild(el);
+    var q = $('#go-q'), list = $('#go-list'), at = function (e) { var li = e.target.closest && e.target.closest('li[data-i]'); return li ? Number(li.dataset.i) : -1; };
+    q.addEventListener('input', goFind);
+    q.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) return;   // a Japanese, Chinese or Korean keyboard needs Enter and the arrows first
+      var n = goBox.all.length, up = e.key === 'ArrowUp';
+      if (up || e.key === 'ArrowDown') { e.preventDefault(); if (n) { goBox.i = (goBox.i + (up ? n - 1 : 1)) % n; goBox.moved = true; goMark(true); } }
+      else if (e.key === 'Enter') { e.preventDefault(); if (goBox.timer && !goBox.moved) goBox.rest(true); goPick(goBox.i); }   // faster than the search: let it finish first
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); goClose(); }
+      else if (e.key === 'Tab') e.preventDefault();   // the box is the only stop while it's open
+      else if ((e.ctrlKey || e.metaKey) && e.shiftKey && /^Key[NCF]$/.test(e.code)) goClose();   // N, Compass and the star's focus work from here too
+    });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });   // the cursor stays in the box
+    list.addEventListener('mousemove', function (e) { var i = at(e); if (i >= 0 && i !== goBox.i) { goBox.i = i; goBox.moved = true; goMark(false); } });
+    list.addEventListener('click', function (e) { var i = at(e); if (i >= 0) goPick(i); });
+    el.addEventListener('mousedown', function (e) { if (e.target === el) { e.preventDefault(); goClose(); } });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { el.style.setProperty('--kb', Math.max(0, Math.round(window.innerHeight - window.visualViewport.height)) + 'px'); });   // a phone's keyboard: the list ends above it
+    return el;
+  }
+  function goOpen(from) {
+    var c = $('#calm'), t = $('#tour'), ae = from || document.activeElement, sel = window.getSelection(), el, q;
+    if (goBox.on) { goClose(); return; }
+    if (!$('#modal').hidden || (c && !c.hidden) || (t && !t.hidden) || $('#intro')) return;   // not over a window, N, the tour or the intro
+    el = goEl(); q = $('#go-q'); hideTip();
+    goBox.from = ae && ae !== document.body ? ae : null; goBox.spot = null;
+    if (goBox.from) {   // where the cursor is, to put it back
+      if (ae.isContentEditable) { if (sel && sel.rangeCount) goBox.spot = sel.getRangeAt(0).cloneRange(); }
+      else { try { if (ae.selectionStart != null) goBox.spot = [ae.selectionStart, ae.selectionEnd]; } catch (e) {} }
+    }
+    goBox.on = true; goBox.items = null; if (isPhone()) layerOpen('go');
+    el.hidden = false; q.value = Date.now() - goBox.leftAt < GO_AGAIN ? goBox.left : ''; goBox.left = '';   // closed by mistake a moment ago: your words are still there
+    q.focus({ preventScroll: true }); q.select(); goFind();
+  }
+  function goClose(going, fromBack) {   // going: another place opens now. Otherwise the cursor goes back to where it was
+    if (!goBox.on) return;
+    var f = goBox.from, s = goBox.spot, q = $('#go-q'), sel;
+    clearTimeout(goBox.timer); goBox.timer = 0; goBox.n++; goBox.left = q.value; goBox.leftAt = Date.now();
+    goBox.on = false; goBox.from = goBox.spot = goBox.items = null; goBox.texts = []; goBox.rows = []; goBox.add = []; goBox.all = [];
+    $('#go').hidden = true; $('#go-list').innerHTML = '';
+    if (!fromBack) layerClosed('go');
+    if (going) { thEdFlush(true); flushEdits(); ui.thFcEd = ui.thTkEd = null; return; }
+    if (f && !document.contains(f)) f = f.id ? document.getElementById(f.id) : null;   // redrawn meanwhile
+    if (!f) return;
+    try {
+      f.focus({ preventScroll: true });
+      if (Array.isArray(s)) f.setSelectionRange(s[0], s[1]);
+      else if (s && f.contains(s.startContainer)) { sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(s); }
+    } catch (e) {}
+  }
+  function goPick(i) {
+    var r = goBox.all[i], raw = $('#go-q').value, x = r && r.x; if (!r) return;
+    var over = r.to || x.o.over || x.k === 'q' || x.k === 'l';   // adding, or a window over what you were doing: that stays as it was
+    goClose(!over); goBox.left = '';
+    if (r.to) goAdd(r.to, raw); else goTo(x);
+    if (!over) backN = 0;   // a phone: stepping back over the box's own history entry would undo the scroll to the new place
+  }
+  function quickNew(raw, T) {   // what you typed as a quick task: its link and its date read out, as the add bar does
+    var x = splitTaskInput(raw), w = x.title ? parseWhen(x.title, T) : null, t; if (!x.title) return null;
+    t = { id: uid(), title: w ? w.title : x.title, url: x.url, day: w ? w.date : T, created: Date.now(), done: false, doneOn: null, doneAt: 0, time: w && w.time ? w.time : null };
+    if (w && w.rep != null) t.rep = w.rep;
+    return t;
+  }
+  function goAdd(to, raw) {
+    var T = todayISO(), n = state.later.length, t = to === 'today' ? quickNew(raw, T) : null, ae = document.activeElement, rs = ae && ae.classList && ae.classList.contains('rs-in') ? [ae.id, ae.selectionStart] : null;
+    if (rs) ae.blur();   // Today isn't redrawn while the cursor is in Left off
+    if (t) { commit(function (s) { s.tasks.push(t); }); thToast(t.day === T ? 'On today’s list' : 'On ' + fmtLong(t.day), true); }
+    else { laterAdd([raw]); if (state.later.length > n) thToast('In Later', true); }
+    if (rs && (ae = document.getElementById(rs[0]))) { ae.focus({ preventScroll: true }); ae.setSelectionRange(rs[1], rs[1]); }
+  }
+  function goLeave() { var i = layers.lastIndexOf('th'); if (i >= 0) layers.splice(i, 1); }   // as in openHub: the change of address would close the page you're about to open
+  function goHash(h) { goLeave(); if (location.hash !== h) { hashTo(h); render(); } }   // to another tab, drawn at once
+  function goTop() {   // the page from its start, with the keyboard on it, so the arrow keys scroll it
+    var w = $('#th-wrap'), pg = $('#th-page');
+    if (isPhone()) window.scrollTo(0, 0); else if (w && w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start' });
+    if (pg) { pg.tabIndex = -1; pg.focus({ preventScroll: true }); }
+  }
+  function goSpot(sel, id) {   // the thing itself, in view and with the keyboard on it
+    var el = $$(sel).filter(function (b) { return !id || b.dataset.id === id; })[0]; if (!el) return;
+    el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
+  }
+  function goSims(id) {
+    ui.thGOpen = {}; ui.thCard = null; ui.thSolo = null; ui.thSimOpen = id;
+    goHash('#research'); thOpen('th:sims', true); goTop();
+  }
+  function goProject(pid) { goLeave(); openHub(pid); render(); }
+  function goTo(x) {
+    var o = x.o, id = o.id, k = x.k;
+    if (k === 'a') o.run();
+    else if (k === 'q') openQuickTask(id);
+    else if (k === 'l') openLaterItem(id);
+    else if (k === 'p') { if (isPjPage(o)) goProject(o.pj); else goHash(isApPage(o) ? '#apply' : '#research'); thOpen(id, true); goTop(); }
+    else if (k === 'c') { ui.thSolo = null; goHash('#research'); thGoCard(id); goSpot('#view-thesis .th-topic-h', id); }
+    else if (k === 's') { goSims(id); goSpot('#th-page .th-simname', id); }
+    else if (k === 'j') { goProject(id); goTop(); }
+    else if (k === 't') { goProject(x.p.id); ui.pjCard = o.parent || id; renderThPage(); goSpot('#th-page [data-act="pj-card"][aria-expanded="true"]'); }
+    else { goHash('#apply'); thOpen('th:apply', true); goSpot('#view-thesis [data-act="' + { d: 'ap-doc-edit', b: 'ap-todo-edit', r: 'ap-rec-edit' }[k] + '"]', id); }
+  }
+  // ===== #add: one box in a small window =============================================================================
+  // For a shortcut key on the laptop and a shortcut on the phone's home screen: what's on your mind goes in before it's gone,
+  // without opening the board (29 Dec). Enter puts it in Later; Ctrl+Enter on Today, or the day you wrote. It neither draws
+  // the board nor asks GitHub for it first. What you add goes onto the newest copy in this browser and is saved as any other
+  // change is, merge included, so an open Polaris keeps what it's doing. Once it's stored, the window closes itself; where a
+  // window may not do that (a phone, a tab), it says Saved and is ready for the next one.
+  var addBox = { on: false, wait: [], timer: 0, at: 0, size: null };   // wait: added, not confirmed yet, as [its list, it]
+  function addStart() {
+    var el = $('#app');
+    addBox.on = true; gh = loadGh(); mode = gh ? 'github' : 'local';
+    if (!matchMedia('(pointer: fine)').matches) { $('link[rel="manifest"]').remove(); $('meta[name="apple-mobile-web-app-title"]').content = 'Add'; }   // on a phone, "Add to Home Screen" from here makes an icon for this box, not for all of Polaris
+    document.title = 'Add to Polaris'; document.body.classList.add('is-add');
+    // not id="add": the browser would jump to it, for the address, and take the keyboard out of the box
+    el.innerHTML = '<form class="add" id="add-f" autocomplete="off"><label class="sr-only" for="add-q">Add to Polaris</label><input type="text" id="add-q" maxlength="2100" placeholder="Add…" enterkeyhint="done">' +
+      '<div class="add-r"><button type="submit">Later<span class="kbd kbd-hint" aria-hidden="true">Enter</span></button><button type="button" id="add-t"><span id="add-w">Today</span><span class="kbd kbd-hint" aria-hidden="true">' + (isMac() ? '⌘ Enter' : 'Ctrl Enter') + '</span></button>' +
+      '<span class="add-s"><span id="add-s" role="status"></span><span class="save-status" id="save-status" role="status"></span></span><a class="link-btn" id="add-all" href="./" hidden>Open Polaris</a></div></form>';
+    var q = $('#add-q');
+    q.addEventListener('input', function () {
+      var x = splitTaskInput(q.value), w = x.title ? parseWhen(x.title, todayISO()) : null;
+      $('#add-w').textContent = w ? whenLabel(w) : 'Today'; if (!addBox.wait.length) addSay('');
+    });
+    $('#add-f').addEventListener('submit', function (e) { e.preventDefault(); addSave('later'); });
+    $('#add-t').addEventListener('click', function () { addSave('today'); });
+    $('#save-status').addEventListener('click', function (e) { if (e.target.closest('button')) { e.stopPropagation(); addSize(false); location.href = './'; } }, true);   // Fix, Reload: in Polaris itself
+    document.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addSave('today'); }
+      else if (e.key === 'Escape' && !addBox.wait.length) { e.preventDefault(); addShut(); }
+    });
+    window.addEventListener('hashchange', function () { if (location.hash !== '#add') location.reload(); });
+    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); unsentLeave(); });
+    window.addEventListener('online', function () { if (dirty) trySave(); });
+    document.addEventListener('visibilitychange', function () { if (dirty) trySave(); if (document.visibilityState === 'visible') q.focus(); });
+    q.focus(); themeApply();   // in this order: a theme this version doesn't know would reload the page, unless you're in a box
+    if (ownWindow()) addBox.size = [window.outerWidth, window.outerHeight, window.screenX, window.screenY];
+    addSize(true);
+  }
+  function ownWindow() { return !matchMedia('(display-mode: browser)').matches && matchMedia('(pointer: fine)').matches; }
+  // A window of its own is as small as the box, a third of the way down the screen. Chrome and Edge open a window with the
+  // size and place the last one at the same path had. At /add#add (the laptop's script can answer there) that is this one, so
+  // it comes up small and where you left it; at ./#add it is the big Polaris, which gets its own back before this one closes.
+  function addSize(small) {
+    var s = addBox.size, w = Math.min(600, screen.availWidth), h, big; if (!s) return;
+    try {
+      if (small) {
+        h = $('#add-f').offsetHeight + window.outerHeight - window.innerHeight; big = window.outerHeight > h + 60; if (window.outerHeight === h) return;
+        window.resizeTo(big ? w : window.outerWidth, h); if (big) window.moveTo((screen.availWidth - w) / 2, screen.availHeight * 0.3);
+      }
+      else if (!/\/add$/.test(location.pathname)) { window.resizeTo(s[0], s[1]); window.moveTo(s[2], s[3]); }
+    } catch (e) {}
+  }
+  function addSay(t) { var s = $('#add-s'); if (s.textContent !== t) { s.textContent = t; addSize(true); } }
+  function addSave(to) {
+    var q = $('#add-q'), raw = q.value, b = addBox, first, known = ''; if (!raw.trim() || b.busy) return;
+    try { known = localStorage.getItem(LS_KEY) || localStorage.getItem(VIEW_KEY); } catch (e) {}
+    if (!gh && !known) { $('#add-all').hidden = false; addSay('Not saved. Polaris isn’t set up here yet.'); q.focus(); return; }   // a new browser, or an icon of its own on an iPhone, which shares nothing with the other: no one would find it there
+    if (!syncMem || mode === 'local') state = loadLocal() || state;   // the newest copy here: another window may have saved since this one opened
+    first = !!gh && !syncRec(); b.at = Date.now();
+    var put = function () {
+      var t = to === 'today' ? quickNew(raw, todayISO()) : null, n = state.later.length; b.busy = false;
+      if (gh && !ghSha) ghSha = (syncRec() || {}).sha || null;
+      if (t) commit(function (s) { s.tasks.push(t); }); else laterAdd([raw]);
+      if (!t && state.later.length === n) { q.focus(); return; }   // Later is full: it says so, and your words stay
+      b.wait.push(t ? ['tasks', t] : ['later', state.later[state.later.length - 1]]);
+      if (q.value === raw) q.value = ''; $('#add-w').textContent = 'Today'; q.focus(); trySave();
+      if (mode === 'local' && dirty) { q.value = raw; b.wait = []; return; }   // this browser has no room or keeps nothing: it says so, and your words stay
+      addLook();
+    };
+    if (!first) { put(); return; }
+    b.busy = true; addSay('Saving…');   // Polaris was never open here: the board comes first, once
+    ghGet(gh).then(function (res) { return res.missing ? null : ghReconcile(gh, res, 0); }).then(put).catch(function (e) { b.busy = false; addSay('Not saved. ' + e.message); q.focus(); });
+  }
+  function addLook() {   // until what you added is stored
+    var b = addBox, ms = Date.now() - b.at, gone; clearTimeout(b.timer); b.timer = 0;
+    if (dirty || publishing) {
+      addSay(localFull && ms > 3000 ? 'Not saved yet. Keep this open.' : ms > 500 && !$('#save-status').textContent ? 'Saving…' : '');
+      b.timer = setTimeout(addLook, ms < 5000 ? 50 : 1000); return;
+    }
+    gone = b.wait.filter(function (x) { return !state[x[0]].some(function (y) { return y.id === x[1].id; }); });
+    if (gone.length) { commit(function (st) { gone.forEach(function (x) { st[x[0]].push(x[1]); }); }); trySave(); b.timer = setTimeout(addLook, 50); return; }   // GitHub's board replaced this one: once more, onto that
+    b.wait = []; addSay('Saved'); if (!$('#add-q').value) addShut();
+  }
+  function addShut() {
+    addSize(false); window.close();
+    setTimeout(function () { addSize(true); $('#add-all').hidden = !!addBox.size; $('#add-q').focus(); }, 300);   // still here: this window may not close itself
+  }
+  // With no GitHub, this browser's copy is all there is, and an open Polaris would write over what the small window just added.
+  function addHeard(e) {
+    var s = null, T = Date.now(), n = 0; if (mode !== 'local' || e.key !== LS_KEY || !e.newValue) return;
+    try { s = normalize(JSON.parse(e.newValue)); } catch (er) {}
+    if (s) ['tasks', 'later'].forEach(function (k) { s[k].forEach(function (x) { if (T - x.created < 60000 && !state[k].some(function (y) { return y.id === x.id; })) { state[k].push(x); n++; } }); });
+    if (n) { state.rev++; renderIn(); }
+  }
+  function addHere(old) {   // a Polaris that's already open, sent to #add: the same thing, over what you were doing
+    try { history.replaceState(null, '', old && old.indexOf('#') > 0 ? old.slice(old.indexOf('#')) : '#todo'); } catch (e) {}
+    render(); goOpen($('#btn-more'));
   }
   // ---- the notebook's order and its "group: name" groups ----
   // Which notebook section a page sits in: a stage, the Parking lot, or (when searching) Card notes.
@@ -8139,7 +8792,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       tourF = fr; fr.srcdoc = new TextDecoder().decode(f.data);
       fr.addEventListener('load', function () { say(''); try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} });
       el.insertBefore(fr, el.firstChild);
-    }, function (e) { if (!el.hidden) say('Couldn’t get ' + (sim ? 'it' : 'the tour') + ' from GitHub. ' + e.message); });
+    }, function (e) { if (!el.hidden) say('Couldn’t get ' + (sim ? 'it' : 'the tour') + FROM_GH + '. ' + e.message); });
   }
   function tourClose(fromBack) {
     var el = $('#tour'); if (!el || el.hidden) return;
@@ -8157,7 +8810,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var send = function (m) { if (tourF && tourF.contentWindow === fw) { m.polarisTour = 1; fw.postMessage(m, '*'); } };
       if (!vx || !gh) { send({ videoErr: 'The Tour note has no video.' }); return; }
       (tourVid && tourVid.key === key ? Promise.resolve(tourVid.blob) : ghReadFile(gh, vx).then(function (b) { tourVid = { key: key, blob: b }; return b; }))
-        .then(function (b) { send({ video: b }); }, function (er) { send({ videoErr: 'Couldn’t get the video from GitHub. ' + ((er && er.message) || '') }); });
+        .then(function (b) { send({ video: b }); }, function (er) { send({ videoErr: 'Couldn’t get the video' + FROM_GH + '. ' + ((er && er.message) || '') }); });
     }
     else if (typeof d.save === 'string') { if (d.save.length <= TOUR_MAX) { try { localStorage.setItem(TOUR_KEY, d.save); } catch (er) {} } }
     else if (d.close) tourClose();
@@ -8469,12 +9122,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (ui.thDrag || (drag && drag.on && drag.list && drag.list.closest && drag.list.closest('#th-page, #th-away'))) return;   // something is being dragged; the drop redraws
     var el = $('#th-page'), aw = $('#th-away'), wrap = $('#th-wrap'), id = thCurrent();
     wrap.classList.toggle('is-reading', !!ui.thReading); $('#view-thesis').classList.toggle('is-reading', !!ui.thReading);
-    var ae = document.activeElement;
+    var ae = goBox.on ? goBox.from : document.activeElement;   // under the go-to box, the cursor waits where it was
     if (ae && (el.contains(ae) || aw.contains(ae)) && (ae.tagName === 'TEXTAREA' || ae.isContentEditable || (ae.tagName === 'INPUT' && /^(text|search)$/.test(ae.type))) && el.dataset.id === id) return;   // you're typing here
     var key = thPageKey(id);
     if (el.dataset.key === key) return;
     var same = el.dataset.id === id, y = el.scrollTop;
     el.dataset.key = key; el.dataset.id = id;
+    if (id === 'th:stage' && ui.thCard && thPapers().some(function (c) { return c.id === ui.thCard; })) goSeen('c:' + ui.thCard);
     var back = '<button type="button" class="link-btn th-back" data-act="th-back">← Notebook</button>';
     if (thSpace() === 'apply') back = '<button type="button" class="link-btn th-back" data-act="th-back">← Launchpad</button>';
     if (thSpace() === 'project') back = '<button type="button" class="link-btn th-back" data-act="th-back">← ' + esc(truncate((getProject(ui.pj) || {}).name || 'Project', 40)) + '</button>';
@@ -9444,21 +10098,35 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     next(0);
   }
   // ---- run a sim's Python right here (Pyodide in a background worker; first run downloads Python, then the browser keeps it) ----
-  var PY_CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+  // Its own files come from the npm package, each checked against a hash before it runs (sha384); the packages a sim imports
+  // are checked by Python against the hashes in its list, pyodide-lock.json (29 Dec). A new version needs new hashes.
+  var PY_CDN = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/', PY_PKG = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+  var PY_SRI = {
+    'pyodide.mjs': 'VR+eYp8LZKGhhQ7Nql3TONJIMizM0VRxz87k6V7IyuQHElicjy7ULmkOuB2LFR3b',
+    'pyodide.asm.mjs': 'zZV4ZBUhsbFzcmaHqwfipWI/BS8YH7Duesu1Rrtyx1HRqFAyz+Mt/HRiMtNyWdwU',
+    'pyodide.asm.wasm': 'L3e25SSwmf8Q0I8qcgGD/PNkK1wyivO8lWFSko3xXQZ8uLNcYkZXJlX8LU3oVH/o',
+    'python_stdlib.zip': 'ShW1Tjb4ytDLumQGuwRa/PTLxHcN6agBzp2wIRZSJNK8tEt2QMRDnG69N58KhHqM',
+    'pyodide-lock.json': 'o8SQQvpVlZnOl04+3dFTJipKxul9GbViVusA379wlOrfHSgxbzt0yPiqCTxOiYES'
+  };
   var PY_FILES = /\.(py|csv|txt|json|toml|ya?ml|npz|npy|dat|mat)$/i;
   var pyF = null, pyJob = 0, pyCache = {};
-  function pyWorkerMain(CDN) {
-    var ready = null, dir = '/home/pyodide/polaris-run', job = 0;
+  function pyWorkerMain(CDN, PKG, SRI) {
+    var ready = null, lost = null, net = self.fetch, dir = '/home/pyodide/polaris-run', job = 0;
     function post(m) { m.id = job; self.postMessage(m); }
+    self.fetch = function (u, o) {
+      var h = SRI[String(u).split(CDN)[1]]; if (!h) return net.call(self, u, o);
+      return net.call(self, u, Object.assign({}, o, { integrity: 'sha384-' + h })).catch(function (e) { lost(e); throw e; });   // didn't come, or isn't what it should be: Pyodide itself would wait for ever
+    };
+    self.importScripts = null;   // Pyodide turns down a classic worker, though import() works in one: this is what it looks at
+    async function mod(name) { return import(URL.createObjectURL(new Blob([await (await fetch(CDN + name)).text()], { type: 'text/javascript' }))); }   // import() itself takes no hash
     function boot() {
-      if (!ready) ready = (async function () {
+      if (!ready) ready = Promise.race([new Promise(function (y, n) { lost = n; }), (async function () {
         post({ t: 'status', s: 'Loading Python… (the first run takes a little longer)' });
-        var mod = await import(CDN + 'pyodide.mjs');
-        var py = await mod.loadPyodide({ indexURL: CDN });
+        var py = await (await mod('pyodide.mjs')).loadPyodide({ indexURL: CDN, packageBaseUrl: PKG, createPyodideModule: (await mod('pyodide.asm.mjs')).default });
         py.setStdout({ batched: function (x) { post({ t: 'out', s: x }); } });
         py.setStderr({ batched: function (x) { post({ t: 'err', s: x }); } });
         return py;
-      })();
+      })()]).catch(function (e) { ready = null; throw e instanceof TypeError ? new Error('Couldn’t get Python. Check your internet connection.') : e; });   // the next run tries again
       return ready;
     }
     var POST = ['def _polaris_figs():', '    import sys', "    if 'matplotlib.pyplot' not in sys.modules:", '        return []', '    import io, base64',
@@ -9504,10 +10172,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // origin of its own, so it can't reach Polaris's storage, its offline copy or the GitHub token. The frame only relays.
   function pyFrame() {
     if (pyF) return pyF;
-    var src = '(' + pyWorkerMain.toString() + ')(' + JSON.stringify(PY_CDN) + ');';
-    // a module worker, because Pyodide starts in no other kind; from a data: address, because browsers refuse a module worker
-    // from a sealed origin's blob: address
-    var relay = 'var w = new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(' + JSON.stringify(src) + '), { type: "module", name: "Polaris Python" });' +
+    var src = '(' + pyWorkerMain.toString() + ')(' + [PY_CDN, PY_PKG, PY_SRI].map(function (x) { return JSON.stringify(x); }).join(', ') + ');';
+    // a classic worker: browsers refuse a module worker from a sealed origin's blob: URL (it still uses import())
+    var relay = 'var w = new Worker(URL.createObjectURL(new Blob([' + JSON.stringify(src) + '], { type: "text/javascript" })), { name: "Polaris Python" });' +
       'w.onmessage = function (e) { parent.postMessage(e.data, "*"); };' +
       'w.onerror = function (e) { parent.postMessage({ t: "nostart", s: e.message || "" }, "*"); if (e.preventDefault) e.preventDefault(); };' +
       'onmessage = function (e) { w.postMessage(e.data); };';
@@ -9561,7 +10228,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       thOpenSealed(w, it.title, '<iframe sandbox="' + SIM_SANDBOX + '" allow="fullscreen" allowfullscreen title="' + esc(it.title) + '" srcdoc="' + esc(html) + '"></iframe>');
     }, function (e) {
       if (w) { try { w.close(); } catch (er) {} }
-      ui.thFileErr = { id: it.id, msg: 'Couldn’t get ' + main + ' from GitHub. ' + e.message }; renderThPage();
+      ui.thFileErr = { id: it.id, msg: 'Couldn’t get ' + main + FROM_GH + '. ' + e.message }; renderThPage();
     });
   }
   function thRunSim(k, cid) {
@@ -9576,7 +10243,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     Promise.all(files.map(thSimFile)).then(function (arr) {
       if (!ui.thRun || ui.thRun.job !== job) return;
       pyPost({ id: job, main: main, files: arr });
-    }, function (e) { thRunMsg({ id: job, t: 'fail', s: 'Couldn’t get your files from GitHub. ' + e.message }); });
+    }, function (e) { thRunMsg({ id: job, t: 'fail', s: 'Couldn’t get your files' + FROM_GH + '. ' + e.message }); });
   }
   function thRunMsg(m) {
     var r = ui.thRun; if (!r || m.id !== r.job) return;
@@ -9696,8 +10363,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // files leave the data repository after their reference does (never blocks the board)
   // open a file from the data repository in a new tab: PDFs, pictures, text and media as they are; HTML, SVG and XML sealed off; anything else downloads
-  function thOpenRepoFile(fx, b, errKey) {
+  // on the laptop: in the program that belongs to it there, if the script lets that kind of file out (a PDF, a picture, a document)
+  function thOpenRepoFile(fx, b, errKey, here) {
     if (!fx || !fx.f || !gh) return;
+    if (LAP && !here) {
+      b.classList.add('is-loading');
+      lapDo('open', { path: fx.f }).then(function () { b.classList.remove('is-loading'); }, function (e) { b.classList.remove('is-loading'); if (e.status === 415) thOpenRepoFile(fx, b, errKey, true); else thFileErrShow(errKey, e.message); });
+      return;
+    }
     var fname = fx.n || fx.f.split('/').pop(), active = thActiveType(fx.t, fname);
     var view = active || /^(application\/pdf|image\/|text\/|video\/|audio\/)/.test(fx.t || '');
     var w = view ? window.open('', '_blank') : null;
@@ -9727,7 +10400,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thDropFiles(list, cardId) {
     if (!gh || !list.length) return;
     list.reduce(function (pr, x) { return pr.then(function () { return ghDeleteFile(gh, x); }); }, Promise.resolve()).catch(function (e) {
-      if (cardId) thFileErrShow(cardId, 'Removed here, but GitHub kept the file: ' + e.message);
+      if (cardId) thFileErrShow(cardId, 'Removed here, but ' + (LAP ? 'the file is still in the folder: ' : 'GitHub kept the file: ') + e.message);
     });
   }
   // Put a dragged card in its new group and order. Cards show grouped, so only the order inside each group matters;
@@ -10687,6 +11360,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (e.ctrlKey || e.metaKey || isPhone()) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
     });
     box.addEventListener('focusout', function (e) {
+      if (goBox.on) return;   // the cursor comes back here
       if (e.target.dataset.fc || e.target.dataset.tk) { if (e.target.dataset.fc) ui.thFcEd = null; else ui.thTkEd = null; setTimeout(renderThPage, 250); return; }   // back to a list or a line, after a tap on a button has landed
       if (e.target.dataset.rt) { setTimeout(renderThPage, 250); return; }
       if (!e.target.isContentEditable) return;
@@ -11033,9 +11707,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       (todoFold.next ? '' : '<ul class="task-list" id="td-next-list" data-sort-list="next">' + L.next.map(function (x) { return nextRow(x).replace('<li ', '<li' + sortAttr(x.p.id) + ' '); }).join('') + '</ul>') + '</section>' : '';
     var rvOff = (dow(T) + 6) % 7, rvB = $('#td-review');   // any day of the week, until this week's review is done (5 Dec: it used to hide after Wednesday)
     if (rvB) rvB.hidden = !!fo || hard || state.reviewWeek === addDays(T, -rvOff);   // the review spans every area, so not during focus, and it can wait on a hard day
+    dayWord();
     beeUp = hard;
     var beeEl = $('#bee'); if (beeEl) beeEl.hidden = beeUp;
-    var tae = document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
+    var tae = goBox.on ? goBox.from : document.activeElement; if (tae && tae.classList && tae.classList.contains('rs-in') && $('#todo-body').contains(tae)) return;   // typing where you left off
     $('#todo-body').innerHTML = (beeUp ? '<p class="bee is-up">' + BEE_HTML + '</p>' : '') + '<div class="todo-grid"><div class="todo-main">' + todaySec + '</div><div class="todo-side">' + weekSec + nextSec + trackHTML(T, fo === 'todo') + '</div></div>';
   }
 
@@ -11315,7 +11990,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       });
     } else if (list === 'today') {   // a place's own list: put its ids back into today's whole order
       var full = todoLists(todayISO()).today.map(todayKey), merged = reorderSubset(full, ids, function (k) { return k; });
-      commit(function (s) { s.dayOrder = { day: todayISO(), ids: merged || ids }; });
+      commit(function (s) { dayOrderSet(s, todayISO(), merged || ids); });
     } else if (list === 'later') {
       commit(function (s) { var r = reorderSubset(s.later, ids, function (x) { return x.id; }); if (r) s.later = r; });
     }
@@ -11364,9 +12039,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (!backN) setTimeout(function () { var n = backN; backN = 0; if (!n || location.hash !== at) return; popIgnore++; try { history.go(-n); } catch (e) { popIgnore--; } }, 0);
     backN++;
   }
+  function hashTo(h) {   // to another page; a history entry that a window just closed left behind becomes the page's own
+    if (backN > 0) { backN--; location.replace(h); } else location.hash = h;
+  }
   window.addEventListener('popstate', function () {
     if (popIgnore > 0) { popIgnore--; return; }
-    var top = layers.pop(); if (!top) return;
+    var top = layers.pop(); if (goBox.on) goClose(false, true); if (!top) return;
     if (top === 'modal') closeModal(true);
     else if (top === 'tour') tourClose(true);
     else if (top === 'th') { ui.thReading = false; renderThesis(todayISO()); }
@@ -12138,12 +12816,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (v !== 'project') ui.pjFrom = PJ_FROM[location.hash] ? location.hash : '#' + (v === 'thesis' ? 'research' : v === 'table' ? 'library' : v);
     if (ui.pj !== pid) { ui.pjCard = null; ui.pjNoteAdd = null; ui.hubAllLog = false; ui.thQuery = ''; var qi = $('#th-q'); if (qi) qi.value = ''; }
     ui.pj = pid; try { localStorage.setItem(PJ_KEY, pid); } catch (e) {}
+    goSeen('j:' + pid);
     ui.pjPage = focus === 'log' ? 'pj:log' : focus === 'files' ? 'pj:files' : 'pj:tasks';
     ui.thReading = true;   // on a phone, straight to the page; ← goes to the list
     if (v !== 'project') {
       // changing the hash fires popstate, which would close the page layer and leave a phone on the list (14 Dec)
       var li = layers.lastIndexOf('th'); if (li >= 0) layers.splice(li, 1);
-      location.hash = '#project';
+      hashTo('#project');
     } else render();
     if (focus === 'log' && !isPhone()) setTimeout(function () { var l = $('#lg-text'); if (l) l.focus(); }, 0);
   }
@@ -12369,7 +13048,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     document.body.appendChild($('#modal'));
     document.body.appendChild($('#tooltip'));
 
-    window.addEventListener('hashchange', function () { hideTip(); render(); });
+    window.addEventListener('hashchange', function (e) { hideTip(); if (location.hash === '#add') addHere(e.oldURL); else render(); });
+    window.addEventListener('storage', addHeard);
 
     // header
     $('#btn-new-project').addEventListener('click', openNewProject);
@@ -12385,7 +13065,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     });
     document.addEventListener('click', function (e) { if (!moreMenu.hidden && !e.target.closest('#more-menu')) closeMenu(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !moreMenu.hidden) { e.preventDefault(); closeMenu(); } });   // used up: card focus stays
+    $('#mm-go').addEventListener('click', function () { closeMenu(); goOpen(moreBtn); });
+    $('#mm-go').setAttribute('aria-keyshortcuts', isMac() ? 'Meta+K' : 'Control+K'); if (isMac()) $('#mm-go-k').textContent = '⌘K';
     $('#mm-library').addEventListener('click', function () { closeMenu(); location.hash = '#library'; });
+    $('#mm-close').addEventListener('click', function () { closeMenu(); dayOpen(); });
     $('#mm-review').addEventListener('click', function () { closeMenu(); openReview(); });
     $('#mm-parking').addEventListener('click', function () { closeMenu(); openParking(); });
     $('#mm-sims').addEventListener('click', function () {   // the whole Sims library; each sim also shows on its reading card
@@ -12491,6 +13174,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'td-rest') { ui.todayAll = todayISO(); render(); }   // the rest of a hard day's list, until Polaris opens again
       else if (a === 'td-place') { var fr = $('.rs-in:focus'); if (fr) fr.blur(); if (!b.dataset.place) ui.todayAll = todayISO(); for (var pk in todoFold) if (pk.indexOf('p:') === 0) delete todoFold[pk]; placeSet(b.dataset.place || ''); var sel = $('#td-project'); if (sel) sel.value = ''; render(); if (sel) sel.value = placeSel(); }   // picking a place, or Show all, opens the places you'd folded
       else if (a === 'td-review') openReview();
+      else if (a === 'td-close') dayOpen();
     });
 
     // timeline toolbar
@@ -12681,8 +13365,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var t2 = $('#ta-title'); if (t2) t2.focus();
     });
     hub.addEventListener('submit', function (e) {
+      e.preventDefault();   // first: a browser that sends a form by itself loads the page again
       if (thSpace() !== 'project') return;
-      e.preventDefault();
       var p = getProject(ui.pj); if (!p) return;
       if (document.activeElement && e.target.contains(document.activeElement)) document.activeElement.blur();   // so the page redraws; each form puts you back in its box
       var T = todayISO(), id = e.target.id;
@@ -12773,6 +13457,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         else { if (calmOn) calmClose(); if (!$('#modal').hidden) closeModal(); location.hash = '#compass'; }
         return;
       }
+      if (e.code === 'KeyK' && !e.shiftKey && !e.altKey && (isMac() ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) { e.preventDefault(); goOpen(); return; }   // Ctrl+K stays "cut to the end of the line" on a Mac
       if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyM' && thCmtFromSel()) { e.preventDefault(); return; }   // comment, as in Google Docs
       if (e.key === 'Escape' && !$('#modal').hidden) { closeModal(); return; }
       // Esc steps out one layer at a time: the box you're typing in, then an open comment card (wide screens), then card
@@ -12800,7 +13485,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (dirty) { trySave(); return; }   // changes made while offline go up as soon as you're back
       if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate) ghPull();
     });
-    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); });
+    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); unsentLeave(); });
+    window.addEventListener('storage', function (e) { if (e.newValue && String(e.key).indexOf(UNSENT) === 0) setTimeout(unsentTake, 2500); });   // another window just closed; its own last save may still land
     setInterval(ghLook, GH_LOOK_MS); window.addEventListener('focus', ghLook);   // another device's changes, while this one is open (15 Dec)
     window.addEventListener('online', function () {
       if (dirty) trySave();
@@ -12811,16 +13497,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     setInterval(function () {
       var t = todayISO();
       if (t !== lastToday) { var d = $('#qa-date'); if (d && d.value === lastToday) d.value = t; lastToday = t; if ($('#modal').hidden) render(); }
+      dayWord();
     }, 60000);
   }
 
   /* ================= boot ================= */
   function start() {
     state = loadLocal() || normalize({});
+    if (location.hash === '#add') { addStart(); return; }
+    if (window.innerHeight < 240 && ownWindow()) { try { window.resizeTo(Math.min(1280, screen.availWidth * 0.9), screen.availHeight * 0.9); } catch (e) {} }   // the small window (#add) was closed by hand, and its size came along
     try {
       var dm = JSON.parse(localStorage.getItem(LS_KEY + ':dismissed') || '{}') || {}, today = todayISO();
       Object.keys(dm).forEach(function (k) { var kd = k.slice(-10); if (isISO(kd) && Math.abs(diffDays(kd, today)) <= 7) dismissed[k] = true; });
     } catch (e) {}
+    try { unsentMine(localStorage.getItem(LS_KEY)); } catch (e) {}
     mount();
     initStorage();   // draws the page
     try { ['polaris:gcal-token', 'polaris:gcal-rev', 'polaris:ai', 'polaris:idea', 'polaris:jdraft', 'polaris:lookback'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // left by features removed in December, two of them keys
@@ -12832,7 +13522,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     $('#btn-intro').addEventListener('click', introAgain);
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || LAP))
       navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
