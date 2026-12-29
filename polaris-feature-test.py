@@ -132,13 +132,8 @@ async def comments(browser, w):
     await p.fill('#th-cmt-ed', 'Say which kind of memory you mean.'); await p.press('#th-cmt-ed', 'Control+Enter'); await p.wait_for_timeout(3500)
     a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d edit saved, with no "edited" tag shown' % w, a and a[0]['c'][0]['text'].endswith('you mean.') and a[0]['c'][0]['ed'] > 0 and 'edited' not in await p.locator('.th-cmt[data-cid="%s"]' % cid).inner_text())
-    await p.click('.th-cmt[data-cid="%s"] .th-cmt-ok' % cid); await p.wait_for_timeout(3500)
-    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
-    check('w%d resolve hides the card and its mark' % w, a and a[0]['res'] > 0 and not await p.locator('.th-cmt[data-cid="%s"]' % cid).count() and not await p.locator('mark.th-a-comment').count())
-    await p.click('[data-act="th-cmt-showres"]'); await p.wait_for_timeout(200)
-    await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-reopen"]' % cid); await p.wait_for_timeout(3500)
-    a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
-    check('w%d reopen brings it back' % w, a and a[0]['res'] == 0 and await p.locator('mark.th-a-comment[data-aid="%s"]' % cid).count())
+    b = await p.locator('.th-cmt[data-cid="%s"] button' % cid).all_text_contents()
+    check('w%d a card has Edit, Delete and Reply, nothing that looks like closing it' % w, set(b) == {'Edit', 'Delete', 'Reply'}, b)
     await p.click('.th-cmt[data-cid="%s"] .th-cmt-t >> nth=0' % cid); await p.wait_for_timeout(150)
     await p.click('.th-cmt[data-cid="%s"] [data-act="th-cmt-del"][data-mi="1"]' % cid); await p.wait_for_timeout(3500)
     a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
@@ -155,6 +150,10 @@ async def comments(browser, w):
     await p.click('#modal .btn.danger'); await p.wait_for_timeout(3500)
     a = [x for x in (await synced(p, g))['thesis']['pages'][0]['ann'] if x['kind'] == 'comment']
     check('w%d deleting the comment removes the thread' % w, not a)
+    o = saved(g); o['rev'] += 1   # one that an older Polaris put away as resolved (until 30 Dec)
+    o['thesis']['pages'][0]['ann'] = [{'id': 'old1', 'kind': 'comment', 'q': 'small teams share work', 'pre': '', 'suf': '', 'c': [{'id': 'm1', 'text': 'Put away earlier', 'at': 1, 'ed': 0}], 'res': 5, 'u': 5}]
+    g['store'](json.dumps(o).encode()); await p.reload(); await p.wait_for_timeout(1800)
+    check('w%d a comment an older Polaris had put away is back' % w, await p.locator('.th-cmt[data-cid="old1"]').count() and await p.locator('mark.th-a-comment[data-aid="old1"]').count())
     check('w%d no page errors' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
@@ -405,7 +404,7 @@ def lib_board():
     th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'Sample paper on observability', 'status': 'carded', 'f': {}, 'created': 1, 'links': [], 'focus': 'Range needs relative motion to show up.',
                                   'ref': {'key': 'garcia2020sample', 'type': 'article', 'authors': ['García, José'], 'title': 'Sample paper on observability', 'year': '2020', 'doi': '10.1000/abc0'}},
                                  {'id': 'c2', 'title': 'Attitude control of a rigid body with reaction wheels', 'status': 'toread', 'f': {}, 'created': 2, 'links': []}]
-    th['pages'][0]['ann'] = [{'id': 'cm1', 'kind': 'comment', 'q': 'sleep matters', 'pre': 'why ', 'suf': ' for', 'c': [{'id': 'm1', 'text': 'Ask about the tuning step', 'at': 1, 'ed': 0}], 'res': 0, 'u': 1}]
+    th['pages'][0]['ann'] = [{'id': 'cm1', 'kind': 'comment', 'q': 'sleep matters', 'pre': 'why ', 'suf': ' for', 'c': [{'id': 'm1', 'text': 'Ask about the tuning step', 'at': 1, 'ed': 0}], 'u': 1}]
     th['marks'] = [{'id': 'mk1', 'page': None, 'text': 'Sensors drift with temperature', 'created': 1}]
     return b
 

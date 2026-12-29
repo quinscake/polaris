@@ -20,7 +20,7 @@ NOTE = X() + ' word\n\n[link](' + URL + ') and [l2](https://x.org/"onclick="wind
 def mark(k): return {'id': 'a' + k, 'kind': k, 'q': 'word', 'pre': '', 'suf': ''}
 def page(i, **k):
     p = {'id': i, 'title': X(), 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 9, 'blocks': [{'role': 'note', 'text': NOTE}, {'role': 'note', 'text': X(), 'at': 5}], 'parked': None, 'card': None, 'files': [file()],
-         'ann': [mark('yellow'), mark('done'), dict(mark('comment'), c=[{'id': 'c1', 'text': X(), 'at': 1}], res=0, u=1)]}
+         'ann': [mark('yellow'), mark('done'), dict(mark('comment'), c=[{'id': 'c1', 'text': X(), 'at': 1}], u=1)]}
     p.update(k); return p
 PID = X()
 LISTS_PY = 'way.py'   # a script the path runs
