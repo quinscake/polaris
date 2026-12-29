@@ -359,9 +359,13 @@ async def other_sites(browser):   # a web page in the same browser, on another n
     srv.shutdown(); await ctx.close(); ok(not bad and not sim and len(L.opened()) == n and L.read('data.json') == was and not os.path.exists(L.data + '/files/evil.txt'), 'other sites got in: %r, a sim: %r, opened: %r' % (bad, sim, L.opened()[n:]))
 
 OUTSIDE = lambda url: 'localhost' not in url.split('/')[2]
-async def seen(p, js, words):
-    try: await p.wait_for_function(js, timeout=20000)
-    except Exception: raise Wrong('%s (status: %s)' % (words, await p.evaluate("(document.querySelector('#save-status') || document.body).textContent.slice(0, 200)")))
+async def seen(p, js, words):   # not wait_for_function: it runs text as code inside the page, which Polaris's network lock refuses
+    for _ in range(400):
+        try:
+            if await p.evaluate('Promise.resolve(' + js + ').then(x => !!x)'): return
+        except Exception: pass   # the page is reloading
+        await asyncio.sleep(.05)
+    raise Wrong('%s (status: %s)' % (words, await p.evaluate("(document.querySelector('#save-status') || document.body).textContent.slice(0, 200)")))
 async def add_task(p, text): await p.evaluate("location.hash = '#todo'"); await p.fill('#td-text', text); await p.press('#td-text', 'Enter'); await p.evaluate('document.activeElement.blur()')
 async def go(fn, *a): return await asyncio.get_running_loop().run_in_executor(pool, fn, *a)
 pool = concurrent.futures.ThreadPoolExecutor(40)

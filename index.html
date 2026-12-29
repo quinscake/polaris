@@ -3063,12 +3063,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return out;
   }
 
-  function forgetSync() { try { localStorage.removeItem(LS_KEY + ':sync'); } catch (e) {} }
+  function forgetSync() { try { localStorage.removeItem(SYNC_KEY); } catch (e) {} }
   function loadLocal() {
     var raw = null;
     try { raw = localStorage.getItem(LS_KEY); } catch (e) { return null; }
     if (!raw) { forgetSync(); return null; }   // no copy here: a record without its copy would send an empty board
-    try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; syncRead(raw); return s0; } } catch (e) {}
+    try { var o0 = JSON.parse(raw), s0 = normalize(o0); if (s0) { lastJsonSize = raw.length; syncRead(o0); return s0; } } catch (e) {}
     // the saved copy can't be read: keep it untouched under its own key before anything writes over it
     var hasGh = false; try { hasGh = !!localStorage.getItem('kepler:github'); if (!localStorage.getItem(CORRUPT_KEY)) localStorage.setItem(CORRUPT_KEY, JSON.stringify({ at: Date.now(), raw: raw })); } catch (e) {}
     forgetSync();
@@ -3632,24 +3632,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The sync record remembers the GitHub version (its sha) this browser last matched, and the board's revision then.
   // Only GitHub moved: take GitHub's. Only this browser moved: send it. Both moved: merge the two against the version
   // they share (read back from GitHub's history by its sha), so neither side's work is lost; a copy is kept either way.
-  // Windows of one browser share the saved copy, so a board and its record are always read together and written together (n: that
-  // copy's length, win: the window that saved it). Another window's record next to this window's board would count that window's
-  // work as already in here, and the next save would wipe it.
-  var SYNC_KEY = LS_KEY + ':sync', NO_SHA = '0000000000000000000000000000000000000000', WIN = uid(), pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this window's own record
-  function syncRead(raw) {
-    try { syncMem = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
-    if (syncMem && syncMem.n && syncMem.n !== raw.length) syncMem.sha = NO_SHA;   // two windows wrote at the same instant, so what this copy was made from isn't known
-  }
-  function storeBoard(json) {
-    localStorage.setItem(LS_KEY, json);
-    if (syncMem) { syncMem.n = json.length; syncMem.win = WIN; localStorage.setItem(SYNC_KEY, JSON.stringify(syncMem)); } else localStorage.removeItem(SYNC_KEY);
-  }
+  // Windows of one browser share the saved copy, so a board and its record are one text there: the record is the copy's last key,
+  // sync (normalize() leaves it out). In two keys, two windows saving at the same instant could leave one's board next to the
+  // other's record: the other's work counted as already in here, and the next save wiped it.
+  var SYNC_KEY = LS_KEY + ':sync', WIN = uid(), pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this window's own record; SYNC_KEY: where it was stored until 29 Dec
+  function syncRead(o) { try { syncMem = o.sync || JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {} }
+  function withSync(json) { return syncMem ? json.slice(0, -1) + ',"sync":' + JSON.stringify(syncMem) + '}' : json; }
+  function storeBoard(json) { localStorage.setItem(LS_KEY, withSync(json)); forgetSync(); }
   function syncRec() { var r = syncMem; return r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string' ? r : null; }
-  function syncSave(sha, rev) {
-    if (!gh || !sha) return;
-    syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path, n: syncMem ? syncMem.n : 0, win: WIN }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
-    try { if ((JSON.parse(localStorage.getItem(SYNC_KEY) || 'null') || {}).win === WIN) localStorage.setItem(SYNC_KEY, JSON.stringify(syncMem)); else cacheLocal(); } catch (e) {}   // else: the copy there is another window's
-  }
+  function syncSave(sha, rev) { if (gh && sha) { syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; cacheLocal(); } }
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
@@ -3766,7 +3757,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function adoptRemote(res) {
     var rev = state.rev + 1; into(state, res.data); state.rev = Math.max(rev, state.rev);   // always a new revision here, even after a hand edit that forgot to raise it: pages and indexes redraw by it
-    dirty = false; ghSha = res.sha; cacheLocal(); syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer');
+    dirty = false; ghSha = res.sha; syncSave(res.sha, state.rev); renderIn(); setStatus('ghNewer');
   }
 
   // A device left open notices changes made on another one (15 Dec, the owner's request: a theme switched on one device
@@ -3810,7 +3801,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     ghSha = res.sha;
     if (rec && !dirty && state.rev < rec.rev) { adoptRemote(res); return; }   // this browser's copy is older than what it last synced, so GitHub has all of it: never send it up
     if (rec && !ghMoved) { if (localMoved) { dirty = true; return ghPush(tries); } setStatus('gh'); return; }
-    if (sameBoard(state, res.data)) { state.rev = Math.max(state.rev, res.data.rev); dirty = false; cacheLocal(); syncSave(res.sha, state.rev); setStatus('gh'); return; }
+    if (sameBoard(state, res.data)) { state.rev = Math.max(state.rev, res.data.rev); dirty = false; syncSave(res.sha, state.rev); setStatus('gh'); return; }
     if (rec && !localMoved) { adoptRemote(res); return; }
     if (!rec) {   // first sync in this browser: no shared version to merge against
       if (!hasContent(state) || res.data.rev >= state.rev) {
@@ -3851,24 +3842,24 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var UNSENT = 'polaris:unsent:', unsentBusy = false;
   function unsentKeys() { var k = []; try { k = Object.keys(localStorage).filter(function (x) { return x.indexOf(UNSENT) === 0; }); } catch (e) {} return k; }
   function unsentLeave() {
-    var rec = syncRec(); if (mode !== 'github' || !rec || !(dirty || publishing)) return;
-    try { localStorage.setItem(UNSENT + WIN, rec.sha + '\n' + JSON.stringify(state)); } catch (e) {}
+    if (mode !== 'github' || !syncRec() || !(dirty || publishing)) return;
+    try { localStorage.setItem(UNSENT + WIN, withSync(JSON.stringify(state))); } catch (e) {}
   }
   function unsentDrop(k, raw) { try { if (raw == null || localStorage.getItem(k) === raw) localStorage.removeItem(k); } catch (e) {} }
   var unsentOwn = [];   // after a reload this window goes on from that very copy: what it had left stays until GitHub has it, in case it closes again before that
-  function unsentMine(raw) { unsentOwn = unsentKeys().filter(function (k) { return localStorage.getItem(k).split('\n')[1] === raw; }); }
+  function unsentMine(raw) { unsentOwn = unsentKeys().filter(function (k) { return localStorage.getItem(k) === raw; }); }
   function gitSha(text) {   // the name git gives this text
     var b = new TextEncoder().encode(text), h = new TextEncoder().encode('blob ' + b.length + '\0'), a = new Uint8Array(h.length + b.length); a.set(h); a.set(b, h.length);
     return crypto.subtle.digest('SHA-1', a).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); });
   }
   function unsentTake() {
     if (unsentBusy || mode !== 'github' || dirty || publishing || pulling) return;
-    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN && unsentOwn.indexOf(x) < 0; })[0], raw = k && localStorage.getItem(k), left = null, text; if (!raw) return;
-    try { text = JSON.stringify(left = JSON.parse(raw.slice(raw.indexOf('\n') + 1)), null, 2) + '\n'; left = normalize(left); } catch (e) { left = null; }
+    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN && unsentOwn.indexOf(x) < 0; })[0], raw = k && localStorage.getItem(k), left = null, from, text; if (!raw) return;
+    try { left = JSON.parse(raw); from = left.sync.sha; delete left.sync; text = JSON.stringify(left, null, 2) + '\n'; left = normalize(left); } catch (e) { left = null; }
     if (!left) { unsentDrop(k, raw); return; }
     unsentBusy = true;
     Promise.resolve(text).then(gitSha).then(function (sha) {   // is it on GitHub after all? Then there's nothing to bring in
-      return ghBlob(c, sha).then(function () { return null; }, function (e) { if (e.status !== 404) throw e; return ghBlob(c, raw.split('\n')[0]); });
+      return ghBlob(c, sha).then(function () { return null; }, function (e) { if (e.status !== 404) throw e; return ghBlob(c, from); });
     }).then(function (base) {
       unsentBusy = false; if (gh !== c || localStorage.getItem(k) !== raw) return;
       if (base) {
@@ -3954,7 +3945,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       },
       onClick: function (e) {
         if (e.target.closest('[data-act="disconnect"]')) {
-          syncMem = null; try { localStorage.removeItem(GH_KEY); localStorage.removeItem(SYNC_KEY); } catch (er) {}
+          syncMem = null; try { localStorage.removeItem(GH_KEY); } catch (er) {}
           gh = null; ghSha = null; mode = 'local'; cacheLocal();
           closeModal(); render(); setStatus('local');
         }
@@ -3979,7 +3970,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           return ghGet(c);
         }).then(function (res) {
           var moved = !cur || cur.repo !== c.repo || cur.path !== c.path || cur.branch !== c.branch;
-          try { localStorage.setItem(GH_KEY, JSON.stringify(c)); if (moved) { syncMem = null; localStorage.removeItem(SYNC_KEY); } } catch (er) {}
+          try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (er) {}
+          if (moved) { syncMem = null; cacheLocal(); }
           gh = c; mode = 'github'; renderReminders(todayISO());   // a renewed token's warning goes now
           if (res.missing) { ghSha = null; dirty = true; closeModal(); render(); return ghPush(); }
           ghSha = res.sha;

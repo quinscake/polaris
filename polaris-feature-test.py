@@ -83,7 +83,7 @@ async def setup(browser, w=1366, h=900):
 STORED = 'new Promise(r => setTimeout(r, 400)).then(() => '   # the page stores its own copy 300 ms after a change
 def saved(g): return json.loads(g['file'])
 async def synced(p, g, ms=10000):   # the saved board, once it has all the page has: on a busy computer a save can take longer than the wait before this
-    def same(a, b): return {k: v for k, v in a.items() if k not in ('rev', 'v')} == {k: v for k, v in b.items() if k not in ('rev', 'v')}
+    def same(a, b): return {k: v for k, v in a.items() if k not in ('rev', 'v', 'sync')} == {k: v for k, v in b.items() if k not in ('rev', 'v', 'sync')}
     for _ in range(ms // 200):
         here = await p.evaluate("new Promise(r => setTimeout(() => r(localStorage.getItem('kepler:v1')), 50))")   # after the page's own overdue timers
         if here and same(json.loads(here), saved(g)): break
@@ -1703,6 +1703,7 @@ async def add_window(browser):   # 29 Dec: #add, one box in a small window, for 
     # you go straight on typing in the open Polaris and press the key again: both keep theirs
     q = await small(); await p.bring_to_front(); await p.fill('#td-text', 'Typed in Polaris'); await p.keyboard.press('Enter'); await p.wait_for_timeout(450); await q.bring_to_front(); await q.keyboard.type('Typed in the small one'); await press(q, 'Enter'); ok = await closed(q); await p.wait_for_timeout(2500)
     check('add: an open Polaris that is saving keeps its change, and so does the small window', ok and 'Typed in Polaris' in titles('tasks') and 'Typed in the small one' in titles('later'), [titles('tasks'), titles('later')])
+    check('add: and what the small window saved before that is still there (a stored copy goes with the sync record it was made from)', 'Ask about the spare sail' in titles('later') and 'Buy tape' in titles('tasks'), [titles('tasks'), titles('later')])
     # no internet: it says where your words are, and closes once they're safe
     q = await small(); g['down'] = 1; await q.keyboard.type('Thought on a train'); await press(q, 'Enter'); await q.wait_for_timeout(1500); check('add: offline it stays and says so', not q.is_closed() and 'saved on this device' in await q.inner_text('#add-f'), '' if q.is_closed() else await q.inner_text('#add-f'))
     g['down'] = 0; await q.evaluate("window.dispatchEvent(new Event('online'))"); check('add: back online it saves, then closes', await closed(q) and 'Thought on a train' in titles('later'), titles('later')[-2:])

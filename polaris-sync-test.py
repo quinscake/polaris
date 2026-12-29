@@ -114,7 +114,13 @@ async def two_windows(browser):   # windows of one browser share its saved copy:
     async def gone_again(g, win, one):   # one is opened again without a connection and closed before it is back
         two = await win(); g['down'] = True; await add_task(one, 'Typed offline'); await add_task(two, 'Other window'); await one.reload(); await one.wait_for_timeout(300); await one.close(run_before_unload=True)
         await add_task(two, 'Goes on'); await two.wait_for_timeout(600); g['down'] = False; await add_task(two, 'Back'); return ['Typed offline', 'Other window', 'Goes on', 'Back']
-    return '; '.join(x for x in await asyncio.gather(case('one closed', closed), case('one opened offline', offline), case('one opened again', reloaded), case('one opened again and closed', gone_again)) if x) or None
+    async def same_instant(g, win, one):   # both store their board at the same moment (here: two's lands inside one's), and a third one opens on that
+        two = await win(); g['down'] = True; await add_task(two, 'Stored second'); await two.wait_for_timeout(2200)   # its save has been tried, so it writes nothing more
+        await one.evaluate("""() => { const set = Storage.prototype.setItem, twos = Object.entries(localStorage); let once = true;
+            Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (k === 'kepler:v1' && once) { once = false; twos.forEach(x => set.call(this, x[0], x[1])); } }; }""")
+        await add_task(one, 'Stored first'); await one.wait_for_timeout(500); three = await win(); await add_task(three, 'In the third')
+        g['down'] = False; await add_task(one, 'Back'); await add_task(two, 'Back too'); await add_task(three, 'And back'); return ['Stored second', 'Stored first', 'In the third', 'Back', 'Back too', 'And back']
+    return '; '.join(x for x in await asyncio.gather(case('one closed', closed), case('one opened offline', offline), case('one opened again', reloaded), case('one opened again and closed', gone_again), case('both at the same instant', same_instant)) if x) or None
 
 async def slow_read(browser):   # a slow first read must not undo a change saved meanwhile
     g, route = fake_github(); ctx = await browser_ctx(browser, route)
@@ -184,7 +190,7 @@ async def too_big(browser):   # a device that can't hold the board at all: openi
     big = tasks_board(3); big['thesis'] = {'v': 2, 'pages': [{'id': 'p%d' % i, 'title': 'Notes %d' % i, 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': 1, 'blocks': [{'role': 'note', 'text': 'y' * 100000}], 'parked': None, 'card': None, 'ann': []} for i in range(2)]}
     g, route = fake_github(big); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
-    await p.evaluate("['kepler:v1', 'kepler:v1:sync', 'polaris:backup'].forEach(k => localStorage.removeItem(k))"); await leave_free(p, 100000)
+    await p.evaluate("['kepler:v1', 'polaris:backup'].forEach(k => localStorage.removeItem(k))"); await leave_free(p, 100000)
     await p.reload(); await p.wait_for_timeout(3000); await p.reload(); await p.wait_for_timeout(3500)
     b = json.loads(g['file']); await ctx.close()
     return None if len(b.get('tasks') or []) == 3 and len((b.get('thesis') or {}).get('pages') or []) == 2 else 'too big for the browser: the second open emptied the board on GitHub'
