@@ -1,2 +1,4 @@
+# the same line ends on every computer: on Windows git would rewrite every file, and the tests compare them word for word
+* text=auto eol=lf
 # two chats adding a line to the change log at the same time both keep theirs
 CHANGELOG.md merge=union

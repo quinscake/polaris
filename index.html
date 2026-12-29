@@ -3005,11 +3005,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var raw = null;
     try { raw = localStorage.getItem(LS_KEY); } catch (e) { return null; }
     if (!raw) { forgetSync(); return null; }   // no copy here: a record without its copy would send an empty board
-    try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; return s0; } } catch (e) {}
+    try { var s0 = normalize(JSON.parse(raw)); if (s0) { lastJsonSize = raw.length; syncRead(raw); return s0; } } catch (e) {}
     // the saved copy can't be read: keep it untouched under its own key before anything writes over it
     var hasGh = false; try { hasGh = !!localStorage.getItem('kepler:github'); if (!localStorage.getItem(CORRUPT_KEY)) localStorage.setItem(CORRUPT_KEY, JSON.stringify({ at: Date.now(), raw: raw })); } catch (e) {}
     forgetSync();
-    noticeSet('damaged', 'Polaris couldn’t read the copy saved in this browser, so it started from ' + (hasGh ? 'your GitHub board' : 'a blank board') + '. The unreadable copy is kept. ' + keptBtn(CORRUPT_KEY));
+    noticeSet('damaged', 'Polaris couldn’t read the copy saved in this browser, so it started from ' + (LAP ? 'the one in its folder' : hasGh ? 'your GitHub board' : 'a blank board') + '. The unreadable copy is kept. ' + keptBtn(CORRUPT_KEY));
     return null;
   }
 
@@ -3298,7 +3298,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return;
     }
     if (mode === 'local') {
-      try { var lj = JSON.stringify(state); lastJsonSize = lj.length; localStorage.setItem(LS_KEY, lj); dirty = false; setStatus('local'); }
+      try { var lj = JSON.stringify(state); lastJsonSize = lj.length; storeBoard(lj); dirty = false; setStatus('local'); }
       catch (e) { setStatus('errorLocal'); }
       return;
     }
@@ -3309,7 +3309,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function ghSub(kind) {
     var ok = !!gh && (kind === 'gh' || kind === 'ghNewer' || ((kind === 'saving' || kind === 'ghLoading') && ghWasOk));
     ghWasOk = ok;
-    badge('#sb-g', ok, !gh ? 'GitHub: not set up' : ok ? 'GitHub: synced' : kind === 'ghError' ? 'GitHub: not synced (tap to see why)' : 'GitHub: not synced');
+    if (LAP && ok) { ok = !(lapNow && /offline|signin|problem/.test(lapNow.state)); badge('#sb-g', ok, 'Saved on this laptop. ' + lapSay()); }
+    else badge('#sb-g', ok, !gh ? 'GitHub: not set up' : ok ? 'GitHub: synced' : kind === 'ghError' ? 'GitHub: not synced (tap to see why)' : 'GitHub: not synced');
     var gw = $('#sync-badges'); if (gw) gw.classList.toggle('is-on', ok);   // synced: all three letters light up
   }
   function setStatus(kind, detail) {
@@ -3322,19 +3323,23 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       gh: ['', ''],
       ghLoading: ['', ''],
       ghNewer: ['', ''],
-      ghOffline: ['Offline · saved on this device', 'is-warn'],
+      ghOffline: [LAP ? 'Polaris isn’t running · kept in this window' : 'Offline · saved on this device', 'is-warn'],
       ghOld: ['New version ready', 'is-warn'],
-      ghError: ['Not synced', 'is-err']
+      ghError: ['Not synced', 'is-err'],
+      lapNew: ['New version ready', ''],
+      lapStuck: ['Not all on GitHub', 'is-warn']
     };
-    var m = map[kind] || map[''];
+    var lap = !lapNow || (kind !== 'gh' && kind !== 'ghNewer') ? '' : /signin|problem/.test(lapNow.state) ? 'lapStuck' : lapNow.news.n ? 'lapNew' : '';
+    var m = map[lap || kind] || map[''];
     ghSub(kind);
     el.className = 'save-status ' + m[1];
     el.textContent = m[0];
     el.title = detail || '';
     ghLastError = kind === 'ghError' || kind === 'ghOffline' ? (detail || 'Couldn’t sync with GitHub.') : kind === 'gh' || kind === 'ghNewer' ? '' : ghLastError;
-    if (kind === 'ghError' || kind === 'ghOld') {
-      var fx = document.createElement('button'); fx.type = 'button'; fx.textContent = kind === 'ghOld' ? 'Reload' : 'Fix';
-      fx.addEventListener('click', function () { if (kind === 'ghOld') { flushEdits(); flushCache(); location.reload(); } else openSync(ghLastError || undefined); });
+    if (kind === 'ghError' || kind === 'ghOld' || lap) {
+      var get = lap === 'lapNew' || (LAP && kind === 'ghOld');
+      var fx = document.createElement('button'); fx.type = 'button'; fx.textContent = get ? 'Get it' : kind === 'ghOld' ? 'Reload' : 'Fix';
+      fx.addEventListener('click', function () { if (get) lapUpdate(); else if (kind === 'ghOld') { flushEdits(); flushCache(); location.reload(); } else openSync(ghLastError || undefined); });
       el.appendChild(document.createTextNode(' · ')); el.appendChild(fx);
     }
   }
@@ -3358,14 +3363,67 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // GitHub API, with a fine-grained token kept in this browser's localStorage.
   var GH_KEY = 'kepler:github';
   var gh = null, ghSha = null;
+  // On the laptop the page comes from polaris-laptop.js. It answers the same few requests from the folder on that computer,
+  // and keeps GitHub's copy in step itself, so there is no token here. LAP: what it wrote in the page (the folder, which
+  // index.html this is); null everywhere else. lapNow: its latest word, with every look; lapOff: a save found it gone.
+  var LAP = null, lapNow = null, lapOff = false;
+  try { LAP = JSON.parse(document.querySelector('meta[name="polaris-laptop"]').content); } catch (e) {}
+  var GH_API = LAP ? '/api/repos/' : 'https://api.github.com/repos/', FROM_GH = LAP ? '' : ' from GitHub';
+  function lapDo(what, data) { return ghFetch(gh, '/api/laptop/' + what, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }, function (r) { return r.json(); }); }
+  function lapSay() {   // how GitHub's copy is doing
+    var s = lapNow || {}, it = 'GitHub’s copy, for your phone, ';
+    return s.state === 'ok' ? it + 'is up to date (' + fmtTime(s.at) + ').' + (s.why ? ' ' + s.why : '') : s.state === 'offline' ? 'No internet. ' + it + 'catches up by itself.' : s.state === 'signin' || s.state === 'problem' ? s.why : it + 'is on its way.';
+  }
+  function lapIn(s) {
+    var was = lapNow; lapNow = s;
+    if (s.app !== LAP.app) updateSelf('app ' + s.app + ' ' + Math.floor(Date.now() / 600000));   // index.html in the folder changed
+    var seen = 0; try { seen = Number(localStorage.getItem('polaris:clash')) || 0; } catch (e) {}
+    if (s.clash > seen && Date.now() - s.clash < 3 * 864e5) {
+      try { localStorage.setItem('polaris:clash', s.clash); } catch (e) {}
+      noticeSet('lap', 'The same thing was changed on this laptop and somewhere else. This laptop’s version was kept; the other one is in GitHub’s history.');
+    }
+    if (lapOff) { lapOff = false; if (dirty) trySave(); else ghPull(); }
+    else if (ghWasOk && (!was || was.state !== s.state || was.news.n !== s.news.n)) setStatus('gh');
+    else if (ghWasOk) ghSub('gh');
+  }
+  function lapUpdate() {   // the folder gets the new version; the next look sees that and reloads the page
+    setStatus('saving');
+    lapDo('update').then(function (s) { lapNow = s; setStatus('gh'); }, function (e) { setStatus('gh'); openLap(e.message); });
+  }
+  function openLap(problem) {
+    var busy = '', ctx = {
+      draw: function () {
+        var s = lapNow || { news: { n: 0 } }, sign = s.state === 'signin';
+        $('#modal-body').innerHTML = '<h2 id="modal-title">On this laptop</h2>' +
+          '<p>Your board and files are in <b>' + esc(LAP.folder) + '</b>. Any program can open them there.</p>' +
+          '<p>' + esc(lapSay()) + '</p>' +
+          (s.edit && s.edit.why && Date.now() - s.edit.at < 864e5 ? '<p class="muted">A change made by hand at ' + fmtTime(s.edit.at) + ' was set aside. ' + esc(s.edit.why) + '</p>' : '') +
+          (s.news.n ? '<p>A newer Polaris is ready. <button type="button" class="link-btn" data-act="lap-get">Get it</button></p><ul class="muted">' + s.news.what.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+          (problem && problem !== s.why ? '<p class="form-error">' + esc(problem) + '</p>' : '') + '<p class="muted" role="status">' + esc(busy) + '</p>' +
+          '<div class="modal-actions"><button type="button" class="btn btn-quiet" data-act="lap-folder" style="margin-right:auto">Open the folder</button><button type="button" class="btn" data-close>Close</button>' +
+          '<button type="button" class="btn primary" data-act="lap-sync"' + (busy ? ' disabled' : '') + '>' + (sign ? 'Sign in to GitHub' : 'Sync now') + '</button></div>';
+      },
+      onClick: function (e) {
+        var b = e.target.closest('[data-act]'), a = b && b.dataset.act; if (!a) return;
+        var no = function (er) { busy = ''; problem = er.message; if (modalCtx === ctx) ctx.draw(); };
+        if (a === 'lap-folder') lapDo('folder').then(null, no);
+        else if (a === 'lap-get') { closeModal(); lapUpdate(); }
+        else if (a === 'lap-sync') {
+          var ask = !!lapNow && lapNow.state === 'signin'; problem = ''; busy = ask ? 'Sign in in GitHub’s own window. It may be behind this one.' : 'Syncing…'; ctx.draw();
+          lapDo('sync', { ask: ask }).then(function (s) { busy = ''; lapIn(s); if (modalCtx === ctx) ctx.draw(); }, no);
+        }
+      }
+    };
+    openModal(ctx);
+  }
 
   var cacheTimer = 0, lastJsonSize = 0, localFull = false;
   function cacheLocal() {
     var json; try { json = JSON.stringify(state); } catch (e) { return; }
     lastJsonSize = json.length;
-    try { localStorage.setItem(LS_KEY, json); if (localFull) { localFull = false; noticeClear('full'); } }
+    try { storeBoard(json); if (localFull) { localFull = false; noticeClear('full'); } }
     catch (e) {
-      if (!localFull) { localFull = true; noticeSet('full', 'This browser is out of room for Polaris’s offline copy. Your board still saves to GitHub, but changes made here while offline could be lost. Deleting old pages or chats you don’t need frees room.'); }
+      if (!localFull) { localFull = true; noticeSet('full', 'This browser is out of room for Polaris’s offline copy. Your board still saves ' + (LAP ? 'in its folder, but changes made here while Polaris isn’t running' : 'to GitHub, but changes made here while offline') + ' could be lost. Deleting old pages or chats you don’t need frees room.'); }
     }
   }
   function scheduleCache() { clearTimeout(cacheTimer); cacheTimer = setTimeout(function () { cacheTimer = 0; cacheLocal(); }, 300); }
@@ -3387,6 +3445,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   function loadGh() {
+    if (LAP) return { repo: LAP.repo, branch: 'main', path: 'data.json', token: 'laptop', exp: '' };
     try {
       var c = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
       if (c && /^[\w.-]+\/[\w.-]+$/.test(c.repo) && c.token) return { repo: c.repo, branch: c.branch || 'main', path: c.path || 'data.json', token: c.token, exp: isISO(c.exp) ? c.exp : '' };
@@ -3406,6 +3465,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return new TextDecoder().decode(bytes);
   }
   function ghError(status, j) {
+    if (LAP) { var el = new Error((j && j.message) || 'Something went wrong in polaris-laptop.js (' + status + ').'); el.status = status; el.retry = true; return el; }
     var m = (j && j.message) || '', limited = status === 429 || (status === 403 && /rate limit/i.test(m));
     var e = new Error(
       status === 401 ? 'GitHub didn’t accept the token. It may be mistyped or expired.' :
@@ -3429,7 +3489,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (r.ok) { ghSeenExp(c, r.headers.get('github-authentication-token-expiration')); return read ? read(r) : r.json(); }
       return r.json().catch(function () { return {}; }).then(function (j) { throw ghError(r.status, j); });
     }).catch(function (e) {
-      if (!e.status) { e = new Error('Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; }
+      if (!e.status) { e = new Error(LAP ? 'Polaris isn’t running on this laptop. Open it from the Start menu; what you change here is kept.' : 'Couldn’t reach GitHub. Check your internet connection.'); e.status = 0; }
       throw e;
     });
   }
@@ -3445,7 +3505,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     try { renderReminders(todayISO()); } catch (e) {}
   }
   var FILE_MAX = 25 * 1024 * 1024;
-  function ghPathUrl(c, path) { return 'https://api.github.com/repos/' + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'); }
+  function ghPathUrl(c, path) { return GH_API + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'); }
   function ghRootDir(c) { return c.path.indexOf('/') >= 0 ? c.path.replace(/\/[^\/]*$/, '/') : ''; }
   function ghFilesDir(c) { return ghRootDir(c) + 'files/'; }
   function thSlug(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'sim'; }
@@ -3472,20 +3532,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return (x.sha ? del(x.sha).catch(function (e) { if (e.status === 409 || e.status === 422) return look().then(del); throw e; }) : look().then(del))
       .catch(function (e) { if (e.status === 404) return; throw e; });
   }
-  function ghRepoCheck(c) { return ghFetch(c, 'https://api.github.com/repos/' + c.repo, { cache: 'no-store' }); }
+  function ghRepoCheck(c) { return ghFetch(c, GH_API + c.repo, { cache: 'no-store' }); }
   function ghGet(c) {
     // the object media type works up to 100 MB (the default one refuses files over 1 MB); over 1 MB the text comes from git/blobs
     // no-cache: always asks GitHub, and an unchanged board comes back as a tiny "not modified" instead of the whole file
     return ghFetch(c, ghPathUrl(c, c.path) + '?ref=' + encodeURIComponent(c.branch), { cache: 'no-cache', headers: { 'Accept': 'application/vnd.github.object+json' } }).then(function (j) {
       if (j && !j.content && j.sha && (j.encoding === 'none' || j.size > 0)) {
-        return ghFetch(c, 'https://api.github.com/repos/' + c.repo + '/git/blobs/' + j.sha, { cache: 'no-store' }).then(function (b) { return { sha: j.sha, content: b.content || '' }; });
+        return ghFetch(c, GH_API + c.repo + '/git/blobs/' + j.sha, { cache: 'no-store' }).then(function (b) { return { sha: j.sha, content: b.content || '' }; });
       }
       return j;
     }).then(function (j) {
       var raw = null, data = null;
       try { raw = JSON.parse(b64decode(j.content || '')); data = normalize(raw); } catch (e) {}
       if (!data) throw new Error(c.path + ' in that repository isn’t a Polaris board. Use another file name.');
-      if (raw.v > BOARD_V) { var er = new Error('Your board was saved by a newer Polaris. This one gets it on the next reload; what you change here is kept until then.'); er.newer = raw.v; throw er; }
+      if (raw.v > BOARD_V) { var er = new Error('Your board was saved by a newer Polaris. ' + (LAP ? 'Get the new version to go on' : 'This one gets it on the next reload') + '; what you change here is kept until then.'); er.newer = raw.v; throw er; }
       return { sha: j.sha, data: data };
     }, function (e) {
       if (e.status === 404) return { missing: true };
@@ -3507,14 +3567,24 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // The sync record remembers the GitHub version (its sha) this browser last matched, and the board's revision then.
   // Only GitHub moved: take GitHub's. Only this browser moved: send it. Both moved: merge the two against the version
   // they share (read back from GitHub's history by its sha), so neither side's work is lost; a copy is kept either way.
-  var SYNC_KEY = LS_KEY + ':sync', pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this tab's own record; tabs share storage, so a record another tab saved must not count as ours
-  function syncRec() {
-    var r = syncMem; if (!r) { try { r = syncMem = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {} }
-    if (r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string') return r;
-    return null;
+  // Windows of one browser share the saved copy, so a board and its record are always read together and written together (n: that
+  // copy's length, win: the window that saved it). Another window's record next to this window's board would count that window's
+  // work as already in here, and the next save would wipe it.
+  var SYNC_KEY = LS_KEY + ':sync', NO_SHA = '0000000000000000000000000000000000000000', WIN = uid(), pulling = false, syncMem = null, pushSeq = 0;   // syncMem: this window's own record
+  function syncRead(raw) {
+    try { syncMem = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
+    if (syncMem && syncMem.n && syncMem.n !== raw.length) syncMem.sha = NO_SHA;   // two windows wrote at the same instant, so what this copy was made from isn't known
   }
-  function syncSave(sha, rev) { if (!gh || !sha) return; syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
-    try { localStorage.setItem(SYNC_KEY, JSON.stringify({ sha: sha, rev: rev, repo: gh.repo, path: gh.path })); } catch (e) {} }
+  function storeBoard(json) {
+    localStorage.setItem(LS_KEY, json);
+    if (syncMem) { syncMem.n = json.length; syncMem.win = WIN; localStorage.setItem(SYNC_KEY, JSON.stringify(syncMem)); } else localStorage.removeItem(SYNC_KEY);
+  }
+  function syncRec() { var r = syncMem; return r && gh && r.repo === gh.repo && r.path === gh.path && typeof r.sha === 'string' ? r : null; }
+  function syncSave(sha, rev) {
+    if (!gh || !sha) return;
+    syncMem = { sha: sha, rev: rev, repo: gh.repo, path: gh.path, n: syncMem ? syncMem.n : 0, win: WIN }; if (localFull) return;   // the stored record must describe the stored copy: while the copy can't be updated, the record stays with it
+    try { if ((JSON.parse(localStorage.getItem(SYNC_KEY) || 'null') || {}).win === WIN) localStorage.setItem(SYNC_KEY, JSON.stringify(syncMem)); else cacheLocal(); } catch (e) {}   // else: the copy there is another window's
+  }
   function stableJSON(x) { return JSON.stringify(x, function (k, v) { if (v && typeof v === 'object' && !Array.isArray(v)) { var o = {}; Object.keys(v).sort().forEach(function (kk) { o[kk] = v[kk]; }); return o; } return v; }); }
   function same(a, b) { return a === b || stableJSON(a) === stableJSON(b); }
   function sameBoard(a, b) { var x = JSON.parse(JSON.stringify(a)), y = JSON.parse(JSON.stringify(b)); x.rev = y.rev = 0; return same(x, y); }
@@ -3593,7 +3663,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return out;
   }
   function ghBlob(c, sha) {
-    return ghFetch(c, 'https://api.github.com/repos/' + c.repo + '/git/blobs/' + sha, { cache: 'no-store' }).then(function (b) {
+    return ghFetch(c, GH_API + c.repo + '/git/blobs/' + sha, { cache: 'no-store' }).then(function (b) {
       var d = normalize(JSON.parse(b64decode(b.content || ''))); if (!d) throw new Error('Not a Polaris board.'); return d;
     });
   }
@@ -3604,7 +3674,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function ghFail(e) {
     var busy = (e.status === 409 || e.status === 422) && ++ghBusy < 5;
     setStatus(busy ? 'saving' : e.newer ? 'ghOld' : e.status === 0 ? 'ghOffline' : 'ghError', e.message);
-    if (e.newer) updateSelf('board ' + e.newer + ' ' + Math.floor(Date.now() / 600000));   // the new version may take a minute to be live: again in 10
+    lapOff = !!LAP && (e.status === 0 || e.status === 403);   // the next look that gets through sends it again
+    if (e.newer && !LAP) updateSelf('board ' + e.newer + ' ' + Math.floor(Date.now() / 600000));   // the new version may take a minute to be live: again in 10
     if (!dirty || (e.status > 400 && e.status < 405 && !e.retry)) return;
     clearTimeout(saveTimer); saveTimer = setTimeout(trySave, busy ? Math.random() * 2000 * Math.pow(2, ghBusy) : 60000);
   }
@@ -3639,17 +3710,19 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // holds the board (a few KB, never the board itself) and pulls only when the board's version there isn't this browser's.
   // Quiet: no status change, and never while typing, dragging, saving or with a dialog open. A failed look says nothing;
   // saving reports real trouble.
-  var GH_LOOK_MS = 30000, ghLooking = false, ghLookedAt = 0;
+  // On the laptop a look costs nothing, so it's every 2 s, with or without internet, and brings the script's word along.
+  var GH_LOOK_MS = LAP ? 2000 : 30000, ghLooking = false, ghLookedAt = 0;
   function typingNow() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
   function busyNow() { var c = $('#calm'); return typingNow() || !$('#modal').hidden || !!ui.editingUpdate || !!ui.thDrag || !!drag || !!(c && !c.hidden); }   // typing, a dialog, an open edit, a drag, N
-  function ghLookOk() { return mode === 'github' && !!gh && document.visibilityState === 'visible' && navigator.onLine !== false && !dirty && !publishing && !pulling && !busyNow(); }
-  function ghLookUrl(c) { var d = ghRootDir(c).replace(/\/$/, ''); return 'https://api.github.com/repos/' + c.repo + '/contents' + (d ? '/' + d.split('/').map(encodeURIComponent).join('/') : '') + '?ref=' + encodeURIComponent(c.branch); }
+  function ghLookOk() { return mode === 'github' && !!gh && document.visibilityState === 'visible' && (LAP || navigator.onLine !== false) && !dirty && !publishing && !pulling && !busyNow(); }
+  function ghLookUrl(c) { var d = ghRootDir(c).replace(/\/$/, ''); return GH_API + c.repo + '/contents' + (d ? '/' + d.split('/').map(encodeURIComponent).join('/') : '') + '?ref=' + encodeURIComponent(c.branch); }
   function ghLook() {
-    if (ghLooking || !ghLookOk() || Date.now() - ghLookedAt < 1500) return;   // a short gap, so quick window switching can't send a burst
+    if (ghLooking || !(LAP ? document.visibilityState === 'visible' : ghLookOk()) || Date.now() - ghLookedAt < 1500) return;   // a short gap, so quick window switching can't send a burst
     var c = gh, name = c.path.replace(/^.*\//, ''); ghLooking = true; ghLookedAt = Date.now();
     ghFetch(c, ghLookUrl(c), { cache: 'no-cache' }).then(function (list) {
       ghLooking = false;
       var f = Array.isArray(list) ? list.filter(function (x) { return x && x.name === name; })[0] : null;
+      if (f && f.laptop) { lapIn(f.laptop); if (f.laptop.v > BOARD_V) { if (ghWasOk) setStatus('ghOld'); return; } }
       if (gh === c && f && f.sha && f.sha !== ghSha && ghLookOk()) ghPull();
     }, function () { ghLooking = false; });
   }
@@ -3663,7 +3736,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       pulling = false;
       if (gh !== c || publishing || seq !== pushSeq) return;   // a save in flight, or one that landed after this read began, is newer than this answer
       if (res.missing) { ghSha = null; dirty = true; return ghPush(); }
-      return ghReconcile(c, res, 0);
+      var r = ghReconcile(c, res, 0); unsentTake(); return r;
     }).catch(function (e) { pulling = false; ghFail(e); });
   }
   function ghReconcile(c, res, tries) {
@@ -3678,7 +3751,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (!hasContent(state) || res.data.rev >= state.rev) {
         var kept = hasContent(state) && keepCopy(JSON.parse(JSON.stringify(state)), 'replaced');
         adoptRemote(res);
-        if (kept) noticeSet('sync', 'GitHub had a newer board, so Polaris loaded it. The different copy that was in this browser is kept. ' + keptBtn());
+        if (kept) noticeSet('sync', (LAP ? 'The folder' : 'GitHub') + ' had a newer board, so Polaris loaded it. The different copy that was in this browser is kept. ' + keptBtn());
         return;
       }
       if (keepCopy(res.data, 'github')) noticeSet('sync', 'This browser’s board was newer, so it replaced the one on GitHub. GitHub’s copy is kept here and in your repository’s history. ' + keptBtn());
@@ -3697,7 +3770,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       if (!merged) {   // the shared version couldn't be read: GitHub's board wins and this browser's is kept
         kept = keepCopy(mine, 'merge'); adoptRemote(res);
-        noticeSet('sync', 'Your board changed on another device too, and Polaris couldn’t combine the two, so it loaded the GitHub version.' + (kept ? ' This browser’s copy is kept. ' + keptBtn() : ''));
+        noticeSet('sync', 'Your board changed on another device too, and Polaris couldn’t combine the two, so it loaded the ' + (LAP ? 'one in the folder.' : 'GitHub version.') + (kept ? ' This browser’s copy is kept. ' + keptBtn() : ''));
         return;
       }
       merged.rev = Math.max(mine.rev || 0, res.data.rev || 0) + 1;
@@ -3706,6 +3779,44 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (conf.n) { kept = keepCopy(res.data, 'github'); noticeSet('sync', 'Another chat or device changed the same thing as you did here. This device’s version was kept.' + (kept ? ' The other one is kept too. ' + keptBtn() : '')); }
       return ghPush(tries);
     }, function (e) { publishing = false; ghSha = rec.sha; dirty = true; ghFail(e); });   // the shared version couldn't be read just now: nothing changes, and the next try merges
+  }
+
+  // A window that closes with something GitHub hasn't confirmed leaves its board in a key of its own, with the version it was made
+  // from, because another window's next save would replace it in the shared copy. Any Polaris window here merges it in.
+  var UNSENT = 'polaris:unsent:', unsentBusy = false;
+  function unsentKeys() { var k = []; try { k = Object.keys(localStorage).filter(function (x) { return x.indexOf(UNSENT) === 0; }); } catch (e) {} return k; }
+  function unsentLeave() {
+    var rec = syncRec(); if (mode !== 'github' || !rec || !(dirty || publishing)) return;
+    try { localStorage.setItem(UNSENT + WIN, rec.sha + '\n' + JSON.stringify(state)); } catch (e) {}
+  }
+  function unsentDrop(k, raw) { try { if (raw == null || localStorage.getItem(k) === raw) localStorage.removeItem(k); } catch (e) {} }
+  function unsentMine(raw) { unsentKeys().forEach(function (k) { if (localStorage.getItem(k).split('\n')[1] === raw) unsentDrop(k); }); }   // a reload: this window goes on from that very copy
+  function gitSha(text) {   // the name git gives this text
+    var b = new TextEncoder().encode(text), h = new TextEncoder().encode('blob ' + b.length + '\0'), a = new Uint8Array(h.length + b.length); a.set(h); a.set(b, h.length);
+    return crypto.subtle.digest('SHA-1', a).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); });
+  }
+  function unsentTake() {
+    if (unsentBusy || mode !== 'github' || dirty || publishing || pulling) return;
+    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN; })[0], raw = k && localStorage.getItem(k), left = null, text; if (!raw) return;
+    try { text = JSON.stringify(left = JSON.parse(raw.slice(raw.indexOf('\n') + 1)), null, 2) + '\n'; left = normalize(left); } catch (e) { left = null; }
+    if (!left) { unsentDrop(k, raw); return; }
+    unsentBusy = true;
+    Promise.resolve(text).then(gitSha).then(function (sha) {   // is it on GitHub after all? Then there's nothing to bring in
+      return ghBlob(c, sha).then(function () { return null; }, function (e) { if (e.status !== 404) throw e; return ghBlob(c, raw.split('\n')[0]); });
+    }).then(function (base) {
+      unsentBusy = false; if (gh !== c || localStorage.getItem(k) !== raw) return;
+      if (base) {
+        flushEdits();
+        var rev = state.rev, o = JSON.parse(JSON.stringify(state)), m; o.rev = left.rev = base.rev;
+        m = normalize(JSON.parse(JSON.stringify(merge3(base, o, left, { n: 0 })))); m.rev = rev;
+        if (!sameBoard(state, m)) { into(state, m); state.rev = rev + 1; dirty = true; cacheLocal(); renderIn(); scheduleSave(); }
+      }
+      unsentDrop(k, raw); if (!dirty) unsentTake();
+    }).catch(function (e) {
+      unsentBusy = false; if (e.status !== 404) return;   // no connection: next time
+      if (keepCopy(left, 'merge')) noticeSet('sync', 'A Polaris window closed before its last changes were saved, and Polaris couldn’t join them with your board. Its copy is kept. ' + keptBtn());
+      unsentDrop(k, raw);
+    });
   }
 
   // Save the board to GitHub as one commit.
@@ -3717,7 +3828,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return ghPut(c, state, ghSha).then(function (sha) {
       publishing = false; pushSeq++; ghBusy = 0;
       if (sha) { ghSha = sha; syncSave(sha, snapRev); }
-      if (dirty) scheduleSave(); else setStatus('gh');
+      if (dirty) scheduleSave(); else { setStatus('gh'); unsentDrop(UNSENT + WIN); unsentTake(); }
     }, function (e) {
       publishing = false; dirty = true;
       if ((e.status === 409 || e.status === 422) && (tries || 0) < 3) {   // GitHub's file changed since we read it
@@ -3749,6 +3860,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
 
   function openSync(problem, renew) {
+    if (LAP) return openLap(problem);
     var cur = gh || loadGh();
     var owner = /\.github\.io$/i.test(location.hostname) ? location.hostname.split('.')[0] : '';
     openModal({
@@ -3845,7 +3957,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // Reload to get a newer Polaris (the page loads network first): the board was saved by one, or has a theme this one doesn't
   // know. Never in the middle of something or before your changes are in this browser's copy, and once per reason per tab, so it can't loop.
   function updateSelf(why) {
-    if (publishing || busyNow() || halfWritten().length || navigator.onLine === false) return;
+    if (publishing || busyNow() || halfWritten().length || (!LAP && navigator.onLine === false)) return;
     flushEdits(); flushCache(); if (localFull) return;
     try { if (sessionStorage.getItem('polaris:reload') === why) return; sessionStorage.setItem('polaris:reload', why); } catch (e) { return; }
     setTimeout(function () { location.reload(); }, 300);
@@ -7928,7 +8040,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function renderThHead(T) {
     var head = $('#th-head'), ae = document.activeElement;
     if (thSpace() === 'apply') { head.innerHTML = apHeadHTML(); return; }
-    if (thSpace() === 'project') { if (!(ae && head.contains(ae) && ae.tagName === 'INPUT')) head.innerHTML = pjHeadHTML(getProject(ui.pj), T); return; }
+    if (thSpace() === 'project') { if (getProject(ui.pj) && !(ae && head.contains(ae) && ae.tagName === 'INPUT')) head.innerHTML = pjHeadHTML(getProject(ui.pj), T); return; }
     if (ae && head.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // you're typing up there
     var th = state.thesis, si = thStageIndex(), meta = [];
     if (th.advisor) meta.push('Advisor: ' + esc(th.advisor));
@@ -8068,7 +8180,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       tourF = fr; fr.srcdoc = new TextDecoder().decode(f.data);
       fr.addEventListener('load', function () { say(''); try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} });
       el.insertBefore(fr, el.firstChild);
-    }, function (e) { if (!el.hidden) say('Couldn’t get the tour from GitHub. ' + e.message); });
+    }, function (e) { if (!el.hidden) say('Couldn’t get the tour' + FROM_GH + '. ' + e.message); });
   }
   function tourClose(fromBack) {
     var el = $('#tour'); if (!el || el.hidden) return;
@@ -8084,7 +8196,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var send = function (m) { if (tourF && tourF.contentWindow === fw) { m.polarisTour = 1; fw.postMessage(m, '*'); } };
       if (!vx || !gh) { send({ videoErr: 'The Tour note has no video.' }); return; }
       (tourVid && tourVid.key === key ? Promise.resolve(tourVid.blob) : ghReadFile(gh, vx).then(function (b) { tourVid = { key: key, blob: b }; return b; }))
-        .then(function (b) { send({ video: b }); }, function (er) { send({ videoErr: 'Couldn’t get the video from GitHub. ' + ((er && er.message) || '') }); });
+        .then(function (b) { send({ video: b }); }, function (er) { send({ videoErr: 'Couldn’t get the video' + FROM_GH + '. ' + ((er && er.message) || '') }); });
     }
     else if (typeof d.save === 'string') { if (d.save.length <= TOUR_MAX) { try { localStorage.setItem(TOUR_KEY, d.save); } catch (er) {} } }
     else if (d.close) tourClose();
@@ -9312,7 +9424,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       thOpenSealed(w, it.title, '<iframe sandbox="' + SIM_SANDBOX + '" allow="fullscreen" allowfullscreen title="' + esc(it.title) + '" srcdoc="' + esc(html) + '"></iframe>');
     }, function (e) {
       if (w) { try { w.close(); } catch (er) {} }
-      ui.thFileErr = { id: it.id, msg: 'Couldn’t get ' + main + ' from GitHub. ' + e.message }; renderThPage();
+      ui.thFileErr = { id: it.id, msg: 'Couldn’t get ' + main + FROM_GH + '. ' + e.message }; renderThPage();
     });
   }
   function thRunSim(k, cid) {
@@ -9327,7 +9439,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     Promise.all(files.map(thSimFile)).then(function (arr) {
       if (!ui.thRun || ui.thRun.job !== job) return;
       pyPost({ id: job, main: main, files: arr });
-    }, function (e) { thRunMsg({ id: job, t: 'fail', s: 'Couldn’t get your files from GitHub. ' + e.message }); });
+    }, function (e) { thRunMsg({ id: job, t: 'fail', s: 'Couldn’t get your files' + FROM_GH + '. ' + e.message }); });
   }
   function thRunMsg(m) {
     var r = ui.thRun; if (!r || m.id !== r.job) return;
@@ -9447,8 +9559,14 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // files leave the data repository after their reference does (never blocks the board)
   // open a file from the data repository in a new tab: PDFs, pictures, text and media as they are; HTML, SVG and XML sealed off; anything else downloads
-  function thOpenRepoFile(fx, b, errKey) {
+  // on the laptop: in the program that belongs to it there, if the script lets that kind of file out (a PDF, a picture, a document)
+  function thOpenRepoFile(fx, b, errKey, here) {
     if (!fx || !fx.f || !gh) return;
+    if (LAP && !here) {
+      b.classList.add('is-loading');
+      lapDo('open', { path: fx.f }).then(function () { b.classList.remove('is-loading'); }, function (e) { b.classList.remove('is-loading'); if (e.status === 415) thOpenRepoFile(fx, b, errKey, true); else thFileErrShow(errKey, e.message); });
+      return;
+    }
     var fname = fx.n || fx.f.split('/').pop(), active = thActiveType(fx.t, fname);
     var view = active || /^(application\/pdf|image\/|text\/|video\/|audio\/)/.test(fx.t || '');
     var w = view ? window.open('', '_blank') : null;
@@ -9478,7 +9596,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thDropFiles(list, cardId) {
     if (!gh || !list.length) return;
     list.reduce(function (pr, x) { return pr.then(function () { return ghDeleteFile(gh, x); }); }, Promise.resolve()).catch(function (e) {
-      if (cardId) thFileErrShow(cardId, 'Removed here, but GitHub kept the file: ' + e.message);
+      if (cardId) thFileErrShow(cardId, 'Removed here, but ' + (LAP ? 'the file is still in the folder: ' : 'GitHub kept the file: ') + e.message);
     });
   }
   // Put a dragged card in its new group and order. Cards show grouped, so only the order inside each group matters;
@@ -12542,7 +12660,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       if (dirty) { trySave(); return; }   // changes made while offline go up as soon as you're back
       if (mode === 'github' && !publishing && $('#modal').hidden && !ui.editingUpdate) ghPull();
     });
-    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); });
+    window.addEventListener('pagehide', function () { flushEdits(); flushCache(); unsentLeave(); });
+    window.addEventListener('storage', function (e) { if (e.newValue && String(e.key).indexOf(UNSENT) === 0) setTimeout(unsentTake, 2500); });   // another window just closed; its own last save may still land
     setInterval(ghLook, GH_LOOK_MS); window.addEventListener('focus', ghLook);   // another device's changes, while this one is open (15 Dec)
     window.addEventListener('online', function () {
       if (dirty) trySave();
@@ -12559,6 +12678,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   /* ================= boot ================= */
   function start() {
     state = loadLocal() || normalize({});
+    try { unsentMine(localStorage.getItem(LS_KEY)); } catch (e) {}
     try {
       var dm = JSON.parse(localStorage.getItem(LS_KEY + ':dismissed') || '{}') || {}, today = todayISO();
       Object.keys(dm).forEach(function (k) { var kd = k.slice(-10); if (isISO(kd) && Math.abs(diffDays(kd, today)) <= 7) dismissed[k] = true; });
@@ -12574,7 +12694,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     $('#btn-intro').addEventListener('click', introAgain);
     $('#btn-focus').addEventListener('click', function () { if (focusId()) focusEnd(); else focusStart(focusTarget()); });
     // offline copy for the installed app (needs sw.js next to index.html; harmless without it)
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || LAP))
       navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 

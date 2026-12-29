@@ -1,0 +1,969 @@
+{
+  "v": 4,
+  "rev": 30,
+  "title": "Polaris",
+  "areas": [
+    {
+      "id": "application",
+      "name": "Applications"
+    },
+    {
+      "id": "class",
+      "name": "Classes"
+    }
+  ],
+  "mission": {
+    "title": "",
+    "goals": [
+      {
+        "id": "g",
+        "title": "Build things that find their own way home"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "p0",
+      "name": "Bridge model",
+      "color": 0,
+      "start": "2026-12-09",
+      "ended": null,
+      "deadline": "2027-01-07",
+      "area": "other",
+      "goal": "compass tether lantern tether beacon tide",
+      "milestones": [
+        {
+          "id": "m0_0",
+          "title": "Kite tide compass meadow",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-28",
+          "doneAt": 1798432060629,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m0_1",
+          "title": "Tether solar beacon sail",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-27",
+          "doneAt": 1798345660629,
+          "date": "2026-12-25",
+          "parent": null
+        },
+        {
+          "id": "m0_2",
+          "title": "Harbor ferry tether signal",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-26",
+          "doneAt": 1798259260629,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m0_3",
+          "title": "Reef tether solar maple",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2026-12-29",
+          "parent": null
+        },
+        {
+          "id": "m0_4",
+          "title": "Maple solar lantern solar",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m0_5",
+          "title": "Beacon maple tether ferry",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2027-01-02",
+          "parent": null
+        },
+        {
+          "id": "m0_6",
+          "title": "Sail lantern meadow meadow",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m0_7",
+          "title": "Ferry tether ferry ferry",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2027-01-06",
+          "parent": null
+        }
+      ],
+      "links": [],
+      "created": 1796790460629,
+      "resume": "Stopped at the second span; next: check the load table"
+    },
+    {
+      "id": "p1",
+      "name": "Kite survey",
+      "color": 1,
+      "start": "2026-12-09",
+      "ended": null,
+      "deadline": "2027-01-14",
+      "area": "class",
+      "goal": "harbor glider lantern coral prism lantern",
+      "milestones": [
+        {
+          "id": "m1_0",
+          "title": "Glider maple tide beacon",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-28",
+          "doneAt": 1798432060629,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m1_1",
+          "title": "Sail ferry glider beacon",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-27",
+          "doneAt": 1798345660629,
+          "date": "2026-12-26",
+          "parent": null
+        },
+        {
+          "id": "m1_2",
+          "title": "Copper coral sail ferry",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-26",
+          "doneAt": 1798259260629,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m1_3",
+          "title": "Ferry meadow reef harbor",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2026-12-30",
+          "parent": null
+        },
+        {
+          "id": "m1_4",
+          "title": "Sail beacon prism solar",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m1_5",
+          "title": "Ferry tether canyon reef",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2027-01-03",
+          "parent": null
+        },
+        {
+          "id": "m1_6",
+          "title": "Granite copper beacon maple",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m1_7",
+          "title": "Kite violin ferry violin",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2027-01-07",
+          "parent": null
+        }
+      ],
+      "links": [],
+      "created": 1796790460629,
+      "resume": ""
+    },
+    {
+      "id": "p2",
+      "name": "Harbor lights",
+      "color": 2,
+      "start": "2026-12-09",
+      "ended": null,
+      "deadline": "2027-01-21",
+      "area": "other",
+      "goal": "solar solar bridge granite prism copper",
+      "milestones": [
+        {
+          "id": "m2_0",
+          "title": "Solar ferry glider signal",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-28",
+          "doneAt": 1798432060629,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m2_1",
+          "title": "Granite kite pendulum violin",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-27",
+          "doneAt": 1798345660629,
+          "date": "2026-12-27",
+          "parent": null
+        },
+        {
+          "id": "m2_2",
+          "title": "Glider canyon solar sail",
+          "status": "done",
+          "done": true,
+          "doneOn": "2026-12-26",
+          "doneAt": 1798259260629,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m2_3",
+          "title": "Signal maple coral kite",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2026-12-31",
+          "parent": null
+        },
+        {
+          "id": "m2_4",
+          "title": "Tide granite maple tether",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m2_5",
+          "title": "Copper solar beacon ferry",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2027-01-04",
+          "parent": null
+        },
+        {
+          "id": "m2_6",
+          "title": "Kite kite prism harbor",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": null,
+          "parent": null
+        },
+        {
+          "id": "m2_7",
+          "title": "Canyon granite ferry violin",
+          "status": "todo",
+          "done": false,
+          "doneOn": null,
+          "doneAt": 0,
+          "date": "2027-01-08",
+          "parent": null
+        }
+      ],
+      "links": [],
+      "created": 1796790460629,
+      "resume": ""
+    },
+    {
+      "id": "pa",
+      "name": "Summer school",
+      "color": 4,
+      "start": "2026-12-20",
+      "ended": null,
+      "deadline": "2027-01-18",
+      "area": "application",
+      "goal": "Send it",
+      "milestones": [
+        {
+          "id": "pa1",
+          "title": "Submit",
+          "status": "todo",
+          "done": false,
+          "date": "2027-01-18"
+        }
+      ],
+      "links": [],
+      "created": 1797740860629
+    }
+  ],
+  "updates": [
+    {
+      "id": "u0",
+      "projectId": "p0",
+      "date": "2026-12-29",
+      "text": "Solar tether pendulum prism glider meadow ferry copper violin.",
+      "created": 1798518460629
+    },
+    {
+      "id": "u1",
+      "projectId": "p1",
+      "date": "2026-12-28",
+      "text": "Glider prism compass copper harbor orbit violin harbor coral.",
+      "created": 1798432060629
+    },
+    {
+      "id": "u2",
+      "projectId": "p2",
+      "date": "2026-12-27",
+      "text": "Canyon sail granite tether reef glider tide pendulum lantern.",
+      "created": 1798345660629
+    },
+    {
+      "id": "u3",
+      "projectId": "p0",
+      "date": "2026-12-26",
+      "text": "Compass compass granite solar coral violin compass beacon bridge.",
+      "created": 1798259260629
+    },
+    {
+      "id": "u4",
+      "projectId": "p1",
+      "date": "2026-12-25",
+      "text": "Tide maple beacon bridge prism maple harbor copper compass.",
+      "created": 1798172860629
+    },
+    {
+      "id": "u5",
+      "projectId": "p2",
+      "date": "2026-12-24",
+      "text": "Lantern tide solar coral tide lantern copper lantern orbit.",
+      "created": 1798086460629
+    },
+    {
+      "id": "u6",
+      "projectId": "p0",
+      "date": "2026-12-23",
+      "text": "Granite ferry coral bridge glider orbit tide maple beacon.",
+      "created": 1798000060629
+    },
+    {
+      "id": "u7",
+      "projectId": "p1",
+      "date": "2026-12-22",
+      "text": "Harbor canyon ferry kite tide prism signal canyon meadow.",
+      "created": 1797913660629
+    },
+    {
+      "id": "u8",
+      "projectId": "p2",
+      "date": "2026-12-21",
+      "text": "Copper pendulum tether violin copper beacon compass compass compass.",
+      "created": 1797827260629
+    },
+    {
+      "id": "u9",
+      "projectId": "p0",
+      "date": "2026-12-20",
+      "text": "Compass sail granite meadow compass tether reef solar reef.",
+      "created": 1797740860629
+    },
+    {
+      "id": "u10",
+      "projectId": "p1",
+      "date": "2026-12-19",
+      "text": "Violin coral sail kite canyon tether sail orbit ferry.",
+      "created": 1797654460629
+    },
+    {
+      "id": "u11",
+      "projectId": "p2",
+      "date": "2026-12-18",
+      "text": "Tide beacon sail harbor canyon orbit solar reef canyon.",
+      "created": 1797568060629
+    },
+    {
+      "id": "u12",
+      "projectId": "p0",
+      "date": "2026-12-17",
+      "text": "Compass tide meadow bridge harbor canyon harbor granite sail.",
+      "created": 1797481660629
+    },
+    {
+      "id": "u13",
+      "projectId": "p1",
+      "date": "2026-12-16",
+      "text": "Sail granite violin granite granite glider solar tide sail.",
+      "created": 1797395260629
+    },
+    {
+      "id": "u14",
+      "projectId": "p2",
+      "date": "2026-12-15",
+      "text": "Pendulum kite pendulum bridge granite prism coral signal orbit.",
+      "created": 1797308860629
+    },
+    {
+      "id": "u15",
+      "projectId": "p0",
+      "date": "2026-12-14",
+      "text": "Reef signal harbor tide prism beacon orbit signal glider.",
+      "created": 1797222460629
+    },
+    {
+      "id": "u16",
+      "projectId": "p1",
+      "date": "2026-12-13",
+      "text": "Meadow solar prism bridge signal harbor coral harbor lantern.",
+      "created": 1797136060629
+    },
+    {
+      "id": "u17",
+      "projectId": "p2",
+      "date": "2026-12-12",
+      "text": "Beacon beacon signal kite meadow lantern canyon reef lantern.",
+      "created": 1797049660629
+    },
+    {
+      "id": "u18",
+      "projectId": "p0",
+      "date": "2026-12-11",
+      "text": "Compass pendulum lantern reef signal granite harbor pendulum orbit.",
+      "created": 1796963260629
+    },
+    {
+      "id": "u19",
+      "projectId": "p1",
+      "date": "2026-12-10",
+      "text": "Orbit bridge granite bridge reef prism canyon harbor violin.",
+      "created": 1796876860629
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q0",
+      "title": "Call the library about the scanner",
+      "day": "2026-12-29",
+      "time": "15:00",
+      "created": 1798432060629,
+      "done": false,
+      "url": ""
+    },
+    {
+      "id": "q1",
+      "title": "Print the poster draft",
+      "day": "2026-12-29",
+      "time": null,
+      "created": 1798432060628,
+      "done": false,
+      "url": ""
+    },
+    {
+      "id": "q2",
+      "title": "Read chapter 3 on pendulums",
+      "day": "2026-12-29",
+      "time": null,
+      "created": 1798432060627,
+      "done": false,
+      "url": "",
+      "place": "research"
+    },
+    {
+      "id": "q3",
+      "title": "Water the plants",
+      "day": "2026-12-31",
+      "time": null,
+      "created": 1798432060626,
+      "done": false,
+      "url": ""
+    },
+    {
+      "id": "q4",
+      "title": "Return the borrowed lens",
+      "day": "2027-01-03",
+      "time": null,
+      "created": 1798432060625,
+      "done": false,
+      "url": ""
+    }
+  ],
+  "later": [
+    {
+      "id": "l0",
+      "title": "Renew the museum card",
+      "url": "",
+      "created": 1798259260630,
+      "done": false,
+      "doneAt": 0
+    },
+    {
+      "id": "l1",
+      "title": "Back up the old photos",
+      "url": "",
+      "created": 1798259260630,
+      "done": false,
+      "doneAt": 0
+    },
+    {
+      "id": "l2",
+      "title": "Try the new ferry route",
+      "url": "",
+      "created": 1798259260630,
+      "done": false,
+      "doneAt": 0
+    }
+  ],
+  "note": "Errands\n- batteries\n- tape",
+  "compass": [
+    {
+      "id": "k1",
+      "stage": "always",
+      "title": "Start with the smallest true thing",
+      "text": "",
+      "from": ""
+    }
+  ],
+  "compassTests": [],
+  "opps": [],
+  "reviewWeek": "",
+  "thesis": {
+    "v": 2,
+    "title": "Kites that hold formation",
+    "question": "How few strings are enough?",
+    "stage": "lit",
+    "pages": [
+      {
+        "id": "n0",
+        "title": "Weekly: pendulum lab",
+        "kind": "note",
+        "source": "",
+        "stage": "lit",
+        "created": 1798432060629,
+        "updated": 1798518460629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Pendulum harbor harbor\n\nSolar lantern sail lantern granite reef kite reef granite. Canyon canyon orbit granite meadow harbor meadow solar copper. Sail compass prism reef granite coral maple meadow kite. Solar pendulum compass violin compass pendulum solar pendulum coral. Coral tide orbit tide ferry violin meadow tide canyon.\n\nCanyon granite copper harbor tide beacon beacon tide orbit. Orbit pendulum meadow sail signal pendulum tide maple reef. Reef orbit bridge reef glider signal lantern ferry kite. Bridge beacon maple tide tether pendulum harbor violin copper. Ferry signal maple signal tide beacon tide signal signal.\n\nOrbit violin coral canyon orbit tide coral tide granite. Canyon pendulum sail beacon tether kite copper signal signal. Beacon granite sail beacon tether lantern reef bridge tether. Sail signal violin beacon orbit solar violin kite canyon. Signal canyon signal reef prism bridge violin signal beacon.\n\nGranite signal lantern prism signal bridge beacon reef violin. Tide maple sail compass violin kite solar copper lantern. Maple solar reef copper glider sail tide prism meadow. Copper harbor tide bridge tide violin lantern pendulum sail. Compass granite coral copper lantern coral prism maple signal.\n\n- compass kite maple reef harbor\n- kite solar pendulum harbor orbit kite\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n1",
+        "title": "Tide tables",
+        "kind": "note",
+        "source": "",
+        "stage": "topic",
+        "created": 1798345660629,
+        "updated": 1798489660629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Beacon violin violin\n\nPrism orbit compass kite signal canyon glider signal solar. Sail lantern sail solar bridge bridge tether coral bridge. Tide maple copper bridge compass tide beacon signal ferry. Granite prism kite solar bridge tether prism coral maple. Solar bridge orbit meadow solar bridge solar canyon lantern.\n\nSolar bridge sail violin orbit kite beacon maple bridge. Canyon tide tether signal prism lantern sail coral bridge. Tether coral reef glider meadow glider signal reef glider. Violin signal copper coral bridge harbor orbit bridge tether. Orbit orbit pendulum signal beacon reef signal granite lantern.\n\nViolin sail copper meadow maple copper granite beacon compass. Signal glider prism reef lantern kite reef prism pendulum. Meadow tide compass harbor tether tide orbit solar meadow. Pendulum bridge maple coral tether solar copper compass signal. Copper glider canyon lantern prism glider tether violin coral.\n\nCoral bridge violin orbit bridge harbor kite beacon kite. Lantern tether glider reef harbor coral orbit kite compass. Solar granite bridge signal meadow reef lantern signal orbit. Solar bridge solar tide compass ferry tether compass orbit. Glider glider meadow lantern solar ferry signal tide copper.\n\n- prism canyon compass kite pendulum\n- granite tide glider pendulum canyon meadow\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n2",
+        "title": "Kite stability",
+        "kind": "note",
+        "source": "",
+        "stage": "method",
+        "created": 1798259260629,
+        "updated": 1798460860629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Tide tether prism\n\nSignal meadow maple pendulum prism signal tide signal signal. Ferry orbit copper ferry prism copper prism meadow lantern. Solar orbit tether tide meadow harbor sail compass violin. Beacon tether meadow orbit meadow beacon copper lantern granite. Bridge orbit violin solar pendulum signal beacon solar copper.\n\nSignal solar pendulum pendulum granite bridge solar bridge lantern. Pendulum reef lantern pendulum meadow violin granite compass solar. Granite copper glider tether canyon meadow meadow reef solar. Canyon tide kite bridge meadow pendulum prism glider canyon. Ferry tide orbit granite tether granite bridge copper sail.\n\nPrism reef copper granite glider prism signal glider violin. Violin violin sail beacon reef glider solar granite orbit. Glider violin solar signal violin bridge compass reef reef. Solar ferry solar tide pendulum signal bridge harbor tide. Canyon meadow signal bridge sail prism harbor lantern granite.\n\nGranite compass orbit coral orbit granite copper violin compass. Glider pendulum tide maple harbor compass kite sail kite. Orbit kite kite compass sail reef prism orbit pendulum. Glider bridge harbor solar compass compass ferry solar harbor. Maple bridge tether bridge sail tether copper glider meadow.\n\n- tide lantern bridge maple signal\n- kite reef harbor maple orbit meadow\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n3",
+        "title": "Ideas for the poster",
+        "kind": "note",
+        "source": "",
+        "stage": "results",
+        "created": 1798172860629,
+        "updated": 1798432060629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Compass beacon beacon\n\nReef pendulum solar tether pendulum maple violin canyon tide. Meadow glider granite tether beacon tide coral granite maple. Kite glider glider bridge pendulum pendulum meadow bridge compass. Meadow lantern glider granite beacon copper compass sail coral. Meadow coral solar reef signal granite beacon lantern violin.\n\nKite violin maple tide beacon reef lantern solar coral. Kite beacon solar kite lantern harbor bridge ferry reef. Orbit pendulum maple compass maple pendulum signal reef compass. Bridge kite tether granite bridge ferry harbor tide copper. Signal signal meadow reef solar bridge lantern compass compass.\n\nMeadow violin maple glider orbit tide tether maple prism. Granite ferry granite orbit solar compass signal violin violin. Lantern sail lantern tide tide signal copper sail pendulum. Prism meadow violin solar beacon tether orbit tide lantern. Ferry tether meadow prism glider tide meadow bridge signal.\n\nMeadow maple prism sail sail solar glider signal ferry. Reef compass bridge lantern canyon orbit orbit beacon glider. Violin bridge kite meadow lantern granite signal lantern beacon. Lantern orbit maple prism meadow glider tether orbit reef. Granite copper meadow maple solar bridge lantern copper maple.\n\n- harbor lantern granite tether prism\n- kite prism maple harbor copper compass\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n4",
+        "title": "Weekly: pendulum lab 4",
+        "kind": "note",
+        "source": "",
+        "stage": "lit",
+        "created": 1798086460629,
+        "updated": 1798403260629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Reef orbit glider\n\nPendulum signal solar reef granite reef glider reef lantern. Violin lantern bridge glider sail canyon granite canyon coral. Lantern granite maple copper tether canyon tide compass tether. Reef orbit canyon tide maple tether prism tether coral. Compass violin prism kite pendulum sail solar coral kite.\n\nReef coral meadow signal pendulum violin tether glider copper. Pendulum compass harbor kite violin coral sail orbit solar. Bridge solar harbor maple sail beacon reef compass harbor. Glider maple solar tether prism granite reef harbor beacon. Violin reef kite harbor pendulum granite orbit meadow maple.\n\nLantern meadow compass tether compass tether violin solar tether. Bridge reef pendulum solar canyon kite harbor bridge kite. Canyon tether bridge pendulum prism prism kite bridge glider. Orbit pendulum canyon meadow solar orbit lantern sail granite. Prism violin compass bridge maple granite tide granite coral.\n\nOrbit pendulum glider prism tide canyon lantern kite kite. Violin harbor canyon solar signal reef compass coral lantern. Maple solar meadow tether granite beacon beacon kite coral. Maple sail solar bridge canyon solar reef sail maple. Granite prism violin coral lantern tide maple violin canyon.\n\n- copper lantern pendulum beacon copper\n- sail glider glider bridge ferry bridge\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n5",
+        "title": "Tide tables 5",
+        "kind": "note",
+        "source": "",
+        "stage": "topic",
+        "created": 1798000060629,
+        "updated": 1798374460629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Harbor bridge pendulum\n\nBridge reef violin lantern coral lantern lantern tide glider. Ferry reef kite solar compass bridge lantern signal signal. Lantern meadow sail meadow violin tether sail orbit granite. Lantern violin harbor tether glider lantern sail tether reef. Canyon ferry reef solar harbor signal coral violin canyon.\n\nBridge copper orbit sail meadow canyon prism canyon harbor. Reef tether harbor kite tide tether reef bridge tether. Canyon pendulum meadow reef orbit kite maple copper harbor. Coral canyon glider solar reef tether granite beacon granite. Solar maple sail compass copper beacon tide meadow beacon.\n\nSolar meadow coral compass prism bridge maple glider copper. Glider maple tether glider pendulum ferry harbor maple maple. Orbit harbor meadow reef compass pendulum compass reef orbit. Maple coral maple sail solar compass ferry harbor violin. Coral tide orbit tether beacon tide meadow compass solar.\n\nFerry canyon harbor pendulum signal coral tide harbor glider. Coral signal coral solar sail compass granite reef glider. Tide tether granite kite tether canyon meadow compass solar. Prism canyon prism coral meadow lantern canyon compass canyon. Reef granite coral ferry reef tether compass signal coral.\n\n- compass harbor sail tide lantern\n- pendulum reef tether beacon copper tether\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n6",
+        "title": "Kite stability 6",
+        "kind": "note",
+        "source": "",
+        "stage": "method",
+        "created": 1797913660629,
+        "updated": 1798345660629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Copper kite sail\n\nCompass canyon violin beacon meadow glider meadow maple glider. Ferry lantern maple compass copper harbor violin signal violin. Coral orbit orbit canyon granite violin lantern violin canyon. Violin coral granite compass sail solar tide harbor maple. Harbor solar violin signal signal copper tether tether meadow.\n\nTide solar pendulum kite pendulum signal solar tether signal. Compass meadow tide orbit solar canyon pendulum prism sail. Reef tide granite glider coral copper pendulum lantern solar. Harbor canyon bridge coral kite canyon bridge violin tide. Bridge signal granite reef ferry bridge canyon signal lantern.\n\nKite harbor tether reef coral compass coral meadow bridge. Copper kite compass coral bridge sail signal tether meadow. Harbor violin beacon signal ferry prism sail bridge beacon. Meadow compass pendulum harbor bridge compass harbor ferry tide. Harbor kite solar violin lantern coral canyon pendulum tether.\n\nGlider signal bridge glider meadow ferry copper kite pendulum. Orbit pendulum tether lantern tide glider canyon meadow maple. Maple signal harbor tether tide granite lantern canyon meadow. Tether orbit tether orbit ferry harbor glider sail signal. Harbor beacon lantern maple ferry glider ferry tide reef.\n\n- harbor canyon granite coral tide\n- orbit lantern prism tide violin sail\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n7",
+        "title": "Ideas for the poster 7",
+        "kind": "note",
+        "source": "",
+        "stage": "results",
+        "created": 1797827260629,
+        "updated": 1798316860629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Solar meadow tide\n\nCopper bridge compass bridge orbit tether meadow beacon harbor. Canyon meadow ferry violin canyon signal pendulum granite lantern. Coral orbit tether tether beacon orbit compass coral lantern. Coral tether sail orbit canyon beacon copper reef tide. Maple reef signal canyon meadow signal meadow meadow maple.\n\nCanyon coral signal glider solar glider meadow tether pendulum. Granite prism beacon orbit compass maple pendulum violin solar. Pendulum meadow violin coral lantern sail bridge lantern meadow. Tether sail kite pendulum prism bridge prism tether bridge. Meadow beacon copper maple copper signal bridge glider meadow.\n\nReef solar signal orbit coral bridge lantern pendulum reef. Coral pendulum kite reef compass kite canyon lantern compass. Meadow prism copper beacon granite granite signal prism orbit. Orbit maple pendulum lantern ferry glider reef compass canyon. Ferry solar ferry coral tide tether orbit sail sail.\n\nCanyon coral harbor tide prism orbit orbit tether tide. Prism meadow meadow tether prism solar pendulum tether solar. Ferry harbor reef beacon copper solar prism compass sail. Lantern reef reef sail tether tether meadow solar meadow. Meadow glider granite sail tide sail meadow reef glider.\n\n- kite kite maple bridge orbit\n- harbor bridge glider tether prism harbor\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n8",
+        "title": "Weekly: pendulum lab 8",
+        "kind": "note",
+        "source": "",
+        "stage": "lit",
+        "created": 1797740860629,
+        "updated": 1798288060629,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Kite canyon signal\n\nGranite glider canyon pendulum orbit maple orbit maple signal. Sail harbor granite prism tether beacon ferry reef prism. Solar ferry glider coral maple orbit signal reef glider. Tether orbit harbor granite sail granite prism coral granite. Ferry harbor signal bridge ferry coral glider reef prism.\n\nLantern granite coral sail meadow solar granite prism beacon. Sail meadow kite harbor sail compass compass pendulum solar. Maple meadow orbit harbor reef glider bridge maple beacon. Signal coral compass meadow lantern violin tide beacon canyon. Prism canyon meadow tether harbor ferry kite signal tide.\n\nViolin copper beacon pendulum kite coral violin violin prism. Bridge ferry lantern tide kite violin meadow prism lantern. Signal reef bridge glider prism canyon tide pendulum tide. Lantern pendulum kite canyon signal harbor coral lantern kite. Reef bridge pendulum sail coral copper sail reef compass.\n\nTide tide glider pendulum glider maple bridge reef sail. Meadow sail bridge reef compass violin tether orbit compass. Maple prism lantern signal meadow glider violin orbit tide. Bridge canyon pendulum compass orbit pendulum lantern maple prism. Ferry ferry pendulum meadow maple lantern copper pendulum meadow.\n\n- meadow prism ferry lantern copper\n- coral meadow sail violin maple kite\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n9",
+        "title": "Tide tables 9",
+        "kind": "note",
+        "source": "",
+        "stage": "topic",
+        "created": 1797654460630,
+        "updated": 1798259260630,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Bridge meadow prism\n\nSail maple lantern compass prism prism meadow coral bridge. Maple granite violin orbit canyon maple signal copper copper. Coral meadow kite orbit compass granite sail tether bridge. Beacon reef coral prism reef signal harbor sail ferry. Violin beacon reef prism granite signal orbit meadow harbor.\n\nSignal kite maple pendulum violin reef copper coral compass. Signal sail pendulum canyon harbor meadow tether bridge bridge. Compass compass tether orbit solar maple maple meadow prism. Copper harbor ferry bridge sail lantern glider pendulum compass. Signal lantern compass violin reef coral tide solar meadow.\n\nReef granite meadow beacon pendulum lantern tide harbor copper. Meadow maple violin glider beacon meadow tide granite harbor. Lantern bridge prism compass copper bridge maple copper coral. Granite orbit pendulum bridge harbor lantern meadow glider kite. Granite granite maple canyon meadow solar copper harbor tide.\n\nGlider compass tether solar ferry kite tide signal harbor. Meadow ferry orbit copper orbit reef solar meadow glider. Bridge canyon sail ferry tide lantern coral violin harbor. Tide reef compass beacon coral canyon prism canyon solar. Copper beacon meadow glider reef granite prism reef signal.\n\n- solar pendulum violin copper sail\n- beacon sail bridge maple lantern tide\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n10",
+        "title": "Kite stability 10",
+        "kind": "note",
+        "source": "",
+        "stage": "method",
+        "created": 1797568060630,
+        "updated": 1798230460630,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Granite granite beacon\n\nTether granite violin tide prism granite lantern granite coral. Beacon canyon pendulum orbit coral kite violin prism ferry. Granite copper glider violin harbor maple maple copper solar. Coral meadow harbor meadow meadow orbit orbit canyon tether. Copper pendulum kite sail signal granite granite tide tether.\n\nReef prism maple meadow tide kite sail copper harbor. Kite granite signal beacon reef glider maple kite maple. Bridge beacon tether glider glider harbor granite compass kite. Signal bridge signal harbor reef meadow granite sail kite. Reef kite prism glider tide ferry meadow solar tether.\n\nCompass pendulum beacon compass beacon ferry tether compass glider. Sail orbit tether reef granite canyon copper tether signal. Beacon canyon compass canyon tide meadow copper prism prism. Canyon copper solar reef tether copper meadow violin meadow. Coral sail copper coral tether maple sail meadow orbit.\n\nHarbor tide glider beacon prism bridge glider coral maple. Tether kite orbit maple ferry meadow ferry tether granite. Ferry signal tether sail maple ferry prism compass violin. Solar orbit copper compass canyon ferry copper tide granite. Maple beacon sail solar meadow granite reef tide meadow.\n\n- orbit maple orbit orbit copper\n- copper sail solar reef sail tide\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      },
+      {
+        "id": "n11",
+        "title": "Ideas for the poster 11",
+        "kind": "note",
+        "source": "",
+        "stage": "results",
+        "created": 1797481660630,
+        "updated": 1798201660630,
+        "blocks": [
+          {
+            "role": "note",
+            "text": "## Granite orbit bridge\n\nPendulum ferry lantern violin pendulum pendulum coral tether harbor. Pendulum prism prism tide pendulum solar glider meadow beacon. Prism granite violin copper bridge tether prism tether orbit. Tether orbit meadow copper canyon solar compass glider glider. Pendulum canyon coral granite canyon tether kite harbor ferry.\n\nPendulum violin granite copper coral tide sail harbor meadow. Coral meadow maple granite compass violin bridge ferry kite. Glider bridge tether canyon meadow prism canyon kite canyon. Pendulum orbit tide canyon glider ferry maple lantern compass. Compass copper compass canyon lantern violin glider prism orbit.\n\nKite bridge bridge maple coral ferry tether glider tide. Ferry tide bridge beacon copper granite harbor beacon solar. Beacon beacon granite compass reef pendulum lantern glider canyon. Tether copper compass violin prism reef bridge ferry orbit. Compass violin beacon solar beacon harbor solar lantern compass.\n\nFerry signal bridge signal kite granite signal ferry reef. Reef reef reef solar coral prism glider harbor ferry. Ferry harbor compass signal tide lantern tether granite harbor. Sail harbor meadow violin solar tide kite canyon orbit. Harbor bridge signal canyon orbit sail tether reef ferry.\n\n- granite ferry ferry reef bridge\n- bridge maple sail violin ferry canyon\n\n$$ \\dot{x} = A x + B u $$\n"
+          }
+        ],
+        "parked": null,
+        "card": null,
+        "ann": []
+      }
+    ],
+    "marks": [
+      {
+        "id": "mk1",
+        "page": "n0",
+        "text": "The second span carries most of the load.",
+        "created": 1798345660630,
+        "q": "",
+        "pre": "",
+        "suf": ""
+      }
+    ],
+    "topics": [],
+    "umbrellas": [],
+    "groups": {
+      "lit.papers": [
+        {
+          "id": "g1",
+          "name": "Foundations"
+        },
+        {
+          "id": "g2",
+          "name": "Methods"
+        }
+      ]
+    },
+    "lists": {
+      "lit.papers": [
+        {
+          "id": "c0",
+          "title": "On the tide bridge tether kite",
+          "status": "toread",
+          "f": {},
+          "created": 1798518460630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c1",
+          "title": "On the reef coral compass solar",
+          "status": "reading",
+          "f": {},
+          "created": 1798432060630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c2",
+          "title": "On the orbit tether tether beacon",
+          "status": "carded",
+          "f": {},
+          "created": 1798345660630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": "A made-up paper about harbor prism violin."
+        },
+        {
+          "id": "c3",
+          "title": "On the granite solar canyon meadow",
+          "status": "toread",
+          "f": {},
+          "created": 1798259260630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c4",
+          "title": "On the compass sail prism solar",
+          "status": "reading",
+          "f": {},
+          "created": 1798172860630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c5",
+          "title": "On the bridge kite ferry lantern",
+          "status": "carded",
+          "f": {},
+          "created": 1798086460630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": "A made-up paper about meadow solar copper."
+        },
+        {
+          "id": "c6",
+          "title": "On the signal compass coral violin",
+          "status": "toread",
+          "f": {},
+          "created": 1798000060630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c7",
+          "title": "On the coral harbor lantern pendulum",
+          "status": "reading",
+          "f": {},
+          "created": 1797913660630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c8",
+          "title": "On the lantern coral tether bridge",
+          "status": "carded",
+          "f": {},
+          "created": 1797827260630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": "A made-up paper about harbor tether beacon."
+        },
+        {
+          "id": "c9",
+          "title": "On the orbit tether bridge signal",
+          "status": "toread",
+          "f": {},
+          "created": 1797740860630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c10",
+          "title": "On the prism pendulum meadow granite",
+          "status": "reading",
+          "f": {},
+          "created": 1797654460630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c11",
+          "title": "On the tether sail tide kite",
+          "status": "carded",
+          "f": {},
+          "created": 1797568060630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": "A made-up paper about orbit reef copper."
+        },
+        {
+          "id": "c12",
+          "title": "On the pendulum glider ferry ferry",
+          "status": "toread",
+          "f": {},
+          "created": 1797481660630,
+          "links": [],
+          "g": "g2",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        },
+        {
+          "id": "c13",
+          "title": "On the violin meadow sail granite",
+          "status": "reading",
+          "f": {},
+          "created": 1797395260630,
+          "links": [],
+          "g": "g1",
+          "focus": "Section 2: the model\nTable 1",
+          "take": ""
+        }
+      ],
+      "sims.list": []
+    }
+  }
+}
