@@ -4579,6 +4579,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     });
     ['mousemove', 'touchstart', 'keydown'].forEach(function (t) { el.addEventListener(t, calmWake, { passive: true }); });
     window.addEventListener('resize', function () { if (!el.hidden && !sky.raf && sky.stars) skyDraw(0); if (!el.hidden && calm.day && calm.items.length) dayDraw(true); });   // still stars (reduced motion) redraw on resize
+    document.addEventListener('fullscreenchange', function () { if (calm.fs && !document.fullscreenElement && document.hasFocus()) calmClose(); });   // the browser keeps the first Esc for itself and only ends full screen; without focus it was Open in Spotify, so N stays
     el.addEventListener('submit', function (e) { e.preventDefault(); if (calm.leaving) return; if (calm.day) dayEnd(); else calmBegin(); });
     el.addEventListener('keydown', function (e) {
       if (calm.leaving) { e.preventDefault(); return; }

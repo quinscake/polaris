@@ -64,6 +64,9 @@ DRIVER=r"""<script>(async () => {
     await fetch('/later', { method: 'POST', body: '9-' + f }); location.href = URL.createObjectURL(new Blob([b], { type: type }));
   }
 })();</script>"""
+def show(n, jpg):   # a small picture goes along in the log: the only way out of a trial machine from here
+    b=base64.b64encode(jpg).decode(); print('PIC '+n+' '+str(len(b)),flush=True)
+    for i in range(0,len(b),3000): print('PIC+'+b[i:i+3000],flush=True)
 class Site:
     def __init__(self, port, shoot):
         self.g={}; self.log=[]; self.done=set(); self.shoot=shoot; me=self

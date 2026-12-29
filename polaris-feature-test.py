@@ -166,6 +166,8 @@ async def keys(browser):
     await p.evaluate("document.activeElement && document.activeElement.blur(); document.body.focus()")
     await p.keyboard.press('Escape')
     check('Esc leaves N even when focus is outside it', await ns['until'](p, "document.getElementById('calm').hidden"))
+    await p.wait_for_timeout(300); await p.click('#sb-n'); full = await ns['until'](p, "!!document.fullscreenElement"); await p.wait_for_timeout(200); await p.evaluate("document.exitFullscreen()")   # what a real browser does with the first Esc: it never tells the page
+    check('full screen that ends takes N with it, so one Esc is enough', full and await ns['until'](p, "document.getElementById('calm').hidden"))
     star = "document.body.getAttribute('data-focus') || ''"
     await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(400)
     await p.keyboard.press('Control+Shift+KeyF'); await p.wait_for_timeout(400)

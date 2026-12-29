@@ -6,7 +6,10 @@ def sh(*a,t=300): r=subprocess.run(a,capture_output=True,text=True,timeout=t); r
 D=json.loads(subprocess.run(['xcrun','simctl','list','devices','available','-j'],capture_output=True,text=True).stdout)['devices']; L=[(tuple(int(x) for x in re.findall(r'\d+',k.split('iOS-')[-1])),d['name'],d['udid']) for k,v in D.items() if 'iOS-' in k for d in v if d['name'].startswith(want)]
 L.sort(key=lambda x: x[0]); new=[x for x in L if x[0]==L[-1][0]]; plain=[x for x in new if re.match(r'iPhone \d+$|iPad \(A|iPad Air',x[1])] or new; ver,name,U=plain[0]; print('using',name,'iOS','.'.join(map(str,ver)),flush=True)
 t0=time.time(); print(sh('xcrun','simctl','boot',U)); print(sh('xcrun','simctl','bootstatus',U,'-b',t=600)[-200:],round(time.time()-t0),'s',flush=True)
-def shoot(n): print('  picture',n,sh('xcrun','simctl','io',U,'screenshot',f'{OUT}/{want}-{n}.png',t=60)[-80:],flush=True)
+def shoot(n):
+    f=f'{OUT}/{want}-{n}.jpg'; e=sh('xcrun','simctl','io',U,'screenshot','--type=jpeg',f,t=60); sh('sips','-Z','860','-s','formatOptions','55',f)
+    if os.path.exists(f): S.show(f'{want}-{n}',open(f,'rb').read())
+    else: print('  no picture',n,e[-200:],flush=True)
 s=S.Site(8123,shoot)
 def go(q,what,secs,again=True):
     print(sh('xcrun','simctl','openurl',U,'http://localhost:8123/'+q),flush=True); t=time.time()

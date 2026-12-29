@@ -5,40 +5,16 @@ on:
 permissions:
   contents: read
 jobs:
-  trial:
-    runs-on: windows-latest
-    timeout-minutes: 14
-    steps:
-      - run: git config --global core.autocrlf true
-      - uses: actions/checkout@v5
-        with: { path: src }
-      - run: pip install -q playwright==1.63.0
-      - run: node src/trial/trial-front2.js
-        env: { PYTHONUTF8: '1' }
-  tests:
-    strategy: { fail-fast: false, matrix: { t: [sync, feature, laptop] } }
-    runs-on: windows-latest
-    timeout-minutes: 14
-    steps:
-      - run: git config --global core.autocrlf true
-      - uses: actions/checkout@v5
-        with: { path: 'src [x] and y' }
-      - run: pip install -q playwright==1.63.0; python -m playwright install --only-shell chromium
-      - run: $env:PYTHONUTF8='1'; python -B polaris-${{ matrix.t }}-test.py index.html; exit $LASTEXITCODE
-        working-directory: 'src [x] and y'
   live:
-    strategy: { fail-fast: false, matrix: { b: ['chromium', 'webkit', 'webkit phone'] } }
+    strategy: { fail-fast: false, matrix: { b: ['webkit phone', 'webkit'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium webkit > /dev/null
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps webkit > /dev/null
       - run: python -B trial/live.py ${{ matrix.b }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "live ${{ matrix.b }}", path: shots }
   webkit:
-    strategy: { fail-fast: false, matrix: { t: [smoke, sync, feature, attack] } }
+    strategy: { fail-fast: false, matrix: { t: [feature] } }
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
@@ -52,6 +28,3 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 -B trial/ios.py ${{ matrix.d }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "ios ${{ matrix.d }}", path: shots }

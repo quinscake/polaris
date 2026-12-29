@@ -14,7 +14,7 @@ with sync_playwright() as pw:
         p.goto('http://localhost:8123/'+q); t=time.time()
         while what not in s.done and time.time()-t<secs:
             p.wait_for_timeout(100)
-            while not Q.empty(): n,d=Q.get(); p.screenshot(path=f'{OUT}/{kind}{"-phone" if phone else ""}-{n}.png'); d.set()
+            while not Q.empty(): n,d=Q.get(); S.show(f'{kind}{"-phone" if phone else ""}-{n}',p.screenshot(type='jpeg',quality=55,scale='css')); d.set()
         if what not in s.done: print('FAIL no end of',what,flush=True)
     go('#todo','main',int(os.environ.get('SECS','240'))); go('?step=add#add','add',40)
     for f in ('a.pdf','b.png','c.txt'):
