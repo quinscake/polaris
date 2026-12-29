@@ -14,7 +14,8 @@ pretty = lambda b: (json.dumps(b, indent=2, ensure_ascii=False) + '\n').encode()
 task = lambda t: {'id': sha(t.encode())[:9], 'title': t, 'url': '', 'day': TODAY, 'created': 1, 'done': False, 'doneOn': None, 'time': None, 'doneAt': 0}
 titles = lambda b: [t['title'] for t in b['tasks']]
 # git as on a computer that was never told a name, and that likes other line ends
-ENV = dict(os.environ, HOME=ROOT, GIT_CONFIG_GLOBAL=ROOT + '/gitconfig', GIT_CONFIG_NOSYSTEM='1', NODE_OPTIONS='--require "%s"' % (ROOT + '/hooks.js').replace('\\', '/'))
+# APPDATA: a Start menu of its own, or --uninstall takes the owner's real shortcuts
+ENV = dict(os.environ, HOME=ROOT, APPDATA=ROOT + '/appdata', GIT_CONFIG_GLOBAL=ROOT + '/gitconfig', GIT_CONFIG_NOSYSTEM='1', NODE_OPTIONS='--require "%s"' % (ROOT + '/hooks.js').replace('\\', '/'))
 # For the test only: a program that would open is written down instead, and the clock can be moved.
 HOOKS = r"""const cp = require('child_process'), fs = require('fs'), spawn = cp.spawn, now = Date.now, E = process.env;
 cp.spawn = (cmd, a, o) => !E.PL_OPENED || !/(cmd|chrome|msedge|powershell)\.exe$|^(xdg-)?open$/i.test(cmd) ? spawn(cmd, a, o) : /powershell/i.test(cmd) ? spawn(process.execPath, ['-e', '']) :   // as when it finds no open window
@@ -322,6 +323,24 @@ def strangers():   # what other websites, other computers and crooked addresses 
     try: ok(L.ask('GET', '/api/laptop', ip='::1')[0] == 200, 'over IPv6')
     except OSError as e: ok(not socket.has_ipv6 or e.errno in (97, 99, 101, 10047, 10049, 10051), 'over IPv6: %s' % e)
 
+def pdf(*pages):   # a real one, made by hand: each page's lines of text
+    out, at, n = b'%PDF-1.4\n', [], len(pages); obj = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Count %d/Kids[%s]>>' % (n, ' '.join('%d 0 R' % (4 + 2 * i) for i in range(n))), '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>']
+    for i, lines in enumerate(pages):
+        s = 'BT /F1 12 Tf 14 TL 50 700 Td ' + ' '.join('(%s) Tj T*' % x for x in lines) + ' ET'
+        obj += ['<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents %d 0 R>>' % (5 + 2 * i), '<</Length %d>>stream\n%s\nendstream' % (len(s), s)]
+    for i, o in enumerate(obj): at.append(len(out)); out += b'%d 0 obj\n%s\nendobj\n' % (i + 1, o.encode('cp1252'))
+    return out + b'xref\n0 %d\n0000000000 65535 f \n%s' % (len(obj) + 1, b''.join(b'%010d 00000 n \n' % x for x in at)) + b'trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n' % (len(obj) + 1, len(out))
+KITES = pdf(['An opening page about string.'], ['A kite by Garc\u00eda turns with quater-', 'nions in the low-', 'thrust wind <b>today</b>.'], ['More string, and wind.'])
+def words_in_pdfs():   # Ctrl+K finds a word in a PDF, on its page, however it was typed; one that can't be read holds nothing up, and the text never leaves the folder's own corner
+    L = Lap('words'); name = 'files/2026-01/kites \u0394 \u2019 [1].pdf'; L.write(name, KITES); L.start()
+    find = lambda *w: L.ask('POST', '/api/laptop/find', {'words': list(w)})[1]; done = lambda *w: until(lambda: (lambda r: not r['left'] and [r])(find(*w)), 'it never finishes reading')[0]['hits']
+    for w, page in ((['quaternions'], 2), (['garcia', 'kite'], 2), (['Garc\u00eda'], 2), (['low-thrust'], 2), (['opening'], 1), (['string'], 1), (['more', 'string'], 3)):
+        h = done(*w); ok(len(h) == 1 and h[0]['f'] == name and h[0]['page'] == page, '%r gives %r' % (w, h))
+    h = done('string')[0]; ok(h['n'] == 2 and h['text'][1] == 'string' and h['text'][0].endswith('about '), 'a row says %r' % h); ok(not done('opening', 'quaternions') and not done('zebra') and not done('ki') and not done(), 'found what isn\u2019t there')
+    for x in ({}, {'words': 'kite'}, {'words': [None, {}, 7]}): ok(L.ask('POST', '/api/laptop/find', x)[0] == 200, 'an odd question breaks it: %r' % x)
+    ok(L.ask('POST', '/api/laptop/find', {'words': ['kite']}, {'Authorization': None})[0] == 403, 'someone without a pass can search'); text = L.data + '/.git/polaris/text'; ok(len(os.listdir(text)) == 1, 'texts kept: %r' % os.listdir(text))
+    L.write(name, pdf(['Now about zebras.'])); ok(done('zebras') and not done('quaternions'), 'a changed PDF is found by its old words'); L.rest(); ok(b'zebras' not in b''.join(git(L.hub, 'show', 'main:' + f) for f in ('data.json', 'files/a.txt')) and not [f for f in git(L.hub, 'ls-tree', '-r', '--name-only', 'main').decode().split('\n') if 'text' in f], 'the text went to GitHub')
+    L.kill(); L.start(); ok(done('zebras'), 'after a restart it finds nothing'); os.remove(L.data + '/' + name); ok(not done('zebras') and not os.listdir(text), 'a PDF that is gone is still found, or its text is kept')
 def new_version():   # code from GitHub never comes in or starts by itself; the button takes it, unless there is unsaved work in the app's folder
     L = Lap('new'); app = L.hubs + '/polaris.git'; js, page = (open(L.app + '/' + f, encoding='utf-8', newline='').read() for f in ('polaris-laptop.js', 'index.html'))
     for i in range(6): hub_save(app, lambda read: {'index.html': (page + '<!-- %d -->\n' % i).encode()})
@@ -347,6 +366,17 @@ async def in_the_window(browser):   # the whole way: opened from the Start menu,
     own = await w.value; ok(await own.frame_locator('iframe').locator('#x').inner_text() == 'My page' and not L.opened()[-1].endswith('.html'), 'a web page must open in the browser, sealed off'); await own.close()
     await go(L.phone, 'x', lambda b: b['tasks'][2].update(title='Phone’s name')); b = L.file(); b['tasks'][2]['title'] = 'Laptop’s name'; await go(L.write, 'data.json', pretty(b)); await go(L.sync); await see("/changed on this laptop and somewhere else/.test(document.querySelector('#reminders').textContent)", 'both changed the same thing, and the page says nothing')
     x = open(L.app + '/index.html', encoding='utf-8', newline='').read(); open(L.app + '/index.html', 'w', encoding='utf-8', newline='').write(x.replace('<title>', '<title>New ')); await see("!window.first && document.title.startsWith('New ')", 'a change to index.html doesn’t reload the page'); await ctx.close(); ok(not errors, 'errors on the page: %r' % errors)
+
+async def pdf_rows(browser):   # Ctrl+K in the window: a paper's row comes under the ones that add, so Enter keeps the thought; picked, it opens in a tab at its page
+    L = Lap('rows'); L.write('files/2026-01/a 1-b.pdf', KITES); await go(L.start); await go(L.cli, '--open'); ctx = await browser.new_context(viewport={'width': 1366, 'height': 900}); await ctx.route(OUTSIDE, lambda r: r.abort())
+    p = await ctx.new_page(); p.set_default_timeout(20000); errors = []; p.on('pageerror', lambda e: errors.append(str(e))); await p.goto(L.opened()[-1] + '#todo'); see = lambda js, w: seen(p, js, w); await see("document.querySelector('#td-text')", 'no board')
+    await p.evaluate("window.went = []; window.open = () => ({ closed: false, document: { body: { style: {} } }, location: { set href(u) { window.went.push(u); } } })")
+    row = "[...document.querySelectorAll('#go-list li')].findIndex(x => /PDF · page 2/.test(x.textContent))"
+    await p.keyboard.press('Control+k'); await p.fill('#go-q', 'quaternions wind'); await see(row + ' === 2', 'the paper isn’t the third row'); t = await p.inner_html('#go-list li:nth-child(3)'); ok('a 1-b.pdf' in t and '<mark>quaternions</mark>' in t and '<b>' not in t, 'the row is ' + t)
+    await p.keyboard.press('Enter'); await go(until, lambda: 'quaternions wind' in titles(L.file()), 'Enter didn’t keep the thought'); ok(not await p.evaluate('went.length'), 'Enter on a thought opened a paper')
+    await p.keyboard.press('Control+k'); await p.fill('#go-q', 'low-thrust'); await see(row + ' > 0', 'low-thrust isn’t found'); await p.locator('#go-list li', has_text='PDF').click(); await see("/^blob:.*#page=2$/.test(went[0])", 'it doesn’t open at its page')
+    await p.keyboard.press('Control+k'); await p.fill('#go-q', 'opening string'); await see("/PDF · page 1/.test(document.querySelector('#go-list').textContent)", 'no row'); os.remove(L.data + '/files/2026-01/a 1-b.pdf'); await p.locator('#go-list li', has_text='PDF').click(); await see("/in the folder anymore|in your data repository anymore/.test(document.body.innerText)", 'a PDF that is gone says nothing')
+    await ctx.close(); ok(not errors, 'errors on the page: %r' % errors)
 
 async def no_pass(browser):   # a window whose cookie is gone gets a plain word, no loop, and keeps what was typed; with Polaris off the saved copy opens
     L = await go(Lap('pass').start); await go(L.cli, '--open'); ctx = await browser.new_context(); await ctx.route(OUTSIDE, lambda r: r.abort()); p = await ctx.new_page(); p.set_default_timeout(20000); see = lambda js, w: seen(p, js, w)
@@ -386,7 +416,7 @@ async def go(fn, *a): return await asyncio.get_running_loop().run_in_executor(po
 pool = concurrent.futures.ThreadPoolExecutor(40)
 
 async def main():
-    tests = [the_same_requests, hand_edits, edits_on_edits, saved_by_others, bad_edits, phone_too, offline_and_back, odd_files, save_script, many_writers, killed, a_stuck_lock, only_one, the_way_in, strangers, new_version, in_the_window, no_pass, other_sites]
+    tests = [the_same_requests, hand_edits, edits_on_edits, saved_by_others, bad_edits, phone_too, offline_and_back, odd_files, save_script, many_writers, killed, a_stuck_lock, only_one, the_way_in, strangers, words_in_pdfs, new_version, in_the_window, pdf_rows, no_pass, other_sites]
     gate, problems = asyncio.Semaphore(6), []; world()
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()

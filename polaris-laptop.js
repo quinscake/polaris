@@ -31,6 +31,7 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), copy = (x) => JSON
 const sha1 = (b) => crypto.createHash('sha1').update('blob ' + b.length + '\0').update(b).digest('hex');   // the name git gives this content
 const stamp = (f) => { try { const s = fs.statSync(f, { bigint: true }); return s.mtimeNs + ' ' + s.size + ' ' + s.ino; } catch (e) { return ''; } };
 const when = (f) => { try { return Math.round(fs.statSync(f).mtimeMs); } catch (e) { return 0; } }, age = (f) => Date.now() - when(f);   // no such file: very old
+const drop = (f) => { try { fs.unlinkSync(f); } catch (e) { if (e.code !== 'ENOENT') throw e; } };   // not rmSync: Node 24 on Windows leaves a file with an accent in its path where it is, and says nothing
 const fail = (status, message, kind) => Object.assign(new Error(message), { status, kind });
 function log(s) {
   const f = path.join(OWN, 'log.txt');
@@ -119,11 +120,11 @@ async function write(file, buf, st) {
       if (st !== undefined && stamp(file) !== st) return '';
       try { fs.renameSync(tmp, file); return mine; } catch (e) { if (i > 8 || !/^(EPERM|EBUSY|EACCES)$/.test(e.code)) throw e; await wait(15 << i); }
     }
-  } finally { fs.rmSync(tmp, { force: true }); }
+  } finally { drop(tmp); }
 }
 function keep(buf, why) {   // the last 30 boards that were set aside
   const dir = path.join(OWN, 'set-aside'), f = path.join(dir, new Date().toISOString().replace(/[:.]/g, '-') + '-' + why + '.json'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, buf);
-  fs.readdirSync(dir).sort().slice(0, -30).forEach((x) => fs.rmSync(path.join(dir, x), { force: true }));
+  fs.readdirSync(dir).sort().slice(0, -30).forEach((x) => drop(path.join(dir, x)));
   return f;
 }
 // What a program wrote, in whatever alphabet, line ends and layout. (Windows' own tools like UTF-16 and a mark at the front.)
@@ -135,9 +136,10 @@ function unpack(raw) {
   } catch (e) { return { why: /encoded data/.test(e.message) ? 'data.json wasn’t saved as UTF-8.' : 'data.json isn’t valid JSON: ' + e.message }; }
 }
 // A script that read the file in Windows' old alphabet turned every ’, é and θ into a few wrong letters.
+const OLD = '€\x81‚ƒ„…†‡ˆ‰Š‹Œ\x8dŽ\x8f\x90‘’“”•–—˜™š›œ\x9džŸ';   // its letters 128 to 159, written out: Node 24's own TextDecoder gets these wrong
 function garbled(was, is) {
-  const odds = [...new Set(was.match(/[^\x00-\x7f]+/g) || [])].slice(0, 200), old = new TextDecoder('windows-1252');
-  const bad = odds.filter((s) => !is.includes(s) && is.includes(old.decode(Buffer.from(s)))).length;
+  const odds = [...new Set(was.match(/[^\x00-\x7f]+/g) || [])].slice(0, 200), old = (b) => [...b].map((c) => OLD[c - 128] || String.fromCharCode(c)).join('');
+  const bad = odds.filter((s) => !is.includes(s) && is.includes(old(Buffer.from(s)))).length;
   return bad > odds.length / 2;
 }
 // As Polaris would have it; but a board from a newer Polaris may hold parts this one doesn't know, so that one stays as it is.
@@ -261,7 +263,7 @@ function sync(ask) {
   const had = changes; tried = Date.now();
   return (syncing = (async () => {
     try {
-      const lock = path.join(DATA, '.git', 'index.lock'); if (age(lock) > 600000) fs.rmSync(lock, { force: true });   // left by a crash
+      const lock = path.join(DATA, '.git', 'index.lock'); if (age(lock) > 600000) drop(lock);   // left by a crash
       if (held()) throw busy();
       if (readOr(path.join(DATA, '.git', 'HEAD'), '').trim() !== 'ref: refs/heads/main') throw fail(0, 'The data folder is on another branch than main, so nothing goes to GitHub.', 'problem');
       await line(meet); await commit();
@@ -304,6 +306,55 @@ function leave(next) {   // the answer goes out first; then nothing new comes in
   setTimeout(async () => { ready = false; if (syncing) await Promise.race([syncing, wait(5000)]); await line(() => {}); log(next ? 'a new version takes over' : 'stopped'); if (next) spawnSelf(next); process.exit(); }, 80);
 }
 
+/* ================= the words in the PDFs ================= */
+// For Ctrl+K. pdftotext, which comes with Git for Windows, reads each PDF in files/ once; its text stays in .git/polaris/text, under the name git gives the PDF's
+// content, so it never leaves this laptop. A PDF that can't be read, or takes over 30 seconds, is left out until it changes or Polaris starts again.
+const TEXT = path.join(OWN, 'text'), pdfs = new Map(); let reading = null, unread = 0, reader;   // file -> { st, pages: [{ t, f }] }: a page's text, and the same folded, letter for letter
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // as thFold() in the page
+function pagesOf(text) {
+  return text.split('\f').map((p) => {
+    const t = p.normalize('NFKC').replace(/(\p{L})[-\u00ad]\r?\n\s*(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ').trim();   // a word cut at the end of a line is whole again
+    return { t, f: t.replace(/[^\x00-\x7f]/g, (c) => fold(c)[0] || ' ').toLowerCase() };
+  });
+}
+async function pdfText(file) {
+  const buf = fs.readFileSync(file), kept = path.join(TEXT, sha1(buf) + '.txt'), old = readOr(kept, null); if (old !== null) return { text: old, kept };
+  if (reader === undefined) reader = WIN ? path.join((await git(DATA, ['--exec-path'])).text, '..', '..', 'bin', 'pdftotext.exe') : 'pdftotext';
+  const tmp = 'tmp-' + crypto.randomBytes(4).toString('hex') + '.pdf'; fs.writeFileSync(path.join(OWN, tmp), buf);   // a plain name: it can't open one with letters from another alphabet
+  try {
+    const text = await new Promise((ok, no) => cp.execFile(reader, ['-q', '-enc', 'UTF-8', tmp, '-'], { cwd: OWN, timeout: 30000, maxBuffer: 5e7, windowsHide: true }, (e, out) => (e ? no(e) : ok(out))));
+    fs.mkdirSync(TEXT, { recursive: true }); await write(kept, text); return { text, kept };
+  } finally { drop(path.join(OWN, tmp)); }
+}
+function forget() { const has = new Set([...pdfs.values()].map((d) => d.kept)); try { for (const n of fs.readdirSync(TEXT)) if (!has.has(path.join(TEXT, n))) drop(path.join(TEXT, n)); } catch (e) {} }   // a PDF that is gone takes its text along
+function readPdfs() {   // what is new or changed in files/, one after the other
+  if (reading) return;
+  let list = []; try { list = fs.readdirSync(path.join(DATA, 'files'), { recursive: true }).map((f) => 'files/' + String(f).replace(/\\/g, '/')).filter((f) => /\.pdf$/i.test(f)); } catch (e) {}
+  const left = [...pdfs.keys()].filter((f) => !list.includes(f)); left.forEach((f) => pdfs.delete(f));
+  const todo = list.filter((f) => { try { return stamp(place(f)) !== (pdfs.get(f) || {}).st; } catch (e) { return false; } }); unread = todo.length; if (!unread) { if (left.length) forget(); return; }
+  reading = (async () => {
+    for (const f of todo) {
+      let st = '', pages = [], kept = '';
+      try { const at = place(f); st = stamp(at); const x = await pdfText(at); kept = x.kept; pages = pagesOf(x.text); } catch (e) { log('no text from a PDF: ' + String(e.message).split('\n')[0].slice(0, 200)); }
+      pdfs.set(f, { st, pages, kept }); unread--;
+    }
+  })().finally(() => { reading = null; unread = 0; forget(); });
+}
+// Every word on one page, in any order; the words as you typed them, side by side, come first. One row for a PDF: its best page, and on how many it is.
+function findPdfs(words) {
+  readPdfs();
+  const w = (Array.isArray(words) ? words : []).slice(0, 12).map((x) => fold(String(x).slice(0, 80))).filter(Boolean), q = w.join(' '), hits = []; if (q.length < 3) return { hits, left: 0 };
+  const at = (p, x) => { const i = p.f.indexOf(x), y = x.replace(/-/g, ''); return i >= 0 || !y || y === x ? [i, x.length] : [p.f.indexOf(y), y.length]; };   // low-thrust may have lost its hyphen at the end of a line
+  for (const [f, d] of pdfs) {
+    let best = null, n = 0;
+    d.pages.forEach((p, i) => { if (!w.every((x) => at(p, x)[0] >= 0)) return; n++; const whole = at(p, q)[0] >= 0; if (!best || (whole && !best.whole)) best = { p, page: i + 1, whole }; });
+    if (!best) continue;
+    const [i, len] = at(best.p, best.whole ? q : w.reduce((a, b) => (b.length > a.length ? b : a))), t = best.p.t, from = Math.max(0, i - 40);
+    hits.push({ f, page: best.page, n, whole: best.whole, text: [(from ? '…' : '') + t.slice(from, i), t.slice(i, i + len), t.slice(i + len, i + len + 90) + '…'] });
+  }
+  return { hits: hits.sort((a, b) => b.whole - a.whole || b.n - a.n).slice(0, 5), left: unread };
+}
+
 /* ================= the server ================= */
 const noFile = () => fail(404, 'That file isn’t in the folder anymore.');
 // Only these folders, and no name that means something else to Windows (a:b, con, a dot or space at the end) or to git.
@@ -337,6 +388,7 @@ async function api(req, u, cli) {
     if (req.method !== 'POST') throw fail(405, 'Not that way.');
     const j = await body(req);
     if (what[1] === 'open') { if (!OPENS.test(j.path)) throw fail(415, 'That kind of file opens in Polaris.'); const f = place(j.path); if (!fs.existsSync(f)) throw noFile(); openHere(f); return {}; }
+    if (what[1] === 'find') return findPdfs(j.words);
     if (what[1] === 'folder') { openHere(DATA); return {}; }
     if (what[1] === 'sync') { if (syncing) await syncing; await sync(!!j.ask); return info(); }
     if (what[1] === 'update') { await update(); return info(); }
@@ -364,7 +416,7 @@ async function api(req, u, cli) {
   if (!put && req.method !== 'DELETE') throw fail(405, 'Not that way.'); if (m[2].startsWith('mail/')) throw fail(403, 'Polaris only reads the mail folder.');
   const j = await body(req); if (old && j.sha !== sha1(old)) throw fail(409, 'That file changed in the folder.');
   if (put) { const b = Buffer.from(String(j.content), 'base64'); fs.mkdirSync(path.dirname(f), { recursive: true }); await write(f, b); removed.delete(m[2]); changed(); return { content: as(b) }; }
-  removed.add(m[2]); fs.rmSync(f); changed(); return { content: null };
+  removed.add(m[2]); drop(f); changed(); return { content: null };
 }
 const SHELL = { '/sw.js': 'text/javascript', '/manifest.webmanifest': 'application/manifest+json', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png', '/icon-maskable-512.png': 'image/png' };   // public files; the board is never in them
 const LOCKED = '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Polaris</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:#090c1a;color:#eee7d9;font:16px/1.5 system-ui"><b>This window has no pass to Polaris.</b><span>' + OPEN + '<br>Nothing you wrote is lost.</span><a href="/" style="color:#abb6f3">Try again</a>';
@@ -407,7 +459,7 @@ async function prepare() {
   if (!fs.existsSync(path.join(DATA, '.git', 'config'))) throw fail(1, DATA + ' isn’t a git clone, so it can’t reach GitHub.');
   fs.mkdirSync(OWN, { recursive: true }); const k = path.join(OWN, 'key'); if (!/^\w{48}$/.test(readOr(k, ''))) fs.writeFileSync(k, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
   KEY = readOr(k); PASS = crypto.createHmac('sha256', KEY).update('page').digest('hex');
-  for (const f of fs.readdirSync(OWN)) if (f.startsWith('tmp-')) fs.rmSync(path.join(OWN, f), { force: true });   // left by a crash
+  for (const f of fs.readdirSync(OWN)) if (f.startsWith('tmp-')) drop(path.join(OWN, f));   // left by a crash
   // bytes stay bytes (Windows' git likes to change line ends), no scripts and no links to elsewhere come alive, a commit is on the disk before it counts,
   // a new file stays where it was put, and a connection that goes silent ends after a minute
   set = ['core.autocrlf=false', 'core.longpaths=true', 'core.quotepath=off', 'core.symlinks=false', 'core.hooksPath=' + path.join(OWN, 'no-hooks'), 'core.fsync=committed,reference', 'commit.gpgsign=false', 'merge.directoryRenames=false', 'http.lowSpeedLimit=1', 'http.lowSpeedTime=60', 'gc.auto=0'].flatMap((x) => ['-c', x]).concat(who(DATA));
@@ -450,7 +502,7 @@ async function run() {
       if ([...seen.keys()].filter((x) => fs.existsSync(loose(x))).length > 300) git(DATA, ['-c', 'gc.pruneExpire=4.days.ago', 'gc', '-q']);   // 300 versions take 50 MB; packed together, next to nothing
     }
   };
-  tick(); setInterval(tick, 2000);
+  tick(); setInterval(tick, 2000); setTimeout(readPdfs, 5000);
 }
 
 /* ================= the laptop ================= */
@@ -548,7 +600,7 @@ async function install() {
   console.log('Polaris is on this laptop.\n  Open it:        Start menu, Polaris, or Ctrl+Alt+P\n  Add something:  Ctrl+Alt+A, in any program\n  Board and files: ' + DATA + '\nIt starts by itself when you sign in. If a shortcut key does nothing yet, sign out and in once.');
 }
 async function uninstall() {   // without the key every pass handed out so far is worthless
-  if (WIN) Object.values(LINKS()).forEach((f) => fs.rmSync(f, { force: true })); await stopIt(); fs.rmSync(path.join(OWN, 'key'), { force: true });
+  if (WIN) Object.values(LINKS()).forEach((f) => drop(f)); await stopIt(); drop(path.join(OWN, 'key'));
   console.log('Polaris no longer starts by itself. Your board and files stay in ' + DATA + ' and on GitHub.');
 }
 

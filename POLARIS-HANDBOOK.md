@@ -259,6 +259,7 @@ Line numbers drift as the file changes, so search for the section markers below 
 - Empty, it lists the places you opened last. Most of what people look up is something they had lately (Dumais et al., *SIGIR* 2003), and they go back to a place rather than search for it when they can (Bergman et al., *ACM TOIS* 2008).
 - Type and it finds notes, reading cards, projects, tasks, Later, Launchpad, sims, tabs and the menus' windows. Enter goes there; Esc puts you back where you were, cursor and all.
 - The last two rows take what you typed as a thought: to Today (its date read as in the add bar) or to Later. You stay where you were.
+- On the laptop it also finds words inside the PDFs in `files/`: every word, in any order, on one page. These rows come last, so Enter never opens a paper in place of taking a thought down. One opens in a browser tab at its page ([The laptop](#the-laptop)).
 - Code: `goItems()` is what it can find, `goFind()` the order, `goActs()` the rows for tabs and windows. A new kind of thing on the board needs a line in `goItems()`.
 
 **Add from anywhere** (29 Dec): the address `#add` is one box and nothing else, for a thought that comes while you're in another program.
@@ -562,6 +563,7 @@ flowchart LR
 - **The page is the same page.** It asks this script what it asks GitHub elsewhere, so there is one merge code for every device. A save is in `data.json` at once, whole or not at all.
 - **Edit the folder with anything.** An open Polaris shows a hand edit within 2 seconds. If the page saved in the meantime, both are joined item by item: the script keeps the last 1,000 versions and finds the one the edit was made from (`basis()`). A file changed in `files/`, `sims/` or `mail/` goes to GitHub by itself; a new file anywhere else stays yours.
 - **An edit that would do harm is set aside.** Broken JSON, accents garbled by an old Windows alphabet, or a third of the board gone: the last good board is put back within seconds, the edit is kept in `.git/polaris/set-aside/`, and the window behind **G** says why.
+- **Words inside PDFs** (29 Dec, the owner's request): `pdftotext`, which comes with Git for Windows, reads each PDF in `files/` once, and Ctrl+K asks `findPdfs()`. The text is kept in `.git/polaris/text/` and goes when its PDF goes. A scan has no words to find.
 - **After an edit, check it:** `node polaris-laptop.js --check` says whether Polaris took all of it and GitHub has it, and does the joining itself when Polaris isn't running. `polaris-save.js` in the data folder ends with it.
 - **GitHub's copy.** The script commits 4 seconds after the last change and joins what the phone saved in memory, then moves the folder on in one step. Offline it goes on and catches up. It never forces, and never touches a rebase or merge someone left halfway.
 - **A new version** of the app is fetched but not started: the window says **New version ready · Get it**. An edit to `index.html` in the folder shows at once; one that doesn't parse isn't served. After an edit to `polaris-laptop.js` itself: `--stop`, then `--open`.

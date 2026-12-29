@@ -8394,7 +8394,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // first. The last two rows add what you typed to Today (its date read as in the add bar) or to Later.
   // The places you opened stay in this browser, as ids only (polaris:recent); nothing about them goes on the board.
   var GO_KEY = 'polaris:recent', GO_ROWS = 8, GO_AGAIN = 60000;
-  var goBox = { on: false, from: null, spot: null, items: null, texts: [], rows: [], add: [], all: [], i: 0, moved: false, n: 0, timer: 0, left: '', leftAt: 0 };
+  var goBox = { on: false, from: null, spot: null, items: null, texts: [], rows: [], add: [], pdf: [], pdfT: 0, all: [], i: 0, moved: false, n: 0, timer: 0, left: '', leftAt: 0 };
   var GO_TRAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 9.5 4.3 3.6a1.5 1.5 0 0 1 1.4-1.1h4.6a1.5 1.5 0 0 1 1.4 1.1l1.8 5.9v3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3.2l.9 1.5h2.8l.9-1.5h3.2"/></svg>';
   function isMac() { return /Mac|iP(hone|ad|od)/.test(navigator.platform || ''); }
   function goRecent() { try { var r = JSON.parse(localStorage.getItem(GO_KEY) || '[]'); return Array.isArray(r) ? r.filter(function (k) { return typeof k === 'string'; }) : []; } catch (e) { return []; } }
@@ -8484,7 +8484,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function goFind() {
     var raw = $('#go-q').value, w = thWords(raw), q = w.join(' '), n = ++goBox.n, hit = [], L = goItems();
-    clearTimeout(goBox.timer); goBox.timer = 0; goBox.moved = false; goBox.i = 0;
+    clearTimeout(goBox.timer); goBox.timer = 0; goBox.moved = false; goBox.i = 0; goBox.pdf = []; clearTimeout(goBox.pdfT);
     $('#go-list').setAttribute('aria-label', q ? 'Matches' : 'Places you opened last');
     if (!q) {   // the last places, and the tabs while there are few of them
       var here = goHere(), by = {};
@@ -8498,6 +8498,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     B.forEach(function (b) { if (hit.length < GO_ROWS) hit = hit.concat(b.sort(goNewer)); });
     goBox.rows = hit.slice(0, GO_ROWS).map(function (x) { x.n = n; return goRow(x); }); goBox.add = goAddRows(raw); goDraw();
     goText(n, w, 0);
+    if (LAP && q.length > 2 && (!focusId() || focusId() === 'thesis')) goBox.pdfT = setTimeout(function () { goPdf(n, w); }, 250);
   }
   // Then the text of notes and cards, newest first, a few milliseconds at a time, so the box never lags behind your typing.
   function goText(n, w, i, now) {
@@ -8512,10 +8513,24 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     goBox.rest = i < L.length && goBox.rows.length < GO_ROWS ? function (now) { if (goBox.on && n === goBox.n) goText(n, w, i, now); } : null;
     if (goBox.rest) goBox.timer = setTimeout(goBox.rest, 0);
   }
+  // On the laptop, the words inside the PDFs too: polaris-laptop.js looks, on that computer. They come a moment later, so they go
+  // under the two rows that add: Enter on a thought never opens a paper instead.
+  function goPdf(n, w) {
+    lapDo('find', { words: w }).then(function (r) {
+      if (!goBox.on || n !== goBox.n) return;
+      goBox.pdf = r.hits.map(function (x) {
+        var c = thPapers().filter(function (p) { return (p.links || []).some(function (l) { return l.f === x.f; }); })[0], name = c ? c.title : x.f.split('/').pop();
+        state.thesis.pages.forEach(function (pg) { (pg.files || []).forEach(function (l) { if (!c && l.f === x.f && l.n) name = l.n; }); });
+        return { pdf: { f: x.f, n: name, t: 'application/pdf', page: x.page }, h: '<span class="go-t">' + esc(truncate(name, 160)) + '</span><span class="go-w">PDF · page ' + Number(x.page) + (x.n > 1 ? ', ' + (x.n - 1) + ' more' : '') + '</span><span class="go-s">' + esc(x.text[0]) + '<mark>' + esc(x.text[1]) + '</mark>' + esc(x.text[2]) + '</span>' };
+      });
+      goDraw();
+      if (r.left) goBox.pdfT = setTimeout(function () { goPdf(n, w); }, 1000);   // still reading new ones
+    }, function () {});   // Polaris isn't running: the G already says so
+  }
   function goDraw() {
-    var was = goBox.all[goBox.i], R = goBox.rows.concat(goBox.add);
+    var was = goBox.all[goBox.i], R = goBox.rows.concat(goBox.add, goBox.pdf);
     goBox.i = goBox.moved ? Math.max(0, R.indexOf(was)) : 0; goBox.all = R;   // text found a moment later never moves the row you're on
-    $('#go-list').innerHTML = R.map(function (r, j) { return '<li role="option" id="go-' + j + '" data-i="' + j + '" class="go-r' + (r.to ? ' is-add' + (r === goBox.add[0] && j ? ' is-first' : '') : '') + '">' + r.h + '</li>'; }).join('');
+    $('#go-list').innerHTML = R.map(function (r, j) { return '<li role="option" id="go-' + j + '" data-i="' + j + '" class="go-r' + (r.to ? ' is-add' + (r === goBox.add[0] && j ? ' is-first' : '') : r === goBox.pdf[0] && j ? ' is-first' : '') + '">' + r.h + '</li>'; }).join('');
     $('#go-list').hidden = !R.length; $('#go-q').setAttribute('aria-expanded', String(!!R.length)); goMark(false);
   }
   function goMark(scroll) {
@@ -8563,8 +8578,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function goClose(going, fromBack) {   // going: another place opens now. Otherwise the cursor goes back to where it was
     if (!goBox.on) return;
     var f = goBox.from, s = goBox.spot, q = $('#go-q'), sel;
-    clearTimeout(goBox.timer); goBox.timer = 0; goBox.n++; goBox.left = q.value; goBox.leftAt = Date.now();
-    goBox.on = false; goBox.from = goBox.spot = goBox.items = null; goBox.texts = []; goBox.rows = []; goBox.add = []; goBox.all = [];
+    clearTimeout(goBox.timer); clearTimeout(goBox.pdfT); goBox.timer = 0; goBox.n++; goBox.left = q.value; goBox.leftAt = Date.now();
+    goBox.on = false; goBox.from = goBox.spot = goBox.items = null; goBox.texts = []; goBox.rows = []; goBox.add = []; goBox.pdf = []; goBox.all = [];
     $('#go').hidden = true; $('#go-list').innerHTML = '';
     if (!fromBack) layerClosed('go');
     if (going) { thEdFlush(true); flushEdits(); ui.thFcEd = ui.thTkEd = null; return; }
@@ -8578,6 +8593,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function goPick(i) {
     var r = goBox.all[i], raw = $('#go-q').value, x = r && r.x; if (!r) return;
+    if (r.pdf) { goClose(); thOpenRepoFile(r.pdf, document.createElement('i'), '', true); return; }   // in a tab, at that page
     var over = r.to || x.o.over || x.k === 'q' || x.k === 'l';   // adding, or a window over what you were doing: that stays as it was
     goClose(!over); goBox.left = '';
     if (r.to) goAdd(r.to, raw); else goTo(x);
@@ -9165,7 +9181,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // redraw just the file chips, so they update even while you're typing in the page
   function thPfRefresh(pid) { var el = $('#th-pf'), pg = getThPage(pid); if (el && pg && el.dataset.pg === pid) el.outerHTML = thPageFilesHTML(pg); }
-  function thFileErrShow(key, msg) { ui.thFileErr = { id: key, msg: msg }; renderThPage(); if (key.indexOf('pg:') === 0) thPfRefresh(key.slice(3)); }
+  function thFileErrShow(key, msg) { if (!key) { thToast(msg, true); return; } ui.thFileErr = { id: key, msg: msg }; renderThPage(); if (key.indexOf('pg:') === 0) thPfRefresh(key.slice(3)); }
   // a pasted picture arrives as "image.png": give it a name of its own so it doesn't replace the last one
   function thPastedName(f) {
     var m = /^image\.(\w+)$/i.exec(f.name || ''); if (!m) return f;
@@ -10390,7 +10406,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       if (/^text\//i.test(fx.t || '')) blob = new Blob([blob], { type: 'text/plain;charset=utf-8' });   // CSV, Markdown, code: shown as text, not downloaded into a blank tab
       var url = URL.createObjectURL(blob);
-      if (w && !w.closed) { w.location.href = url; thRevokeWhenClosed(w, url); return; }
+      if (w && !w.closed) { w.location.href = url + (fx.page ? '#page=' + fx.page : ''); thRevokeWhenClosed(w, url); return; }
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
       var dl = document.createElement('a'); dl.href = url; dl.download = fname; document.body.appendChild(dl); dl.click(); dl.remove();
     }, function (e) {
