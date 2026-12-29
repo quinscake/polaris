@@ -11,6 +11,7 @@
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and the path: a Path note drawn as steps, from a reading card to a sim to your own words, all of it saved in the note (29 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec), and tables in notes on a phone (29 Dec).
+# and Research's left cards folded away (29 Dec).
 # and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
@@ -1031,6 +1032,34 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
+async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research
+    b = away_board(); b['thesis']['pages'][0]['blocks'][0]['text'] = '\n\n'.join('Paragraph %d. ' % i + 'Some words to wrap over a few lines. ' * 9 for i in range(40))
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d fold: ' % w
+    look = """() => { const r = s => { const e = document.querySelector(s), c = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return c && [Math.round(c.left), Math.round(c.right)]; };
+      return { wrap: r('#th-wrap'), index: r('.th-index'), page: r('#th-page'), away: r('#th-away'), btn: r('#th-fold'), open: document.querySelector('#th-fold').getAttribute('aria-expanded'), side: document.documentElement.scrollWidth - innerWidth }; }"""
+    if w < 500:   # a phone shows the notebook or the page, never both: a fold kept in this browser hides nothing there
+        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1200); await p.evaluate("localStorage.setItem('polaris:th-fold', '1')")
+        await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(700); a = await p.evaluate(look)
+        check(n + 'no handle on a phone, and the notebook is there', not a['btn'] and a['index'] and not a['page'], a)
+    else:
+        await p.set_viewport_size({'width': 830, 'height': 900})   # half a screen
+        await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+        await p.fill('#th-q', 'paper for later'); await p.wait_for_timeout(300); await p.click('#th-list [data-act="th-card-go"][data-id="c6"]'); await p.wait_for_timeout(500); await p.fill('#th-q', ''); o = await p.evaluate(look)   # a put-away card shows its group under the page
+        await p.click('#th-fold'); await p.wait_for_timeout(200); a = await p.evaluate(look)
+        check(n + 'the page takes the whole width, the put-away line under it too', o['index'] and o['page'][0] > o['index'][1] and not a['index'] and a['page'] == a['wrap'] == a['away'] and a['side'] <= 0, [o, a])
+        check(n + 'the handle waits on the page\u2019s left edge, still holding the keyboard', a['btn'] and a['btn'][0] < a['page'][0] < a['btn'][1] and a['open'] == 'false' and await p.evaluate("document.activeElement.id") == 'th-fold', a)
+        await p.reload(); await p.wait_for_timeout(1800); check(n + 'still folded after a reload', not (await p.evaluate(look))['index'])
+        await p.evaluate("location.hash = '#apply'"); await p.wait_for_timeout(500); a = await p.evaluate(look)
+        check(n + 'Launchpad keeps its list, and has no handle', a['index'] and a['page'][0] > a['index'][1] and not a['btn'], a)
+        await p.evaluate("location.hash = '#research'"); await p.wait_for_timeout(500); await p.keyboard.press('Tab'); await p.focus('#th-fold'); await p.keyboard.press('Enter'); await p.wait_for_timeout(200); a = await p.evaluate(look)
+        check(n + 'Enter opens it again', a['index'] == o['index'] and a['page'] == o['page'] and a['open'] == 'true', a)
+        await p.evaluate("""() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); document.querySelector('[data-act="th-open"][data-id="pg1"]').click(); }"""); await p.wait_for_timeout(500)
+        at = "Math.round(Array.from(document.querySelectorAll('#th-page .md p')).filter(x => x.textContent.indexOf('Paragraph 20.') === 0)[0].getBoundingClientRect().top)"
+        await p.evaluate("window.scrollBy(0, %s)" % at); await p.wait_for_timeout(300); tops = [await p.evaluate(at)]
+        for _ in range(2): await p.click('#th-fold'); await p.wait_for_timeout(300); tops.append(await p.evaluate(at))
+        check(n + 'the paragraph you were on stays where it was', max(tops) - min(tops) <= 3, tops)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
 async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details. 29 Dec: its main thing comes first; until it is written, a faint + keeps its place
     b = sim_board(); c = b['thesis']['lists']['lit.papers'][0]
     c.update({'focus': 'Section 2\n- Table 1\nWrite: <b>why</b> it works', 'depth': 'deep', 'take': 'Cats <b>nap</b> in the sun.', 'links': [{'f': 'files/2026-12/aaa999-paper.pdf', 'n': 'A long paper name', 's': 9, 't': 'application/pdf', 'sha': 'z'}],
@@ -1394,7 +1423,7 @@ async def intro_large(browser):   # a laptop gets the large paintings from intro
         g, route = ns['fake_github'](ns_board()); asked = []; ctx = await browser.new_context(viewport={'width': w, 'height': h})
         async def art(r):
             asked.append(r.request.url)
-            if what == 'slow': await asyncio.sleep(3)
+            if what == 'slow': await asyncio.sleep(9)   # after the film: at 3 s a slow computer was still reading the small ones, and the large won
             try: await (r.fulfill(status=404, body='') if what == 'gone' else r.fulfill(path=os.path.join(where, r.request.url.split('/')[-1]), headers={'Content-Type': 'image/webp'}))
             except Exception: pass   # the page is closed already
         await ctx.route('**/*', route); await ctx.route('**/intro/*.webp', art); await ctx.add_init_script(SEED); p = await ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
@@ -1841,7 +1870,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_sections, sims_menu, note_boxes, note_tables, procurement, path, go_box, day_close]
+                card_box, fold_left, fold_sections, sims_menu, note_boxes, note_tables, procurement, path, go_box, day_close]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')

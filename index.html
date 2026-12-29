@@ -808,6 +808,22 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 
 .th-wrap{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:16px;align-items:start}
 .th-side{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+/* fold the left cards (29 Dec): a small round handle in the gap; folded, the page has the whole width and the handle waits on its left edge */
+.th-fold{display:none}
+@media (min-width:641px){
+  body[data-view="thesis"] .th-side{z-index:2}
+  body[data-view="thesis"] .th-fold{position:absolute;top:16px;right:-20px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--panel-2);color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s}
+  body[data-view="thesis"] .th-fold:hover{color:var(--ink);border-color:var(--accent)}
+  .th-fold svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .th-fold[aria-expanded="false"] svg{transform:rotate(180deg)}
+  body[data-view="thesis"] .th-wrap.is-fold{grid-template-columns:minmax(0,1fr)}
+  body[data-view="thesis"] .is-fold > .th-side{grid-area:1/1;width:0}
+  body[data-view="thesis"] .is-fold > .th-page{grid-area:1/1}
+  body[data-view="thesis"] .is-fold > .th-away{grid-column:1}
+  body[data-view="thesis"] .is-fold :is(.th-index,.th-cbox){display:none}
+  body[data-view="thesis"] .is-fold .th-fold{right:auto;left:-12px}
+}
+@media (pointer:coarse){.th-fold::after{content:"";position:absolute;inset:-10px}}
 .th-cbox{flex:0 0 auto;max-height:42vh;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .th-cbox[hidden]{display:none}
 .th-cbox .th-kicker{margin:0 0 2px}
@@ -7125,14 +7141,21 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     renderThesis(todayISO());
   }
 
-  var thLastSpace = null;
+  var thLastSpace = null, TH_FOLD_KEY = 'polaris:th-fold';
+  function thSide(fold) {   // Research's left cards, folded away or open
+    var b = $('#th-fold');
+    $('#th-wrap').classList.toggle('is-fold', fold);
+    b.setAttribute('aria-expanded', String(!fold)); b.title = fold ? 'Open the notebook' : 'Fold the notebook';
+  }
   function renderThesis(T) {
     var box = $('#view-thesis'); if (!box) return;
     if (!$('#th-list')) {
       box.innerHTML = '<div class="th-head" id="th-head"></div><div class="th-wrap" id="th-wrap">' +
-        '<div class="th-side" id="th-side"><aside class="th-index" aria-label="Notebook"><div class="th-tools"><button type="button" class="btn btn-sm" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
+        '<div class="th-side" id="th-side"><button type="button" class="th-fold" id="th-fold" data-act="th-fold" aria-label="Notebook"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2L3 5l3.5 3"/></svg></button><aside class="th-index" aria-label="Notebook"><div class="th-tools"><button type="button" class="btn btn-sm" data-act="th-paste">+ Paste a chat</button><button type="button" class="btn btn-sm" data-act="th-note">+ Note</button></div>' +
         '<label for="th-q" class="sr-only">Search the notebook</label><input id="th-q" class="th-search" type="search" placeholder="Search the notebook" autocomplete="off">' +
         '<nav id="th-list" aria-label="Pages"></nav></aside><section class="th-cbox" id="th-cbox" aria-label="This card’s notes" hidden></section></div><article class="th-page" id="th-page"></article><section class="th-list th-away" id="th-away" data-k="lit.papers" aria-label="Put away" hidden></section></div>';
+      var fo = false; try { fo = localStorage.getItem(TH_FOLD_KEY) === '1'; } catch (e) {}
+      thSide(fo);
     }
     var sp = thSpace();
     if (sp !== thLastSpace) {   // switching between Research and Apply: fresh search, redraw the page
@@ -10820,6 +10843,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'rt-part') { ui.rtPart = ui.rtPart || {}; ui.rtPart[b.dataset.i] = b.getAttribute('aria-expanded') !== 'true'; renderThPage(); }
       else if (a === 'rt-copy') { copyText($$('.rt-all p').map(function (x) { return x.textContent; }).join('\n\n')).then(function () { flash(b, 'Copied ✓'); }, function () { thToast('Couldn’t copy.', true); }); }
       else if (a === 'th-tour') tourOpen();
+      else if (a === 'th-fold') {
+        var fo = !$('#th-wrap').classList.contains('is-fold');
+        thSide(fo); try { localStorage.setItem(TH_FOLD_KEY, fo ? '1' : ''); } catch (er) {}
+        $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow); thCmtPlace();   // the text wraps anew
+      }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
       else if (a === 'th-note') {
