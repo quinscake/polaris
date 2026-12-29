@@ -458,47 +458,42 @@ function browser(url) {
   if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars (and no windowsHide: that would hide it)
 }
 // Windows lets no program put itself in front, and after a shortcut key the taskbar is: what you typed next would land in the Start menu. So a few lines for
-// PowerShell bring the window up, by its title; a Polaris that is open comes up again instead of a second one ("here"). When the small window is gone, the
-// program you were in is in front again, unless you went elsewhere meanwhile. Where Windows doesn't allow such lines, the simpler way does the most of it.
+// PowerShell bring the window up, by its title; a Polaris that is open comes up again instead of a second one ("here"). The program you were in goes to the
+// front for a moment first: Windows goes back to that one when the small window closes. Where such lines aren't allowed, a simpler way does most of it.
 const FRONT = `try {
 Add-Type -TypeDefinition @'
-using System; using System.Text; using System.Threading; using System.Runtime.InteropServices;
+using System; using System.Threading; using System.Runtime.InteropServices;
 public static class Front {
-  delegate bool Each(IntPtr h, IntPtr x);
-  [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr x);
-  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string kind, string title);
+  [DllImport("user32.dll")] static extern IntPtr GetTopWindow(IntPtr all);
+  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint next);
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int what);
+  [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr no);
   [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool on);
-  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr none);
   [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out int value, int size);
-  static string Title(IntPtr h) { var s = new StringBuilder(300); GetWindowText(h, s, 300); return s.ToString(); }
-  static string Kind(IntPtr h) { var s = new StringBuilder(100); GetClassName(h, s, 100); return s.ToString(); }
-  static IntPtr First(Func<IntPtr, bool> ok) { IntPtr one = IntPtr.Zero; EnumWindows((h, x) => { if (!IsWindowVisible(h) || !ok(h)) return true; one = h; return false; }, IntPtr.Zero); return one; }   // from the top down
-  static IntPtr Mine(string title) { return First(h => Title(h) == title && Kind(h).StartsWith("Chrome")); }
-  static bool Up(IntPtr h) {
-    if (IsIconic(h)) ShowWindow(h, 9);
-    for (int i = 0; i < 25 && GetForegroundWindow() != h; i++) {
+  static bool Normal(IntPtr h) { int cloaked = 0; DwmGetWindowAttribute(h, 14, out cloaked, 4); return cloaked == 0 && IsWindowVisible(h) && !IsIconic(h) && GetWindowTextLength(h) > 0 && (GetWindowLong(h, -20) & 0x08000088) == 0; }
+  static void Up(IntPtr h, int tries) {
+    for (; tries > 0 && GetForegroundWindow() != h; tries--) {
       uint me = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
-      AttachThreadInput(me, front, true); SetForegroundWindow(h); AttachThreadInput(me, front, false); Thread.Sleep(20);
+      AttachThreadInput(me, front, true); SetForegroundWindow(h); AttachThreadInput(me, front, false); Thread.Sleep(10);
     }
-    return GetForegroundWindow() == h;
   }
   public static void Go(string title, bool add) {
-    IntPtr h = add ? IntPtr.Zero : Mine(title), under;
-    if (h != IntPtr.Zero) { Console.Out.WriteLine("here"); Up(h); return; }
-    Console.Out.WriteLine("none"); for (int i = 0; i < 400 && (h = Mine(title)) == IntPtr.Zero; i++) Thread.Sleep(20);
-    if (h == IntPtr.Zero) return;
-    int hidden; under = First(w => w != h && Title(w) != "" && !IsIconic(w) && Kind(w) != "Progman" && (DwmGetWindowAttribute(w, 14, out hidden, 4) != 0 || hidden == 0)); Up(h);
-    if (!add || under == IntPtr.Zero) return;
-    for (int i = 0; i < 6000 && IsWindow(h); i++) Thread.Sleep(100);
-    if (Title(GetForegroundWindow()) == "") Up(under);
+    IntPtr none = IntPtr.Zero, h = add ? none : FindWindow("Chrome_WidgetWin_1", title), was = GetTopWindow(none);
+    for (int i = 0; i < 5000 && was != none && !Normal(was); i++) was = GetWindow(was, 2);
+    Console.Out.WriteLine(h == none ? "none" : "here");
+    for (int i = 0; i < 400 && h == none; i++) { Thread.Sleep(20); h = FindWindow("Chrome_WidgetWin_1", title); }
+    if (h == none) return;
+    if (IsIconic(h)) ShowWindow(h, 9);
+    if (add && was != none) Up(was, 3);
+    Up(h, 50);
   }
 }
 '@
