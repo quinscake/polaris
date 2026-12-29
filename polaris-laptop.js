@@ -469,31 +469,26 @@ public static class Front {
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint next);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int what);
   [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
-  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr no);
-  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool on);
-  [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint what, UIntPtr more);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out int value, int size);
   static bool Normal(IntPtr h) { int cloaked = 0; DwmGetWindowAttribute(h, 14, out cloaked, 4); return cloaked == 0 && IsWindowVisible(h) && !IsIconic(h) && GetWindowTextLength(h) > 0 && (GetWindowLong(h, -20) & 0x08000088) == 0; }
-  static void Up(IntPtr h, int tries) {
-    for (; tries > 0 && GetForegroundWindow() != h; tries--) {
-      uint me = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
-      AttachThreadInput(me, front, true); SetForegroundWindow(h); AttachThreadInput(me, front, false); Thread.Sleep(10);
-    }
-  }
+  static void Up(IntPtr h) { for (int i = 0; i < 50 && GetForegroundWindow() != h; i++) { keybd_event(0x87, 0, 2, UIntPtr.Zero); SetForegroundWindow(h); Thread.Sleep(10); } }
   public static void Go(string title, bool add) {
-    IntPtr none = IntPtr.Zero, h = add ? none : FindWindow("Chrome_WidgetWin_1", title), was = GetTopWindow(none);
-    for (int i = 0; i < 5000 && was != none && !Normal(was); i++) was = GetWindow(was, 2);
+    IntPtr none = IntPtr.Zero, h = add ? none : FindWindow("Chrome_WidgetWin_1", title), was;
     Console.Out.WriteLine(h == none ? "none" : "here");
     for (int i = 0; i < 400 && h == none; i++) { Thread.Sleep(20); h = FindWindow("Chrome_WidgetWin_1", title); }
     if (h == none) return;
+    was = GetTopWindow(none); for (int i = 0; i < 5000 && was != none && (was == h || !Normal(was)); i++) was = GetWindow(was, 2);
     if (IsIconic(h)) ShowWindow(h, 9);
-    if (add && was != none) Up(was, 3);
-    Up(h, 50);
+    Up(h); if (!add || was == none) return;
+    for (int i = 0; i < 6000 && IsWindow(h); i++) Thread.Sleep(100);
+    if (GetWindowTextLength(GetForegroundWindow()) == 0) Up(was);
   }
 }
 '@
