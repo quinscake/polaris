@@ -7331,7 +7331,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var ap = id === 'th:apply' || id === 'th:plan' || isApPage(getThPage(id)), pj = id.indexOf('pj:') === 0 || isPjPage(getThPage(id));
     if (pj) ui.pjPage = id; else if (ap) ui.apPage = id; else ui.thPage = id;
     if (id !== 'th:important') ui.thMarkEd = null;   // an Important line being edited closes when you go elsewhere
-    if (getThPage(id)) goSeen('p:' + id);
+    var note = id === 'th:path' ? rtPage() : getThPage(id); if (note) goSeen('p:' + note.id);
     if (reading !== undefined) ui.thReading = reading;
     if (reading === true && isPhone()) layerOpen('th');
     if (!pj) try { localStorage.setItem(ap ? AP_PAGE_KEY : TH_PAGE_KEY, id); } catch (e) {}
@@ -8792,7 +8792,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       tourF = fr; fr.srcdoc = new TextDecoder().decode(f.data);
       fr.addEventListener('load', function () { say(''); try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} });
       el.insertBefore(fr, el.firstChild);
-    }, function (e) { if (!el.hidden) say('Couldn’t get ' + (sim ? 'it' : 'the tour') + ' from GitHub. ' + e.message); });
+    }, function (e) { if (!el.hidden) say('Couldn’t get ' + (sim ? 'it' : 'the tour') + FROM_GH + '. ' + e.message); });
   }
   function tourClose(fromBack) {
     var el = $('#tour'); if (!el || el.hidden) return;
@@ -10172,10 +10172,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // origin of its own, so it can't reach Polaris's storage, its offline copy or the GitHub token. The frame only relays.
   function pyFrame() {
     if (pyF) return pyF;
-    var src = '(' + pyWorkerMain.toString() + ')(' + JSON.stringify(PY_CDN) + ');';
-    // a module worker, because Pyodide starts in no other kind; from a data: address, because browsers refuse a module worker
-    // from a sealed origin's blob: address
-    var relay = 'var w = new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(' + JSON.stringify(src) + '), { type: "module", name: "Polaris Python" });' +
+    var src = '(' + pyWorkerMain.toString() + ')(' + [PY_CDN, PY_PKG, PY_SRI].map(function (x) { return JSON.stringify(x); }).join(', ') + ');';
+    // a classic worker: browsers refuse a module worker from a sealed origin's blob: URL (it still uses import())
+    var relay = 'var w = new Worker(URL.createObjectURL(new Blob([' + JSON.stringify(src) + '], { type: "text/javascript" })), { name: "Polaris Python" });' +
       'w.onmessage = function (e) { parent.postMessage(e.data, "*"); };' +
       'w.onerror = function (e) { parent.postMessage({ t: "nostart", s: e.message || "" }, "*"); if (e.preventDefault) e.preventDefault(); };' +
       'onmessage = function (e) { w.postMessage(e.data); };';

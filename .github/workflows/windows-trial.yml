@@ -5,26 +5,39 @@ on:
 permissions:
   contents: read
 jobs:
+  trial:
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@v5
+        with: { path: src }
+      - run: pip install -q playwright==1.63.0
+      - run: node src/trial/trial.js
+        env: { PYTHONUTF8: '1' }
+  tests:
+    strategy: { fail-fast: false, matrix: { t: [smoke, sync, feature, attack, laptop] } }
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@v5
+        with: { path: 'src [x] and y' }
+      - run: pip install -q playwright==1.63.0; python -m playwright install --only-shell chromium
+      - run: $env:PYTHONUTF8='1'; python -B polaris-${{ matrix.t }}-test.py index.html; exit $LASTEXITCODE
+        working-directory: 'src [x] and y'
   live:
-    strategy: { fail-fast: false, matrix: { b: ['webkit phone', 'webkit'] } }
+    strategy: { fail-fast: false, matrix: { b: ['chromium', 'webkit phone'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps webkit > /dev/null
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium webkit > /dev/null
       - run: python -B trial/live.py ${{ matrix.b }}
   webkit:
-    strategy: { fail-fast: false, matrix: { t: [feature] } }
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
       - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps webkit > /dev/null
-      - run: python -B trial/on_webkit.py polaris-${{ matrix.t }}-test.py index.html
-  ios:
-    strategy: { fail-fast: false, matrix: { d: [iPhone, iPad] } }
-    runs-on: macos-latest
-    timeout-minutes: 28
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -B trial/ios.py ${{ matrix.d }}
+      - run: python -B trial/on_webkit.py polaris-feature-test.py index.html comments themes hard_days key_and_habits drags sims_in_notes tour pictures important put_away reading_card priority_star library important_indent card_focus important_park card_box fold_sections sims_menu note_boxes procurement path go_box day_close live_theme keys python_sealed network_lock add_window kinds_and_delete small_faults highlights

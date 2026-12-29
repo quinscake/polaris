@@ -23,11 +23,11 @@ from playwright.async_api import async_playwright
 ns = vars(_sync)
 SITE, SEED = ns['SITE'], ns['SEED']
 TODAY = datetime.date.today().isoformat()
-CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs'
-FAKE_PY = r'''export async function loadPyodide() {
-  let out = () => {}, classic = true;
-  try { importScripts('data:text/javascript,'); } catch (e) { classic = false; }
-  if (classic) throw new Error('Classic web workers are not supported');   // as the real one does (29 Dec: every run had stopped on it, unseen here)
+CDN = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/'
+FAKE_PY = r'''let classic = true; try { globalThis.importScripts('data:text/javascript,'); } catch (e) { classic = false; }
+if (classic) throw new Error('Classic web workers are not supported');   // as the real one says since 314: sims couldn't run at all until 29 Dec
+export async function loadPyodide() {
+  let out = () => {};
   return {
     setStdout(o) { out = o.batched; }, setStderr() {},
     FS: { mkdirTree() {}, readdir() { return []; }, unlink() {}, writeFile() {} },
@@ -1655,13 +1655,172 @@ async def path(browser, w):   # 29 Dec: a note titled Path leads from step to st
     ck('any other name makes it an ordinary note again', not await p.locator('#btn-path').count() and not await p.locator('.rt-part').count() and not await p.locator('#th-list [data-id="th:path"]').count())
     ck('no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
+def go_board(n=1):   # a thing of every kind you can go to; n: that many times as much of it
+    b = board(); th = b['thesis']
+    page = lambda i, t, text, up, **k: dict({'id': i, 'title': t, 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': up, 'blocks': [{'role': 'note', 'text': text}], 'parked': None, 'card': None, 'ann': []}, **k)
+    th['pages'][1]['title'] = 'Truss measurements'
+    th['pages'] += [page('k1', 'Kites in wind', 'A long tail steadies it. ' * 60, 50), page('k2', 'Old kites', 'Bamboo and paper.', 90), page('k3', 'Winter notes', 'In winter a kite needs less wind.', 80), page('k4', 'Kites put away', 'Paper.', 99, parked='2026-12-01'),
+                    page('ap', 'Why this school', 'The lake.', 9, space='apply', doc=None)]
+    th['pages'] += [page('b%d' % i, 'Bulk note %d' % i, 'Rain on the harbor wall, and lamps. ' * 90, i) for i in range(200 * (n - 1))]
+    th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'Harbor waves', 'status': 'toread', 'f': {}, 'links': [], 'created': 2}]
+    b['projects'][0]['milestones'] = [{'id': 'm1', 'title': 'Paint the hull', 'date': TODAY, 'status': 'todo', 'done': False}]
+    b['tasks'] += [{'id': 'bt%d' % i, 'title': 'Bulk task %d' % i, 'day': TODAY, 'created': i, 'done': True, 'doneOn': TODAY, 'doneAt': i} for i in range(300 * (n - 1))]
+    b['apply'] = {'docs': [{'id': 'd1', 'name': 'Statement', 'url': '', 'created': 5}], 'recs': [], 'todo': []}
+    return b
+
+async def go_box(browser, w):   # 29 Dec: Ctrl+K, "Go to, or add…": the places you opened last, then what you type; adding a thought without leaving what you're writing
+    phone = w < 500; g, route = ns['fake_github'](go_board()); n = 'w%d go: ' % w
+    ctx = await browser.new_context(viewport={'width': w, 'height': 844 if phone else 900}, is_mobile=phone, has_touch=phone)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    rows = lambda: p.evaluate("[...document.querySelectorAll('#go-list li')].map(x => x.innerText.replace(/\\s*\\n\\s*/g, ' | '))")
+    at = lambda: p.evaluate("""(() => { const a = document.activeElement, r = a.getBoundingClientRect(), $ = s => document.querySelector(s), t = $('#th-page .th-edtitle, #th-page .th-ptitle');
+      return { hash: location.hash, id: a.id, on: a.dataset.id || '', act: a.dataset.act || '', seen: r.height > 0 && r.top < innerHeight && r.bottom > 0, title: t ? t.innerText : '', box: !!$('#go') && !$('#go').hidden, win: $('#modal').hidden ? '' : $('#modal').innerText, y: Math.round(scrollY) }; })()""")
+    async def go(words=''):
+        if phone: await p.tap('#btn-more'); await p.wait_for_timeout(120); await p.tap('#mm-go')
+        else: await p.keyboard.press('Control+k')
+        await p.keyboard.type(words); await p.wait_for_timeout(80)
+    async def pick(words):
+        await go(words); r = await rows(); await p.keyboard.press('Enter'); await p.wait_for_timeout(300); return dict(await at(), rows=r[:4])
+    await go(); r = await rows()
+    check(n + 'nothing opened yet: the tabs', r[:3] == ['To-do', 'Research', 'Launchpad'], r)
+    a11y = await p.evaluate("""(() => { const q = document.activeElement, l = document.getElementById(q.getAttribute('aria-controls')), o = document.getElementById(q.getAttribute('aria-activedescendant'));
+      return [q.id, q.getAttribute('role'), q.getAttribute('aria-expanded'), l && l.getAttribute('role'), o && o.getAttribute('role'), o && o.getAttribute('aria-selected'), l.querySelectorAll('[aria-selected="true"]').length]; })()""")
+    check(n + 'a screen reader gets a box with its list and the chosen row', a11y == ['go-q', 'combobox', 'true', 'listbox', 'option', 'true', 1], a11y)
+    await p.keyboard.type('kite'); await p.wait_for_timeout(80); r = [x.split(' | ')[0] for x in await rows()]
+    check(n + 'best name first, put away after, then the text; the last two add it', r == ['Kites in wind', 'Kites put away', 'Old kites', 'Winter notes', 'kite', 'kite'], r)
+    await p.keyboard.press('Escape')
+    for words, ok in (('kites in', lambda x: x['hash'] == '#research' and x['title'] == 'Kites in wind' and x['y'] == 0), ('truss', lambda x: x['hash'] == '#project' and x['title'] == 'Truss measurements'), ('why this', lambda x: x['hash'] == '#apply' and x['title'] == 'Why this school'),
+                      ('harbor w', lambda x: x['hash'] == '#research' and x['on'] == 'c1' and x['seen']), ('toy s', lambda x: x['hash'] == '#research' and x['title'] == 'Sims' and x['seen']), ('sample', lambda x: x['hash'] == '#project' and not x['box']),
+                      ('paint the', lambda x: x['hash'] == '#project' and x['act'] == 'pj-card' and x['seen']), ('statem', lambda x: x['hash'] == '#apply' and x['on'] == 'd1' and x['seen']), ('compass', lambda x: x['hash'] == '#compass')):
+        x = await pick(words); check(n + '“%s” goes there' % words, ok(x) and not x['box'], x)
+    for words, title in (('first quick', 'First quick task'), ('someday', 'Someday thing'), ('weekly rev', ''), ('themes', 'Themes')):
+        x = await pick(words); check(n + '“%s” opens over where you are' % words, x['hash'] == '#compass' and x['win'] and (title in x['win'] or title in await p.evaluate("[...document.querySelectorAll('#modal input')].map(e => e.value).join()")), x)
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(150)
+    await go(); r = [x.split(' | ')[0] for x in await rows()]
+    check(n + 'the places you opened last, newest first', r == ['Sample course', 'Harbor waves', 'Why this school', 'Truss measurements', 'Kites in wind'] or r == ['Sample course', 'Harbor waves', 'Why this school', 'Truss measurements', 'Old project', 'Kites in wind'], r); await p.keyboard.press('Escape')
+    kept = await p.evaluate("[localStorage.getItem('polaris:recent'), /polaris:recent|\"recent\"/.test(localStorage.getItem('kepler:v1') || '')]")
+    check(n + 'they stay in this browser, as ids only', re.fullmatch(r'\["[pcj]:\w+"(,"[pcj]:\w+")*\]', kept[0] or '') and not kept[1], kept)
+    await pick('kites in'); TEXT = "document.querySelector('#th-page [data-ed=\"b\"]').innerText"
+    if not phone:   # writing a note: a thought goes to its place, and the sentence goes on
+        await p.locator('#th-page [data-ed="b"]').first.click(); await p.keyboard.press('Control+End'); await p.keyboard.type('One'); await go('zebra'); await p.wait_for_timeout(1300); await p.keyboard.press('Escape'); await p.keyboard.type(' two')
+        check(n + 'Esc puts the cursor back at its letter', 'One two' in await p.evaluate(TEXT), (await p.evaluate(TEXT))[-60:])
+    else: await go('zebra'); await p.touchscreen.tap(195, 700); await p.wait_for_timeout(200)
+    await go(); check(n + 'closed by mistake: your words are still there', await p.input_value('#go-q') == 'zebra'); await p.keyboard.type('Buy tape tomorrow 3pm'); await p.wait_for_timeout(80); r = await rows()
+    check(n + 'the row says which day it reads', len(r) == 2 and r[0].startswith('Buy tape | Add to ') and '15:00' in r[0] and r[1] == 'Buy tape tomorrow 3pm | Add to Later', r)
+    if phone: await p.locator('#go-list li').first.tap(); await go('Learn to juggle'); await p.locator('#go-list li').last.tap()
+    else: await p.keyboard.press('Enter'); await p.keyboard.type(' three'); await go('Learn to juggle'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); await p.keyboard.type(' four')
+    await p.wait_for_timeout(2300); s = await synced(p, g); t = [x for x in s['tasks'] if x['title'] == 'Buy tape']; text = [x for x in s['thesis']['pages'] if x['id'] == 'k1'][0]['blocks'][0]['text']
+    check(n + 'on its day, with its time', len(t) == 1 and t[0]['day'] == (datetime.date.today() + datetime.timedelta(days=1)).isoformat() and t[0]['time'] == '15:00', t)
+    check(n + 'in Later', s['later'][-1]['title'] == 'Learn to juggle', s['later']); check(n + 'and not a word of the note is lost', phone or text.rstrip().endswith('One two three four'), text[-80:])
+    await go('kite'); await p.evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 229, bubbles: true, cancelable: true }))")
+    check(n + 'the Enter that ends a Japanese word is no choice', (await at())['box'])
+    if phone:
+        await p.evaluate('history.back()'); await p.wait_for_timeout(300); x = await at(); check(n + 'Back closes only the box', not x['box'] and x['title'] == 'Kites in wind', x)
+    else:
+        await p.keyboard.press('Control+k'); check(n + 'Ctrl+K closes it too', not (await at())['box'])
+        await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(300); await p.click('#btn-new-project'); await p.keyboard.press('Control+k'); check(n + 'it stays away while a window is open', not (await at())['box']); await p.keyboard.press('Escape')
+        g['store'](json.dumps(dict(go_board(10), rev=99)).encode()); await p.reload(); await p.wait_for_timeout(1800)   # and on a board ten times the size
+        ms = await p.evaluate("""async () => { const q = () => document.querySelector('#go-q'), L = []; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true }));
+          for (const w of ['harbor lamps rain', 'bulk note 17']) for (let i = 1; i <= w.length; i++) { q().value = w.slice(0, i); const t = performance.now(); q().dispatchEvent(new InputEvent('input', { bubbles: true })); L.push(performance.now() - t); await new Promise(r => setTimeout(r, 0)); }
+          return [L.sort((a, b) => a - b)[L.length >> 1], document.querySelectorAll('#go-list li').length]; }""")
+        check(n + 'ten times the board: a letter still takes a moment', ms[0] < 40 and ms[1] > 5, ms)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
+EVE = '2026-12-29'
+def evening_board(done=True):   # a quick task, a project's step with its own update, a note and an update, all on one day
+    b = board(); at = lambda h: int(datetime.datetime.fromisoformat(EVE + 'T00:00:00').timestamp() * 1000) + int(h * 3600000)
+    b['tasks'] = [{'id': 'q1', 'title': 'Water the ferns', 'day': EVE, 'created': 1, 'done': False}, {'id': 'q2', 'title': 'Sort the photos', 'day': EVE, 'created': 2, 'done': False}, {'id': 'q3', 'title': 'Pay the harbor fee', 'day': '2026-12-30', 'created': 3, 'done': False}]
+    if not done: return b
+    b['tasks'].append({'id': 'q4', 'title': 'Print the poster', 'day': EVE, 'created': 4, 'done': True, 'doneOn': EVE, 'doneAt': at(9)})
+    b['projects'][0]['milestones'] = [{'id': 'm1', 'title': 'Glue the second span', 'date': None, 'status': 'done', 'done': True, 'doneOn': EVE, 'doneAt': at(11)}]
+    b['updates'] = [{'id': 'u1', 'projectId': 'prj1', 'date': EVE, 'text': '✓ Glue the second span', 'created': at(11), 'task': 'm1'}, {'id': 'u2', 'projectId': 'prj1', 'date': EVE, 'text': 'The west cable slips when it is cold', 'created': at(13)}, {'id': 'u3', 'projectId': 'prj1', 'date': '2026-12-20', 'text': 'Not today', 'created': at(-200)}]
+    b['thesis']['pages'][0]['updated'] = at(15)
+    return b
+
+async def day_close(browser, w):   # 29 Dec: Close the day, a quiet word from 17:00: what you got done as a small constellation, then one line for tomorrow
+    phone = w < 500; n = 'w%d day: ' % w; when = lambda d, hm: datetime.datetime.fromisoformat(d + 'T' + hm + ':00')
+    async def evening(b, d, hm, still=True):
+        g, route = ns['fake_github'](b); ctx = await browser.new_context(viewport={'width': w, 'height': 844 if phone else 900}, is_mobile=phone, has_touch=phone, reduced_motion='reduce' if still else 'no-preference')
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+        await p.clock.install(time=when(d, hm)); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500); return g, ctx, p
+    WORD = "(() => { const b = document.querySelector('#td-close'); return !!b && !!b.offsetParent; })()"
+    TODAYS = "[...document.querySelectorAll('[aria-labelledby=\"td-h-today\"] .task-title')].map(x => x.innerText)"
+    g, ctx, p = await evening(evening_board(), EVE, '16:58')
+    check(n + 'no word before 17:00', not await p.evaluate(WORD)); order = await p.evaluate(TODAYS); await p.clock.fast_forward(180000); await p.wait_for_timeout(100); check(n + 'then it is there, without a reload', await p.evaluate(WORD))
+    await p.click('#td-close'); await p.wait_for_timeout(300)
+    s = await p.evaluate("""(() => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, N = [...document.querySelectorAll('#day-c .day-n')], B = N.map(box), F = box(document.querySelector('.day-f')); let bad = 0;
+      B.forEach((a, i) => { if (a[0] < 0 || a[2] > innerWidth || a[1] < 0 || a[3] > F[1]) bad++; B.forEach((b, j) => { if (i < j && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]) bad++; }); });
+      return { names: N.map(e => e.innerText).sort(), list: [...document.querySelectorAll('#day-t li')].map(e => e.innerText), hid: document.querySelector('#day-c .day-sky').getAttribute('aria-hidden'), lines: document.querySelectorAll('#day-c line').length, bad: bad,
+        words: document.querySelector('.calm-d').innerText, wide: document.documentElement.scrollWidth > innerWidth, moves: document.querySelector('#calm').getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity).length }; })()""")
+    done = ['Print the poster', 'Glue the second span', 'The west cable slips when it is cold', 'Essay draft']
+    check(n + 'what you got done is drawn by name, each once, joined by lines', s['names'] == sorted(done) and s['lines'] == 3, s); check(n + 'the names don’t meet or leave the screen', not s['bad'] and not s['wide'], s)
+    check(n + 'a screen reader gets it as a list, in the order it happened', s['hid'] == 'true' and s['list'] == ['Done: Print the poster', 'Done: Glue the second span', 'Update: The west cable slips when it is cold', 'Worked on: Essay draft'], s['list'])
+    check(n + 'no number but the date', re.findall(r'\d+', s['words']) == ['29'], s['words']); check(n + 'reduced motion: it stands still', s['moves'] == 0, s['moves'])
+    await p.fill('#day-q', 'Call the print sh'); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    check(n + 'Esc: nothing added, and the word stays', await p.evaluate(WORD) and await p.evaluate("document.querySelector('#calm').hidden") and len(saved(g)['tasks']) == 4)
+    await p.click('#td-close'); await p.wait_for_timeout(300); check(n + 'your half line is still there', await p.input_value('#day-q') == 'Call the print sh')
+    await p.fill('#day-q', 'Call the print shop 9:30'); await p.click('.day-f button'); await p.wait_for_timeout(500); check(n + 'after Good night the word goes', not await p.evaluate(WORD)); check(n + 'tonight’s list stays as it was', await p.evaluate(TODAYS) == order, [order, await p.evaluate(TODAYS)])
+    await p.clock.run_for(4000); t = [x for x in (await synced(p, g))['tasks'] if x['day'] == '2026-12-30' and x['id'] != 'q3']
+    check(n + 'First thing tomorrow is a quick task on tomorrow', len(t) == 1 and t[0]['title'] == 'Call the print shop' and t[0]['time'] == '09:30' and not t[0]['done'], t)
+    await p.clock.set_system_time(when('2026-12-30', '08:00')); await p.reload(); await p.wait_for_timeout(1500); r = await p.evaluate(TODAYS); check(n + 'and in the morning it comes first', r[:1] == ['Call the print shop'] and 'Pay the harbor fee' in r, r)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+    # past midnight it is still the same day; and a day with nothing to tick
+    g, ctx, p = await evening(evening_board(), '2026-12-30', '01:20'); await p.click('#td-close'); await p.wait_for_timeout(200); r = await p.evaluate("[document.querySelector('#day-h').innerText, document.querySelectorAll('#day-t li').length]"); check(n + '1:20 at night is still yesterday’s evening', r == ['Tuesday, December 29', 4], r); await ctx.close()
+    g, ctx, p = await evening(evening_board(False), EVE, '19:00', False); await p.evaluate("document.querySelector('#mm-close').click()"); await p.wait_for_timeout(300); r = await p.evaluate("[document.querySelector('#day-c').innerText, !!document.querySelector('#day-c svg'), document.querySelector('#day-t').hidden]")
+    check(n + 'an empty day gets kind words, not an empty chart', 'rest still count' in r[0] and not r[1] and r[2], r); await p.keyboard.press('Escape'); await p.clock.run_for(3000)
+    if not phone:
+        await p.click('#sb-n'); await p.wait_for_timeout(300); check(n + 'N is N as before', await p.evaluate("(() => { const e = document.querySelector('#calm'); return !e.hidden && !e.classList.contains('is-day') && getComputedStyle(document.querySelector('.calm-d')).display === 'none'; })()"))
+    check(n + 'no page errors, empty', not p.errs, p.errs[:2]); await ctx.close()
+
+async def add_window(browser):   # 29 Dec: #add, one box in a small window, for a shortcut key: Enter to Later, Ctrl+Enter to Today, saved before it closes
+    g, route0 = ns['fake_github'](board()); g['log'] = []
+    async def route(r):
+        if r.request.url.startswith('https://api.github.com/') and r.request.method != 'OPTIONS': g['log'].append(r.request.method)
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': 1366, 'height': 900}); await ctx.route('**/*', route); errs = []; ctx.on('weberror', lambda e: errs.append(str(e.error)))
+    await ctx.add_init_script("if (location.href.indexOf('/polaris/') > 0 && !localStorage.getItem('kepler:github')) localStorage.setItem('kepler:github', JSON.stringify({ repo: 'me/polaris-data', branch: 'main', path: 'data.json', token: 'test' }));")
+    p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    titles = lambda k: [x['title'] for x in saved(g)[k]]
+    async def small():
+        async with p.expect_popup() as i: await p.evaluate("window.open(location.href.split('#')[0] + '#add', '_blank', 'popup,width=580,height=170') && 1")
+        q = await i.value; await q.wait_for_selector('#add-q'); return q
+    async def press(q, k):   # the window may be gone before the key is up again
+        try: await q.keyboard.press(k)
+        except Exception: pass
+    async def closed(q):
+        for _ in range(120):
+            if q.is_closed(): return True
+            await asyncio.sleep(.05)
+        return False
+    q = await small(); g['log'].clear(); check('add: the keyboard is in the box, and the board isn’t drawn', await q.evaluate("document.activeElement.id === 'add-q' && !document.querySelector('main')"))
+    await q.keyboard.type('Ask about the spare sail'); await press(q, 'Enter'); check('add: Enter saves to Later and the window closes', await closed(q) and 'Ask about the spare sail' in titles('later'), titles('later')); check('add: it didn’t fetch the board first', g['log'][:1] == ['PUT'], g['log'])
+    q = await small(); await q.keyboard.type('Buy tape tomorrow 3pm'); word = await q.inner_text('#add-w'); await press(q, 'Control+Enter'); ok = await closed(q); t = [x for x in saved(g)['tasks'] if x['title'] == 'Buy tape']
+    check('add: Ctrl+Enter puts it on its day, and the button said which', ok and t and t[0]['time'] == '15:00' and t[0]['day'] == (datetime.date.today() + datetime.timedelta(days=1)).isoformat() and '15:00' in word, [word, t])
+    # you go straight on typing in the open Polaris and press the key again: both keep theirs
+    q = await small(); await p.bring_to_front(); await p.fill('#td-text', 'Typed in Polaris'); await p.keyboard.press('Enter'); await p.wait_for_timeout(450); await q.bring_to_front(); await q.keyboard.type('Typed in the small one'); await press(q, 'Enter'); ok = await closed(q); await p.wait_for_timeout(2500)
+    check('add: an open Polaris that is saving keeps its change, and so does the small window', ok and 'Typed in Polaris' in titles('tasks') and 'Typed in the small one' in titles('later'), [titles('tasks'), titles('later')])
+    check('add: and what the small window saved before that is still there (a stored copy goes with the sync record it was made from)', 'Ask about the spare sail' in titles('later') and 'Buy tape' in titles('tasks'), [titles('tasks'), titles('later')])
+    # no internet: it says where your words are, and closes once they're safe
+    q = await small(); g['down'] = 1; await q.keyboard.type('Thought on a train'); await press(q, 'Enter'); await q.wait_for_timeout(1500); check('add: offline it stays and says so', not q.is_closed() and 'saved on this device' in await q.inner_text('#add-f'), '' if q.is_closed() else await q.inner_text('#add-f'))
+    g['down'] = 0; await q.evaluate("window.dispatchEvent(new Event('online'))"); check('add: back online it saves, then closes', await closed(q) and 'Thought on a train' in titles('later'), titles('later')[-2:])
+    await p.bring_to_front(); await p.evaluate("window.dispatchEvent(new Event('focus'))"); await p.wait_for_timeout(1200); here = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).later.map(x => x.title)"); check('add: Polaris has them all', {'Typed in the small one', 'Thought on a train'} <= set(here), here)
+    await p.evaluate("location.hash = '#add'"); await p.wait_for_timeout(300); check('add: in an open Polaris the address opens Go to, or add', await p.evaluate("location.hash === '#todo' && !document.querySelector('#go').hidden")); await p.close()
+    # a tab, which no page may close; and a browser that has never seen the board
+    q = await ctx.new_page(); await q.goto(SITE + '#add'); await q.wait_for_timeout(400); await q.keyboard.type('One'); await press(q, 'Enter'); ok = await ns['until'](q, "document.querySelector('#add-s').textContent === 'Saved' && document.activeElement.id === 'add-q' && !document.activeElement.value"); check('add: a tab says Saved and is ready for the next one', ok and 'One' in titles('later'), await q.inner_text('#add-f'))
+    await q.evaluate("localStorage.removeItem('kepler:v1')"); g['down'] = 1; await q.reload(); await q.wait_for_timeout(400); await q.keyboard.type('Two'); await press(q, 'Enter'); await q.wait_for_timeout(900); check('add: it never says Saved when it isn’t, and keeps your words', await q.input_value('#add-q') == 'Two' and 'Not saved' in await q.inner_text('#add-s'), await q.inner_text('#add-f'))
+    g['down'] = 0; n = len(saved(g)['tasks']); await press(q, 'Enter'); await ns['until'](q, "document.querySelector('#add-s').textContent === 'Saved'"); check('add: then it goes, onto the whole board', titles('later')[-1] == 'Two' and len(saved(g)['tasks']) == n and len(saved(g)['projects']) == 2, titles('later')[-2:])
+    check('add: no page errors', not errs, errs[:2]); await ctx.close()
+    m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(APP)), 'manifest.webmanifest'), encoding='utf-8')); check('add: the home-screen icon offers Add and Today', [x['url'] for x in m.get('shortcuts', [])] == ['./#add', './#todo'], m.get('shortcuts'))
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_sections, sims_menu, note_boxes, procurement, path]
-        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
+                card_box, fold_sections, sims_menu, note_boxes, procurement, path, go_box, day_close]
+        once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
         # the intro's films two at a time: they share one graphics chip, and with six at once a page can answer 20 seconds late
