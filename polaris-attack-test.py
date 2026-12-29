@@ -23,10 +23,14 @@ def page(i, **k):
          'ann': [mark('yellow'), mark('done'), dict(mark('comment'), c=[{'id': 'c1', 'text': X(), 'at': 1}], res=0, u=1)]}
     p.update(k); return p
 PID = X()
+LISTS_PY = 'way.py'   # a script the path runs
+L1 = lambda: X().replace('[', '').replace(']', '')   # a link's words
+WAY = '\n'.join(['# ' + X(), X(), '## ' + X() + ' | ' + X(), '1. ' + X() + ' [' + L1() + '](c1)', '   ? ' + X(), '   > ' + X(), '2. [ ] Play [' + L1() + '](n1)', '3. [ ] ' + X(), '4. [ ] Go [' + L1() + '](https://x.org/"onclick="window.__ran=[4])', '5. [ ] Go [' + L1() + '](' + URL + ')',
+                 '6. [ ] Run [' + L1() + '](<' + LISTS_PY + '>)', '- ' + X() + ' [' + L1() + '](n1) [' + L1() + '](' + URL + ') [' + L1() + '](https://x.org/"onclick="window.__ran=[5]) [' + L1() + '](<' + LISTS_PY + '>)', '> ' + X() + ' ^1 ^3', 'Mine: ' + X(), '## ' + X(), '7. [x] ' + X(), '8. [ ] Play [' + L1() + '](way.html#' + X().replace(' ', '').replace('(', '').replace(')', '') + ')', 'Mine:'])
 REF = dict({k: X() for k in ('title', 'venue', 'vol', 'num', 'pages', 'pub')}, key='k1', type='article', authors=[X()], year='2020', doi='10.1/' + X(), arxiv='', url=URL)
 LISTS = {
     'lit.papers': [{'id': 'c1', 'title': X(), 'status': 'reading', 'f': {}, 'links': [{'u': URL, 'n': X()}, {'u': web(), 'n': ''}, file()], 'g': 'grp', 'take': X(), 'focus': X(), 'depth': 'deep', 'have': True, 'ref': REF}, {'id': 'c2', 'title': X(), 'status': 'carded', 'f': {}, 'links': [], 'take': X()}],
-    'sims.list': [{'id': 's1', 'title': X(), 'status': 'ok', 'f': {}, 'links': [file('html'), file('py')], 'p': 'c1'}], 'proposal.sections': [{'id': 'sec', 'title': X(), 'status': 'todo', 'f': {'notes': X()}}],
+    'sims.list': [{'id': 's1', 'title': X(), 'status': 'ok', 'f': {}, 'links': [file('html'), file('py')], 'p': 'c1'}, {'id': 's2', 'title': X(), 'status': 'ok', 'f': {}, 'links': [dict(file('py'), n=LISTS_PY), dict(file('html'), n='way.html')]}], 'proposal.sections': [{'id': 'sec', 'title': X(), 'status': 'todo', 'f': {'notes': X()}}],
     'proposal.feedback': [{'id': 'f1', 'title': X(), 'status': 'open', 'f': {'notes': X()}}], 'results.runs': [{'id': 'r1', 'title': X(), 'status': 'solid', 'f': {'expected': X(), 'saw': X(), 'why': X()}}]}
 BOARD = {
     'v': 2, 'rev': 5, 'title': X(), 'theme': 'star', 'note': X(), 'areas': [{'id': X(), 'name': X()[:30]}, {'id': 'application', 'name': 'Application'}, {'id': 'class', 'name': X()[:30]}], 'mission': {'title': X(), 'goals': [{'id': X(), 'title': X(), 'date': None}]},
@@ -40,8 +44,8 @@ BOARD = {
     'later': [{'id': X(), 'title': X(), 'url': '', 'created': 1}], 'opps': [{'id': 'opp1', 'title': X(), 'date': D(2), 'kind': 'due', 'place': 'apply', 'note': X(), 'url': web(), 'watch': {'url': 'https://x.org/', 'look': X()}, 'pri': True}],
     'apply': {'docs': [{'id': X(), 'name': X(), 'url': web(), 'status': 'draft', 'refs': [{'id': X(), 'title': X(), 'u': web()}, dict(file(), id='r2', title=X())]}], 'todo': [{'id': X(), 'title': X()}], 'recs': [{'id': X(), 'name': X(), 'role': X(), 'note': X(), 'status': 'todo'}]},
     'thesis': {'v': 2, 'title': X(), 'question': X(), 'advisor': X(), 'resume': X(), 'stage': 'lit', 'canvas': {k: X() for k in ('forest', 'gap', 'leaf', 'method', 'scope', 'risks')}, 'lists': LISTS, 'groups': {'lit.papers': [{'id': 'grp', 'name': X()}]},
-               'pages': [page('n1', updated=int(time.time() * 1000)), page('n2', kind='chat', source='claude', blocks=[{'role': 'you', 'text': NOTE}, {'role': 'ai', 'text': NOTE}]), page('n3', card='lit.papers|c1'), page('n4', space='apply', doc=None), page('n5', space='proj', pj=PID, pm=None),
-                         page('n6', title='Group: ' + X()), page('n7', title='Group: ' + X()), page('n8', parked=T)],
+               'pages': [page('n1'), page('n2', kind='chat', source='claude', blocks=[{'role': 'you', 'text': NOTE}, {'role': 'ai', 'text': NOTE}]), page('n3', card='lit.papers|c1'), page('n4', space='apply', doc=None), page('n5', space='proj', pj=PID, pm=None),
+                         page('n6', title='Group: ' + X()), page('n7', title='Group: ' + X()), page('n8', parked=T), page('n9', title='Path', blocks=[{'role': 'note', 'text': WAY}])],
                'marks': [{'id': 'm1', 'page': 'n1', 'text': X(), 'title': X(), 'created': 1, 'pri': True}, {'id': 'm2', 'page': None, 'text': X(), 'created': 1, 'parked': True}], 'topics': [{'id': 'tp1', 'title': X(), 'status': 'exploring', 'checks': [], 'notes': X(), 'umb': 'u1'}], 'umbrellas': [{'id': 'u1', 'name': X()}]}}
 MAIL = {'schedule': [{'name': X(), 'link': URL, 'next': X(), 'opens': [{'date': D(4), 'what': X(), 'status': 'x'}], 'deadline': D(9)}], 'found': {'opp1': {'found': T, 'title': X(), 'url': URL}},
         'plan': {'title': X(), 'budget': URL, 'languages': [{'id': 'lg', 'name': X(), 'flag': X(), 'level': X()}], 'costs': [{'what': X(), 'php': 100}], 'reqs': [{'what': X(), 'note': X(), 'step': 'st1'}], 'tests': [{'name': X(), 'note': X(), 'php': 5}], 'care': {'rules': [X()], 'help': [{'name': X(), 'how': X(), 'url': URL}]},
@@ -50,7 +54,7 @@ MAIL = {'schedule': [{'name': X(), 'link': URL, 'next': X(), 'opens': [{'date': 
 LOOK = """() => { const o = []; if (window.__ran) o.push('code RAN'); document.querySelectorAll('[data-attack], img[src="x"]').forEach(e => { o.push('a text became an element in .' + (e.parentElement || {}).className); e.remove(); });
   document.querySelectorAll('a[href]').forEach(a => { if (!/^(https?:|#|blob:)/i.test(a.getAttribute('href'))) o.push('a link to ' + a.getAttribute('href').slice(0, 30)); });
   document.querySelectorAll('*').forEach(e => { for (const a of e.attributes) if (/^on/i.test(a.name)) o.push('a text became ' + a.name + ' on ' + e.tagName); }); window.__ran = undefined; return o; }"""
-FIND = """k => { const key = b => (b.dataset.act || b.id) + '|' + (b.dataset.id || b.dataset.mid || b.dataset.tid || b.dataset.sec || b.dataset.k || b.dataset.pid || '').slice(0, 12);
+FIND = """k => { const key = b => (b.dataset.act || b.id) + '|' + (b.dataset.id || b.dataset.mid || b.dataset.tid || b.dataset.sec || b.dataset.k || b.dataset.pid || b.dataset.n || '').slice(0, 12);
   const all = [...document.querySelectorAll('main [data-act], #more-menu button, .tdx-b')].filter(b => b.offsetParent || b.id); if (!k) return all.map(key); const b = all.find(b => key(b) === k); if (b) b.click(); }"""
 OPEN = "b => { const e = document.getElementById(b); return !!e && !e.hidden; }"
 SKIP = {'th-del-page', 'th-card-del', 'pj-del', 'delete-now', 'delete-project', 'th-run', 'th-pfile-open', 'th-file-open', 'th-pic-open'}   # these would remove what the rest needs, or leave the page
@@ -84,6 +88,14 @@ async def attack(browser, w, bad):
             seen.add(k); opened += 1; await p.evaluate(FIND, k); await p.wait_for_timeout(35); await look(tab + ' ' + k); await over(k)
             if await p.evaluate("!document.getElementById('modal').hidden"): await p.evaluate("document.querySelector('#modal [data-close]').click()"); await p.wait_for_timeout(25)
             if await p.evaluate('location.hash') != tab and k.split('|')[0] not in ('td-hub', 'project', 'hub-close'): await p.evaluate('h => { location.hash = h; }', tab); await p.wait_for_timeout(80)
+        if tab == '#research':   # the walk above opens the path early and goes on to other pages: now what the path itself holds
+            for _ in range(60):
+                await p.keyboard.press('Escape'); await p.evaluate(FIND, 'th-open|th:path'); await p.wait_for_timeout(35)
+                await p.evaluate("""() => { for (let i = 0, b; i < 9 && (b = document.querySelector('.rt-part-h[aria-expanded="false"]')); i++) b.click(); }""")
+                k = next((k for k in await p.evaluate(FIND) if k not in seen and k.startswith('rt-')), None)
+                if not k: break
+                seen.add(k); opened += 1; await p.evaluate(FIND, k); await p.wait_for_timeout(60); await look(tab + ' ' + k)
+            if len([k for k in seen if k.startswith('rt-')]) < 14: bad.append('%d px: the path was not walked: %s' % (w, sorted(seen)))
     if opened < 120: bad.append('%d px: only %d things opened' % (w, opened))
     await ctx.close(); return opened
 
