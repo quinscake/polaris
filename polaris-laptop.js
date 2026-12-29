@@ -15,7 +15,8 @@
 //
 // Who gets in: nobody from outside. It listens on this computer only (127.0.0.1 and ::1). A page gets nothing without a pass, a cookie that only --open
 // hands out, for a code that works once; other websites are turned away by the address they ask for, where they come from and that cookie. Files open
-// in the laptop's programs only when they are documents, pictures, sound or film. New code from GitHub waits until the owner takes it.
+// in the laptop's programs only when they are documents, pictures, sound or film. A folder outside this one opens only when the owner picked it in Windows' own
+// window: a page can't name one. New code from GitHub waits until the owner takes it.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), http = require('http'), zlib = require('zlib'), crypto = require('crypto');
 const { GIT, who, loadApp, mergeBoards, lost, pretty } = require('./polaris-save.js');
@@ -372,7 +373,43 @@ function openHere(f) {
   const p = WIN ? cp.spawn(path.join(SYS, 'cmd.exe'), ['/d', '/s', '/c', 'start "" "%POLARIS_OPEN%"'], o) : cp.spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [f], o);
   p.on('error', (e) => log('can’t open ' + f + ': ' + e.message)); p.unref();
 }
-const info = () => ({ state: S.state, why: S.why || page.why, at: S.at, app: thePage().sha, v: board.v, news, clash: when(CLASH), folder: DATA, repo: REPO, edit });
+// The folder of a project, anywhere on this computer. The page says only which project; the owner picks its folder in Windows' own window, once. Which belongs to
+// which stays in .git/polaris/folders.json, so neither the phone nor GitHub hears of it. One that has moved is asked for again.
+const FOLDERS = path.join(OWN, 'folders.json'), isDir = (f) => { try { return fs.statSync(f).isDirectory(); } catch (e) { return false; } }; let dirs = Object.create(null), picking = false;
+const PICK = `Add-Type -AssemblyName System.Windows.Forms
+$w = New-Object Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false; FormBorderStyle = 'None'; Opacity = 0; StartPosition = 'CenterScreen' }
+$w.Show(); $w.Activate(); $f = ''
+try {   # the window every program shows for opening a file, told to take folders
+  $b = [Reflection.BindingFlags]'NonPublic,Public,Instance'; $k = [Windows.Forms.FileDialog]; $n = 'System.Windows.Forms.FileDialogNative+'; $i = $k.Assembly.GetType($n + 'IFileDialog')
+  $d = New-Object Windows.Forms.OpenFileDialog -Property @{ Title = $env:PL_TITLE; InitialDirectory = $env:PL_FROM }
+  $v = [Windows.Forms.OpenFileDialog].GetMethod('CreateVistaDialog', $b).Invoke($d, $null); $null = $k.GetMethod('OnBeforeVistaDialog', $b).Invoke($d, @($v))
+  $null = $i.GetMethod('SetOptions').Invoke($v, @([Enum]::ToObject($k.Assembly.GetType($n + 'FOS'), [int]$k.GetMethod('GetOptions', $b).Invoke($d, $null) -bor 0x60)))
+  if ($i.GetMethod('Show').Invoke($v, @($w.Handle)) -eq 0) {
+    $r = @($null); $null = $i.GetMethod('GetResult').Invoke($v, $r); $m = $k.Assembly.GetType($n + 'IShellItem').GetMethod('GetDisplayName')
+    $a = @([Enum]::ToObject($m.GetParameters()[0].ParameterType, 0x80058000L), $null); $null = $m.Invoke($r[0], $a); $f = $a[1]
+  }
+} catch {   # a Windows without those parts: the older, plainer window
+  $d = New-Object Windows.Forms.FolderBrowserDialog -Property @{ Description = $env:PL_TITLE; SelectedPath = $env:PL_FROM }; if ($d.ShowDialog($w) -eq 'OK') { $f = $d.SelectedPath }
+}
+[Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($f)))`;
+function pickDir(title, from) {   // '': closed without picking
+  while (from && !isDir(from)) { const up = path.dirname(from); from = up === from ? '' : up; }
+  return new Promise((ok, no) => {
+    const a = [], p = cp.spawn(POWER, ['-NoProfile', '-NonInteractive', '-Command', PICK], { env: Object.assign({}, process.env, { PL_TITLE: title, PL_FROM: from }), windowsHide: true, timeout: 570000 });   // the page waits 10 minutes
+    p.stdout.on('data', (d) => a.push(d)); p.on('error', no); p.on('close', () => ok(Buffer.from(Buffer.concat(a).toString(), 'base64').toString()));
+  });
+}
+async function projectDir(j) {
+  const p = (JSON.parse(board.buf).projects || []).find((x) => x.id === j.id), was = p && dirs[p.id]; if (!p) throw fail(404, 'That project isn’t in the folder yet. Try again in a moment.');
+  if (was && !j.pick && isDir(was)) { openHere(was.replace(/[\\/]*$/, path.sep)); return { dirs }; }   // the mark at its end: a folder, never a program of that name next to it
+  if (!WIN) throw fail(501, 'Picking a folder works on Windows only.');
+  if (picking) throw fail(409, 'The window for picking a folder is open already. It may be behind this one.');
+  picking = true; let f; try { f = await pickDir('Folder for “' + String(p.name).slice(0, 80) + '”', was || Object.values(dirs).map((x) => path.dirname(x)).pop() || ''); } finally { picking = false; }
+  if (f && !isDir(f)) throw fail(404, 'That isn’t a folder on this laptop.');
+  if (f) { delete dirs[p.id]; dirs[p.id] = f; await write(FOLDERS, JSON.stringify(dirs, null, 1)); }
+  return { dirs, picked: !!f };
+}
+const info = () => ({ state: S.state, why: S.why || page.why, at: S.at, app: thePage().sha, v: board.v, news, clash: when(CLASH), folder: DATA, repo: REPO, edit, dirs: WIN ? dirs : undefined });
 const looked = async () => { const ok = await line(settled); return Object.assign(info(), ok ? {} : { stuck: busy().message }); };
 const body = (req) => new Promise((ok, no) => {
   const a = []; let n = 0;
@@ -389,6 +426,7 @@ async function api(req, u, cli) {
     const j = await body(req);
     if (what[1] === 'open') { if (!OPENS.test(j.path)) throw fail(415, 'That kind of file opens in Polaris.'); const f = place(j.path); if (!fs.existsSync(f)) throw noFile(); openHere(f); return {}; }
     if (what[1] === 'find') return findPdfs(j.words);
+    if (what[1] === 'dir') return projectDir(j);
     if (what[1] === 'folder') { openHere(DATA); return {}; }
     if (what[1] === 'sync') { if (syncing) await syncing; await sync(!!j.ask); return info(); }
     if (what[1] === 'update') { await update(); return info(); }
@@ -438,6 +476,8 @@ async function answer(req, res) {
   }
   if (!go) return send(405, '', 'text/plain');
   if (u.pathname === '/' || u.pathname === '/add' || u.pathname === '/index.html') return pass ? send(200, thePage().html, 'text/html; charset=utf-8', cookie) : send(403, LOCKED, 'text/html');
+  const art = /^\/intro\/\w+\.webp$/.test(u.pathname) && path.join(__dirname, u.pathname);   // the intro's paintings
+  if (art && fs.existsSync(art)) return send(200, fs.readFileSync(art), 'image/webp');
   return SHELL[u.pathname] ? send(200, fs.readFileSync(path.join(__dirname, u.pathname.slice(1))), SHELL[u.pathname]) : send(404, 'Not here.', 'text/plain');
 }
 const serve = (ip) => new Promise((ok, no) => {
@@ -468,7 +508,7 @@ async function prepare() {
   const v = await git(DATA, ['config', '--get', 'remote.origin.url']);
   REPO = (/([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(v.text.replace(/\\/g, '/')) || [0, 'laptop/polaris-data'])[1];
   await git(DATA, ['config', 'core.autocrlf', 'false']);   // for a git command typed by hand in the folder
-  thePage();
+  thePage(); try { for (const [k, f] of Object.entries(JSON.parse(readOr(FOLDERS, '{}')))) if (typeof f === 'string' && path.isAbsolute(f)) dirs[k] = f; } catch (e) { log('folders.json can’t be read: ' + e.message); }
   const old = readOr(SEEN, '').split('\n').map((x) => /^([0-9a-f]{40}) (\d+) (\d+)( raw)?$/.exec(x)).filter(Boolean).slice(-1001), was = old.pop(), buf = (was && await blob(was[1])) || must(await git(DATA, ['show', 'HEAD:data.json'])).out;
   old.forEach((x, i) => remember(x[1], +x[2], +(old[i + 1] || was)[3], !!x[4])); fs.writeFileSync(SEEN, old.map((x) => x[0] + '\n').join('')); await now(buf, JSON.parse(buf), '');   // what is in the file now counts as an edit to it
 }

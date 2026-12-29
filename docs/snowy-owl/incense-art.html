@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><title>The incense film's painter</title>
 <style>body{margin:24px;background:#24313b;color:#f1eadc;font:15px/1.5 Georgia,serif}canvas{max-width:100%;display:block;margin:4px 0 22px;background:#9fb0b0}</style>
 <h1>The incense film's painter</h1>
-<p>It paints the eleven sheets of the film (WC_ART in index.html), 1,000 dots to the height of the screen. To change one: edit it here, reload,
+<p>It paints the eleven sheets of the film (WC_ART in index.html), 1,000 dots to the height of the screen; with #1700 after the address, 1,700, as in the intro folder. To change one: edit it here, reload,
 save its picture, store it as WebP (quality 45, alpha 30) in base64 in WC_ART. If its corners changed, change WC_AT too.</p>
 <div id="out">Painting…</div>
 <script>
@@ -219,7 +219,7 @@ function mist(g, seed) {   // 1 wide, about 0.3 high, around its middle
 
 
 function pictures(art, w, W) {
-  const size = Math.min(1500, Math.round(w)), wide = Math.max(1, W / w), key = size + '/' + wide.toFixed(2); if (art.pics && art.pics.key === key) return art.pics;
+  const size = Math.round(w), wide = Math.max(1, W / w), key = size + '/' + wide.toFixed(2); if (art.pics && art.pics.key === key) return art.pics;
   // willReadFrequently: painted by the processor. Thousands of tiny strokes are three times faster that way
   const sheet = (x0, y0, x1, y1, z, paint) => { const c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * z); c.height = Math.ceil((y1 - y0) * z); const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); paint(g); return { c, x: x0, y: y0, w: c.width / z, h: c.height / z }; };
   const dim = (day, tint = NIGHT) => { const c = document.createElement('canvas'); c.width = day.c.width; c.height = day.c.height; const g = c.getContext('2d'); g.drawImage(day.c, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = css(tint); g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(day.c, 0, 0); return { ...day, c }; };
@@ -238,14 +238,14 @@ function pictures(art, w, W) {
     for (const [x, y, half, h, s, t] of [[SEAT.x, 0.02, 0.082, SEAT.h + 0.02, 81, GREEN]]) moss(g, stone(g, x, y, half, h, s, t, 0.04, true).row, s, 0, 1.1);
   }, -0.050);
   const front = both(-0.20, -0.24, 0.74, 0.06, size, g => { for (const m of [[0.19, 0.03, 0.135, 0.085, 31, [OCHRE]], [0.335, 0.03, 0.125, 0.080, 32, [BLUE]], [0.03, 0.04, 0.165, 0.10, 33, [GREEN, BLUE]], [0.46, 0.035, 0.155, 0.085, 34, [GREEN, OCHRE]], [0.585, 0.045, 0.085, 0.075, 35, [BLUE]]]) heap(g, { x: m[0], y: m[1], h: m[2], half: m[3], seed: m[4], tones: m[5], far: 0, n: 4 }); }, -0.020);
-  const terraces = both(-0.52, -0.42, 0.20, 0.24, Math.min(1900, size * 1.7), g => { g.save(); g.translate(-0.046, 0.006); oldPine(g); g.restore(); terrace(g); }, 0.130);
+  const terraces = both(-0.52, -0.42, 0.20, 0.24, size * 1.7, g => { g.save(); g.translate(-0.046, 0.006); oldPine(g); g.restore(); terrace(g); }, 0.130);
   const mists = [3, 5, 8].map(seed => { const m = sheet(-0.56, -0.14, 0.56, 0.14, size * 0.6, g => mist(g, seed)), tint = c => { const q = dim(m, c); return q; }; return { day: tint([228, 226, 208]), night: tint([74, 94, 112]) }; });
   const hall = (light, lamps) => sheet(-0.42, -1.03, 0.42, 0.05, 0.236 * size * 1.5, g => pavilion(g, light, [lamps, lamps, lamps]));
   return art.pics = { key, far, right, left, front, terrace: terraces, mists, pavilion: { night: hall(0.10, 0), lit: hall(0.10, 1), day: hall(1, 1) }, silk: weave(Math.max(1, Math.round(size / 900))) };
 }
 
 setTimeout(() => {
-  const q = pictures({}, 1000, 1000 * 16 / 9), out = document.getElementById('out'), show = (n, m) => { const p = document.createElement('div'); p.textContent = n + ': [' + [m.x, m.y, m.w, m.h].map(v => +v.toFixed(4)).join(', ') + ']'; out.append(p, m.c); }; out.textContent = '';
+  const dots = +location.hash.slice(1) || 1000, q = pictures({}, dots, dots * 16 / 9), out = document.getElementById('out'), show = (n, m) => { const p = document.createElement('div'); p.textContent = n + ': [' + [m.x, m.y, m.w, m.h].map(v => +v.toFixed(4)).join(', ') + ']'; out.append(p, m.c); }; out.textContent = '';
   for (const n of ['far', 'right', 'left', 'front', 'terrace']) show(n, q[n].day); q.mists.forEach((m, i) => show('mist' + i, m.day)); show('hall0', q.pavilion.night); show('hall1', q.pavilion.lit); show('hall2', q.pavilion.day); document.title = 'Painted';
 }, 50);
 </script></html>

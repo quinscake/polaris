@@ -164,6 +164,8 @@ async def keys(browser):
     check('Ctrl+Shift+C opens Compass', await p.evaluate('location.hash') == '#compass')
     await p.keyboard.press('Control+Shift+KeyN'); await p.wait_for_timeout(400)
     check('Ctrl+Shift+N opens N', await p.evaluate("!document.getElementById('calm').hidden"))
+    q = await p.evaluate("[document.getElementById('calm-q').textContent, document.getElementById('calm-by').textContent]"); t = open(APP, encoding='utf-8').read(); m = re.search(r'var CALM_Q = (\[\[.*?\]\]);', t)
+    check('N has a line of its own list or the intro’s', tuple(q) in {shown(x) for x in json.loads(m[1]) + intro_lines()}, q)
     await p.evaluate("document.activeElement && document.activeElement.blur(); document.body.focus()")
     await p.keyboard.press('Escape')
     check('Esc leaves N even when focus is outside it', await ns['until'](p, "document.getElementById('calm').hidden"))
@@ -1252,9 +1254,6 @@ def quote_id(q):   # the same id the app gives it (quoteId, thHash)
     while h: h, d = divmod(h, 36); out = '0123456789abcdefghijklmnopqrstuvwxyz'[d] + out
     return out
 def shown(q): return ((q[2:3] or [''])[0] + q[0], q[1])   # its words on the screen, and who said it
-def comes_first(q):   # NASA, Japanese and Chinese lines open every round, and come up three times in it: three cards each
-    t = open(APP, encoding='utf-8').read(); i = t.index('var INTRO_FIRST = ['); return (q[3:4] or [''])[0][:2] in ('ja', 'zh') or "'%s'" % q[1] in t[i:t.index('];', i)]
-def cards(Q): return [quote_id(q) + k for q in Q for k in (['', '-2', '-3'] if comes_first(q) else [''])]   # everything a round shows
 def all_but(ids, rest, round=1): return [{'id': i, 'round': round} for i in ids if i not in rest]
 
 async def intro_scenes(browser, w):   # the intro on a tap of the name: which film comes; the bee line stays one line
@@ -1288,7 +1287,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
         check(tag + ': no page errors', not p.errs, p.errs[:2])
         await ctx.close()
     # by itself: once in each 4-hour block (tests normally keep it away, so this one pretends not to be a test)
-    b0 = ns_board(); b0['quotes'] = all_but(cards(intro_lines()[1:]), [])   # one line left in this round
+    b0 = ns_board(); b0['quotes'] = all_but([quote_id(q) for q in intro_lines()[1:]], [])   # one line left in this round
     g, route = ns['fake_github'](b0)
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500)
     await ctx.route('**/*', route); await ctx.add_init_script(SEED); await ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })")
@@ -1306,7 +1305,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     # The line is picked at the end of the film, from the board as it is by then. This browser's copy has one line left; meanwhile
     # another device saw that one and all the rest of the next round but the Japanese proverb, so the proverb must come.
     Q = intro_lines(); ids = [quote_id(q) for q in Q]; say = [i for i, q in enumerate(Q) if q[2:3] == ['七転び八起き']][0]
-    o = saved(g); o['rev'] += 1; o['quotes'] = all_but(cards(Q), ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
+    o = saved(g); o['rev'] += 1; o['quotes'] = all_but(ids, ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
     await p.evaluate("localStorage.removeItem('polaris:intro')"); await p.reload()
     await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
     check('w%d intro: and the next block the moon film again' % w, a and a['scene'] == 'moon', a and a['scene'])
@@ -1357,11 +1356,13 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     if w > 500:
         doc = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs', 'intro-quotes.md'), encoding='utf-8').read()
         rows = {tuple(c.strip() for c in r.strip('| ').split(' | ')[:2]): r for r in doc.split('\n') if r.startswith('| ')}
-        check('intro lines: plenty, all different, each with a name', len(Q) >= 200 and len(set(ids)) == len(Q) and all(q[1].strip() and (q[0] or q[2]) for q in Q), len(Q))
+        check('intro lines: plenty, all different, each with a name', len(Q) >= 60 and len(set(ids)) == len(Q) and all(q[1].strip() and (q[0] or q[2]) for q in Q), len(Q))
         miss = [q for q in Q if len(rows.get(((q[2] + (' · ' if q[0] else '') if q[2:3] else '') + q[0], q[1]), '').split(' | ')) != 4]
         check('intro lines: docs/intro-quotes.md says where each one comes from', not miss, miss[:3])
-    first = [q for q in Q if comes_first(q)]; four = first[:2] + [q for q in Q if not comes_first(q)][:2]   # four left in this round: two that come first, two others
-    deck = cards(Q); b0 = ns_board(); b0['quotes'] = all_but(deck, [quote_id(q) for q in four])
+        words = {'ja': r'[\u3040-\u30ff\u4e00-\u9fff]', 'zh-Hant': r'[\u4e00-\u9fff]', 'ko': r'[\uac00-\ud7af]'}; odd = [q for q in Q if len(q) > 2 and not (q[3] in words and re.search(words[q[3]], q[2]))]
+        check('intro lines: a saying is Chinese, Japanese or Korean, in its own script', not odd and {q[3] for q in Q if len(q) > 2} == set(words), odd[:3])
+    four = Q[:4]   # four left in this round
+    b0 = ns_board(); b0['quotes'] = all_but(ids, [quote_id(q) for q in four])
     g, route = ns['fake_github'](b0); left = {shown(q) for q in four}
     async def device():
         ctx = await browser.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 500, has_touch=w < 500, reduced_motion='reduce')   # no film: quicker
@@ -1374,25 +1375,34 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
     def rounds(): return [x['round'] for x in saved(g)['quotes']]
     ctx, p = await device()
     await p.evaluate("() => { document.getElementById('btn-intro').click(); setTimeout(() => document.getElementById('intro').click(), 100); }"); await ns['until'](p, "!document.getElementById('intro')"); await p.wait_for_timeout(3200)   # a quick skip, from inside the page: its line locks after 3 s, and on a busy computer a click from out here can take that long
-    await synced(p, g); check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(deck) - 4, len(rounds()))
+    await synced(p, g); check('w%d intro deck: a line you skip stays in the deck' % w, len(rounds()) == len(ids) - 4, len(rounds()))
     got = [await play(p, 3900) for _ in range(3)]; await p.wait_for_timeout(2500)
     check('w%d intro deck: only lines still to come, no line twice' % w, len(set(got)) == 3 and set(got) <= left, got)
-    check('w%d intro deck: the NASA, Japanese and Chinese ones come first' % w, len(first) >= 60 and set(got[:2]) == {shown(q) for q in four[:2]}, [len(first), got])
-    await synced(p, g); check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(deck) - 1), len(rounds())); errs = p.errs; await ctx.close()
+    await synced(p, g); check('w%d intro deck: they are locked on the board' % w, rounds() == [1] * (len(ids) - 1), len(rounds())); errs = p.errs; await ctx.close()
     ctx, p = await device()
     got.append(await play(p, 3900)); await p.wait_for_timeout(2500)
     check('w%d intro deck: another device shows the one that is left' % w, set(got) == left, got[3])
-    recent = {x['id'].split('-')[0] for x in (await synced(p, g))['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
+    recent = {x['id'] for x in (await synced(p, g))['quotes'][-30:]}; new = await play(p, 3900); await p.wait_for_timeout(2500)
     k = [i for i, q in zip(ids, Q) if shown(q) == new]
-    await synced(p, g); check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(deck) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
-    check('w%d intro deck: and it opens with a NASA, Japanese or Chinese one' % w, new in {shown(q) for q in first}, new)
+    await synced(p, g); check('w%d intro deck: then a new round starts, not with a line you just saw' % w, len(k) == 1 and k[0] not in recent and rounds() == [1] * (len(ids) - 1) + [2] and saved(g)['quotes'][-1]['id'] == k[0], [new, rounds()[-3:]])
     check('w%d intro deck: no page errors' % w, not errs and not p.errs, (errs + p.errs)[:2]); await ctx.close()
-    if w < 500: return
-    # three times: a board where all is seen but the second and third card of one such line, and one other line
-    b0 = ns_board(); one, other = first[0], [q for q in Q if not comes_first(q)][0]; b0['quotes'] = all_but(deck, [quote_id(one) + '-2', quote_id(one) + '-3', quote_id(other)]); g, route = ns['fake_github'](b0); ctx, p = await device()
-    got = [await play(p, 3900) for _ in range(4)]; await p.wait_for_timeout(2500); q = (await synced(p, g))['quotes']
-    check('intro deck: a NASA, Japanese or Chinese line comes up three times in a round, any other once', sorted(got[:3]) == sorted([shown(one)] * 2 + [shown(other)]) and got[3] != shown(one) and [x['round'] for x in q] == [1] * (len(deck) - 1) + [2], got)
-    check('intro deck: no page errors with cards', not p.errs, p.errs[:2]); await ctx.close()
+
+async def intro_large(browser):   # a laptop gets the large paintings from intro/, a phone the ones in the page, and so does a laptop when they aren't there or come too late
+    where = os.path.join(os.path.dirname(os.path.abspath(APP)), 'intro'); have = {n[:-5] for n in os.listdir(where)}; page = open(APP, encoding='utf-8').read()
+    arts = set(re.findall(r"(?m)^    (\w+): 'UklG", page)); check('large paintings: one for each in the page but the mist', have == {n for n in arts if not n.startswith('mist')}, have ^ arts)
+    for what, w, h in (('there', 1366, 768), ('gone', 1366, 768), ('slow', 1366, 768), ('phone', 390, 844)):
+        g, route = ns['fake_github'](ns_board()); asked = []; ctx = await browser.new_context(viewport={'width': w, 'height': h})
+        async def art(r):
+            asked.append(r.request.url)
+            if what == 'slow': await asyncio.sleep(3)
+            try: await (r.fulfill(status=404, body='') if what == 'gone' else r.fulfill(path=os.path.join(where, r.request.url.split('/')[-1]), headers={'Content-Type': 'image/webp'}))
+            except Exception: pass   # the page is closed already
+        await ctx.route('**/*', route); await ctx.route('**/intro/*.webp', art); await ctx.add_init_script(SEED); p = await ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800)
+        for film, k in ((1, 'incense'), (2, 'moon')):
+            got = await p.evaluate("""async (n) => { const P = CanvasRenderingContext2D.prototype, o = P.drawImage, seen = {}; P.drawImage = function (im) { if (this.canvas.isConnected && im.width > 800) seen[im.width] = 1; return o.apply(this, arguments); };
+              localStorage.setItem('polaris:intro-film', n); document.getElementById('btn-intro').click(); await new Promise(r => setTimeout(r, 5000)); P.drawImage = o; const e = document.getElementById('intro'), k = e.dataset.scene; e.click(); await new Promise(r => setTimeout(r, 1400)); return [k, Object.keys(seen).map(Number)]; }""", film)
+            large = got[1] and max(got[1]) > 2500 and 1764 not in got[1]; check('large paintings, %s: the %s film is drawn with %s' % (what, k, 'them' if what == 'there' else 'the small ones'), got[0] == k and bool(got[1]) and bool(large) == (what == 'there') and (what == 'there' or 1764 in got[1]), got)
+        check('large paintings, %s: %s' % (what, 'none is asked for' if what == 'phone' else 'no mistakes on the page'), not errs and bool(asked) == (what != 'phone'), [errs[:2], len(asked)]); await ctx.close()
 
 async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kurz Space, Pasadena and back, saved on the board, taps still reach the page
     h = 900 if w > 500 else 844
@@ -1832,7 +1842,7 @@ async def main():
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
                 card_box, fold_sections, sims_menu, note_boxes, note_tables, procurement, path, go_box, day_close]
-        once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
+        once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
         # the intro's films two at a time: they share one graphics chip, and with six at once a page can answer 20 seconds late

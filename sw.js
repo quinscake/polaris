@@ -1,8 +1,8 @@
 // Polaris offline helper.
 // The app: network first, so a new version shows up right away; the saved copy when there's no connection,
 // or when the connection is so slow that waiting would leave you staring at a blank screen.
-// Fonts: the saved copy, refreshed in the background. Everything else (GitHub, Google, CDNs) is never cached here.
-const CACHE = 'polaris-v10';
+// Fonts and the intro's paintings: the saved copy, refreshed in the background. Everything else (GitHub, Google, CDNs) is never cached here.
+const CACHE = 'polaris-v11';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const PAGE_WAIT = 4000;   // ms to wait for the network before showing the saved copy of the app
 const FILE_WAIT = 8000;
@@ -35,7 +35,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;   // on the laptop: the board itself, and the way in. Never kept here
 
-  if (url.origin === self.location.origin) {
+  const art = url.origin === self.location.origin && /\/intro\/\w+\.webp$/.test(url.pathname);
+  if (url.origin === self.location.origin && !art) {
     const isPage = req.mode === 'navigate';
     // one saved copy per file: the page is always index.html, and query strings never pile up new entries
     const key = isPage ? new URL('./index.html', self.registration.scope).href : url.origin + url.pathname;
@@ -61,7 +62,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  if (art || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     let settle;
     e.waitUntil(new Promise((r) => { settle = r; }));
     const net = fetch(req).then((res) => {

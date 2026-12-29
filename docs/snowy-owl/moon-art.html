@@ -3,7 +3,7 @@
 <style>body{margin:24px;background:#24313b;color:#f1eadc;font:15px/1.5 Georgia,serif}canvas{max-width:100%;display:block;margin:4px 0 22px;background:#16222e}</style>
 <h1>The moon film's painter</h1>
 <p>It paints the seven sheets of the film (MN_ART in index.html): three clouds, each in full moonlight (free) and with only its edges lit (edge), 900 dots
-to the unit, and the moon. The mountains, mist, terrace and pavilion come from <a href="incense-art.html" style="color:inherit">the incense film's painter</a>. To change one: edit it here, reload, save its
+to the unit, and the moon; with #1700 after the address, 1.7 times that, as in the intro folder. The mountains, mist, terrace and pavilion come from <a href="incense-art.html" style="color:inherit">the incense film's painter</a>. To change one: edit it here, reload, save its
 picture, store it as WebP in base64 in MN_ART (free: quality 58, alpha 60. edge: quality 58 with no alpha, its colour carried on past the outline, or
 the rim turns dark. moon: 70 and 80). If its corners changed, change MN_AT too. A cloud's foot is dissolved in the page (mnFade): stored soft edges come out in steps.</p>
 <div id="out">Painting…</div>
@@ -91,11 +91,11 @@ function moonface(g) {   // its radius is 1
 const BANKS = [{ w: 0.95, h: 0.34, big: 0.110, rows: 3, seed: 3, lean: 0.3, tails: 4 }, { w: 0.85, h: 0.42, big: 0.118, rows: 4, seed: 8, lean: -0.3, tails: 3 }, { w: 1.40, h: 0.22, big: 0.080, rows: 3, seed: 5, lean: 0, tails: 5 }];
 
 setTimeout(() => {
-  const out = document.getElementById('out'), show = (n, x0, y0, x1, y1, z, paint) => {
+  const more = (+location.hash.slice(1) || 1000) / 1000, out = document.getElementById('out'), show = (n, x0, y0, x1, y1, z, paint) => {
     const c = document.createElement('canvas'), p = document.createElement('div'); c.width = Math.ceil((x1 - x0) * z); c.height = Math.ceil((y1 - y0) * z); const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); paint(g);
     p.textContent = n + ': [' + [x0, y0, c.width / z, c.height / z].map(v => +v.toFixed(5)).join(', ') + ']'; out.append(p, c);
   }; out.textContent = '';
-  BANKS.forEach((m, n) => { for (const k of ['free', 'edge']) show(k + n, -m.w * 0.94, -m.h * 1.30 - m.big, m.w * 0.94, 0.10, 900, g => cloud(g, m, CLOUD[k])); });
-  show('moon', -1.02, -1.02, 1.02, 1.02, 240, moonface); document.title = 'Painted';
+  BANKS.forEach((m, n) => { for (const k of ['free', 'edge']) show(k + n, -m.w * 0.94, -m.h * 1.30 - m.big, m.w * 0.94, 0.10, 900 * more, g => cloud(g, m, CLOUD[k])); });
+  show('moon', -1.02, -1.02, 1.02, 1.02, 240 * more, moonface); document.title = 'Painted';
 }, 50);
 </script></html>

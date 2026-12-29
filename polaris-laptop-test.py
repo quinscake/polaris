@@ -18,8 +18,9 @@ titles = lambda b: [t['title'] for t in b['tasks']]
 ENV = dict(os.environ, HOME=ROOT, APPDATA=ROOT + '/appdata', GIT_CONFIG_GLOBAL=ROOT + '/gitconfig', GIT_CONFIG_NOSYSTEM='1', NODE_OPTIONS='--require "%s"' % (ROOT + '/hooks.js').replace('\\', '/'))
 # For the test only: a program that would open is written down instead, and the clock can be moved.
 HOOKS = r"""const cp = require('child_process'), fs = require('fs'), spawn = cp.spawn, now = Date.now, E = process.env;
-cp.spawn = (cmd, a, o) => !E.PL_OPENED || !/(cmd|chrome|msedge|powershell)\.exe$|^(xdg-)?open$/i.test(cmd) ? spawn(cmd, a, o) : /powershell/i.test(cmd) ? spawn(process.execPath, ['-e', '']) :   // as when it finds no open window
+cp.spawn = (cmd, a, o) => !E.PL_OPENED || !/(cmd|chrome|msedge|powershell)\.exe$|^(xdg-)?open$/i.test(cmd) ? spawn(cmd, a, o) : /powershell/i.test(cmd) ? spawn(process.execPath, o.env.PL_FROM === undefined ? ['-e', ''] : ['-e', PICK, E.PL_PICK, o.env.PL_TITLE, o.env.PL_FROM]) :   // as when it finds no open window; for the window that asks for a folder, the one the test picks
   (fs.appendFileSync(E.PL_OPENED, JSON.stringify((o.env || {}).POLARIS_OPEN || a[0]) + '\n'), spawn(process.execPath, ['-e', ''], { stdio: 'ignore' }));
+const PICK = "const fs = require('fs'), [, f, title, from] = process.argv, j = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f + '-asked', JSON.stringify([title, from])); setTimeout(() => process.stdout.write(Buffer.from(j.dir).toString('base64')), j.ms || 0)";
 let skew = 0; const read = () => { try { skew = fs.readFileSync(E.PL_CLOCK, 'utf8') * 1000; } catch (e) {} }; read(); setInterval(read, 100).unref(); Date.now = () => now() + skew;
 """
 
@@ -82,7 +83,7 @@ class Lap:   # a laptop: its folder (with a space, brackets and a quote in the n
         self.home, self.hubs = ROOT + '/%s/It’s a [made up] folder' % name, ROOT + '/%s/me' % name; os.makedirs(self.home); shutil.copytree(HUB, self.hubs)
         self.hub, self.data, self.app = self.hubs + '/polaris-data.git', self.home + '/polaris-data', self.home + '/polaris'
         for n in ('polaris-data', 'polaris'): subprocess.run([GIT, 'clone', '-q', self.hubs + '/%s.git' % n, self.home + '/' + n], check=True, env=ENV)
-        self.port, self.p = port(), None; self.site = 'http://polaris.localhost:%d' % self.port; self.env = dict(ENV, PL_OPENED=self.home + '/opened', PL_CLOCK=self.home + '/clock')
+        self.port, self.p = port(), None; self.site = 'http://polaris.localhost:%d' % self.port; self.env = dict(ENV, PL_OPENED=self.home + '/opened', PL_CLOCK=self.home + '/clock', PL_PICK=self.home + '/pick')
     def cli(self, *a, script='polaris-laptop.js', cwd=None):
         r = subprocess.run([NODE, self.app + '/' + script] + list(a) + (['--port', str(self.port)] if self.port and script == 'polaris-laptop.js' else []), cwd=cwd, env=self.env, capture_output=True, stdin=subprocess.DEVNULL, timeout=90)
         return r.returncode, (r.stdout + r.stderr).decode()
@@ -302,7 +303,7 @@ def strangers():   # what other websites, other computers and crooked addresses 
     D, F = R + '/contents/data.json', R + '/contents/'; say(200, 'GET', D)
     for h in ({'Host': 'evil.example'}, {'Host': 'evil.example:%d' % L.port}, {'Host': 'localhost:%d' % L.port}, {'Host': '127.0.0.1:%d' % L.port}, {'Cookie': None}, {'Cookie': 'polaris=' + 'a' * 64}, {'Sec_Fetch_Site': 'cross-site'}, {'Sec_Fetch_Site': 'same-site'}, {'Sec_Fetch_Site': 'none'}, {'Sec_Fetch_Site': None},
               {'Origin': 'http://evil.example'}, {'Origin': 'null'}, {'Origin': 'http://localhost:%d' % L.port}, {'Cookie': None, 'Authorization': 'Bearer x', 'Sec_Fetch_Site': None}, {'Authorization': 'Bearer ' + L.read('.git/polaris/key').decode(), 'Origin': 'http://evil.example', 'Cookie': None}):
-        say(403, 'GET', D, **h); say(403, 'POST', '/api/laptop/folder', {}, **h)
+        say(403, 'GET', D, **h); say(403, 'POST', '/api/laptop/folder', {}, **h); say(403, 'POST', '/api/laptop/dir', {'id': 'kite'}, **h)
     for h in ('evil.example', '127.0.0.1.evil.example:%d' % L.port): say(403, 'GET', '/', Host=h)
     for p in ('../data.json', 'files/../.git/config', 'files%2F..%2Fdata.json', 'files/%2e%2e/%2e%2e/x', '.git/config', 'files/.git/x', 'files%5C..%5Cx', 'files/a:b', 'files/con', 'files/NUL.txt', 'files/a.', 'files//x', 'files', 'privacy-words.txt', 'mail/../../x', 'files/%00', '%'):
         say(400 if p == '%' else 404, 'GET', F + p); say(400 if p == '%' else 404, 'PUT', F + p, {'content': ''}); say(415 if not p.endswith('.txt') else 404, 'POST', '/api/laptop/open', {'path': p})
@@ -341,6 +342,29 @@ def words_in_pdfs():   # Ctrl+K finds a word in a PDF, on its page, however it w
     ok(L.ask('POST', '/api/laptop/find', {'words': ['kite']}, {'Authorization': None})[0] == 403, 'someone without a pass can search'); text = L.data + '/.git/polaris/text'; ok(len(os.listdir(text)) == 1, 'texts kept: %r' % os.listdir(text))
     L.write(name, pdf(['Now about zebras.'])); ok(done('zebras') and not done('quaternions'), 'a changed PDF is found by its old words'); L.rest(); ok(b'zebras' not in b''.join(git(L.hub, 'show', 'main:' + f) for f in ('data.json', 'files/a.txt')) and not [f for f in git(L.hub, 'ls-tree', '-r', '--name-only', 'main').decode().split('\n') if 'text' in f], 'the text went to GitHub')
     L.kill(); L.start(); ok(done('zebras'), 'after a restart it finds nothing'); os.remove(L.data + '/' + name); ok(not done('zebras') and not os.listdir(text), 'a PDF that is gone is still found, or its text is kept')
+def project(pid, name): return {'id': pid, 'name': name, 'color': 1, 'start': TODAY, 'ended': None, 'deadline': None, 'area': None, 'milestones': [], 'links': [], 'notes': '', 'created': 1}
+def pick(L, folder, ms=0): open(L.home + '/pick', 'w', encoding='utf-8').write(json.dumps({'dir': folder, 'ms': ms}))   # what the owner picks in Windows' window
+def project_folders():   # a project's folder: picked once in Windows' own window, then one tap opens it. A page can't name one, and nobody but this laptop hears which it is
+    if not WIN: return
+    L = Lap('dirs'); b = L.file(); b['projects'] = [project('kite', 'Kites “é”'), project('boat', 'Boats'), project('__proto__', 'Odd')]; L.write('data.json', pretty(b)); L.start(); a = os.path.normpath(L.home + '/Wörk [1], & 100% é'); os.makedirs(a); open(a + '.bat', 'w').close()
+    do = lambda **j: L.ask('POST', '/api/laptop/dir', j); asked = lambda: json.load(open(L.home + '/pick-asked', encoding='utf-8')); n = len(L.opened())
+    pick(L, ''); c, j = do(id='kite'); ok(c == 200 and j == {'dirs': {}, 'picked': False} and asked()[0] == 'Folder for “Kites “é””', 'closed without picking: %s %r %r' % (c, j, asked()))
+    pick(L, a); c, j = do(id='kite', path='C:\\Windows', dir='C:\\Windows'); ok(c == 200 and j == {'dirs': {'kite': a}, 'picked': True} and len(L.opened()) == n, 'picking: %s %r' % (c, j)); ok(L.info()['dirs'] == {'kite': a}, 'the page doesn’t hear of it')
+    c, j = do(id='kite', path='C:\\Windows'); ok(c == 200 and 'picked' not in j, 'opening: %r' % j); until(lambda: len(L.opened()) == n + 1, 'the folder doesn’t open'); ok(L.opened()[-1] == a + '\\', 'it opened %r' % L.opened()[-1])   # the mark at its end: not the .bat next to it
+    pick(L, ''); c, j = do(id='boat'); ok(j['dirs'] == {'kite': a} and asked()[1] == os.path.dirname(a), 'the window should start next to the last one: %r' % asked())
+    pick(L, a + '.bat'); ok(do(id='boat')[0] == 404 and L.info()['dirs'] == {'kite': a}, 'a file was taken for a folder')
+    for x in ('none', '', None, 5, ['kite'], {}, 'constructor'): ok(do(id=x)[0] == 404, 'a project that isn’t there: %r' % (x,))
+    pick(L, a); c, j = do(id='__proto__'); ok(c in (200, 404), 'an odd name: %s' % c)
+    pick(L, a, 1500); t = threading.Thread(target=do, kwargs={'id': 'boat'}); t.start(); time.sleep(.6); c, j = do(id='kite', pick=True); ok(c == 409 and 'open already' in j['message'], 'two windows at once: %s %r' % (c, j)); t.join(); ok(L.info()['dirs']['boat'] == a, 'the first window was lost')
+    os.rename(a, a + ' moved'); pick(L, ''); m = len(L.opened()); c, j = do(id='kite'); ok(c == 200 and not j['picked'] and j['dirs']['kite'] == a and asked()[1] == os.path.dirname(a) and len(L.opened()) == m, 'a folder that moved is asked for again, and closing that window keeps the old one: %r %r' % (j, asked()))
+    pick(L, a + ' moved'); do(id='kite'); L.kill(); L.start(); ok(L.info()['dirs']['kite'] == a + ' moved', 'forgotten after a restart'); L.rest()
+    ok(b'moved' not in L.there() and b'moved' not in L.read('data.json') and 'folders' not in git(L.hub, 'ls-tree', '-r', '--name-only', 'main').decode(), 'where a folder is got to GitHub'); L.kill(); L.write('.git/polaris/folders.json', b'{"kite": 5, "boat": "x", "none"'); L.start(); ok(L.info()['dirs'] == {}, 'a broken list')
+
+def the_paintings():   # the intro's large paintings come from the app's folder, and nothing else does
+    L = Lap('art'); os.makedirs(L.app + '/intro/deep', exist_ok=True); [open(L.app + '/intro/' + f, 'wb').write(b'RIFFx') for f in ('far.webp', 'far.txt', 'deep/far.webp')]; L.start()
+    s, b = L.ask('GET', '/intro/far.webp', head={'Authorization': None}); ok(s == 200 and b == b'RIFFx' and L.head['Content-Type'] == 'image/webp', 'a painting: %s %r' % (s, b))
+    for u in ('/intro/no.webp', '/intro/far.txt', '/intro/deep/far.webp', '/intro/', '/intro/..%2fintro%2ffar.webp', '/intro/%2e%2e/polaris-laptop.js'): ok(L.ask('GET', u, head={'Authorization': None})[0] == 404, u)
+
 def new_version():   # code from GitHub never comes in or starts by itself; the button takes it, unless there is unsaved work in the app's folder
     L = Lap('new'); app = L.hubs + '/polaris.git'; js, page = (open(L.app + '/' + f, encoding='utf-8', newline='').read() for f in ('polaris-laptop.js', 'index.html'))
     for i in range(6): hub_save(app, lambda read: {'index.html': (page + '<!-- %d -->\n' % i).encode()})
@@ -378,6 +402,16 @@ async def pdf_rows(browser):   # Ctrl+K in the window: a paper's row comes under
     await p.keyboard.press('Control+k'); await p.fill('#go-q', 'opening string'); await see("/PDF · page 1/.test(document.querySelector('#go-list').textContent)", 'no row'); os.remove(L.data + '/files/2026-01/a 1-b.pdf'); await p.locator('#go-list li', has_text='PDF').click(); await see("/in the folder anymore|in your data repository anymore/.test(document.body.innerText)", 'a PDF that is gone says nothing')
     await ctx.close(); ok(not errors, 'errors on the page: %r' % errors)
 
+async def folder_button(browser):   # the button on a project's page: Link folder, then Open folder; Change is in Edit
+    if not WIN: return
+    L = Lap('button'); b = L.file(); b['projects'] = [project('kite', 'Kites')]; L.write('data.json', pretty(b)); await go(L.start); await go(L.cli, '--open'); ctx = await browser.new_context(viewport={'width': 1366, 'height': 900}); await ctx.route(OUTSIDE, lambda r: r.abort())
+    p = await ctx.new_page(); p.set_default_timeout(20000); errors = []; p.on('pageerror', lambda e: errors.append(str(e))); await p.goto(L.opened()[-1] + '#todo'); see = lambda js, w: seen(p, js, w); await see("document.querySelector('#td-text')", 'no board')
+    two = [os.path.normpath(L.home + '/' + x) for x in ("One & 'x'", 'Two')]; [os.makedirs(x) for x in two]; B = '[data-act="hub-dir"]'; says = lambda t: "(document.querySelector('%s') || {}).textContent === '%s'" % (B.replace('"', '\\"').replace("'", "\\'"), t)
+    await p.evaluate("localStorage.setItem('polaris:pj', 'kite'); location.hash = '#project'"); await see(says('Link folder'), 'no button'); n = len(L.opened())
+    pick(L, two[0]); await p.click(B); await see(says('Open folder'), 'picking changes nothing'); ok(await p.get_attribute(B, 'title') == two[0], 'its tooltip'); await p.click(B); await go(until, lambda: len(L.opened()) == n + 1 and L.opened()[-1] == two[0] + '\\', 'it doesn’t open: %r' % L.opened()[n:])
+    await p.click('[data-act="hub-edit"]'); await p.fill('#pj-name', 'Kites two'); pick(L, two[1]); await p.click('[data-act="pj-dir"]'); await see("document.querySelector('.pj-dir span').textContent.endsWith('Two')", 'Change changes nothing'); ok(await p.input_value('#pj-name') == 'Kites two', 'Change lost a half-typed name'); await p.keyboard.press('Escape'); await p.wait_for_timeout(500)   # closing it goes one step back in the history, which would stop a reload
+    await p.reload(); await see(says('Open folder'), 'after a reload the button has forgotten'); ok(await p.get_attribute(B, 'title') == two[1], 'the changed folder'); await ctx.close(); ok(not errors, 'errors on the page: %r' % errors)
+
 async def no_pass(browser):   # a window whose cookie is gone gets a plain word, no loop, and keeps what was typed; with Polaris off the saved copy opens
     L = await go(Lap('pass').start); await go(L.cli, '--open'); ctx = await browser.new_context(); await ctx.route(OUTSIDE, lambda r: r.abort()); p = await ctx.new_page(); p.set_default_timeout(20000); see = lambda js, w: seen(p, js, w)
     r = await p.goto(L.site); ok(r.status == 403 and 'no pass' in await p.inner_text('body'), 'without a cookie: %s' % r.status); await p.goto(L.opened()[-1]); await see("document.querySelector('#td-text') && navigator.serviceWorker.controller", 'the offline helper didn’t start')
@@ -391,7 +425,7 @@ async def no_pass(browser):   # a window whose cookie is gone gets a plain word,
 async def other_sites(browser):   # a web page in the same browser, on another name or another port of this computer, and a sim inside Polaris: none of them reads or does anything
     L = await go(Lap('sites').start); await go(L.cli, '--open'); ctx = await browser.new_context(); await ctx.route(OUTSIDE, lambda r: r.abort()); p = await ctx.new_page(); await p.goto(L.opened()[-1]); await seen(p, "document.querySelector('#td-text')", 'no page'); n, was = len(L.opened()), L.read('data.json')
     attack = """async (S) => { const R = S + '/api/repos/me/polaris-data/contents/', out = [], go = (n, u, o) => fetch(u, o).then(async (r) => { if (r.type !== 'opaque' && r.status !== 403) out.push(n + ' ' + r.status + ' ' + (await r.text()).slice(0, 60)); }, () => {});
-      for (const credentials of ['include', 'omit']) for (const mode of ['cors', 'no-cors']) { await go('read', R + 'data.json', { credentials, mode }); await go('folder', S + '/api/laptop/folder', { method: 'POST', body: '{}', credentials, mode }); await go('open', S + '/api/laptop/open', { method: 'POST', body: '{"path":"files/a.txt"}', credentials, mode }); }
+      for (const credentials of ['include', 'omit']) for (const mode of ['cors', 'no-cors']) { await go('read', R + 'data.json', { credentials, mode }); await go('folder', S + '/api/laptop/folder', { method: 'POST', body: '{}', credentials, mode }); await go('dir', S + '/api/laptop/dir', { method: 'POST', body: '{"id":"kite"}', credentials, mode }); await go('open', S + '/api/laptop/open', { method: 'POST', body: '{"path":"files/a.txt"}', credentials, mode }); }
       await go('write', R + 'files/evil.txt', { method: 'PUT', body: '{"content":""}', credentials: 'include' }); await go('page', S + '/', { credentials: 'include' });
       const form = document.createElement('form'); form.method = 'POST'; form.action = S + '/api/laptop/folder'; form.enctype = 'text/plain'; form.target = 'f'; const f = document.createElement('iframe'); f.name = 'f'; document.body.append(f, form); form.submit();
       const i = document.createElement('iframe'); i.src = S + '/'; document.body.append(i); await new Promise((ok) => setTimeout(ok, 900)); return out; }"""
@@ -416,7 +450,7 @@ async def go(fn, *a): return await asyncio.get_running_loop().run_in_executor(po
 pool = concurrent.futures.ThreadPoolExecutor(40)
 
 async def main():
-    tests = [the_same_requests, hand_edits, edits_on_edits, saved_by_others, bad_edits, phone_too, offline_and_back, odd_files, save_script, many_writers, killed, a_stuck_lock, only_one, the_way_in, strangers, words_in_pdfs, new_version, in_the_window, pdf_rows, no_pass, other_sites]
+    tests = [the_same_requests, hand_edits, edits_on_edits, saved_by_others, bad_edits, phone_too, offline_and_back, odd_files, save_script, many_writers, killed, a_stuck_lock, only_one, the_way_in, strangers, words_in_pdfs, project_folders, the_paintings, new_version, in_the_window, pdf_rows, folder_button, no_pass, other_sites]
     gate, problems = asyncio.Semaphore(6), []; world()
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()

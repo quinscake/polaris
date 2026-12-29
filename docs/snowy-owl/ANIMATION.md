@@ -91,7 +91,7 @@ What is asked for goes up as smoke, and comes back as light. The six stars are W
 
 ### How it was painted
 
-[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP; the moon film uses all but `hall0` too. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
+[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP; the moon film uses all but `hall0` too. **Each is there twice** (29 Dec, the owner's request: the scenes looked blurry on the laptop): small in `index.html`, for a phone and as a reserve, and 1.7 times as large in `intro/`, for any screen over 500 px (`INK_BIG` in `inkLoad`). Mist is only small: it's soft anyway. After repainting one, change both: `#1700` after the painter's address paints the large ones, stored at quality 82, alpha 90. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
 
 ### Editing map
 
@@ -103,7 +103,7 @@ What is asked for goes up as smoke, and comes back as light. The six stars are W
 | The student | `INK_FIG`, `INK_DAY`, `inkStudent` | Seen from behind. `up` leans the head back. |
 | The burner | `inkPot`, `inkBurner`, `INK_STICKS` | The sticks' tips are where the smoke starts (`ember` in `wcLayout`). |
 | Night and day | `WC_NIGHT`, the sky colours in `wcPaint` | Under long words the sunrise stays lower (`low`), so they stay easy to read. |
-| A painting | `WC_ART`, `WC_AT` (its corner and size) | Keep all eleven under 160 KB together. |
+| A painting | `WC_ART`, `WC_AT` (its corner and size) | Keep all eleven under 160 KB together. The large ones in `intro/` have the same corners. |
 | Speed on slow devices | `inkDraw` | As in the moon film. The silk (`f.over`) goes on afterwards, at full size. |
 | No stops while it moves | `f.first`, `inkRehearse` | As in the moon film. |
 
@@ -133,7 +133,7 @@ The incense film's valley on another night: ink, stone blue, stone green, bare m
 
 ### How it was painted
 
-[moon-art.html](moon-art.html) is the painter: open it in a browser and it paints the three clouds and the moon. No picture was used. A cloud is a bank of heads, each a ring of scallops with a lit rim, a shaded side and one ink stroke per scallop. Each is stored twice: in full moonlight, and with only its edges lit. `mnFade` dissolves its foot in the page, because soft edges come out in steps when they are stored small. `inkTint` darkens the first one for the night, and the film fades from one to the next. Twelve clouds are these three, at different sizes and turned to face the moon. The mountains, mist, terrace and pavilion are the incense film's own paintings (`WC_ART`), tinted for this night.
+[moon-art.html](moon-art.html) is the painter: open it in a browser and it paints the three clouds and the moon. No picture was used. A cloud is a bank of heads, each a ring of scallops with a lit rim, a shaded side and one ink stroke per scallop. Each is stored in two lights: in full moonlight, and with only its edges lit; and, as in the incense film, small in the page and large in `intro/` (`#1700`; the edge ones at quality 80). `mnFade` dissolves its foot in the page, because soft edges come out in steps when they are stored small. `inkTint` darkens the first one for the night, and the film fades from one to the next. Twelve clouds are these three, at different sizes and turned to face the moon. The mountains, mist, terrace and pavilion are the incense film's own paintings (`WC_ART`), tinted for this night.
 
 ### Editing map
 
@@ -144,7 +144,7 @@ The incense film's valley on another night: ink, stone blue, stone green, bare m
 | Night and moonlight | `MN_NIGHT`, `MN_LIT`, the sky colours in `mnPaint` | Under long words the pale horizon stays lower (`low`), so they stay easy to read. |
 | Where the moon ends | `room`, `r1` and `y1` in `mnLayout` | It uses the space above the star, so it never touches the star or the words. |
 | The ground | `w` in `mnLayout` | Smaller on nearly square screens, so that the words stay clear of the pavilion. Long words push the ground down. |
-| A painting | `MN_ART`, `MN_AT` (its corner and size) | Keep all seven under 160 KB together. |
+| A painting | `MN_ART`, `MN_AT` (its corner and size) | Keep all seven under 160 KB together. The large ones in `intro/` have the same corners. |
 | No stops while it moves | `f.first`, `inkRehearse` | A browser stops for a moment the first time it draws the paintings or draws in a new way. These moments are painted unseen while the screen is still dark. |
 | Speed on slow devices | `inkDraw` | After four slow frames it paints smaller, and full size again at rest. |
 

@@ -25,7 +25,7 @@ def fake_github(board=None):
     async def route(r):
         url, req = r.request.url, r.request
         if url.startswith(SITE):
-            if url.split('?')[0].endswith(('.js', '.webmanifest', '.png')): return await r.fulfill(status=404, body='')
+            if url.split('?')[0].endswith(('.js', '.webmanifest', '.png', '.webp')): return await r.fulfill(status=404, body='')
             if g.get('html'): return await r.fulfill(body=g['html'], headers={'Content-Type': 'text/html; charset=utf-8'})   # another version of Polaris
             return await r.fulfill(path=APP, headers={'Content-Type': 'text/html; charset=utf-8'})
         if not url.startswith('https://api.github.com/') or g.get('down'): return await r.abort()   # down: GitHub can't be reached
