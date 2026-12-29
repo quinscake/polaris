@@ -457,19 +457,33 @@ function browser(url) {
     .map((x) => path.join(x[0] || SYS, x[1])).find((f) => fs.existsSync(f));
   if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars (and no windowsHide: that would hide it)
 }
-// Windows lets no program put itself in front, and after a shortcut key the taskbar is: what you typed next would land in the Start menu. So PowerShell
-// brings the window up by its title, right after it sent a key, which is when Windows allows it (F15: no keyboard has it). A Polaris that is open
-// already comes up again instead of a second one; when there is none, it says so and waits for the new one.
-const UP = `$w = New-Object -ComObject WScript.Shell; $t = $env:PL_TITLE; $new = -not ($env:PL_FIND -and $w.AppActivate($t)); if ($new) { [Console]::Out.WriteLine('none') }
-for ($i = 0; $i -lt 200 -and -not $w.AppActivate($t); $i++) { Start-Sleep -Milliseconds 40 }
-$w.SendKeys('{F15}'); $null = $w.AppActivate($t)
-if (-not $new) { $u = Add-Type -PassThru -Namespace P -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);'; $h = $u::GetForegroundWindow(); if ($u::IsIconic($h)) { $null = $u::ShowWindow($h, 9) } }`;
+// Windows lets no program put itself in front, and after a shortcut key the taskbar is: what you typed next would land in the Start menu. So a few lines of
+// PowerShell bring the window up, by its title. A Polaris that is open already comes up again instead of a second one; if there is none, they say so. And
+// when the small window is gone, the program you were in comes back to the front, unless you went elsewhere meanwhile.
+const FRONT = `$w = New-Object -ComObject WScript.Shell; $t = $env:PL_TITLE; $add = $env:PL_ADD; function up($n) { for ($i = 0; $i -lt $n; $i++) { if ($w.AppActivate($t)) { return $true }; Start-Sleep -Milliseconds 40 }; $false }
+$old = -not $add -and (up 6)
+if (-not $old) { [Console]::Out.WriteLine('none'); $null = up 200; if (-not $add) { exit } }
+$u = Add-Type -PassThru -Namespace Polaris -Name User -MemberDefinition '
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint which);
+[DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int how);
+[DllImport("user32.dll")] public static extern int GetWindowTextLength(IntPtr h);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
+[DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int what, out int value, int size);'
+$h = $u::GetForegroundWindow(); if ($old) { if ($u::IsIconic($h)) { $null = $u::ShowWindow($h, 9) }; exit }
+$b = $h; do { $b = $u::GetWindow($b, 2); $c = 0; $null = $u::DwmGetWindowAttribute($b, 14, [ref]$c, 4) } until ($b -eq 0 -or ($u::IsWindowVisible($b) -and -not $u::IsIconic($b) -and -not $c -and $u::GetWindowTextLength($b)))
+for ($i = 0; $i -lt 6000 -and $u::IsWindow($h); $i++) { Start-Sleep -Milliseconds 100 }
+if ($b -ne 0 -and -not $u::GetWindowTextLength($u::GetForegroundWindow())) { $null = $u::SetForegroundWindow($b); Start-Sleep -Milliseconds 30; if ($u::GetForegroundWindow() -ne $b) { $c = 0; $null = $u::GetWindowThreadProcessId($b, [ref]$c); $null = $w.AppActivate($c) } }`;   // the taskbar has no title
 async function open(add) {   // the small window has a path of its own: a browser remembers an app window's size and place by that
   for (let i = 0; !here(await ask('GET', '/api/laptop')); i++) { if (!i) spawnSelf(); if (i > 100) throw fail(1, 'Polaris didn’t start. See why with: node polaris-laptop.js'); await wait(250); }
   const url = SITE + '/api/in' + (add ? '/add' : '') + '?code=' + (await ask('POST', '/api/laptop/code', {})).code + (add ? '#add' : ''); let gone = false; const go = () => { if (!gone) { gone = true; browser(url); } };
   if (add || !WIN) go(); if (!WIN) return;
   await new Promise((ok) => {
-    const p = cp.spawn(POWER, ['-NoProfile', '-NonInteractive', '-Command', UP], { env: Object.assign({}, process.env, { PL_TITLE: add ? 'Add to Polaris' : TITLE, PL_FIND: add ? '' : '1' }), windowsHide: true });
+    const p = cp.spawn(POWER, ['-NoProfile', '-NonInteractive', '-Command', FRONT], { env: Object.assign({}, process.env, { PL_TITLE: add ? 'Add to Polaris' : TITLE, PL_ADD: add ? '1' : '' }), windowsHide: true });
     p.stdout.on('data', go); p.on('error', () => { go(); ok(); }); p.on('close', () => { go(); ok(); });   // without PowerShell it opens all the same
   });
 }
