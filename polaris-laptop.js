@@ -182,10 +182,10 @@ async function meet() {
 async function look() {
   if (held()) return false;
   const st = stamp(FILE); if (st && st === board.stamp) return true;
+  let raw = null; try { raw = fs.readFileSync(FILE); } catch (e) { if (e.code !== 'ENOENT') return false; }   // another program has it to itself right now
   await meet();
-  let raw = null; try { raw = fs.readFileSync(FILE); } catch (e) {}
   const t = unpack(raw), is = t.b && Buffer.from(pretty(t.b)), s = is && sha1(is), old = seen.get(s);   // one way to write it down, so the history shows only what changed
-  const settle = async (buf, b, hand) => { const x = raw && buf.equals(raw) ? st : await write(FILE, buf, st); if (x) await now(buf, b, x, hand); return !!x; };
+  const settle = async (buf, b, hand) => { const x = raw && buf.equals(raw) ? st : await write(FILE, buf, st); await now(buf, b, x, hand); return !!x; };   // '': written again meanwhile. What was read counts all the same, and the next look takes the new one
   if (s === board.sha) return settle(board.buf, board, board.hand);
   // A slow program wrote back what it had read, with nothing of its own: a board that a page replaced only just now, or an edit that was joined already.
   if (old && (old.raw || (!board.hand && Date.now() - old.until < 60000))) return settle(board.buf, board, board.hand);
@@ -198,11 +198,10 @@ async function look() {
     edit = { at: Date.now(), why: j.why, kept }; log('set aside: ' + j.why); return true;
   }
   const n = { n: 0 }; if (whole) keep(board.buf, 'replaced');
-  const b = same ? tidy(t.b) : joined(JSON.parse(from), t.b, JSON.parse(board.buf), n);
-  if (!(await settle(whole ? is : Buffer.from(pretty(b)), b, true))) return false;
+  const b = same ? tidy(t.b) : joined(JSON.parse(from), t.b, JSON.parse(board.buf), n), done = await settle(whole ? is : Buffer.from(pretty(b)), b, true);
   if (!whole) { await store(s, is); wentIn(s, t.b.rev); }
   edit = { at: Date.now(), gone: j.gone.slice(0, 40), how: whole ? 'whole' : same ? 'taken' : 'merged' }; if (n.n) fs.writeFileSync(CLASH, '');
-  log('data.json was edited by hand: ' + edit.how + (j.gone.length ? ', not kept: ' + j.gone.slice(0, 5).join('; ') : '')); changed(); return true;
+  log('data.json was edited by hand: ' + edit.how + (j.gone.length ? ', not kept: ' + j.gone.slice(0, 5).join('; ') : '')); changed(); return done;
 }
 async function settled() { for (const t0 = Date.now(); !(await look()); await wait(150)) if (Date.now() - t0 > 8000) return false; return true; }
 // The page's save. sha: the version it was made from.
@@ -216,11 +215,11 @@ async function savePage(j) {
 
 /* ================= GitHub ================= */
 const S = { state: 'saving', why: '', at: 0 };   // how GitHub's copy is doing: ok, saving, offline, signin, problem
-let syncing = null, again = false, first = 0, timer = 0, tried = 0, pageAt = 0, since = 0, big = [], gone = [], missing = new Map();
+let syncing = null, changes = 0, first = 0, timer = 0, tried = 0, pageAt = 0, since = 0, big = [], gone = [], missing = new Map();
 const removed = new Set(), CLASH = path.join(OWN, 'clash');   // files the page deleted, so their going is no surprise; written when both sides had changed the same value
 // Something new in the folder: it goes up 4 seconds after the last change, 25 after the first at most.
 function changed() {
-  const t = Date.now(); first = first || t; if (S.state === 'ok') S.state = 'saving';
+  const t = Date.now(); changes++; first = first || t; if (S.state === 'ok') S.state = 'saving';
   clearTimeout(timer); timer = setTimeout(() => { first = 0; sync(); }, Math.max(0, Math.min(4000, first + 25000 - t)));
 }
 const JUNK = /(^|\/)(~\$|\.|Thumbs\.db$|desktop\.ini$)|\.(tmp|temp|part|partial|crdownload|download|lock|swp)$|~$/i;
@@ -229,13 +228,13 @@ async function commit() {
   const [head, tree, his] = must(await git(DATA, ['rev-parse', 'HEAD', 'HEAD^{tree}', 'HEAD:data.json'])).text.split('\n'); if (his !== board.sha && !seen.has(his)) throw busy();   // somebody else's, just now
   const list = async (...a) => names(must(await git(DATA, ['ls-files', '-z'].concat(a)))).filter((f) => f !== 'data.json' && !f.startsWith('.github/')), t = Date.now();
   const add = (how, files) => files.length && git(DATA, ['--literal-pathspecs', 'add', how, '--ignore-errors', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: files.join('\0') });   // one that another program holds goes along next time
-  must(await git(DATA, ['update-index', '--add', '--cacheinfo', '100644,' + board.sha + ',data.json']));
   const all = (await list('-m')).concat((await list('-o', '--exclude-standard', '--', 'files', 'sims', 'mail')).filter((f) => !JUNK.test(f))), off = all.filter((f) => !fs.existsSync(path.join(DATA, f)));
   missing = new Map(off.filter((f) => !removed.has(f)).map((f) => [f, missing.get(f) || t]));
   const fresh = [...missing.keys()].filter((f) => t - missing.get(f) < 3000); if (fresh.length) changed();   // some programs save by removing a file and writing it again
   gone = missing.size < 10 ? [] : [...missing.keys()];   // ten files gone at once is an accident until someone says it isn't
   big = all.filter((f) => { try { return fs.statSync(path.join(DATA, f)).size > 95e6; } catch (e) { return false; } });   // GitHub refuses 100 MB, and with it everything else in the same push
   const away = off.filter((f) => !gone.includes(f) && !fresh.includes(f)); await add('--ignore-removal', all.filter((f) => !off.includes(f) && !big.includes(f))); await add('-A', away);
+  must(await git(DATA, ['update-index', '--add', '--cacheinfo', '100644,' + board.sha + ',data.json']));   // last, for polaris-save.js may be staging the file as it is
   const next = must(await git(DATA, ['write-tree'])).text, c = next === tree ? head : must(await git(DATA, ['commit-tree', next, '-p', head, '-m', 'Polaris: saved on the laptop'])).text;
   if (c !== head) must(await git(DATA, ['update-ref', '-m', 'Polaris: saved on the laptop', 'HEAD', c, head]));   // only on top of the commit it looked at
   away.forEach((f) => removed.delete(f)); return c;
@@ -255,8 +254,8 @@ async function join() {
   await run('update-index', '--cacheinfo', '100644,' + sha + ',data.json'); await run('merge', '-q', '--ff-only', '--no-autostash', both);   // git takes the other files; it has data.json already, so it leaves that alone
 }
 function sync(ask) {
-  if (syncing) { again = true; return syncing; }
-  tried = Date.now();
+  if (syncing) return syncing;
+  const had = changes; tried = Date.now();
   return (syncing = (async () => {
     try {
       const lock = path.join(DATA, '.git', 'index.lock'); if (age(lock) > 600000) fs.rmSync(lock, { force: true });   // left by a crash
@@ -281,7 +280,7 @@ function sync(ask) {
       since = e.kind === 'busy' ? since || Date.now() : 0; if (since) setTimeout(changed, 5000);
       S.why = e.message; S.state = !since ? e.kind || 'problem' : Date.now() - since < 180000 ? 'saving' : 'problem';
     }
-  })().finally(() => { syncing = null; if (again) { again = false; changed(); } }));
+  })().finally(() => { syncing = null; if (changes !== had) changed(); }));   // something came in meanwhile: another round
 }
 // A newer Polaris on GitHub is only looked at here. It comes in when the owner says so: code that came from outside never starts on this laptop by itself.
 let news = { n: 0, what: [] }, hourly = 0;
@@ -372,8 +371,8 @@ async function answer(req, res) {
   const h = req.headers, u = new URL(req.url, SITE), go = req.method === 'GET' || req.method === 'HEAD', site = h['sec-fetch-site'], isApi = u.pathname.startsWith('/api/');
   if (h.host !== HERE) return go && !isApi && ['localhost', '127.0.0.1', '[::1]'].includes(String(h.host).replace(/:\d+$/, '')) ? send(302, '', 'text/plain', { Location: SITE }) : send(403, 'Not here.', 'text/plain');   // another website's name, pointed at this computer
   const pass = equal((/(?:^|; )polaris=(\w+)/.exec(h.cookie) || [])[1], PASS), cookie = { 'Set-Cookie': 'polaris=' + PASS + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000' };
-  if (u.pathname === '/api/in' && req.method === 'GET') {   // --open sends the browser here with its code; the address keeps nothing of it
-    const c = u.searchParams.get('code'), ok = codes.get(c) > Date.now(); codes.delete(c); return ok || pass ? send(302, '', 'text/plain', Object.assign({ Location: '/' }, cookie)) : send(403, LOCKED, 'text/html');
+  if ((u.pathname === '/api/in' || u.pathname === '/api/in/add') && req.method === 'GET') {   // --open sends the browser here with its code; the address keeps nothing of it
+    const c = u.searchParams.get('code'), ok = codes.get(c) > Date.now(); codes.delete(c); return ok || pass ? send(302, '', 'text/plain', Object.assign({ Location: u.pathname.slice(7) || '/' }, cookie)) : send(403, LOCKED, 'text/html');
   }
   if (isApi) {
     const cli = !h.origin && !site && equal(h.authorization, 'Bearer ' + KEY);
@@ -382,7 +381,7 @@ async function answer(req, res) {
     catch (e) { if (!e.status) log(e.stack || String(e)); return send(e.status || 500, JSON.stringify({ message: e.status ? e.message : 'Couldn’t save in the folder: ' + e.message })); }
   }
   if (!go) return send(405, '', 'text/plain');
-  if (u.pathname === '/' || u.pathname === '/index.html') return pass ? send(200, thePage().html, 'text/html; charset=utf-8', cookie) : send(403, LOCKED, 'text/html');
+  if (u.pathname === '/' || u.pathname === '/add' || u.pathname === '/index.html') return pass ? send(200, thePage().html, 'text/html; charset=utf-8', cookie) : send(403, LOCKED, 'text/html');
   return SHELL[u.pathname] ? send(200, fs.readFileSync(path.join(__dirname, u.pathname.slice(1))), SHELL[u.pathname]) : send(404, 'Not here.', 'text/plain');
 }
 const serve = (ip) => new Promise((ok, no) => {
@@ -437,11 +436,15 @@ async function run() {
   await prepare(); fs.writeFileSync(path.join(OWN, 'port'), String(PORT)); ready = true;
   process.on('uncaughtException', (e) => log(e.stack || String(e))); process.on('unhandledRejection', (e) => log((e && e.stack) || String(e)));
   log('Polaris is running: ' + SITE + ' (board and files: ' + DATA + ')');
+  let due = false; const see = () => { if (!due) { due = true; line(() => { due = false; return look(); }).catch((e) => log(e.stack)); } };
+  try { fs.watch(DATA, (e, f) => { if (f === 'data.json') see(); }).on('error', () => {}); } catch (e) {}   // at once, so when two programs write it right after each other both count
   for (const d of ['files', 'sims', 'mail']) { try { fs.watch(path.join(DATA, d), { recursive: true }, (e, f) => { if (f && !JUNK.test(String(f).replace(/\\/g, '/'))) changed(); }).on('error', () => {}); } catch (e) {} }   // a PDF you marked up goes up by itself
   const tick = () => {
-    line(look).catch((e) => log(e.stack));
-    const t = Date.now(); if (!syncing && t - tried > (t - pageAt < 90000 ? 60000 : 300000)) sync();
-    if (t - hourly > 3600000) { hourly = t; fetchApp(); git(DATA, ['-c', 'gc.auto=2000', '-c', 'gc.pruneExpire=4.days.ago', 'gc', '--auto', '-q']); }   // and git's own housekeeping, when there is a lot to pack
+    see(); const t = Date.now(); if (!syncing && t - tried > (t - pageAt < 90000 ? 60000 : 300000)) sync();
+    if (t - hourly > 3600000) {
+      hourly = t; fetchApp();
+      if ([...seen.keys()].filter((x) => fs.existsSync(loose(x))).length > 300) git(DATA, ['-c', 'gc.pruneExpire=4.days.ago', 'gc', '-q']);   // 300 versions take 50 MB; packed together, next to nothing
+    }
   };
   tick(); setInterval(tick, 2000);
 }
@@ -450,11 +453,11 @@ async function run() {
 function browser(url) {
   const E = process.env, at = WIN && [[E.ProgramFiles, 'Google\\Chrome\\Application\\chrome.exe'], [E['ProgramFiles(x86)'], 'Google\\Chrome\\Application\\chrome.exe'], [E.LocalAppData, 'Google\\Chrome\\Application\\chrome.exe'], [E['ProgramFiles(x86)'], 'Microsoft\\Edge\\Application\\msedge.exe'], [E.ProgramFiles, 'Microsoft\\Edge\\Application\\msedge.exe']]
     .map((x) => path.join(x[0] || SYS, x[1])).find((f) => fs.existsSync(f));
-  if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars
+  if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars (and no windowsHide: that would hide it)
 }
-async function open(where) {
+async function open(add) {   // the small window has a path of its own: a browser remembers an app window's size and place by that
   for (let i = 0; !here(await ask('GET', '/api/laptop')); i++) { if (!i) spawnSelf(); if (i > 100) throw fail(1, 'Polaris didn’t start. See why with: node polaris-laptop.js'); await wait(250); }
-  browser(SITE + '/api/in?code=' + (await ask('POST', '/api/laptop/code', {})).code + (where || ''));
+  browser(SITE + '/api/in' + (add ? '/add' : '') + '?code=' + (await ask('POST', '/api/laptop/code', {})).code + (add ? '#add' : ''));
 }
 async function check() {
   const look = () => ask('GET', '/api/laptop?look=1'); let it = await look(), mine = false;
@@ -499,7 +502,7 @@ async function uninstall() {   // without the key every pass handed out so far i
   console.log('Polaris no longer starts by itself. Your board and files stay in ' + DATA + ' and on GitHub.');
 }
 
-(has('--check') ? check : has('--open') ? open : has('--add') ? () => open('#add') : has('--install') ? install : has('--uninstall') ? uninstall : has('--stop') ? stopIt : run)()
+(has('--check') ? check : has('--open') ? open : has('--add') ? () => open(true) : has('--install') ? install : has('--uninstall') ? uninstall : has('--stop') ? stopIt : run)()
   .catch((e) => {
     const why = e.kind || e.status ? e.message : e.stack || String(e); console.error(why); if (fs.existsSync(OWN)) log(why);
     if (WIN && (has('--open') || has('--add'))) { const f = path.join(os.tmpdir(), 'Polaris.txt'); fs.writeFileSync(f, 'Polaris couldn’t start.\r\n\r\n' + why); openHere(f); }   // started from the Start menu, there is no other place to say it

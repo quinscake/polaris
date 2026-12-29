@@ -88,7 +88,7 @@ class Lap:   # a laptop: its folder (with a space, brackets and a quote in the n
     def kill(self): self.p.kill(); self.p.wait()
     def log(self): return self.read('.git/polaris/log.txt').decode() if os.path.exists(self.data + '/.git/polaris/log.txt') else ''   # its own notes
     def clock(self, s): self.write(self.env['PL_CLOCK'], str(s).encode()); time.sleep(.3)
-    def opened(self): return [json.loads(x) for x in open(self.env['PL_OPENED'], encoding='utf-8')] if os.path.exists(self.env['PL_OPENED']) else []
+    def opened(self): return [json.loads(x).replace('--app=', '') for x in open(self.env['PL_OPENED'], encoding='utf-8')] if os.path.exists(self.env['PL_OPENED']) else []
     def ask(self, method, path, data=None, head=None, ip='127.0.0.1'):   # as the command line does, with the key, unless head says otherwise
         c = http.client.HTTPConnection(ip, self.port, timeout=40); h = {'Host': self.site[7:], 'Authorization': 'Bearer ' + self.read('.git/polaris/key').decode()}; h.update(head or {})
         try:
@@ -98,6 +98,8 @@ class Lap:   # a laptop: its folder (with a space, brackets and a quote in the n
         except ValueError: return r.status, b
     def info(self): return self.ask('GET', '/api/laptop?look=1')[1]
     def sync(self): return self.ask('POST', '/api/laptop/sync', {})[1]
+    def rest(self):   # when it's done with GitHub: how that went. It must get there by itself
+        until(lambda: self.info()['state'] != 'saving', 'it stays on “saving”: %r' % self.info(), 60); return self.info()
     def read(self, f): return open(os.path.join(self.data, f), 'rb').read()
     def write(self, f, b):   # as most programs do: a new file, then one swap (Windows may say no while someone reads it)
         tmp = '%s/tmp-%s' % (ROOT, random.random()); open(tmp, 'wb').write(b)
@@ -163,6 +165,9 @@ def edits_on_edits():   # an edit made on another one as that was written, on a 
     L.write('data.json', pretty(two)); L.info(); L.add('Page 3'); L.clock(120); L.write('data.json', pretty(two)); L.info(); there('Page 1', 'Page 2', 'Page 3', 'Edit 1', 'Edit 2')   # saved again as it was: nothing new in it
     x = L.file(); L.add('Page 4'); L.add('Page 5'); L.kill(); L.start(); edit(x, 'Edit 3', 0); there('Page 4', 'Page 5', 'Edit 3')
     x = L.file(); L.add('Page 6'); git(L.data, 'hash-object', '-w', '--stdin', data=pretty(dict(x, tasks=x['tasks'] + [task('Edit 4')]))); edit(x, 'Edit 4', 0); there('Page 6', 'Edit 4')
+    x = L.file()
+    for t in ('Program A', 'Program B', 'Program C'): L.write('data.json', pretty(dict(x, tasks=x['tasks'] + [task(t)]))); time.sleep(.3)   # three programs that read the same copy, one right after the other
+    L.info(); there('Page 6', 'Program A', 'Program B', 'Program C')
 
 def saved_by_others():   # commits made in the folder by hand, with something in data.json, which is then put back or was written over a page's save
     L = Lap('others').start(); L.add('Before'); L.sync(); L.kill(); x = L.read('data.json'); L.by_hand('Committed while it was off'); git(L.data, 'commit', '-qam', 'x'); L.write('data.json', x); L.start(); L.both('Before', 'Committed while it was off')
@@ -185,25 +190,25 @@ def phone_too():   # the phone saves on GitHub while the laptop saves in the fol
     def edit(b): b['tasks'][0]['title'] = 'Phone’s name'; return {'files/a.txt': None, 'files/b.txt': b'changed on the phone\n', 'files/c.txt': b'new\n'}
     L.phone('Phone 2', edit); L.both('Phone 2'); ok(clash == 0 < L.info()['clash'] and titles(L.file())[0] == titles(json.loads(L.there()))[0] == 'Laptop’s name', 'the same value changed on both: the laptop’s must stay, and say so')
     ok([L.read('files/a.txt'), L.read('files/b.txt'), L.there('files/a.txt'), L.there('files/b.txt')] == [b'changed on the laptop\n', b'changed on the phone\n'] * 2 and L.read('files/c.txt') == b'new\n', 'a file removed on one side and changed on the other must stay')
-    ok(L.sync()['state'] == 'ok' and not git(L.data, 'status', '--porcelain'), 'the folder isn’t clean after all that')
+    ok(L.rest()['state'] == 'ok' and not git(L.data, 'status', '--porcelain'), 'the folder isn’t clean after all that')
 
 def offline_and_back():   # no internet, a GitHub that wants a password, a branch of its own: saves go on in the folder, nothing pops up, and it all goes up later
     L = Lap('offline'); git(L.data, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/me/polaris-data.git'); L.start(); L.add('Offline 1'); s = L.sync(); ok(s['state'] == 'offline' and L.ask('POST', '/api/laptop/open', {'path': 'files/a.txt'})[0] == 200, 'without internet: %r' % s)
     srv = web(Password); git(L.data, 'remote', 'set-url', 'origin', 'http://127.0.0.1:%d/me/polaris-data.git' % srv.server_port); L.add('Offline 2'); s = L.sync(); srv.shutdown(); ok(s['state'] == 'signin', 'when GitHub wants a password: %r' % s)
-    L.phone('Meanwhile'); git(L.data, 'remote', 'set-url', 'origin', L.hub); L.both('Offline 1', 'Offline 2', 'Meanwhile'); ok(L.info()['state'] == 'ok', 'back online: %r' % L.info())
+    L.phone('Meanwhile'); git(L.data, 'remote', 'set-url', 'origin', L.hub); L.both('Offline 1', 'Offline 2', 'Meanwhile'); s = L.rest(); ok(s['state'] == 'ok', 'back online: %r' % s)
 
 def odd_files():   # ten files gone at once, and one that's too big for GitHub, don't hold up the board
-    L = Lap('odd').start(); shutil.rmtree(L.data + '/files/old'); L.add('Still goes up'); L.both('Still goes up'); s = L.info(); ok(s['state'] == 'problem' and '12 files have vanished' in s['why'] and L.there('files/old/3.txt') == b'3', 'twelve files gone: %r' % s)
+    L = Lap('odd').start(); shutil.rmtree(L.data + '/files/old'); L.add('Still goes up'); L.both('Still goes up'); s = L.rest(); ok(s['state'] == 'problem' and '12 files have vanished' in s['why'] and L.there('files/old/3.txt') == b'3', 'twelve files gone: %r' % s)
     git(L.data, 'checkout', '-q', '--', 'files/old'); os.remove(L.data + '/files/old/1.txt'); until(lambda: 'old/1.txt' not in git(L.hub, 'ls-tree', '-r', '--name-only', 'main').decode() and L.info()['state'] == 'ok', 'one file removed by hand must go on GitHub too')
     with open(L.data + '/files/film.mp4', 'wb') as f: f.truncate(96 * 10 ** 6)
-    L.add('Goes up too'); L.both('Goes up too'); s = L.info(); ok(s['state'] == 'ok' and 'files/film.mp4' in s['why'], 'a file of 96 MB: %r' % s)
+    L.add('Goes up too'); L.both('Goes up too'); s = L.rest(); ok(s['state'] == 'ok' and 'files/film.mp4' in s['why'], 'a file of 96 MB: %r' % s)
 
 def save_script():   # polaris-save.js in the folder: Polaris takes what it stages, joined with what a page saved after the script had read the board; or it does all of it by itself, when it isn't running
     L = Lap('script').start(); save = lambda: L.cli('Polaris: a task', script='polaris-save.js', cwd=L.data)
     def page():
         for i in range(12): L.add('Page %d' % i); time.sleep(.3)
     t = threading.Thread(target=page); t.start(); time.sleep(.7)
-    for i in range(2): x = L.file(); L.add('Just before %d' % i); x['tasks'].append(task('By the script %d' % i)); L.write('data.json', pretty(x)); c, out = save(); ok(c == 0 and 'By the script %d' % i in titles(json.loads(L.there())), 'polaris-save.js beside a running Polaris says: ' + out)
+    for i in range(2): x = L.file(); L.add('Just before %d' % i); x['tasks'].append(task('By the script %d' % i)); L.write('data.json', pretty(x)); c, out = save(); ok(c == 0 and {'By the script %d' % i, 'Just before %d' % i} <= set(titles(json.loads(L.there()))), 'polaris-save.js beside a running Polaris says: ' + out)
     t.join(); L.kill(); x = L.file(); L.phone('Phone'); x['tasks'].append(task('While it was off')); L.write('data.json', pretty(x)); shutil.rmtree(L.data + '/files/old'); c, out = save(); ok(c == 0 and 'GitHub has it all' in out and 'While it was off' in titles(json.loads(L.there())), 'with Polaris off it says: ' + out)
     ok('files/old' not in git(L.hub, 'ls-tree', '-r', '--name-only', 'main').decode(), 'files removed on purpose stay on GitHub'); L.write('data.json', b'oops'); c, out = save(); ok(c == 1 and 'valid JSON' in out, 'a broken board, with Polaris off: ' + out); L.write('data.json', git(L.data, 'show', 'HEAD:data.json'))
     git(L.data, 'remote', 'set-url', 'origin', 'http://127.0.0.1:9/x.git'); L.by_hand('Offline'); c, out = save(); ok(c == 0 and 'doesn’t have it yet: No connection' in out, 'offline, with Polaris off: ' + out); git(L.data, 'remote', 'set-url', 'origin', L.hub)

@@ -88,6 +88,27 @@ async def two_tabs(browser):   # a tab that wakes up must not overwrite what ano
     await ctx.close()
     return None if b'Made in tab A' in g['file'] else 'two tabs: a task saved in one tab was overwritten by the other'
 
+async def two_windows(browser):   # windows of one browser share its saved copy: neither may lose what the other wrote, sent or not
+    async def case(name, do):
+        g, route = fake_github(); ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
+        await ctx.route('**/*', route); await ctx.add_init_script("if (!localStorage.getItem('kepler:github')) { " + SEED + " }")
+        async def win(): p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500); return p
+        want = await do(g, win, await win()); await asyncio.sleep(5)
+        gone = [t for t in want if t.encode() not in g['file']]; await ctx.close()
+        return 'two windows, %s: lost %s' % (name, ', '.join(gone)) if gone else None
+    async def closed(g, win, one):   # one closes right after you typed, the other goes on
+        two = await win(); await add_task(two, 'Closed right away'); await two.close(run_before_unload=True)
+        await add_task(one, 'Goes on'); return ['Closed right away', 'Goes on']
+    async def offline(g, win, one):   # one opens without a connection, and has it back after the other saved
+        g['down'] = True; two = await win(); g['down'] = False
+        await add_task(one, 'Saved meanwhile'); await one.wait_for_timeout(2500)
+        await add_task(two, 'Opened offline'); return ['Saved meanwhile', 'Opened offline']
+    async def reloaded(g, win, one):   # one saves; the other, offline, hasn't heard of it yet and is opened again
+        two = await win(); await add_task(two, 'Saved first'); await two.wait_for_timeout(2500)
+        g['down'] = True; await add_task(one, 'Not sent yet'); await one.wait_for_timeout(600); await one.reload(); await one.wait_for_timeout(600)
+        g['down'] = False; await add_task(one, 'One more'); return ['Saved first', 'Not sent yet', 'One more']
+    return '; '.join(x for x in await asyncio.gather(case('one closed', closed), case('one opened offline', offline), case('one opened again', reloaded)) if x) or None
+
 async def slow_read(browser):   # a slow first read must not undo a change saved meanwhile
     g, route = fake_github(); ctx = await browser_ctx(browser, route)
     p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(2000)
@@ -385,7 +406,7 @@ async def real_two_devices(browser):   # your board on two devices (separate sto
 async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
-        tests = [two_tabs, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
+        tests = [two_tabs, two_windows, slow_read, long_reading_list, day_order, damaged_copy, full_storage, too_big, many_notes, same_note_two_devices, important_two_devices, intro_two_devices,
                  leaving_while_typing, typing_while_loading, same_note_while_typing, working_through_a_merge, connection_drops_in_a_merge, window_open_during_merge, half_written, many_writers, unanswered_request, newer_board, offline_helper, older_browser] + ([real_round_trip, real_two_devices] if REAL else [])
         problems = [x for x in await together([lambda t=t: t(browser) for t in tests if not ONLY or t.__name__ in ONLY]) if x]
         await browser.close()

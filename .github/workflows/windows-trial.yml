@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v5
         with: { path: src }
       - run: pip install -q playwright==1.63.0
-      - run: node src/trial/trial.js
+      - run: node src/trial/trial-add.js
         env: { PYTHONUTF8: '1' }
   tests:
     runs-on: windows-latest
@@ -26,5 +26,5 @@ jobs:
       - run: node polaris-save.js --test
         working-directory: 'src [x] and y'
         continue-on-error: true
-      - run: $env:PYTHONUTF8='1'; python -B polaris-laptop-test.py index.html
+      - run: node polaris-save.js --run out smoke sync laptop; Get-ChildItem out | ForEach-Object { $_.Name; if ($_.Extension -ne '.ok') { Get-Content -Encoding UTF8 -Tail 25 -LiteralPath $_.FullName } }
         working-directory: 'src [x] and y'
