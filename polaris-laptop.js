@@ -26,6 +26,7 @@ const DATA = real(opt('--data', path.join(__dirname, '..', 'polaris-data'))), FI
 const PORT = +opt('--port', readOr(path.join(OWN, 'port'), 0)) || 7652, HERE = 'polaris.localhost:' + PORT, SITE = 'http://' + HERE;
 const APP = path.join(__dirname, 'index.html'), GOOD = path.join(OWN, 'app.html'), SYS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
 const OPEN = WIN ? 'Open Polaris from the Start menu, or press Ctrl+Alt+P.' : 'Open Polaris with: node polaris-laptop.js --open';
+const TITLE = 'Polaris ✦', POWER = path.join(SYS, 'WindowsPowerShell', 'v1.0', 'powershell.exe');   // a title of its own: the folder's window may be called Polaris, too
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), copy = (x) => JSON.parse(JSON.stringify(x));
 const sha1 = (b) => crypto.createHash('sha1').update('blob ' + b.length + '\0').update(b).digest('hex');   // the name git gives this content
 const stamp = (f) => { try { const s = fs.statSync(f, { bigint: true }); return s.mtimeNs + ' ' + s.size + ' ' + s.ino; } catch (e) { return ''; } };
@@ -73,7 +74,7 @@ function thePage() {
   const take = (h, why) => {
     new Function(/<script id="app-script">([\s\S]*?)<\/script>/.exec(h)[1]);   // reads it, runs nothing
     const sha = sha1(Buffer.from(h)).slice(0, 12), me = JSON.stringify({ app: sha, repo: REPO, folder: DATA }).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-    page = { stamp: st, sha, why, raw: h, html: h.replace('<meta charset="utf-8">', (m) => m + '<meta name="polaris-laptop" content="' + me + '">') }; P = null;
+    page = { stamp: st, sha, why, raw: h, html: h.replace('<meta charset="utf-8">', (m) => m + '<meta name="polaris-laptop" content="' + me + '">').replace('<title>Polaris</title>', '<title>' + TITLE + '</title>') }; P = null;
     if (!why) fs.writeFileSync(GOOD, h);   // for starting while index.html is broken
   };
   try { take(fs.readFileSync(APP, 'utf8'), ''); }
@@ -302,8 +303,8 @@ function leave(next) {   // the answer goes out first; then nothing new comes in
 }
 
 /* ================= the server ================= */
-// Only these folders, and no name that means something else to Windows (a:b, con, a dot or space at the end) or to git.
 const noFile = () => fail(404, 'That file isn’t in the folder anymore.');
+// Only these folders, and no name that means something else to Windows (a:b, con, a dot or space at the end) or to git.
 function place(p) {
   const parts = String(p).split('/');
   if (!/^(files|sims|mail)$/.test(parts[0]) || parts.length < 2 || parts.some((s) => !s || /^\.|[\\:*?"<>|\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s))) throw noFile();
@@ -456,9 +457,21 @@ function browser(url) {
     .map((x) => path.join(x[0] || SYS, x[1])).find((f) => fs.existsSync(f));
   if (at) cp.spawn(at, ['--app=' + url], { detached: true, stdio: 'ignore' }).unref(); else openHere(url);   // --app: a window of its own, without the browser's bars (and no windowsHide: that would hide it)
 }
+// Windows lets no program put itself in front, and after a shortcut key the taskbar is: what you typed next would land in the Start menu. So PowerShell
+// brings the window up by its title, right after it sent a key, which is when Windows allows it (F15: no keyboard has it). A Polaris that is open
+// already comes up again instead of a second one; when there is none, it says so and waits for the new one.
+const UP = `$w = New-Object -ComObject WScript.Shell; $t = $env:PL_TITLE; $new = -not ($env:PL_FIND -and $w.AppActivate($t)); if ($new) { [Console]::Out.WriteLine('none') }
+for ($i = 0; $i -lt 200 -and -not $w.AppActivate($t); $i++) { Start-Sleep -Milliseconds 40 }
+$w.SendKeys('{F15}'); $null = $w.AppActivate($t)
+if (-not $new) { $u = Add-Type -PassThru -Namespace P -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);'; $h = $u::GetForegroundWindow(); if ($u::IsIconic($h)) { $null = $u::ShowWindow($h, 9) } }`;
 async function open(add) {   // the small window has a path of its own: a browser remembers an app window's size and place by that
   for (let i = 0; !here(await ask('GET', '/api/laptop')); i++) { if (!i) spawnSelf(); if (i > 100) throw fail(1, 'Polaris didn’t start. See why with: node polaris-laptop.js'); await wait(250); }
-  browser(SITE + '/api/in' + (add ? '/add' : '') + '?code=' + (await ask('POST', '/api/laptop/code', {})).code + (add ? '#add' : ''));
+  const url = SITE + '/api/in' + (add ? '/add' : '') + '?code=' + (await ask('POST', '/api/laptop/code', {})).code + (add ? '#add' : ''); let gone = false; const go = () => { if (!gone) { gone = true; browser(url); } };
+  if (add || !WIN) go(); if (!WIN) return;
+  await new Promise((ok) => {
+    const p = cp.spawn(POWER, ['-NoProfile', '-NonInteractive', '-Command', UP], { env: Object.assign({}, process.env, { PL_TITLE: add ? 'Add to Polaris' : TITLE, PL_FIND: add ? '' : '1' }), windowsHide: true });
+    p.stdout.on('data', go); p.on('error', () => { go(); ok(); }); p.on('close', () => { go(); ok(); });   // without PowerShell it opens all the same
+  });
 }
 async function check() {
   const look = () => ask('GET', '/api/laptop?look=1'); let it = await look(), mine = false;
@@ -493,7 +506,7 @@ async function install() {
   const quiet = fs.existsSync(ok), args = (quiet ? '--headless "' + process.execPath + '" ' : '') + '"' + __filename + '" --data "' + DATA + '" --port ' + PORT;
   const env = Object.assign({}, process.env, LINKS(), { PL_RUN: quiet ? con : process.execPath, PL_ARGS: args, PL_DIR: __dirname, PL_ICON: ico + ',0' });
   const link = (file, more, hot, tip) => '$s = $w.CreateShortcut($env:' + file + "); $s.TargetPath = $env:PL_RUN; $s.Arguments = $env:PL_ARGS + '" + more + "'; $s.WorkingDirectory = $env:PL_DIR; $s.IconLocation = $env:PL_ICON; $s.WindowStyle = 7; $s.Description = '" + tip + "'; " + (hot ? "$s.Hotkey = '" + hot + "'; " : '') + '$s.Save(); ';
-  const r = cp.spawnSync(path.join(SYS, 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference = 'Stop'; $w = New-Object -ComObject WScript.Shell; " + link('PL_OPEN', ' --open', 'CTRL+ALT+P', 'Polaris') + link('PL_ADD', ' --add', 'CTRL+ALT+A', 'Add something to Polaris') + link('PL_START', '', '', 'Keeps Polaris ready')], { env, encoding: 'utf8', windowsHide: true });
+  const r = cp.spawnSync(POWER, ['-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference = 'Stop'; $w = New-Object -ComObject WScript.Shell; " + link('PL_OPEN', ' --open', 'CTRL+ALT+P', 'Polaris') + link('PL_ADD', ' --add', 'CTRL+ALT+A', 'Add something to Polaris') + link('PL_START', '', '', 'Keeps Polaris ready')], { env, encoding: 'utf8', windowsHide: true });
   if (r.status) throw fail(1, 'Windows didn’t take the shortcuts: ' + r.stderr);
   await open();
   console.log('Polaris is on this laptop.\n  Open it:        Start menu, Polaris, or Ctrl+Alt+P\n  Add something:  Ctrl+Alt+A, in any program\n  Board and files: ' + DATA + '\nIt starts by itself when you sign in. If a shortcut key does nothing yet, sign out and in once.');
