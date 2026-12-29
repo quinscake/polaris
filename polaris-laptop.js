@@ -469,7 +469,6 @@ public static class Front {
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint next);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int what);
   [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
-  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
@@ -477,18 +476,20 @@ public static class Front {
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint what, UIntPtr more);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out int value, int size);
-  static bool Normal(IntPtr h) { int cloaked = 0; DwmGetWindowAttribute(h, 14, out cloaked, 4); return cloaked == 0 && IsWindowVisible(h) && !IsIconic(h) && GetWindowTextLength(h) > 0 && (GetWindowLong(h, -20) & 0x08000088) == 0; }
-  static void Up(IntPtr h) { for (int i = 0; i < 50 && GetForegroundWindow() != h; i++) { keybd_event(0x87, 0, 2, UIntPtr.Zero); SetForegroundWindow(h); Thread.Sleep(10); } }
+  // a program's own window: on the screen, with a title, not hidden, always on top or a tool
+  static bool Normal(IntPtr h) { int hidden = 0; DwmGetWindowAttribute(h, 14, out hidden, 4); return hidden == 0 && IsWindowVisible(h) && !IsIconic(h) && GetWindowTextLength(h) > 0 && (GetWindowLong(h, -20) & 0x08000088) == 0; }
+  // whoever sent the last key may put a window in front: F24 is let go of, a key no keyboard has
+  static void Up(IntPtr h, int tries) { for (; tries > 0 && GetForegroundWindow() != h; tries--) { keybd_event(0x87, 0, 2, UIntPtr.Zero); SetForegroundWindow(h); Thread.Sleep(10); } }
   public static void Go(string title, bool add) {
-    IntPtr none = IntPtr.Zero, h = add ? none : FindWindow("Chrome_WidgetWin_1", title), was;
+    IntPtr none = IntPtr.Zero, h = add ? none : FindWindow("Chrome_WidgetWin_1", title), was = none;
     Console.Out.WriteLine(h == none ? "none" : "here");
     for (int i = 0; i < 400 && h == none; i++) { Thread.Sleep(20); h = FindWindow("Chrome_WidgetWin_1", title); }
     if (h == none) return;
-    was = GetTopWindow(none); for (int i = 0; i < 5000 && was != none && (was == h || !Normal(was)); i++) was = GetWindow(was, 2);
     if (IsIconic(h)) ShowWindow(h, 9);
-    Up(h); if (!add || was == none) return;
-    for (int i = 0; i < 6000 && IsWindow(h); i++) Thread.Sleep(100);
-    if (GetWindowTextLength(GetForegroundWindow()) == 0) Up(was);
+    if (add) was = GetTopWindow(none);
+    for (int i = 0; i < 5000 && was != none && (was == h || !Normal(was)); i++) was = GetWindow(was, 2);
+    if (was != none) Up(was, 5);
+    Up(h, 50);
   }
 }
 '@
@@ -535,9 +536,11 @@ async function install() {
   cp.spawn(con, ['--headless', process.execPath, '-e', 'fs.writeFileSync(process.argv[1],``)', ok], { windowsHide: true }).on('error', () => {});   // it wants pipes, and no " inside the code
   for (let i = 0; i < 40 && !fs.existsSync(ok); i++) await wait(100);
   const quiet = fs.existsSync(ok), args = (quiet ? '--headless "' + process.execPath + '" ' : '') + '"' + __filename + '" --data "' + DATA + '" --port ' + PORT;
-  const env = Object.assign({}, process.env, LINKS(), { PL_RUN: quiet ? con : process.execPath, PL_ARGS: args, PL_DIR: __dirname, PL_ICON: ico + ',0' });
+  // every account on a computer may change what is in a folder right under C:. These two are for you, Windows and its administrators only
+  const lock = "$me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value; foreach ($d in $env:PL_DIR, $env:PL_DATA) { $null = & $env:PL_ACL $d /inheritance:r /grant:r ('*' + $me + ':(OI)(CI)F') '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' }; ";
+  const env = Object.assign({}, process.env, LINKS(), { PL_ACL: path.join(SYS, 'icacls.exe'), PL_DATA: DATA, PL_RUN: quiet ? con : process.execPath, PL_ARGS: args, PL_DIR: __dirname, PL_ICON: ico + ',0' });
   const link = (file, more, hot, tip) => '$s = $w.CreateShortcut($env:' + file + "); $s.TargetPath = $env:PL_RUN; $s.Arguments = $env:PL_ARGS + '" + more + "'; $s.WorkingDirectory = $env:PL_DIR; $s.IconLocation = $env:PL_ICON; $s.WindowStyle = 7; $s.Description = '" + tip + "'; " + (hot ? "$s.Hotkey = '" + hot + "'; " : '') + '$s.Save(); ';
-  const r = cp.spawnSync(POWER, ['-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference = 'Stop'; $w = New-Object -ComObject WScript.Shell; " + link('PL_OPEN', ' --open', 'CTRL+ALT+P', 'Polaris') + link('PL_ADD', ' --add', 'CTRL+ALT+A', 'Add something to Polaris') + link('PL_START', '', '', 'Keeps Polaris ready')], { env, encoding: 'utf8', windowsHide: true });
+  const r = cp.spawnSync(POWER, ['-NoProfile', '-NonInteractive', '-Command', lock + "$ErrorActionPreference = 'Stop'; $w = New-Object -ComObject WScript.Shell; " + link('PL_OPEN', ' --open', 'CTRL+ALT+P', 'Polaris') + link('PL_ADD', ' --add', 'CTRL+ALT+A', 'Add something to Polaris') + link('PL_START', '', '', 'Keeps Polaris ready')], { env, encoding: 'utf8', windowsHide: true });
   if (r.status) throw fail(1, 'Windows didn’t take the shortcuts: ' + r.stderr);
   await open();
   console.log('Polaris is on this laptop.\n  Open it:        Start menu, Polaris, or Ctrl+Alt+P\n  Add something:  Ctrl+Alt+A, in any program\n  Board and files: ' + DATA + '\nIt starts by itself when you sign in. If a shortcut key does nothing yet, sign out and in once.');

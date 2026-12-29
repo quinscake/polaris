@@ -198,6 +198,7 @@ function save(argv) {
 // The browser tests, side by side; each one's output goes to a file in dir, and a file ending in .ok says it passed.
 function runTests(dir, names) {
   const env = Object.assign({}, process.env, { PYTHONUTF8: '1' });   // Windows would read the files in another alphabet
+  fs.mkdirSync(dir, { recursive: true });
   const py = [['python3'], ['python'], ['py', '-3']].find((p) => !run(p[0], p.slice(1).concat('-c', 'import playwright')).status);
   for (const n of names) {
     const out = path.join(dir, n);

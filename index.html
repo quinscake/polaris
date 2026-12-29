@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The network lock (29 Dec): the browser refuses every address that isn't named here, for Polaris and for each sim, file and
+     Python run it opens. Named: GitHub, two paper indexes, fonts, KaTeX, Python and the music player. It covers only what comes
+     after it, so it stays here at the top. Inline scripts are allowed because the app is one, and so are sims. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' blob: data: https://api.github.com https://api.crossref.org https://api.datacite.org https://cdn.jsdelivr.net; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/katex@0.16.11/; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/katex@0.16.11/; font-src data: https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/katex@0.16.11/; img-src 'self' data: blob:; media-src data: blob:; frame-src https://open.spotify.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090c1a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Polaris"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3339,7 +3343,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (mode === 'pending' || mode === 'github') setStatus('saving');
     if (mode === 'github') scheduleCache();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(trySave, delay == null ? (mode === 'local' ? 0 : mode === 'github' ? 1500 : 1200) : delay);
+    saveTimer = setTimeout(trySave, delay == null ? (mode === 'local' ? 0 : LAP ? 300 : mode === 'github' ? 1500 : 1200) : delay);   // LAP: a save in the folder costs nothing, and any program may read it next
   }
 
   // What you're still typing goes onto the board now: before you leave, and before a board from GitHub is brought in.
@@ -3435,6 +3439,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function lapIn(s) {
     var was = lapNow; lapNow = s;
+    if (modalCtx && modalCtx.lap && was && (was.state !== s.state || was.news.n !== s.news.n)) modalCtx.draw();   // the G window is open: it says how things are now
     if (s.app !== LAP.app) updateSelf('app ' + s.app + ' ' + Math.floor(Date.now() / 600000));   // index.html in the folder changed
     var seen = 0; try { seen = Number(localStorage.getItem('polaris:clash')) || 0; } catch (e) {}
     if (s.clash > seen && Date.now() - s.clash < 3 * 864e5) {
@@ -3451,6 +3456,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function openLap(problem) {
     var busy = '', ctx = {
+      lap: true,
       draw: function () {
         var s = lapNow || { news: { n: 0 } }, sign = s.state === 'signin';
         $('#modal-body').innerHTML = '<h2 id="modal-title">On this laptop</h2>' +
@@ -3849,14 +3855,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     try { localStorage.setItem(UNSENT + WIN, rec.sha + '\n' + JSON.stringify(state)); } catch (e) {}
   }
   function unsentDrop(k, raw) { try { if (raw == null || localStorage.getItem(k) === raw) localStorage.removeItem(k); } catch (e) {} }
-  function unsentMine(raw) { unsentKeys().forEach(function (k) { if (localStorage.getItem(k).split('\n')[1] === raw) unsentDrop(k); }); }   // a reload: this window goes on from that very copy
+  var unsentOwn = [];   // after a reload this window goes on from that very copy: what it had left stays until GitHub has it, in case it closes again before that
+  function unsentMine(raw) { unsentOwn = unsentKeys().filter(function (k) { return localStorage.getItem(k).split('\n')[1] === raw; }); }
   function gitSha(text) {   // the name git gives this text
     var b = new TextEncoder().encode(text), h = new TextEncoder().encode('blob ' + b.length + '\0'), a = new Uint8Array(h.length + b.length); a.set(h); a.set(b, h.length);
     return crypto.subtle.digest('SHA-1', a).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); });
   }
   function unsentTake() {
     if (unsentBusy || mode !== 'github' || dirty || publishing || pulling) return;
-    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN; })[0], raw = k && localStorage.getItem(k), left = null, text; if (!raw) return;
+    var c = gh, k = unsentKeys().filter(function (x) { return x !== UNSENT + WIN && unsentOwn.indexOf(x) < 0; })[0], raw = k && localStorage.getItem(k), left = null, text; if (!raw) return;
     try { text = JSON.stringify(left = JSON.parse(raw.slice(raw.indexOf('\n') + 1)), null, 2) + '\n'; left = normalize(left); } catch (e) { left = null; }
     if (!left) { unsentDrop(k, raw); return; }
     unsentBusy = true;
@@ -3887,7 +3894,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     return ghPut(c, state, ghSha).then(function (sha) {
       publishing = false; pushSeq++; ghBusy = 0;
       if (sha) { ghSha = sha; syncSave(sha, snapRev); }
-      if (dirty) scheduleSave(); else { setStatus('gh'); unsentDrop(UNSENT + WIN); unsentTake(); }
+      if (dirty) scheduleSave(); else { setStatus('gh'); unsentOwn.concat(UNSENT + WIN).forEach(function (k) { unsentDrop(k); }); unsentOwn = []; unsentTake(); }
     }, function (e) {
       publishing = false; dirty = true;
       if ((e.status === 409 || e.status === 422) && (tries || 0) < 3) {   // GitHub's file changed since we read it
@@ -9850,21 +9857,35 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     next(0);
   }
   // ---- run a sim's Python right here (Pyodide in a background worker; first run downloads Python, then the browser keeps it) ----
-  var PY_CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+  // Its own files come from the npm package, each checked against a hash before it runs (sha384); the packages a sim imports
+  // are checked by Python against the hashes in its list, pyodide-lock.json (29 Dec). A new version needs new hashes.
+  var PY_CDN = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/', PY_PKG = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+  var PY_SRI = {
+    'pyodide.mjs': 'VR+eYp8LZKGhhQ7Nql3TONJIMizM0VRxz87k6V7IyuQHElicjy7ULmkOuB2LFR3b',
+    'pyodide.asm.mjs': 'zZV4ZBUhsbFzcmaHqwfipWI/BS8YH7Duesu1Rrtyx1HRqFAyz+Mt/HRiMtNyWdwU',
+    'pyodide.asm.wasm': 'L3e25SSwmf8Q0I8qcgGD/PNkK1wyivO8lWFSko3xXQZ8uLNcYkZXJlX8LU3oVH/o',
+    'python_stdlib.zip': 'ShW1Tjb4ytDLumQGuwRa/PTLxHcN6agBzp2wIRZSJNK8tEt2QMRDnG69N58KhHqM',
+    'pyodide-lock.json': 'o8SQQvpVlZnOl04+3dFTJipKxul9GbViVusA379wlOrfHSgxbzt0yPiqCTxOiYES'
+  };
   var PY_FILES = /\.(py|csv|txt|json|toml|ya?ml|npz|npy|dat|mat)$/i;
   var pyF = null, pyJob = 0, pyCache = {};
-  function pyWorkerMain(CDN) {
-    var ready = null, dir = '/home/pyodide/polaris-run', job = 0;
+  function pyWorkerMain(CDN, PKG, SRI) {
+    var ready = null, lost = null, net = self.fetch, dir = '/home/pyodide/polaris-run', job = 0;
     function post(m) { m.id = job; self.postMessage(m); }
+    self.fetch = function (u, o) {
+      var h = SRI[String(u).split(CDN)[1]]; if (!h) return net.call(self, u, o);
+      return net.call(self, u, Object.assign({}, o, { integrity: 'sha384-' + h })).catch(function (e) { lost(e); throw e; });   // didn't come, or isn't what it should be: Pyodide itself would wait for ever
+    };
+    self.importScripts = null;   // Pyodide turns down a classic worker, though import() works in one: this is what it looks at
+    async function mod(name) { return import(URL.createObjectURL(new Blob([await (await fetch(CDN + name)).text()], { type: 'text/javascript' }))); }   // import() itself takes no hash
     function boot() {
-      if (!ready) ready = (async function () {
+      if (!ready) ready = Promise.race([new Promise(function (y, n) { lost = n; }), (async function () {
         post({ t: 'status', s: 'Loading Python… (the first run takes a little longer)' });
-        var mod = await import(CDN + 'pyodide.mjs');
-        var py = await mod.loadPyodide({ indexURL: CDN });
+        var py = await (await mod('pyodide.mjs')).loadPyodide({ indexURL: CDN, packageBaseUrl: PKG, createPyodideModule: (await mod('pyodide.asm.mjs')).default });
         py.setStdout({ batched: function (x) { post({ t: 'out', s: x }); } });
         py.setStderr({ batched: function (x) { post({ t: 'err', s: x }); } });
         return py;
-      })();
+      })()]).catch(function (e) { ready = null; throw e instanceof TypeError ? new Error('Couldn’t get Python. Check your internet connection.') : e; });   // the next run tries again
       return ready;
     }
     var POST = ['def _polaris_figs():', '    import sys', "    if 'matplotlib.pyplot' not in sys.modules:", '        return []', '    import io, base64',
@@ -9910,7 +9931,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // origin of its own, so it can't reach Polaris's storage, its offline copy or the GitHub token. The frame only relays.
   function pyFrame() {
     if (pyF) return pyF;
-    var src = '(' + pyWorkerMain.toString() + ')(' + JSON.stringify(PY_CDN) + ');';
+    var src = '(' + pyWorkerMain.toString() + ')(' + [PY_CDN, PY_PKG, PY_SRI].map(function (x) { return JSON.stringify(x); }).join(', ') + ');';
     // a classic worker: browsers refuse a module worker from a sealed origin's blob: URL (it still uses import())
     var relay = 'var w = new Worker(URL.createObjectURL(new Blob([' + JSON.stringify(src) + '], { type: "text/javascript" })), { name: "Polaris Python" });' +
       'w.onmessage = function (e) { parent.postMessage(e.data, "*"); };' +

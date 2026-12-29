@@ -84,8 +84,10 @@ async def main():
                 # N opens, and Leave closes it after its fade (about 2 seconds)
                 await page.click('#sb-n'); await page.wait_for_timeout(800)
                 await page.click('#calm [data-calm="leave"]')
-                try: await page.wait_for_function("document.querySelector('#calm').hidden", timeout=9000)
-                except Exception: problems.append('N did not close after Leave')
+                for _ in range(90):   # not wait_for_function: it runs text as code inside the page, which Polaris's network lock refuses
+                    if await page.evaluate("document.querySelector('#calm').hidden"): break
+                    await page.wait_for_timeout(100)
+                else: problems.append('N did not close after Leave')
                 # Later: park something, check it reaches the fake GitHub, then bring it to today with the sun
                 await page.evaluate("location.hash = '#todo'"); await page.wait_for_timeout(300)
                 if await page.locator('#lbar-body').is_hidden(): await page.click('#lbar-h'); await page.wait_for_timeout(200)

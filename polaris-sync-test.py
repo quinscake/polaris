@@ -66,9 +66,13 @@ async def together(jobs, n=9):   # the tests mostly wait, so several run side by
         async with gate: return await job()
     return await asyncio.gather(*[one(j) for j in jobs])
 
-async def until(p, js, ms=9000):   # true as soon as the page says so (a fade takes longer on a busy machine)
-    try: await p.wait_for_function(js, timeout=ms); return True
-    except Exception: return False
+async def until(p, js, ms=9000):   # true as soon as the page says so (a fade takes longer on a busy machine). Not wait_for_function: it runs text as code inside the page, which Polaris's network lock refuses
+    for _ in range(ms // 50):
+        try:
+            if await p.evaluate('Promise.resolve(' + js + ').then(x => !!x)'): return True
+        except Exception: pass   # the page is reloading
+        await asyncio.sleep(.05)
+    return False
 
 async def browser_ctx(browser, route):
     ctx = await browser.new_context(viewport={'width': 1366, 'height': 900})
@@ -107,7 +111,10 @@ async def two_windows(browser):   # windows of one browser share its saved copy:
         two = await win(); await add_task(two, 'Saved first'); await two.wait_for_timeout(2500)
         g['down'] = True; await add_task(one, 'Not sent yet'); await one.wait_for_timeout(600); await one.reload(); await one.wait_for_timeout(600)
         g['down'] = False; await add_task(one, 'One more'); return ['Saved first', 'Not sent yet', 'One more']
-    return '; '.join(x for x in await asyncio.gather(case('one closed', closed), case('one opened offline', offline), case('one opened again', reloaded)) if x) or None
+    async def gone_again(g, win, one):   # one is opened again without a connection and closed before it is back
+        two = await win(); g['down'] = True; await add_task(one, 'Typed offline'); await add_task(two, 'Other window'); await one.reload(); await one.wait_for_timeout(300); await one.close(run_before_unload=True)
+        await add_task(two, 'Goes on'); await two.wait_for_timeout(600); g['down'] = False; await add_task(two, 'Back'); return ['Typed offline', 'Other window', 'Goes on', 'Back']
+    return '; '.join(x for x in await asyncio.gather(case('one closed', closed), case('one opened offline', offline), case('one opened again', reloaded), case('one opened again and closed', gone_again)) if x) or None
 
 async def slow_read(browser):   # a slow first read must not undo a change saved meanwhile
     g, route = fake_github(); ctx = await browser_ctx(browser, route)

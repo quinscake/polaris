@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   trial:
-    strategy: { fail-fast: false, matrix: { v: [first, wait, down] } }
+    strategy: { fail-fast: false, matrix: { v: [trial, trial-front2] } }
     runs-on: windows-latest
     timeout-minutes: 14
     steps:
@@ -14,5 +14,16 @@ jobs:
       - uses: actions/checkout@v5
         with: { path: src }
       - run: pip install -q playwright==1.63.0
-      - run: node src/trial/trial-front2.js
-        env: { PYTHONUTF8: '1', VARIANT: '${{ matrix.v }}' }
+      - run: node src/trial/${{ matrix.v }}.js
+        env: { PYTHONUTF8: '1' }
+  tests:
+    strategy: { fail-fast: false, matrix: { t: [smoke, sync, feature, attack, laptop] } }
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@v5
+        with: { path: 'src [x] and y' }
+      - run: pip install -q playwright==1.63.0; python -m playwright install --only-shell chromium
+      - run: $env:PYTHONUTF8='1'; python -B polaris-${{ matrix.t }}-test.py index.html; exit $LASTEXITCODE
+        working-directory: 'src [x] and y'

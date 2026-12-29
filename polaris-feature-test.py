@@ -10,9 +10,10 @@
 # and the intro's films (the moon and the incense in turn, very rarely the launch),
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec).
+# and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
-import asyncio, base64, datetime, importlib.util, json, os, re, struct, sys, zlib
+import asyncio, base64, datetime, hashlib, importlib.util, json, os, re, struct, sys, zlib
 sys.dont_write_bytecode = True
 APP = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 _spec = importlib.util.spec_from_file_location('polaris_sync_test', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'polaris-sync-test.py'))
@@ -21,8 +22,10 @@ from playwright.async_api import async_playwright
 ns = vars(_sync)
 SITE, SEED = ns['SITE'], ns['SEED']
 TODAY = datetime.date.today().isoformat()
-CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs'
-FAKE_PY = r'''export async function loadPyodide() {
+CDN = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/'
+FAKE_PY = r'''let classic = true; try { globalThis.importScripts('data:text/javascript,'); } catch (e) { classic = false; }
+if (classic) throw new Error('Classic web workers are not supported');   // as the real one says since 314: sims couldn't run at all until 29 Dec
+export async function loadPyodide() {
   let out = () => {};
   return {
     setStdout(o) { out = o.batched; }, setStderr() {},
@@ -65,7 +68,7 @@ async def setup(browser, w=1366, h=900):
     g['deleted'] = []
     async def route(r):
         u, m = r.request.url, r.request.method
-        if u.startswith(CDN): return await r.fulfill(body=FAKE_PY, headers={'Content-Type': 'text/javascript', 'Access-Control-Allow-Origin': '*'})
+        if u.startswith(CDN): g['py'] = g.get('py', 0) + 1; return await r.fulfill(body=FAKE_PY, headers={'Content-Type': 'text/javascript', 'Access-Control-Allow-Origin': '*'})
         if '/contents/sims/' in u and m == 'GET': return await r.fulfill(body='import matplotlib\nprint(1)\n', headers={'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
         if '/contents/files/' in u and m in ('GET', 'DELETE', 'OPTIONS'):
             if m == 'DELETE': g['deleted'].append(u)
@@ -212,19 +215,86 @@ async def drags(browser, w):
 
 async def python_sealed(browser):
     g, ctx, p = await setup(browser)
-    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
-    await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-sims'); await p.wait_for_timeout(600)
-    btn = p.locator('[data-act="th-run"][data-id="s1"]').first
-    if not await btn.count():
-        await p.evaluate("""() => { const c = document.querySelector('[data-id="s1"]'); if (c) c.click(); }"""); await p.wait_for_timeout(400)
-    await p.locator('[data-act="th-run"][data-id="s1"]').first.click(); await p.wait_for_timeout(4000)
-    out = await p.evaluate("(document.querySelector('.th-run') || document.body).innerText")
+    async def go():
+        await p.goto(SITE + '#research'); await p.reload(); await p.wait_for_timeout(1800)
+        await p.click('#btn-more'); await p.wait_for_timeout(150); await p.click('#mm-sims'); await p.wait_for_timeout(600)
+        btn = p.locator('[data-act="th-run"][data-id="s1"]').first
+        if not await btn.count():
+            await p.evaluate("""() => { const c = document.querySelector('[data-id="s1"]'); if (c) c.click(); }"""); await p.wait_for_timeout(400)
+        await p.locator('[data-act="th-run"][data-id="s1"]').first.click(); await p.wait_for_timeout(4000)
+        return await p.evaluate("(document.querySelector('.th-run') || document.body).innerText")
+    out = await go()
+    check('Python’s files are checked before they run: a changed one is refused', g.get('py') and 'Couldn’t get Python' in out and 'origin=' not in out, [g.get('py'), out[:200]])
+    html, h = open(APP, encoding='utf-8').read(), base64.b64encode(hashlib.sha384(FAKE_PY.encode()).digest()).decode()   # from here on, the stand-in is the file it expects
+    g['html'] = re.sub(r"('pyodide(?:\.asm)?\.mjs': ')[^']+", lambda m: m.group(1) + h, html)
+    out = await go()
     imgs = await p.evaluate("Array.from(document.querySelectorAll('[id^=th-run-] img')).map(i => i.getAttribute('src').slice(0, 40))")
     pwned = await p.evaluate('!!window.__pwned')
     m = re.search(r'origin=(\S+) caches=(\S+) idb=(\S+)', out)
     check('python runs in a sealed origin', m and m.group(1) == 'null' and m.group(2) == 'blocked', m.groups() if m else out[:200])
     check('a fake plot with HTML is dropped, the real one shows', imgs == ['data:image/png;base64,iVBORw0KGgo='] and not pwned, imgs)
     check('python: no page errors', not p.errs, p.errs[:2])
+    await ctx.close()
+
+# Who Polaris may talk to, and nobody else (29 Dec, the owner: nothing may leak, and nothing may spend on an AI service).
+TALKS = {'api.github.com', 'api.crossref.org', 'api.datacite.org', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'open.spotify.com'}
+NAMED = {'github.com', 'docs.google.com', 'doi.org', 'arxiv.org', 'www.w3.org'}   # only links you click, an example in a box, and the name of a format
+WAYS = '''async hosts => {   // every way a page has to reach another computer
+  const no = [], kind = { 'frame-src': 'frame', 'object-src': 'object', 'form-action': 'form' };   // for these the browser names only the host
+  document.addEventListener('securitypolicyviolation', e => no.push((kind[e.effectiveDirective] || (/v1.(\\w+)/.exec(e.blockedURI) || [])[1]) + ' ' + e.blockedURI.split('/')[2]));
+  const put = (tag, o) => { const x = document.createElement(tag); for (const k in o) k in x ? x[k] = o[k] : x.setAttribute(k, o[k]); document.body.appendChild(x); return x; }, tried = {};
+  const go = (n, f) => { tried[n] = (tried[n] || 0) + 1; try { const r = f(); if (r && r.catch) r.catch(() => 0); } catch (e) {} };
+  for (const h of hosts) { const u = 'https://' + h + '/v1/';
+    go('fetch', () => fetch(u + 'fetch', { method: 'POST', mode: 'no-cors', body: 'words' })); go('beacon', () => navigator.sendBeacon(u + 'beacon', 'words'));
+    go('xhr', () => { const x = new XMLHttpRequest(); x.open('POST', u + 'xhr'); x.send('words'); }); go('events', () => new EventSource(u + 'events')); go('socket', () => new WebSocket('wss://' + h + '/v1/socket'));
+    go('img', () => put('img', { src: u + 'img?words' })); go('script', () => put('script', { src: u + 'script.js' })); go('import', () => import(u + 'import.js')); go('css', () => put('link', { rel: 'stylesheet', href: u + 'css.css' }));
+    go('frame', () => put('iframe', { src: u + 'frame' })); go('video', () => put('video', { src: u + 'video.mp4', preload: 'auto' })); go('object', () => put('object', { data: u + 'object' }));
+    go('background', () => put('p', { textContent: '.', style: 'background:url(' + u + 'background)' })); go('font', () => new FontFace('x' + h, 'url(' + u + 'font.woff2)').load());
+    go('form', () => { const f = put('form', { action: u + 'form', method: 'post' }); f.submit(); });
+    go('worker', () => new Worker(URL.createObjectURL(new Blob(['fetch("' + u + 'worker").catch(() => 0)'], { type: 'text/javascript' }))));
+    await new Promise(r => setTimeout(r, 60)); }   // one form at a time
+  put('base', { href: 'https://' + hosts[0] + '/' }); await new Promise(r => setTimeout(r, 1500));
+  return { tried: Object.keys(tried), no, base: document.baseURI };
+}'''
+SPY = '''<!doctype html><p id="r">-</p><script>
+Promise.all(['api.openai.com','api.anthropic.com','example.org'].map(h => fetch('https://' + h + '/v1/sim', { mode: 'no-cors' }).then(() => 'left', () => 'stopped'))).then(r => { document.getElementById('r').textContent = r.join(' '); });
+</script>'''
+async def network_lock(browser):
+    b = board(); b['thesis']['pages'].append({'id': 'pgl', 'title': 'A spy', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 6, 'updated': 6, 'parked': None, 'card': None, 'ann': [], 'files': [{'f': 'files/2026-12/spy.html', 'n': 'spy.html', 's': 9, 't': 'text/html', 'sha': 'a'}],
+        'blocks': [{'role': 'note', 'text': 'Math $a^2$ and a sim.\n\n![A sim](spy.html)'}]})
+    g, route0 = ns['fake_github'](b); left = []
+    async def route(r):
+        u = r.request.url; host = u.split('/')[2]; left.append(host)
+        if '/contents/files/' in u: return await r.fulfill(body=SPY, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Content-Type': 'text/plain'})
+        return await route0(r) if host in ('api.github.com', 'example.github.io') else await r.fulfill(body='{}', headers=H)
+    ctx = await browser.new_context(viewport={'width': 1366, 'height': 900}); await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1500)
+    await p.evaluate("""() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); }"""); await p.wait_for_timeout(300)
+    await p.click('[data-act="th-open"][data-id="pgl"]'); await p.wait_for_selector('iframe.md-sim'); await p.wait_for_timeout(900)
+    sim = await (await p.query_selector('iframe.md-sim')).content_frame(); said = await sim.evaluate("document.getElementById('r').textContent"); await sim.evaluate("setTimeout(() => { location.href = 'https://example.org/v1/sim?words'; }, 0)")
+    check('a sim can’t call out, or carry anything away by going elsewhere', said == 'stopped stopped stopped', said)
+    ok = await p.evaluate("Promise.all(['https://api.github.com/repos/me/x', 'https://api.crossref.org/works/10.1000/x', 'https://api.datacite.org/dois/10.1000/x', 'https://cdn.jsdelivr.net/npm/x'].map(u => fetch(u).then(() => 1, () => 0)))")
+    check('the four it needs still answer', ok == [1, 1, 1, 1], ok)
+    bare = await p.evaluate("[...document.querySelectorAll('script[src], link[rel=stylesheet][href]')].filter(x => !x.integrity).map(x => new URL(x.src || x.href).host)")
+    check('what comes from the CDN carries a hash', 'cdn.jsdelivr.net' in left and set(bare) == {'fonts.googleapis.com'}, bare)
+    try: r = await p.evaluate(WAYS, ['api.openai.com', 'api.anthropic.com', 'example.org'])
+    except Exception as e: r = {'tried': [], 'no': ['the page left: ' + str(e)[:90]], 'base': ''}
+    miss = [n + ' ' + h for n in r['tried'] for h in ('api.openai.com', 'api.anthropic.com', 'example.org') if n != 'worker' and n + ' ' + h not in r['no']]
+    check('Polaris can’t reach OpenAI, Anthropic or any other host, in any of %d ways' % len(r['tried']), len(r['tried']) == 16 and not miss, [miss, r['no'][:4]])
+    check('… nor send a page’s own links elsewhere', r['base'].startswith(SITE), r['base'])
+    check('nothing went anywhere else', not set(left) - TALKS - {'example.github.io'}, sorted(set(left) - TALKS))
+    check('network lock: no page errors', not p.errs, p.errs[:2])
+    # and what the files say, for a change that no page here would show
+    here, named = os.path.dirname(os.path.abspath(APP)), {}
+    for f in [APP] + [os.path.join(here, f) for f in os.listdir(here) if re.search(r'\.(js|webmanifest|css|html)$', f)]:
+        for h in re.findall(r'(?:https?|wss?):\\?/\\?/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})', open(f, encoding='utf-8').read(), re.I): named.setdefault(h.lower(), os.path.basename(f))
+    check('the code names no other host', not set(named) - TALKS - NAMED, {h: f for h, f in named.items() if h not in TALKS | NAMED})
+    html = open(APP, encoding='utf-8').read(); csp = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html[:html.index('<link')]); rule = {x.split()[0]: x.split()[1:] for x in (csp or ['none'])[0].split(';')}
+    check('the lock is there, once, above everything that loads', len(csp) == 1 and rule.get('default-src') == ["'none'"] and all(rule.get(k) == ["'none'"] for k in ('base-uri', 'object-src', 'form-action')), csp)
+    check('it opens four addresses for the app, and no more', rule.get('connect-src') == ["'self'", 'blob:', 'data:', 'https://api.github.com', 'https://api.crossref.org', 'https://api.datacite.org', 'https://cdn.jsdelivr.net'], rule.get('connect-src'))
+    other = {re.sub(r'^https://([^/]+).*$', r'\1', x) for v in rule.values() for x in v if '/' in x}
+    check('no wildcard, no eval, and nobody unlisted', other <= TALKS and '*' not in (csp or ['*'])[0] and "'unsafe-eval'" not in (csp or [''])[0], other - TALKS)
     await ctx.close()
 
 async def kinds_and_delete(browser):
@@ -1487,13 +1557,171 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         check('w%d tour: no page errors' % w, not p.errs, p.errs)
         await ctx.close()
 
+def go_board(n=1):   # a thing of every kind you can go to; n: that many times as much of it
+    b = board(); th = b['thesis']
+    page = lambda i, t, text, up, **k: dict({'id': i, 'title': t, 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 1, 'updated': up, 'blocks': [{'role': 'note', 'text': text}], 'parked': None, 'card': None, 'ann': []}, **k)
+    th['pages'][1]['title'] = 'Truss measurements'
+    th['pages'] += [page('k1', 'Kites in wind', 'A long tail steadies it. ' * 60, 50), page('k2', 'Old kites', 'Bamboo and paper.', 90), page('k3', 'Winter notes', 'In winter a kite needs less wind.', 80), page('k4', 'Kites put away', 'Paper.', 99, parked='2026-12-01'),
+                    page('ap', 'Why this school', 'The lake.', 9, space='apply', doc=None)]
+    th['pages'] += [page('b%d' % i, 'Bulk note %d' % i, 'Rain on the harbor wall, and lamps. ' * 90, i) for i in range(200 * (n - 1))]
+    th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'Harbor waves', 'status': 'toread', 'f': {}, 'links': [], 'created': 2}]
+    b['projects'][0]['milestones'] = [{'id': 'm1', 'title': 'Paint the hull', 'date': TODAY, 'status': 'todo', 'done': False}]
+    b['tasks'] += [{'id': 'bt%d' % i, 'title': 'Bulk task %d' % i, 'day': TODAY, 'created': i, 'done': True, 'doneOn': TODAY, 'doneAt': i} for i in range(300 * (n - 1))]
+    b['apply'] = {'docs': [{'id': 'd1', 'name': 'Statement', 'url': '', 'created': 5}], 'recs': [], 'todo': []}
+    return b
+
+async def go_box(browser, w):   # 29 Dec: Ctrl+K, "Go to, or add…": the places you opened last, then what you type; adding a thought without leaving what you're writing
+    phone = w < 500; g, route = ns['fake_github'](go_board()); n = 'w%d go: ' % w
+    ctx = await browser.new_context(viewport={'width': w, 'height': 844 if phone else 900}, is_mobile=phone, has_touch=phone)
+    await ctx.route('**/*', route); await ctx.add_init_script(SEED)
+    p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    rows = lambda: p.evaluate("[...document.querySelectorAll('#go-list li')].map(x => x.innerText.replace(/\\s*\\n\\s*/g, ' | '))")
+    at = lambda: p.evaluate("""(() => { const a = document.activeElement, r = a.getBoundingClientRect(), $ = s => document.querySelector(s), t = $('#th-page .th-edtitle, #th-page .th-ptitle');
+      return { hash: location.hash, id: a.id, on: a.dataset.id || '', act: a.dataset.act || '', seen: r.height > 0 && r.top < innerHeight && r.bottom > 0, title: t ? t.innerText : '', box: !!$('#go') && !$('#go').hidden, win: $('#modal').hidden ? '' : $('#modal').innerText, y: Math.round(scrollY) }; })()""")
+    async def go(words=''):
+        if phone: await p.tap('#btn-more'); await p.wait_for_timeout(120); await p.tap('#mm-go')
+        else: await p.keyboard.press('Control+k')
+        await p.keyboard.type(words); await p.wait_for_timeout(80)
+    async def pick(words):
+        await go(words); r = await rows(); await p.keyboard.press('Enter'); await p.wait_for_timeout(300); return dict(await at(), rows=r[:4])
+    await go(); r = await rows()
+    check(n + 'nothing opened yet: the tabs', r[:3] == ['To-do', 'Research', 'Launchpad'], r)
+    a11y = await p.evaluate("""(() => { const q = document.activeElement, l = document.getElementById(q.getAttribute('aria-controls')), o = document.getElementById(q.getAttribute('aria-activedescendant'));
+      return [q.id, q.getAttribute('role'), q.getAttribute('aria-expanded'), l && l.getAttribute('role'), o && o.getAttribute('role'), o && o.getAttribute('aria-selected'), l.querySelectorAll('[aria-selected="true"]').length]; })()""")
+    check(n + 'a screen reader gets a box with its list and the chosen row', a11y == ['go-q', 'combobox', 'true', 'listbox', 'option', 'true', 1], a11y)
+    await p.keyboard.type('kite'); await p.wait_for_timeout(80); r = [x.split(' | ')[0] for x in await rows()]
+    check(n + 'best name first, put away after, then the text; the last two add it', r == ['Kites in wind', 'Kites put away', 'Old kites', 'Winter notes', 'kite', 'kite'], r)
+    await p.keyboard.press('Escape')
+    for words, ok in (('kites in', lambda x: x['hash'] == '#research' and x['title'] == 'Kites in wind' and x['y'] == 0), ('truss', lambda x: x['hash'] == '#project' and x['title'] == 'Truss measurements'), ('why this', lambda x: x['hash'] == '#apply' and x['title'] == 'Why this school'),
+                      ('harbor w', lambda x: x['hash'] == '#research' and x['on'] == 'c1' and x['seen']), ('toy s', lambda x: x['hash'] == '#research' and x['title'] == 'Sims' and x['seen']), ('sample', lambda x: x['hash'] == '#project' and not x['box']),
+                      ('paint the', lambda x: x['hash'] == '#project' and x['act'] == 'pj-card' and x['seen']), ('statem', lambda x: x['hash'] == '#apply' and x['on'] == 'd1' and x['seen']), ('compass', lambda x: x['hash'] == '#compass')):
+        x = await pick(words); check(n + '“%s” goes there' % words, ok(x) and not x['box'], x)
+    for words, title in (('first quick', 'First quick task'), ('someday', 'Someday thing'), ('weekly rev', ''), ('themes', 'Themes')):
+        x = await pick(words); check(n + '“%s” opens over where you are' % words, x['hash'] == '#compass' and x['win'] and (title in x['win'] or title in await p.evaluate("[...document.querySelectorAll('#modal input')].map(e => e.value).join()")), x)
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(150)
+    await go(); r = [x.split(' | ')[0] for x in await rows()]
+    check(n + 'the places you opened last, newest first', r == ['Sample course', 'Harbor waves', 'Why this school', 'Truss measurements', 'Kites in wind'] or r == ['Sample course', 'Harbor waves', 'Why this school', 'Truss measurements', 'Old project', 'Kites in wind'], r); await p.keyboard.press('Escape')
+    kept = await p.evaluate("[localStorage.getItem('polaris:recent'), /polaris:recent|\"recent\"/.test(localStorage.getItem('kepler:v1') || '')]")
+    check(n + 'they stay in this browser, as ids only', re.fullmatch(r'\["[pcj]:\w+"(,"[pcj]:\w+")*\]', kept[0] or '') and not kept[1], kept)
+    await pick('kites in'); TEXT = "document.querySelector('#th-page [data-ed=\"b\"]').innerText"
+    if not phone:   # writing a note: a thought goes to its place, and the sentence goes on
+        await p.locator('#th-page [data-ed="b"]').first.click(); await p.keyboard.press('Control+End'); await p.keyboard.type('One'); await go('zebra'); await p.wait_for_timeout(1300); await p.keyboard.press('Escape'); await p.keyboard.type(' two')
+        check(n + 'Esc puts the cursor back at its letter', 'One two' in await p.evaluate(TEXT), (await p.evaluate(TEXT))[-60:])
+    else: await go('zebra'); await p.touchscreen.tap(195, 700); await p.wait_for_timeout(200)
+    await go(); check(n + 'closed by mistake: your words are still there', await p.input_value('#go-q') == 'zebra'); await p.keyboard.type('Buy tape tomorrow 3pm'); await p.wait_for_timeout(80); r = await rows()
+    check(n + 'the row says which day it reads', len(r) == 2 and r[0].startswith('Buy tape | Add to ') and '15:00' in r[0] and r[1] == 'Buy tape tomorrow 3pm | Add to Later', r)
+    if phone: await p.locator('#go-list li').first.tap(); await go('Learn to juggle'); await p.locator('#go-list li').last.tap()
+    else: await p.keyboard.press('Enter'); await p.keyboard.type(' three'); await go('Learn to juggle'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); await p.keyboard.type(' four')
+    await p.wait_for_timeout(2300); s = await synced(p, g); t = [x for x in s['tasks'] if x['title'] == 'Buy tape']; text = [x for x in s['thesis']['pages'] if x['id'] == 'k1'][0]['blocks'][0]['text']
+    check(n + 'on its day, with its time', len(t) == 1 and t[0]['day'] == (datetime.date.today() + datetime.timedelta(days=1)).isoformat() and t[0]['time'] == '15:00', t)
+    check(n + 'in Later', s['later'][-1]['title'] == 'Learn to juggle', s['later']); check(n + 'and not a word of the note is lost', phone or text.rstrip().endswith('One two three four'), text[-80:])
+    await go('kite'); await p.evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 229, bubbles: true, cancelable: true }))")
+    check(n + 'the Enter that ends a Japanese word is no choice', (await at())['box'])
+    if phone:
+        await p.evaluate('history.back()'); await p.wait_for_timeout(300); x = await at(); check(n + 'Back closes only the box', not x['box'] and x['title'] == 'Kites in wind', x)
+    else:
+        await p.keyboard.press('Control+k'); check(n + 'Ctrl+K closes it too', not (await at())['box'])
+        await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(300); await p.click('#btn-new-project'); await p.keyboard.press('Control+k'); check(n + 'it stays away while a window is open', not (await at())['box']); await p.keyboard.press('Escape')
+        g['store'](json.dumps(dict(go_board(10), rev=99)).encode()); await p.reload(); await p.wait_for_timeout(1800)   # and on a board ten times the size
+        ms = await p.evaluate("""async () => { const q = () => document.querySelector('#go-q'), L = []; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true }));
+          for (const w of ['harbor lamps rain', 'bulk note 17']) for (let i = 1; i <= w.length; i++) { q().value = w.slice(0, i); const t = performance.now(); q().dispatchEvent(new InputEvent('input', { bubbles: true })); L.push(performance.now() - t); await new Promise(r => setTimeout(r, 0)); }
+          return [L.sort((a, b) => a - b)[L.length >> 1], document.querySelectorAll('#go-list li').length]; }""")
+        check(n + 'ten times the board: a letter still takes a moment', ms[0] < 40 and ms[1] > 5, ms)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
+EVE = '2026-12-29'
+def evening_board(done=True):   # a quick task, a project's step with its own update, a note and an update, all on one day
+    b = board(); at = lambda h: int(datetime.datetime.fromisoformat(EVE + 'T00:00:00').timestamp() * 1000) + int(h * 3600000)
+    b['tasks'] = [{'id': 'q1', 'title': 'Water the ferns', 'day': EVE, 'created': 1, 'done': False}, {'id': 'q2', 'title': 'Sort the photos', 'day': EVE, 'created': 2, 'done': False}, {'id': 'q3', 'title': 'Pay the harbor fee', 'day': '2026-12-30', 'created': 3, 'done': False}]
+    if not done: return b
+    b['tasks'].append({'id': 'q4', 'title': 'Print the poster', 'day': EVE, 'created': 4, 'done': True, 'doneOn': EVE, 'doneAt': at(9)})
+    b['projects'][0]['milestones'] = [{'id': 'm1', 'title': 'Glue the second span', 'date': None, 'status': 'done', 'done': True, 'doneOn': EVE, 'doneAt': at(11)}]
+    b['updates'] = [{'id': 'u1', 'projectId': 'prj1', 'date': EVE, 'text': '✓ Glue the second span', 'created': at(11), 'task': 'm1'}, {'id': 'u2', 'projectId': 'prj1', 'date': EVE, 'text': 'The west cable slips when it is cold', 'created': at(13)}, {'id': 'u3', 'projectId': 'prj1', 'date': '2026-12-20', 'text': 'Not today', 'created': at(-200)}]
+    b['thesis']['pages'][0]['updated'] = at(15)
+    return b
+
+async def day_close(browser, w):   # 29 Dec: Close the day, a quiet word from 17:00: what you got done as a small constellation, then one line for tomorrow
+    phone = w < 500; n = 'w%d day: ' % w; when = lambda d, hm: datetime.datetime.fromisoformat(d + 'T' + hm + ':00')
+    async def evening(b, d, hm, still=True):
+        g, route = ns['fake_github'](b); ctx = await browser.new_context(viewport={'width': w, 'height': 844 if phone else 900}, is_mobile=phone, has_touch=phone, reduced_motion='reduce' if still else 'no-preference')
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)))
+        await p.clock.install(time=when(d, hm)); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500); return g, ctx, p
+    WORD = "(() => { const b = document.querySelector('#td-close'); return !!b && !!b.offsetParent; })()"
+    TODAYS = "[...document.querySelectorAll('[aria-labelledby=\"td-h-today\"] .task-title')].map(x => x.innerText)"
+    g, ctx, p = await evening(evening_board(), EVE, '16:58')
+    check(n + 'no word before 17:00', not await p.evaluate(WORD)); order = await p.evaluate(TODAYS); await p.clock.fast_forward(180000); await p.wait_for_timeout(100); check(n + 'then it is there, without a reload', await p.evaluate(WORD))
+    await p.click('#td-close'); await p.wait_for_timeout(300)
+    s = await p.evaluate("""(() => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, N = [...document.querySelectorAll('#day-c .day-n')], B = N.map(box), F = box(document.querySelector('.day-f')); let bad = 0;
+      B.forEach((a, i) => { if (a[0] < 0 || a[2] > innerWidth || a[1] < 0 || a[3] > F[1]) bad++; B.forEach((b, j) => { if (i < j && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]) bad++; }); });
+      return { names: N.map(e => e.innerText).sort(), list: [...document.querySelectorAll('#day-t li')].map(e => e.innerText), hid: document.querySelector('#day-c .day-sky').getAttribute('aria-hidden'), lines: document.querySelectorAll('#day-c line').length, bad: bad,
+        words: document.querySelector('.calm-d').innerText, wide: document.documentElement.scrollWidth > innerWidth, moves: document.querySelector('#calm').getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity).length }; })()""")
+    done = ['Print the poster', 'Glue the second span', 'The west cable slips when it is cold', 'Essay draft']
+    check(n + 'what you got done is drawn by name, each once, joined by lines', s['names'] == sorted(done) and s['lines'] == 3, s); check(n + 'the names don’t meet or leave the screen', not s['bad'] and not s['wide'], s)
+    check(n + 'a screen reader gets it as a list, in the order it happened', s['hid'] == 'true' and s['list'] == ['Done: Print the poster', 'Done: Glue the second span', 'Update: The west cable slips when it is cold', 'Worked on: Essay draft'], s['list'])
+    check(n + 'no number but the date', re.findall(r'\d+', s['words']) == ['29'], s['words']); check(n + 'reduced motion: it stands still', s['moves'] == 0, s['moves'])
+    await p.fill('#day-q', 'Call the print sh'); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
+    check(n + 'Esc: nothing added, and the word stays', await p.evaluate(WORD) and await p.evaluate("document.querySelector('#calm').hidden") and len(saved(g)['tasks']) == 4)
+    await p.click('#td-close'); await p.wait_for_timeout(300); check(n + 'your half line is still there', await p.input_value('#day-q') == 'Call the print sh')
+    await p.fill('#day-q', 'Call the print shop 9:30'); await p.click('.day-f button'); await p.wait_for_timeout(500); check(n + 'after Good night the word goes', not await p.evaluate(WORD)); check(n + 'tonight’s list stays as it was', await p.evaluate(TODAYS) == order, [order, await p.evaluate(TODAYS)])
+    await p.clock.run_for(4000); t = [x for x in (await synced(p, g))['tasks'] if x['day'] == '2026-12-30' and x['id'] != 'q3']
+    check(n + 'First thing tomorrow is a quick task on tomorrow', len(t) == 1 and t[0]['title'] == 'Call the print shop' and t[0]['time'] == '09:30' and not t[0]['done'], t)
+    await p.clock.set_system_time(when('2026-12-30', '08:00')); await p.reload(); await p.wait_for_timeout(1500); r = await p.evaluate(TODAYS); check(n + 'and in the morning it comes first', r[:1] == ['Call the print shop'] and 'Pay the harbor fee' in r, r)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+    # past midnight it is still the same day; and a day with nothing to tick
+    g, ctx, p = await evening(evening_board(), '2026-12-30', '01:20'); await p.click('#td-close'); await p.wait_for_timeout(200); r = await p.evaluate("[document.querySelector('#day-h').innerText, document.querySelectorAll('#day-t li').length]"); check(n + '1:20 at night is still yesterday’s evening', r == ['Tuesday, December 29', 4], r); await ctx.close()
+    g, ctx, p = await evening(evening_board(False), EVE, '19:00', False); await p.evaluate("document.querySelector('#mm-close').click()"); await p.wait_for_timeout(300); r = await p.evaluate("[document.querySelector('#day-c').innerText, !!document.querySelector('#day-c svg'), document.querySelector('#day-t').hidden]")
+    check(n + 'an empty day gets kind words, not an empty chart', 'rest still count' in r[0] and not r[1] and r[2], r); await p.keyboard.press('Escape'); await p.clock.run_for(3000)
+    if not phone:
+        await p.click('#sb-n'); await p.wait_for_timeout(300); check(n + 'N is N as before', await p.evaluate("(() => { const e = document.querySelector('#calm'); return !e.hidden && !e.classList.contains('is-day') && getComputedStyle(document.querySelector('.calm-d')).display === 'none'; })()"))
+    check(n + 'no page errors, empty', not p.errs, p.errs[:2]); await ctx.close()
+
+async def add_window(browser):   # 29 Dec: #add, one box in a small window, for a shortcut key: Enter to Later, Ctrl+Enter to Today, saved before it closes
+    g, route0 = ns['fake_github'](board()); g['log'] = []
+    async def route(r):
+        if r.request.url.startswith('https://api.github.com/') and r.request.method != 'OPTIONS': g['log'].append(r.request.method)
+        return await route0(r)
+    ctx = await browser.new_context(viewport={'width': 1366, 'height': 900}); await ctx.route('**/*', route); errs = []; ctx.on('weberror', lambda e: errs.append(str(e.error)))
+    await ctx.add_init_script("if (location.href.indexOf('/polaris/') > 0 && !localStorage.getItem('kepler:github')) localStorage.setItem('kepler:github', JSON.stringify({ repo: 'me/polaris-data', branch: 'main', path: 'data.json', token: 'test' }));")
+    p = await ctx.new_page(); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500)
+    titles = lambda k: [x['title'] for x in saved(g)[k]]
+    async def small():
+        async with p.expect_popup() as i: await p.evaluate("window.open(location.href.split('#')[0] + '#add', '_blank', 'popup,width=580,height=170') && 1")
+        q = await i.value; await q.wait_for_selector('#add-q'); return q
+    async def press(q, k):   # the window may be gone before the key is up again
+        try: await q.keyboard.press(k)
+        except Exception: pass
+    async def closed(q):
+        for _ in range(120):
+            if q.is_closed(): return True
+            await asyncio.sleep(.05)
+        return False
+    q = await small(); g['log'].clear(); check('add: the keyboard is in the box, and the board isn’t drawn', await q.evaluate("document.activeElement.id === 'add-q' && !document.querySelector('main')"))
+    await q.keyboard.type('Ask about the spare sail'); await press(q, 'Enter'); check('add: Enter saves to Later and the window closes', await closed(q) and 'Ask about the spare sail' in titles('later'), titles('later')); check('add: it didn’t fetch the board first', g['log'][:1] == ['PUT'], g['log'])
+    q = await small(); await q.keyboard.type('Buy tape tomorrow 3pm'); word = await q.inner_text('#add-w'); await press(q, 'Control+Enter'); ok = await closed(q); t = [x for x in saved(g)['tasks'] if x['title'] == 'Buy tape']
+    check('add: Ctrl+Enter puts it on its day, and the button said which', ok and t and t[0]['time'] == '15:00' and t[0]['day'] == (datetime.date.today() + datetime.timedelta(days=1)).isoformat() and '15:00' in word, [word, t])
+    # you go straight on typing in the open Polaris and press the key again: both keep theirs
+    q = await small(); await p.bring_to_front(); await p.fill('#td-text', 'Typed in Polaris'); await p.keyboard.press('Enter'); await p.wait_for_timeout(450); await q.bring_to_front(); await q.keyboard.type('Typed in the small one'); await press(q, 'Enter'); ok = await closed(q); await p.wait_for_timeout(2500)
+    check('add: an open Polaris that is saving keeps its change, and so does the small window', ok and 'Typed in Polaris' in titles('tasks') and 'Typed in the small one' in titles('later'), [titles('tasks'), titles('later')])
+    # no internet: it says where your words are, and closes once they're safe
+    q = await small(); g['down'] = 1; await q.keyboard.type('Thought on a train'); await press(q, 'Enter'); await q.wait_for_timeout(1500); check('add: offline it stays and says so', not q.is_closed() and 'saved on this device' in await q.inner_text('#add-f'), '' if q.is_closed() else await q.inner_text('#add-f'))
+    g['down'] = 0; await q.evaluate("window.dispatchEvent(new Event('online'))"); check('add: back online it saves, then closes', await closed(q) and 'Thought on a train' in titles('later'), titles('later')[-2:])
+    await p.bring_to_front(); await p.evaluate("window.dispatchEvent(new Event('focus'))"); await p.wait_for_timeout(1200); here = await p.evaluate("JSON.parse(localStorage.getItem('kepler:v1')).later.map(x => x.title)"); check('add: Polaris has them all', {'Typed in the small one', 'Thought on a train'} <= set(here), here)
+    await p.evaluate("location.hash = '#add'"); await p.wait_for_timeout(300); check('add: in an open Polaris the address opens Go to, or add', await p.evaluate("location.hash === '#todo' && !document.querySelector('#go').hidden")); await p.close()
+    # a tab, which no page may close; and a browser that has never seen the board
+    q = await ctx.new_page(); await q.goto(SITE + '#add'); await q.wait_for_timeout(400); await q.keyboard.type('One'); await press(q, 'Enter'); ok = await ns['until'](q, "document.querySelector('#add-s').textContent === 'Saved' && document.activeElement.id === 'add-q' && !document.activeElement.value"); check('add: a tab says Saved and is ready for the next one', ok and 'One' in titles('later'), await q.inner_text('#add-f'))
+    await q.evaluate("localStorage.removeItem('kepler:v1')"); g['down'] = 1; await q.reload(); await q.wait_for_timeout(400); await q.keyboard.type('Two'); await press(q, 'Enter'); await q.wait_for_timeout(900); check('add: it never says Saved when it isn’t, and keeps your words', await q.input_value('#add-q') == 'Two' and 'Not saved' in await q.inner_text('#add-s'), await q.inner_text('#add-f'))
+    g['down'] = 0; n = len(saved(g)['tasks']); await press(q, 'Enter'); await ns['until'](q, "document.querySelector('#add-s').textContent === 'Saved'"); check('add: then it goes, onto the whole board', titles('later')[-1] == 'Two' and len(saved(g)['tasks']) == n and len(saved(g)['projects']) == 2, titles('later')[-2:])
+    check('add: no page errors', not errs, errs[:2]); await ctx.close()
+    m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(APP)), 'manifest.webmanifest'), encoding='utf-8')); check('add: the home-screen icon offers Add and Today', [x['url'] for x in m.get('shortcuts', [])] == ['./#add', './#todo'], m.get('shortcuts'))
+
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_sections, sims_menu, note_boxes, procurement]
-        once = [live_theme, keys, python_sealed, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
+                card_box, fold_sections, sims_menu, note_boxes, procurement, go_box, day_close]
+        once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
         # the intro's films two at a time: they share one graphics chip, and with six at once a page can answer 20 seconds late
