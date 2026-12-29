@@ -41,9 +41,12 @@ def until(fn, words, s=25):   # wait for something to become true
         if time.time() > end: raise Wrong(words)
         time.sleep(.05)
 def git(where, *a, data=None, env=None):
-    r = subprocess.run([GIT, '-C', where, '-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false'] + list(a), input=data, capture_output=True, env=dict(ENV, **(env or {})))
-    if r.returncode: raise Exception('git %s: %s' % (' '.join(a), r.stderr.decode(errors='replace')))
-    return r.stdout
+    for i in range(20):
+        r = subprocess.run([GIT, '-C', where, '-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false'] + list(a), input=data, capture_output=True, env=dict(ENV, **(env or {})))
+        if not r.returncode: return r.stdout
+        if b'cannot lock ref' not in r.stderr and b'.lock' not in r.stderr: break
+        time.sleep(.2)   # Polaris is at work in that folder at this very moment: git turns the second one away, and nothing has happened
+    raise Exception('git %s: %s' % (' '.join(a), r.stderr.decode(errors='replace')))
 def hub_save(hub, change):   # another device saves on "GitHub": change(read) gives the files that are different (None: removed)
     while True:
         was, index = git(hub, 'rev-parse', 'main').decode().strip(), {'GIT_INDEX_FILE': '%s/index-%s' % (ROOT, random.random())}; git(hub, 'read-tree', was, env=index)

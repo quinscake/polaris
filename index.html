@@ -13365,8 +13365,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var t2 = $('#ta-title'); if (t2) t2.focus();
     });
     hub.addEventListener('submit', function (e) {
+      e.preventDefault();   // first: a browser that sends a form by itself loads the page again
       if (thSpace() !== 'project') return;
-      e.preventDefault();
       var p = getProject(ui.pj); if (!p) return;
       if (document.activeElement && e.target.contains(document.activeElement)) document.activeElement.blur();   // so the page redraws; each form puts you back in its box
       var T = todayISO(), id = e.target.id;
