@@ -2,7 +2,7 @@
 # and a real browser. Nothing anyone wrote may be lost, and nobody from outside may get in. Each test says what it guards.
 # Needs: node, git, pip install playwright && playwright install chromium
 # Usage: python polaris-laptop-test.py path/to/index.html [name of one test ...]
-import asyncio, base64, concurrent.futures, datetime, hashlib, http.client, http.server, itertools, json, os, random, shutil, socket, subprocess, sys, tempfile, threading, time
+import asyncio, base64, concurrent.futures, ctypes, datetime, hashlib, http.client, http.server, itertools, json, os, random, shutil, socket, subprocess, sys, tempfile, threading, time
 from playwright.async_api import async_playwright
 
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'index.html'); CODE = os.path.dirname(APP); ONLY = sys.argv[2:]
@@ -158,9 +158,15 @@ def hand_edits():   # data.json changed by hand or by Claude: taken, joined with
         ok(all(t.count(x) == 1 for x in ('Page %d' % i, 'Page %d again' % i, 'Slow edit %d' % i, 'Renamed %d' % i)), 'an edit made on a slightly older board: %r' % t[-6:])
     for how in (lambda x: x.decode().encode('utf-16'), lambda x: b'\xef\xbb\xbf' + x.replace(b'\n', b'\r\n'), lambda x: json.dumps(json.loads(x)).encode()):   # Windows' own alphabets, line ends and marks; another way to write JSON
         b = L.file(); b['tasks'].append(task('Written %d' % len(b['tasks']))); L.write('data.json', how(pretty(b))); L.info(); ok(L.read('data.json') == pretty(b), 'an edit saved in another alphabet or layout')
-    for i in range(4 if os.name == 'nt' else 0):   # PowerShell empties the file and opens it again to write: with someone reading it in between, 7 edits of 12 failed (29 Dec)
+    # PowerShell empties the file, then opens it again to write, and gives up if someone is reading it just then (7 edits of 12 failed, 29 Dec): Polaris leaves an empty one alone at first
+    for i in range(4 if os.name == 'nt' else 0):
         r = subprocess.run(['powershell', '-NoProfile', '-Command', "$s = [IO.File]::ReadAllText($env:F).Replace('- tape', '- tape %d'); Set-Content -LiteralPath $env:F -Value $s -Encoding UTF8" % i], env=dict(os.environ, F=L.data + '/data.json'), capture_output=True, timeout=60)
         L.info(); ok(not r.stderr and '- tape %d' % i in L.file()['note'], 'an edit from PowerShell: %r %r' % (L.file()['note'], r.stderr[-300:]))
+    if sys.platform == 'linux':   # which tells who opens a file (0x20)
+        L.sync(); x = L.read('data.json'); f = L.data + '/data.json'; c = ctypes.CDLL(None); n = c.inotify_init1(os.O_NONBLOCK); c.inotify_add_watch(n, f.encode(), 0x20); open(f, 'w').close(); os.read(n, 4096); time.sleep(1)
+        try: opened = os.read(n, 4096)
+        except BlockingIOError: opened = b''
+        os.close(n); open(f, 'wb').write(x.replace(b'- tape', b'- glue')); L.info(); ok(not opened and '- glue' in L.file()['note'], 'an emptied data.json was opened %d times, and says %r' % (len(opened) // 16, L.file()['note']))
     raw = L.read('data.json'); L.add('Saved just then'); L.write('data.json', raw); L.info(); ok('Saved just then' in titles(L.file()), 'a program that wrote back what it had read undid a save')
     L.clock(120); L.write('data.json', old); ok(L.info()['edit']['how'] == 'whole' and L.read('data.json') == old, 'an old board put back on purpose wasn’t taken')
     aside = os.listdir(L.data + '/.git/polaris/set-aside'); ok(any('Saved just then' in L.read('.git/polaris/set-aside/' + f).decode() for f in aside), 'the board it replaced wasn’t kept')
