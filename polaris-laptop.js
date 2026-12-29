@@ -26,7 +26,7 @@ const DATA = real(opt('--data', path.join(__dirname, '..', 'polaris-data'))), FI
 const PORT = +opt('--port', readOr(path.join(OWN, 'port'), 0)) || 7652, HERE = 'polaris.localhost:' + PORT, SITE = 'http://' + HERE;
 const APP = path.join(__dirname, 'index.html'), GOOD = path.join(OWN, 'app.html'), SYS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
 const OPEN = WIN ? 'Open Polaris from the Start menu, or press Ctrl+Alt+P.' : 'Open Polaris with: node polaris-laptop.js --open';
-const TITLE = 'Polaris ✦', POWER = path.join(SYS, 'WindowsPowerShell', 'v1.0', 'powershell.exe');   // a title of its own: the folder's window may be called Polaris, too
+const TITLE = 'Polaris (laptop)', POWER = path.join(SYS, 'WindowsPowerShell', 'v1.0', 'powershell.exe');   // a title of its own: the folder's window may be called Polaris, too
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), copy = (x) => JSON.parse(JSON.stringify(x));
 const sha1 = (b) => crypto.createHash('sha1').update('blob ' + b.length + '\0').update(b).digest('hex');   // the name git gives this content
 const stamp = (f) => { try { const s = fs.statSync(f, { bigint: true }); return s.mtimeNs + ' ' + s.size + ' ' + s.ino; } catch (e) { return ''; } };
