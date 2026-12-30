@@ -1031,8 +1031,8 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research
-    b = away_board(); b['thesis']['pages'][0]['blocks'][0]['text'] = '\n\n'.join('Paragraph %d. ' % i + 'Some words to wrap over a few lines. ' * 9 for i in range(40))
+async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research. 30 Dec: on a wide window the words fill the page too
+    b = away_board(); b['thesis']['pages'][0]['blocks'][0]['text'] = '\n\n'.join(('## Part %d\n\n' % (i // 4) if i % 4 == 0 else '') + 'Paragraph %d. ' % i + 'Some words to wrap over a few lines. ' * 9 for i in range(40))   # with headings, so there is a closed Outline
     g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d fold: ' % w
     look = """() => { const r = s => { const e = document.querySelector(s), c = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return c && [Math.round(c.left), Math.round(c.right)]; };
       return { wrap: r('#th-wrap'), index: r('.th-index'), page: r('#th-page'), away: r('#th-away'), btn: r('#th-fold'), open: document.querySelector('#th-fold').getAttribute('aria-expanded'), side: document.documentElement.scrollWidth - innerWidth }; }"""
@@ -1057,6 +1057,13 @@ async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and
         await p.evaluate("window.scrollBy(0, %s)" % at); await p.wait_for_timeout(300); tops = [await p.evaluate(at)]
         for _ in range(2): await p.click('#th-fold'); await p.wait_for_timeout(300); tops.append(await p.evaluate(at))
         check(n + 'the paragraph you were on stays where it was', max(tops) - min(tops) <= 3, tops)
+        await p.set_viewport_size({'width': 1500, 'height': 900}); await p.wait_for_timeout(300)
+        at = at.replace('Paragraph 20.', 'Paragraph 1.'); await p.evaluate("window.scrollBy(0, %s - 60)" % at); await p.wait_for_timeout(300)   # the one before it is cut by the window's edge, and the closed Outline's hidden lines lie over both
+        room = "(() => { const g = document.querySelector('#th-page'), m = g.querySelector('.th-blocks .md').getBoundingClientRect(); return [Math.round(m.width), Math.round(g.getBoundingClientRect().right - parseFloat(getComputedStyle(g).paddingRight) - m.right)]; })()"
+        got = [[await p.evaluate(room), await p.evaluate(at)]]
+        for _ in range(2): await p.click('#th-fold'); await p.wait_for_timeout(300); got.append([await p.evaluate(room), await p.evaluate(at)])
+        check(n + 'folded on a wide window, the words fill the page; open again, they are as wide as before', got[1][0][1] <= 4 and got[1][0][0] > got[0][0][0] + 200 and got[2][0] == got[0][0], got)
+        check(n + 'and the first whole paragraph you saw stays put there too', await p.locator('#th-page .th-outline:not([open])').count() and abs(got[0][1] - 60) <= 1 and max(x[1] for x in got) - min(x[1] for x in got) <= 3, got)
     check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
 async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details. 29 Dec: its main thing comes first; until it is written, a faint + keeps its place

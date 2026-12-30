@@ -819,6 +819,8 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
   body[data-view="thesis"] .th-wrap.is-fold{grid-template-columns:minmax(0,1fr)}
   body[data-view="thesis"] .is-fold > .th-side{grid-area:1/1;width:0}
   body[data-view="thesis"] .is-fold > .th-page{grid-area:1/1}
+  body[data-view="thesis"] .is-fold > .th-page :is(.md,.rt-draft p,.rt-all p){max-width:none}   /* the words fill it too (30 Dec); a sim keeps its own width */
+  body[data-view="thesis"] .is-fold > .th-page .md td{text-wrap:balance}   /* in a wide table a cell often misses its last word: no "3)" alone on a line */
   body[data-view="thesis"] .is-fold > .th-away{grid-column:1}
   body[data-view="thesis"] .is-fold :is(.th-index,.th-cbox){display:none}
   body[data-view="thesis"] .is-fold .th-fold{right:auto;left:-12px}
@@ -10825,9 +10827,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'rt-copy') { copyText($$('.rt-all p').map(function (x) { return x.textContent; }).join('\n\n')).then(function () { flash(b, 'Copied ✓'); }, function () { thToast('Couldn’t copy.', true); }); }
       else if (a === 'th-tour') tourOpen();
       else if (a === 'th-fold') {
-        var fo = !$('#th-wrap').classList.contains('is-fold');
+        var fo = !$('#th-wrap').classList.contains('is-fold'), topOf = function (x) { return x.getBoundingClientRect().top; };
+        var ln = topOf($('#th-page')) < 0 && $$('#th-page :is(p,li,tr,h1,h2,h3,h4,h5,h6,.th-card)').filter(function (x) { return x.checkVisibility() && topOf(x) > -5; })[0], y = ln && topOf(ln);   // not a line of a closed Outline
         thSide(fo); try { localStorage.setItem(TH_FOLD_KEY, fo ? '1' : ''); } catch (er) {}
         $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow); thCmtPlace();   // the text wraps anew
+        if (ln) window.scrollBy(0, topOf(ln) - y);   // and the first whole line you saw stays where it was: a browser gives up its own scroll anchoring when a max-width changes
       }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');
