@@ -365,6 +365,34 @@ async def procurement(browser, w):   # 27 Dec: a note titled Procurement has its
     check('w%d procurement: opens with no stage in its header' % w, await p.locator('#th-page .th-edtitle').inner_text() == 'Procurement' and not await p.locator('#th-psec').count())
     check('w%d procurement: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
+async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its ⋯ menu stands with Path and Important and leaves its stage's list; at most three; a parked one loses its pin
+    b = board(); pg = b['thesis']['pages'][0]
+    for i, name in enumerate(['Second note', 'Third note', 'Fourth note', 'Set aside']):
+        b['thesis']['pages'].append(dict(pg, id='pn%d' % i, title=name, created=10 + i, updated=10 + i, pin=i < 2 or name == 'Set aside', parked='2026-12-01' if name == 'Set aside' else None))
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d pin: ' % w
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    pins = "[...document.querySelectorAll('#th-list .th-pins > .th-pin .th-iname')].map(x => x.textContent)"
+    rows = """(() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); return [...document.querySelectorAll('#th-list .th-sec:not(.th-park) .th-iname')].map(x => x.textContent); })()"""
+    a = await p.evaluate(pins); r = await p.evaluate(rows)
+    check(n + 'pinned notes stand under the big entries, a parked one does not', a[-2:] == ['Second note', 'Third note'] and 'Set aside' not in a, a)
+    check(n + 'and are not listed a second time', 'Essay draft' in r and 'Fourth note' in r and 'Second note' not in r, r)
+    async def menu(pid, label):
+        if w < 500 and await p.locator('#th-back').count() and await p.locator('#th-back').is_visible(): await p.click('#th-back'); await p.wait_for_timeout(300)
+        await p.evaluate(rows); await p.wait_for_timeout(200)
+        await p.evaluate("document.querySelector('#th-list [data-act=\"th-open\"][data-id=\"%s\"]').click()" % pid); await p.wait_for_timeout(500)
+        got = await p.evaluate("(document.querySelector('#th-page [data-act=\"th-nb-pin\"]') || {}).textContent")
+        if got == label: await p.evaluate("document.querySelector('#th-page [data-act=\"th-nb-pin\"]').click()"); await p.wait_for_timeout(500)
+        return got
+    got = await menu('pg1', 'Pin to the top'); a = await p.evaluate(pins)
+    check(n + 'Pin to the top, from the page\u2019s menu', got == 'Pin to the top' and a[-3:] == ['Essay draft', 'Second note', 'Third note'], [got, a])
+    got = await menu('pn2', 'Pin to the top'); a = await p.evaluate(pins)
+    check(n + 'a fourth is turned down', got == 'Pin to the top' and 'Fourth note' not in a and 'Three notes are already pinned' in await p.evaluate("(document.querySelector('#th-toast') || {}).textContent || ''"), [got, a])
+    got = await menu('pn0', 'Unpin'); a = await p.evaluate(pins); r = await p.evaluate(rows)
+    check(n + 'Unpin puts it back in its stage', got == 'Unpin' and 'Second note' not in a and 'Second note' in r, [got, a, r])
+    await p.wait_for_timeout(2500); kept = {x['id']: x.get('pin') for x in saved(g)['thesis']['pages']}
+    check(n + 'the board keeps the pins, and none on the parked note', kept.get('pg1') is True and kept.get('pn1') is True and not kept.get('pn0') and not kept.get('pn3'), kept)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
 async def note_boxes(browser, w):   # 27 Dec: a check box in a note ticks and clears with a tap; the words, links and other boxes around it stay as they were
     b = board(); pg = b['thesis']['pages'][0]
     text = 'What to pack:\n\n- [ ] 2 × [Blue pens](https://example.com/p/1) · with **caps**\n- [x] One notebook\n- [ ] A ruler\n\n**Later:** nothing.'
@@ -1893,7 +1921,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, path, go_box, day_close]
+                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, path, go_box, day_close]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')

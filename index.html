@@ -2751,7 +2751,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 8;
+  var BOARD_V = 9;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -6793,8 +6793,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     Object.keys(out.lists).forEach(function (k) { out.lists[k].forEach(function (it) { cardIds[k + '|' + it.id] = true; }); });
     out.pages.forEach(function (pg) { if (pg.card && (!cardIds[pg.card] || pg.card.indexOf('sims.list|') === 0)) pg.card = null; });
     var pinN = {};
-    out.pages.forEach(function (pg) { if (!pg.card) { delete pg.pin; return; }   // ord: a card note's place under its card, or a page's place in its notebook section
-      if (pg.pin && (pinN[pg.card] = (pinN[pg.card] || 0) + 1) > 2) delete pg.pin; });
+    out.pages.forEach(function (pg) { var pk = pg.card || (!pg.space && !pg.parked ? '|nb' : '');   // ord: a card note's place under its card, or a page's place in its notebook section
+      if (!pk) { delete pg.pin; return; }   // pin: two notes at the top of a card; three at the top of Research's notebook (31 Dec)
+      if (pg.pin && (pinN[pk] = (pinN[pk] || 0) + 1) > (pg.card ? 2 : 3)) delete pg.pin; });
     legacyNotes.forEach(function (n) {
       if (out.pages.some(function (pg) { return pg.card === n.c; })) return;
       out.pages.push({ id: uid(), title: n.title.slice(0, 160), kind: 'note', source: '', stage: 'lit', created: n.created, updated: n.created, blocks: [{ role: 'note', text: n.md.slice(0, TH_MAX_BLOCK) }], parked: null, card: n.c, proj: null, ann: [] });
@@ -8553,6 +8554,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // ---- the notebook's order and its "group: name" groups ----
   // Which notebook section a page sits in: a stage, the Parking lot, or (when searching) Card notes.
+  function thNbPins() { return state.thesis.pages.filter(function (pg) { return isRsPage(pg) && !pg.card && !pg.parked && pg.pin; }).sort(function (a, b) { return a.created - b.created; }); }   // 31 Dec: notes pinned to the top of Research's notebook
   function thInSec(pg, id) { return id === '__cards' ? !!pg.card : pg.card ? false : id === '__parked' ? !!pg.parked : !pg.parked && pg.stage === id; }
   // A Research note titled "Habits" gets its own pin under Important. It stays an ordinary note: rename it, park it or
   // delete it and the pin goes; nothing new is saved, so older versions simply list it with the other notes.
@@ -8866,11 +8868,12 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
       '<div class="th-pins">' + (way ? pin('th:path', PATH_ICO, 'Path', way.steps.filter(function (x) { return x.done; }).length + '/' + way.steps.length) : '') + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) + (proc ? pin(esc(proc.id), PROC_ICO, 'Procurement', '') : '') +
+      thNbPins().filter(function (pg) { return pg !== hab && pg !== proc && !(way && pg === way.pg); }).map(function (pg) { return pin(esc(pg.id), PIN_ICO.replace('<svg ', '<svg class="ico" '), esc(pg.title), ''); }).join('') +
       // Habits, the Tour and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
       '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
       (tour ? '<button type="button" class="th-item th-pin" data-act="th-tour" title="Your daily tour, full screen">' + TOUR_ICO + '<span class="th-iname">Tour</span></button>' : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
-    // the Habits, Procurement and Path notes have their pins above, so they aren't listed a second time (a search still finds them)
-    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || (pg !== hab && pg !== proc && !(way && pg === way.pg)); }), shown = 0;
+    // the Habits, Procurement and Path notes and the notes you pinned have their pins above, so they aren't listed a second time (a search still finds them)
+    var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || (pg !== hab && pg !== proc && !(way && pg === way.pg) && !(pg.pin && !pg.card && !pg.parked)); }), shown = 0;
     var sort = !q;   // drag to reorder; not while searching
     function item(pg, sn, label) {
       return '<button type="button" class="th-item' + (cur === pg.id ? ' is-on' : '') + '" data-act="th-open" data-id="' + esc(pg.id) + '"' + (sort ? sortAttr('p:' + pg.id) : '') +
@@ -9223,6 +9226,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         '<details class="th-menu"><summary class="btn btn-sm btn-quiet" title="More" aria-label="More for this page">⋯</summary><div class="th-menu-pop">' +
           '<button type="button" data-act="th-edit-page" title="Edit the plain text, speaker lines and all">Raw text</button>' +
           '<button type="button" data-act="th-copy-md">Copy as Markdown</button><button type="button" data-act="th-copy-tex" title="Sections, lists, math and [@key] as \\cite{key}, ready for Overleaf">Copy as LaTeX</button><button type="button" data-act="th-dl-md">Download .md</button>' +
+          (pg.parked || pg.card || apP || pjP ? '' : '<button type="button" data-act="th-nb-pin" aria-pressed="' + !!pg.pin + '" title="' + (pg.pin ? 'Back into its stage’s list' : 'Keep it at the top of the notebook, with Path and Important') + '">' + (pg.pin ? 'Unpin' : 'Pin to the top') + '</button>') +
           (pg.parked || pg.card || apP || pjP ? '' : '<button type="button" data-act="th-park-page" title="Set it aside without deleting it">Park</button>') +
           (pg.card || apP || pjP ? '' : '<button type="button" data-act="th-to-proj" title="For notes that belong to a project, like work">Move to a project…</button>') +
           (pg.card || apP || pjP || (pg.files || []).length ? '' : '<button type="button" data-act="th-to-note" title="For general notes that aren’t research">Move to To-do note</button>') +
@@ -10972,6 +10976,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         var md0 = thPageMd(cpg);
         if (a === 'th-dl-md') { saveFile((cpg.title.replace(/[\\\/:*?"<>|\s]+/g, ' ').trim() || 'note').slice(0, 80) + '.md', '# ' + cpg.title + '\n\n' + md0 + '\n', 'text/markdown'); if (cmd) cmd.open = false; return; }
         copyText(a === 'th-copy-tex' ? mdToTex(md0) : md0).then(function () { if (cmd) cmd.open = false; thToast(a === 'th-copy-tex' ? 'Copied as LaTeX' : 'Copied as Markdown', true); }, function () { thToast('Couldn’t copy. Try Raw text instead.', true); });
+      }
+      else if (a === 'th-nb-pin') {
+        var npid = thCurrent(), np = state.thesis.pages.filter(function (x) { return x.id === npid; })[0]; if (!np || np.card || np.parked || !isRsPage(np)) return;
+        if (!np.pin && thNbPins().length >= 3) { thToast('Three notes are already pinned. Unpin one first.', true); return; }
+        commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id !== npid) return; if (x.pin) delete x.pin; else x.pin = true; }); });
       }
       else if (a === 'th-park-page' || a === 'th-unpark-page') {
         var kpid = thCurrent(), on = a === 'th-park-page';
