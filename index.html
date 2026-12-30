@@ -816,14 +816,23 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
   body[data-view="thesis"] .th-fold:hover{color:var(--ink);border-color:var(--accent)}
   .th-fold svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .th-fold[aria-expanded="false"] svg{transform:rotate(180deg)}
-  body[data-view="thesis"] .th-wrap.is-fold{grid-template-columns:minmax(0,1fr)}
+  body[data-view="thesis"] .th-wrap.is-fold{grid-template-columns:minmax(0,1fr);container-type:inline-size}
   body[data-view="thesis"] .is-fold > .th-side{grid-area:1/1;width:0}
   body[data-view="thesis"] .is-fold > .th-page{grid-area:1/1}
-  body[data-view="thesis"] .is-fold > .th-page :is(.md,.rt-draft p,.rt-all p){max-width:none}   /* the words fill it too (30 Dec); a sim keeps its own width */
-  body[data-view="thesis"] .is-fold > .th-page .md td{text-wrap:balance}   /* in a wide table a cell often misses its last word: no "3)" alone on a line */
   body[data-view="thesis"] .is-fold > .th-away{grid-column:1}
   body[data-view="thesis"] .is-fold :is(.th-index,.th-cbox){display:none}
   body[data-view="thesis"] .is-fold .th-fold{right:auto;left:-12px}
+  /* folded, a note and the Path are one column in the middle (30 Dec): 460 px is about 55 characters a line (Dyson & Kipping 1998). --x is what the column leaves free on each side.
+     Tables, pictures, sims and equations use that room and stand on the same axis; --in takes back the indent under a heading. A table is as wide as a sim, or as the whole sheet: two widths, so their edges line up */
+  body[data-view="thesis"] .is-fold > .th-page:has(> .th-blocks,> .rt-next){--x:max(0px,50cqw - 273px);padding-inline:calc(46px + var(--x)) calc(34px + var(--x))}
+  body[data-view="thesis"] .is-fold > .th-page > .th-ph{margin-inline:calc(0px - var(--x,0px));padding-left:var(--x,0px)}   /* its dashed line keeps the whole width; the title starts where the text does */
+  body[data-view="thesis"] .is-fold .md-sec{--in:20px}
+  body[data-view="thesis"] .is-fold .md-sec .md-sec{--in:40px}
+  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > :is(.md-table,.md-fig,.md-mathblock){margin-inline:calc(-2px - var(--x) - var(--in,0px)) calc(-2px - var(--x))}
+  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > .md-pre{max-width:none;margin-inline:calc(max(-150px,-2px - var(--x)) - var(--in,0px)) max(-150px,-2px - var(--x))}
+  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > .md-table{border:0;border-radius:0}
+  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > .md-table > table{width:calc-size(max-content,760px + round(up,max(0px,size - 760px),100cqw - 842px));min-width:min(760px,100%);max-width:100%;margin-inline:auto;border:1px solid var(--rule);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden}
+  body[data-view="thesis"] .is-fold :is(.th-blocks td,.rt-step-b){text-wrap:balance}   /* no word alone on a line */
 }
 @media (pointer:coarse){.th-fold::after{content:"";position:absolute;inset:-10px}}
 .th-cbox{flex:0 0 auto;max-height:42vh;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -10831,7 +10840,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         var ln = topOf($('#th-page')) < 0 && $$('#th-page :is(p,li,tr,h1,h2,h3,h4,h5,h6,.th-card)').filter(function (x) { return x.checkVisibility() && topOf(x) > -5; })[0], y = ln && topOf(ln);   // not a line of a closed Outline
         thSide(fo); try { localStorage.setItem(TH_FOLD_KEY, fo ? '1' : ''); } catch (er) {}
         $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow); thCmtPlace();   // the text wraps anew
-        if (ln) window.scrollBy(0, topOf(ln) - y);   // and the first whole line you saw stays where it was: a browser gives up its own scroll anchoring when a max-width changes
+        if (ln) window.scrollBy(0, topOf(ln) - y);   // and the first whole line you saw stays where it was: a browser gives up its own scroll anchoring when the padding around it changes
       }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');

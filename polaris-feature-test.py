@@ -1031,8 +1031,9 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research. 30 Dec: on a wide window the words fill the page too
+async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research. 30 Dec: a note is then one column in the middle, and its tables go wider on the same axis
     b = away_board(); b['thesis']['pages'][0]['blocks'][0]['text'] = '\n\n'.join(('## Part %d\n\n' % (i // 4) if i % 4 == 0 else '') + 'Paragraph %d. ' % i + 'Some words to wrap over a few lines. ' * 9 for i in range(40))   # with headings, so there is a closed Outline
+    b['thesis']['pages'][0]['blocks'][0]['text'] += '\n\n| One | Two |\n|---|---|\n| ' + 'a long cell ' * 9 + '| ' + 'another long one ' * 9 + '|\n\n| Small | Table |\n|---|---|\n| a | b |'
     g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d fold: ' % w
     look = """() => { const r = s => { const e = document.querySelector(s), c = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return c && [Math.round(c.left), Math.round(c.right)]; };
       return { wrap: r('#th-wrap'), index: r('.th-index'), page: r('#th-page'), away: r('#th-away'), btn: r('#th-fold'), open: document.querySelector('#th-fold').getAttribute('aria-expanded'), side: document.documentElement.scrollWidth - innerWidth }; }"""
@@ -1059,10 +1060,11 @@ async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and
         check(n + 'the paragraph you were on stays where it was', max(tops) - min(tops) <= 3, tops)
         await p.set_viewport_size({'width': 1500, 'height': 900}); await p.wait_for_timeout(300)
         at = at.replace('Paragraph 20.', 'Paragraph 1.'); await p.evaluate("window.scrollBy(0, %s - 60)" % at); await p.wait_for_timeout(300)   # the one before it is cut by the window's edge, and the closed Outline's hidden lines lie over both
-        room = "(() => { const g = document.querySelector('#th-page'), m = g.querySelector('.th-blocks .md').getBoundingClientRect(); return [Math.round(m.width), Math.round(g.getBoundingClientRect().right - parseFloat(getComputedStyle(g).paddingRight) - m.right)]; })()"
+        room = """(() => { const g = document.querySelector('#th-page'), c = g.getBoundingClientRect(); return Array.from(g.querySelectorAll('.md, .md-table > table')).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round((r.left + r.right - c.left - c.right) / 2)]; })
+          .concat([[Math.round(g.querySelector('.th-ptitle').getBoundingClientRect().left - g.querySelector('.md').getBoundingClientRect().left), 0]]); })()"""   # width and distance from the middle: the text, a long table, a small one; then the title's left edge against the text's
         got = [[await p.evaluate(room), await p.evaluate(at)]]
         for _ in range(2): await p.click('#th-fold'); await p.wait_for_timeout(300); got.append([await p.evaluate(room), await p.evaluate(at)])
-        check(n + 'folded on a wide window, the words fill the page; open again, they are as wide as before', got[1][0][1] <= 4 and got[1][0][0] > got[0][0][0] + 200 and got[2][0] == got[0][0], got)
+        check(n + 'folded, the text is one column in the middle, tables as wide as a sim or the whole page on the same axis; open again, all is as before', all(abs(x - y) <= 1 for a, z in zip(got[1][0], [[460, 6], [1158, 6], [760, 6], [-2, 0]]) for x, y in zip(a, z)) and got[0][0][0][0] > 560 and got[2][0] == got[0][0], got)
         check(n + 'and the first whole paragraph you saw stays put there too', await p.locator('#th-page .th-outline:not([open])').count() and abs(got[0][1] - 60) <= 1 and max(x[1] for x in got) - min(x[1] for x in got) <= 3, got)
     check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
