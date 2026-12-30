@@ -816,23 +816,27 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
   body[data-view="thesis"] .th-fold:hover{color:var(--ink);border-color:var(--accent)}
   .th-fold svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .th-fold[aria-expanded="false"] svg{transform:rotate(180deg)}
-  body[data-view="thesis"] .th-wrap.is-fold{grid-template-columns:minmax(0,1fr);container-type:inline-size}
+  body[data-view="thesis"] .th-wrap.is-fold{grid-template-columns:minmax(0,1fr)}
   body[data-view="thesis"] .is-fold > .th-side{grid-area:1/1;width:0}
   body[data-view="thesis"] .is-fold > .th-page{grid-area:1/1}
   body[data-view="thesis"] .is-fold > .th-away{grid-column:1}
   body[data-view="thesis"] .is-fold :is(.th-index,.th-cbox){display:none}
   body[data-view="thesis"] .is-fold .th-fold{right:auto;left:-12px}
-  /* folded, a note and the Path are one column in the middle (30 Dec): 460 px is about 55 characters a line (Dyson & Kipping 1998). --x is what the column leaves free on each side.
-     Tables, pictures, sims and equations use that room and stand on the same axis; --in takes back the indent under a heading. A table is as wide as a sim, or as the whole sheet: two widths, so their edges line up */
-  body[data-view="thesis"] .is-fold > .th-page:has(> .th-blocks,> .rt-next){--x:max(0px,50cqw - 273px);padding-inline:calc(46px + var(--x)) calc(34px + var(--x))}
-  body[data-view="thesis"] .is-fold > .th-page > .th-ph{margin-inline:calc(0px - var(--x,0px));padding-left:var(--x,0px)}   /* its dashed line keeps the whole width; the title starts where the text does */
-  body[data-view="thesis"] .is-fold .md-sec{--in:20px}
-  body[data-view="thesis"] .is-fold .md-sec .md-sec{--in:40px}
-  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > :is(.md-table,.md-fig,.md-mathblock){margin-inline:calc(-2px - var(--x) - var(--in,0px)) calc(-2px - var(--x))}
-  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > .md-pre{max-width:none;margin-inline:calc(max(-150px,-2px - var(--x)) - var(--in,0px)) max(-150px,-2px - var(--x))}
-  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > .md-table{border:0;border-radius:0}
-  body[data-view="thesis"] .is-fold .th-b:not(.is-you) :is(.md,.md-sec) > .md-table > table{width:calc-size(max-content,760px + round(up,max(0px,size - 760px),100cqw - 842px));min-width:min(760px,100%);max-width:100%;margin-inline:auto;border:1px solid var(--rule);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden}
-  body[data-view="thesis"] .is-fold :is(.th-blocks td,.rt-step-b){text-wrap:balance}   /* no word alone on a line */
+}
+/* a note and the Path are one column in the middle of the page (30 Dec): 552 px, about 69 characters a line. Readers found 55 the easiest (Dyson & Kipping 1998), which was 460 px; the owner asked for a fifth wider.
+   --x is what the column leaves free on each side. Tables, pictures, sims and equations use that room and stand on the same axis; --in takes back the indent under a heading.
+   A table is as wide as a sim, or as the whole page: two widths, so their edges line up. Where the page is hardly wider than a sim, one */
+@media (min-width:641px){
+  .th-page:has(> .th-blocks,> .rt-next){container-type:inline-size;--x:max(0px,50cqw - 278px)}
+  .th-page:has(> .th-blocks,> .rt-next) > .th-ph{padding-left:var(--x)}
+  .th-page:has(> .th-blocks,> .rt-next) > :not(.th-ph){margin-inline:var(--x)}
+  .md-sec{--in:20px}
+  .md-sec .md-sec{--in:40px}
+  .th-b:not(.is-you) :is(.md,.md-sec) > :is(.md-table,.md-fig,.md-mathblock){margin-inline:calc(-2px - var(--x) - var(--in,0px)) calc(-2px - var(--x))}
+  .th-b:not(.is-you) :is(.md,.md-sec) > .md-pre{max-width:none;margin-inline:calc(max(-104px,-2px - var(--x)) - var(--in,0px)) max(-104px,-2px - var(--x))}
+  .th-b:not(.is-you) :is(.md,.md-sec) > .md-table{border:0;border-radius:0}
+  .th-b:not(.is-you) :is(.md,.md-sec) > .md-table > table{width:calc-size(max-content,760px + round(up,max(0px,size - 760px),100cqw - 760px));min-width:min(100%,max(760px,(960px - 100cqw)*999));max-width:100%;margin-inline:auto;border:1px solid var(--rule);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden}
+  :is(.th-blocks td,.rt-step-b){text-wrap:balance}   /* no word alone on a line */
 }
 @media (pointer:coarse){.th-fold::after{content:"";position:absolute;inset:-10px}}
 .th-cbox{flex:0 0 auto;max-height:42vh;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -1000,6 +1004,7 @@ mark.th-a-comment{background:rgba(242,207,94,.14);border-bottom:2px solid rgba(2
 mark.th-a-comment.is-on{background:rgba(242,207,94,.32);border-bottom-color:#f2cf5e}
 .th-cmts{margin-top:28px;display:flex;flex-direction:column;gap:8px}
 .th-cmt{background:#131623;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.th-cmt.is-draft{order:-1}   /* in the list of a narrow screen, the one you're writing comes first */
 .th-cmt.is-on{border-color:rgba(var(--accent-rgb),.45);box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:default}
 .th-cmt-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .th-cmt-q{flex:1;min-width:0;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1013,7 +1018,7 @@ mark.th-a-comment.is-on{background:rgba(242,207,94,.32);border-bottom-color:#f2c
 /* Wide screens (15 Dec): the text keeps its full width. Each comment waits as a small bubble in the right margin, level
    with its text; the open one floats there as a card, over the text, until you click elsewhere or press Esc. */
 @media (min-width:1200px){
-  .th-cmts{position:absolute;top:0;right:5px;width:290px;margin:0;display:block}
+  #th-cmts{position:absolute;top:0;right:5px;width:290px;margin:0;display:block}
   .th-cmts > *{position:absolute;left:0;right:0;transition:top .18s ease}
   .th-cmts > .th-cmt.is-on{z-index:1;box-shadow:0 12px 32px rgba(0,0,0,.55)}
   .th-cmts > .th-cmt:not(.is-on){left:auto;width:24px;height:24px;padding:0;display:grid;place-items:center;border-radius:8px;border-color:rgba(242,207,94,.45);background:rgba(242,207,94,.1)}
@@ -2570,9 +2575,9 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 .rt-in-h .th-mark-k{margin:0;color:var(--accent)}
 .rt-in-h .link-btn{padding:0;font-size:12.5px}
 .rt-in p{margin:3px 0 0;font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
-#th-page > .rt-in{margin:0 0 18px}
+#th-page > .rt-in{margin-block:0 18px}
 .rt-do{margin:8px 0 6px;padding:13px 16px 15px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:12px;background:rgba(var(--accent-rgb),.05)}
-#th-page > .rt-do{margin:26px 0 0}
+#th-page > .rt-do{margin-block:26px 0}
 @media (max-width:640px){.rt-hints{padding-left:6px}.rt-next .btn,.rt-do .btn,.rt-mine .btn{width:100%}}
 
 /* the tour: a Research note titled Tour plays its sim full screen. The sim brings its own night, so the layer keeps
@@ -8968,7 +8973,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (!sysPg) {
       var pg = getThPage(id);
       $$('[data-ed="b"]', el).forEach(function (x) { x.thSeen = ((pg && pg.blocks[+x.dataset.bi]) || {}).text; });   // the text it's drawn from (typedOver)
-      thPaint(el, id); thTypeset(el); thPics(el, id); thCmtPlace(); setTimeout(thCmtPlace, 400); }
+      thPaint(el, id);
+      var cb = $('#th-cmts', el), at = function (c) { return (ui.thAnnPos[c.dataset.cid] || [1e9])[0]; };
+      if (cb) $$('.th-cmt', cb).sort(function (a, b) { return at(a) - at(b); }).forEach(function (c) { cb.appendChild(c); });   // comments in reading order: by where their words are on the page
+      thTypeset(el); thPics(el, id); thCmtPlace();
+      var tb = $('.th-blocks', el); if (thCmtRO) { thCmtRO.disconnect(); if (tb) thCmtRO.observe(tb); } }
     $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow);
     renderThCbox();
   }
@@ -10589,8 +10598,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thCmtsHTML(pg) {
     var all = (pg.ann || []).filter(function (a) { return a.kind === 'comment'; }), d = ui.thCmtDraft && ui.thCmtDraft.page === pg.id ? ui.thCmtDraft : null;
     if (!all.length && !d) return '';
-    var at = function (a) { var P = thFind(thPlainOf(pg), a); return P < 0 ? 1e9 : P; };   // in reading order, like the text
-    all.sort(function (a, b) { return at(a) - at(b); });
     return '<aside class="th-cmts" id="th-cmts" aria-label="Comments">' +
       (d ? '<form class="th-cmt is-on is-draft" data-cid="draft" data-form="th-cmt-new"><div class="th-cmt-top"><span class="th-cmt-q">' + esc(truncate(d.q.replace(/\s+/g, ' '), 70)) + '</span></div>' +
         '<label class="sr-only" for="th-cmt-new">Comment</label><textarea id="th-cmt-new" rows="2" data-grow maxlength="4000" placeholder="Comment"></textarea>' +
@@ -10598,8 +10605,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       all.map(thCmtCard).join('') + '</aside>';
   }
   function thCmtFloats() { var b = $('#th-cmts'); return !!b && !!b.getClientRects().length && getComputedStyle(b).position === 'absolute'; }   // wide screens, on view
-  function thPlainOf(pg) { return pg.blocks.map(function (b) { return thPlain(b.text); }).join('\n'); }
   // Wide screens: each bubble beside its text; the open card lines up exactly and the rest make room. Narrow: a list below.
+  var thCmtRO = window.ResizeObserver && new ResizeObserver(function () { thCmtPlace(); });   // a sim, a picture or the math that comes late makes the text taller: the bubbles go along
   function thCmtPlace() {
     var page = $('#th-page'), box = $('#th-cmts'); if (!page || !box) return;
     var cs = Array.prototype.slice.call(box.children);
@@ -10840,7 +10847,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         var ln = topOf($('#th-page')) < 0 && $$('#th-page :is(p,li,tr,h1,h2,h3,h4,h5,h6,.th-card)').filter(function (x) { return x.checkVisibility() && topOf(x) > -5; })[0], y = ln && topOf(ln);   // not a line of a closed Outline
         thSide(fo); try { localStorage.setItem(TH_FOLD_KEY, fo ? '1' : ''); } catch (er) {}
         $$('#th-page textarea[data-grow], #th-away textarea[data-grow]').forEach(thGrow); thCmtPlace();   // the text wraps anew
-        if (ln) window.scrollBy(0, topOf(ln) - y);   // and the first whole line you saw stays where it was: a browser gives up its own scroll anchoring when the padding around it changes
+        if (ln) window.scrollBy(0, topOf(ln) - y);   // and the first whole line you saw stays where it was: a browser gives up its own scroll anchoring when the margins around it change
       }
       else if (a === 'th-back') { ui.thReading = false; layerClosed('th'); renderThesis(T); }
       else if (a === 'th-paste') openThEditor('new');

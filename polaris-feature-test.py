@@ -11,7 +11,7 @@
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and the path: a Path note drawn as steps, from a reading card to a sim to your own words, all of it saved in the note (29 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec), and tables in notes on a phone (29 Dec).
-# and Research's left cards folded away (29 Dec).
+# and Research's left cards folded away (29 Dec), and comments that stay with their words (30 Dec).
 # and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
@@ -115,7 +115,7 @@ async def comments(browser, w):
           return [m.getBoundingClientRect().top, c.getBoundingClientRect().top, c.getBoundingClientRect().left, document.querySelector('#th-page .th-blocks').getBoundingClientRect().right, c.getBoundingClientRect().width, getComputedStyle(pg).paddingRight]; }"""
         pos = await p.evaluate(POS, cid)
         check('w%d open card lines up with its text, and the text keeps its width' % w, abs(pos[0] - pos[1]) < 24 and pos[4] > 200 and pos[5] == '34px', pos)
-        await p.click('#th-page .th-blocks h2, #th-page .th-blocks p >> nth=0'); await p.wait_for_timeout(250)
+        await p.click('#th-page .th-blocks p >> nth=1'); await p.wait_for_timeout(250)
         pos = await p.evaluate(POS, cid)
         check('w%d a click elsewhere leaves a bubble beside its text, right of the page text' % w, abs(pos[0] - pos[1]) < 24 and pos[2] >= pos[3] and pos[4] < 40, pos)
         await p.click('.th-cmt[data-cid="%s"]' % cid); await p.wait_for_timeout(200)
@@ -1031,7 +1031,7 @@ def away_board():   # g2 is put away until a far day, g3's day has passed; two c
                                   {'id': 'c6', 'title': 'A paper for later', 'status': 'toread', 'f': {}, 'created': 6, 'links': [], 'g': 'g2', 'depth': 'skim', 'focus': 'Abstract and figures'}]
     return b
 
-async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research. 30 Dec: a note is then one column in the middle, and its tables go wider on the same axis
+async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and the page takes the whole width, the line you were on staying put; kept in this browser, and only in Research. 30 Dec: a note is one column in the middle, cards open or folded, and its tables go wider on the same axis
     b = away_board(); b['thesis']['pages'][0]['blocks'][0]['text'] = '\n\n'.join(('## Part %d\n\n' % (i // 4) if i % 4 == 0 else '') + 'Paragraph %d. ' % i + 'Some words to wrap over a few lines. ' * 9 for i in range(40))   # with headings, so there is a closed Outline
     b['thesis']['pages'][0]['blocks'][0]['text'] += '\n\n| One | Two |\n|---|---|\n| ' + 'a long cell ' * 9 + '| ' + 'another long one ' * 9 + '|\n\n| Small | Table |\n|---|---|\n| a | b |'
     g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d fold: ' % w
@@ -1064,8 +1064,23 @@ async def fold_left(browser, w):   # 29 Dec: Research's left cards fold away and
           .concat([[Math.round(g.querySelector('.th-ptitle').getBoundingClientRect().left - g.querySelector('.md').getBoundingClientRect().left), 0]]); })()"""   # width and distance from the middle: the text, a long table, a small one; then the title's left edge against the text's
         got = [[await p.evaluate(room), await p.evaluate(at)]]
         for _ in range(2): await p.click('#th-fold'); await p.wait_for_timeout(300); got.append([await p.evaluate(room), await p.evaluate(at)])
-        check(n + 'folded, the text is one column in the middle, tables as wide as a sim or the whole page on the same axis; open again, all is as before', all(abs(x - y) <= 1 for a, z in zip(got[1][0], [[460, 6], [1158, 6], [760, 6], [-2, 0]]) for x, y in zip(a, z)) and got[0][0][0][0] > 560 and got[2][0] == got[0][0], got)
+        want = [[[552, 6], [852, 6], [852, 6], [-2, 0]], [[552, 6], [1158, 6], [760, 6], [-2, 0]]]
+        check(n + 'the text is the same column in the middle, open or folded; folded, tables are as wide as a sim or the whole page, on the same axis', all(abs(x - y) <= 1 for i in range(3) for a, z in zip(got[i][0], want[i % 2]) for x, y in zip(a, z)), got)
         check(n + 'and the first whole paragraph you saw stays put there too', await p.locator('#th-page .th-outline:not([open])').count() and abs(got[0][1] - 60) <= 1 and max(x[1] for x in got) - min(x[1] for x in got) <= 3, got)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
+async def comment_bubbles(browser, w):   # 30 Dec: a comment stays with its words: when a sim or a picture comes late, and when its words hold a link (they were looked up without it, and the comment went last)
+    b = board(); pg = b['thesis']['pages'][0]; c = lambda i, q: {'id': i, 'kind': 'comment', 'q': q, 'pre': '', 'suf': '', 'c': [{'id': i + 'm', 'text': 'A thought', 'at': 1, 'ed': 0}], 'u': 1}
+    pg['blocks'][0]['text'] = 'First, read the [second page](https://example.com/a) slowly.\n\n' + 'Filler sentence for length. ' * 60 + '\n\nThe last line has a comment too.'
+    pg['ann'] = [c('cb', 'last line'), c('ca', 'read the second page slowly')]
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d comment bubbles: ' % w
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
+    await p.evaluate("""() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); document.querySelector('[data-act="th-open"][data-id="pg1"]').click(); }"""); await p.wait_for_timeout(600)
+    at = """() => Array.from(document.querySelectorAll('#th-cmts > .th-cmt')).map(c => { const y = e => e.getBoundingClientRect().top, m = document.querySelector('mark.th-a-comment[data-aid="' + c.dataset.cid + '"]'); return [c.dataset.cid, Math.round(y(c) - y(m)), Math.round(y(m) + scrollY)]; })"""
+    a = await p.evaluate(at); check(n + 'in reading order', [x[0] for x in a] == ['ca', 'cb'], a)
+    if w > 1200:
+        await p.evaluate("document.querySelector('#th-page .md').prepend(Object.assign(document.createElement('div'), { style: 'height:400px' }))"); await p.wait_for_timeout(600); z = await p.evaluate(at)   # it glides there
+        check(n + 'level with their words, also after something above them grew', all(abs(x[1]) <= 8 for x in a + z) and z[0][2] - a[0][2] >= 390, [a, z])
     check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
 async def reading_card(browser, w):   # 25 Dec: an open reading card is its buttons in one row, the paper beside them, what to read as a list, its notes; the rest waits under Details. 29 Dec: its main thing comes first; until it is written, a faint + keeps its place
@@ -1239,8 +1254,8 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d sim: a sim can’t reach Polaris, its storage or the tab, and can’t open windows' % w, len(sims) == 2 and all(x['r'] == 'parent:blocked storage:blocked nav:blocked popup:blocked' for x in sims) and await p.title() == title0 and not pops, [sims, await p.title(), len(pops)])
     check('w%d sim: in a note the sim has no background of its own and hides its own title' % w, len(sims) == 2 and all(x['bg'] == 'rgba(0, 0, 0, 0)' and x['bgh'] == 'rgba(0, 0, 0, 0)' and x['hd'] == 'none' for x in sims), sims)
     check('w%d sim: the frame fits the sim’s height' % w, 300 <= lib.get('h', 0) <= 360 and 300 <= own.get('h', 0) <= 360, [lib.get('h'), own.get('h')])
-    fit = await p.evaluate("(() => { const i = document.querySelector('#th-page iframe.md-sim').getBoundingClientRect(), b = document.querySelector('#th-page .th-blocks').getBoundingClientRect(), m = document.querySelector('#th-page .md-fig.is-sim').getBoundingClientRect(); return [i.left, i.right, b.left, b.right, i.left + i.width / 2, m.left + m.width / 2]; })()")
-    check('w%d sim: the sim fits the page width and sits centered' % w, fit[0] >= fit[2] - 1 and fit[1] <= fit[3] + 1 and abs(fit[4] - fit[5]) < 2, fit)
+    fit = await p.evaluate("(() => { const i = document.querySelector('#th-page iframe.md-sim').getBoundingClientRect(), b = document.querySelector('#th-page').getBoundingClientRect(), m = document.querySelector('#th-page .th-blocks').getBoundingClientRect(); return [i.left, i.right, b.left, b.right, i.left + i.width / 2, m.left + m.width / 2]; })()")   # it may go wider than the text (30 Dec)
+    check('w%d sim: the sim fits the page and stands centered on the text' % w, fit[0] >= fit[2] and fit[1] <= fit[3] and abs(fit[4] - fit[5]) < 2, fit)
     chips = await p.evaluate("Array.from(document.querySelectorAll('#th-page .th-pf .th-file span')).map(s => s.textContent)")
     check('w%d sim: a sim shown in the text gets no chip' % w, chips == [], chips)
     check('w%d sim: each sim has Open and ×, and a library sim’s × says it only leaves the note' % w, lib.get('go') and own.get('go') and 'out of the note' in lib.get('x', '') and own.get('x') == 'Delete this sim', [lib.get('x'), own.get('x')])
@@ -1878,7 +1893,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_left, fold_sections, sims_menu, note_boxes, note_tables, procurement, path, go_box, day_close]
+                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, path, go_box, day_close]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
