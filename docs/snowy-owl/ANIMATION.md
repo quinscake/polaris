@@ -1,6 +1,6 @@
 # Polaris intro films
 
-Three silent films can play before the quote: [the moon](#the-moon-film) and [the incense](#the-incense-film), in turn, and very rarely [the launch](#the-launch-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history, and lends the moon film its valley. There is no player to maintain.
+Three silent films can play before the quote: [the moon](#the-moon-film) and [the incense](#the-incense-film), in turn, and very rarely [the launch](#the-launch-film). All are code in [index.html](../../index.html), drawn from elapsed seconds: the launch from paths, the moon and the incense from small paintings kept in the same file. The incense film took the place of a coffee film (23 to 27 Dec), whose code and notes are in the repo's history. There is no player to maintain.
 
 The moon and the incense film take turns, and every 40th time on a device the launch plays (`introScene`, `INTRO_RARE`). All end with one star above the quote, so everything after `release` is shared: `lfWrite`, the words, the name under them.
 
@@ -91,7 +91,7 @@ What is asked for goes up as smoke, and comes back as light. The six stars are W
 
 ### How it was painted
 
-[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP; the moon film uses all but `hall0` too. **Each is there twice** (29 Dec, the owner's request: the scenes looked blurry on the laptop): small in `index.html`, for a phone and as a reserve, and 1.7 times as large in `intro/`, for any screen over 500 px (`INK_BIG` in `inkLoad`). Mist is only small: it's soft anyway. After repainting one, change both: `#1700` after the painter's address paints the large ones, stored at quality 82, alpha 90. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
+[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP. **Each is there twice** (29 Dec, the owner's request: the scenes looked blurry on the laptop): small in `index.html`, for a phone and as a reserve, and 1.7 times as large in `intro/`, for any screen over 500 px (`INK_BIG` in `inkLoad`). Mist is only small: it's soft anyway. After repainting one, change both: `#1700` after the painter's address paints the large ones, stored at quality 82, alpha 90. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
 
 ### Editing map
 
@@ -111,45 +111,62 @@ What is asked for goes up as smoke, and comes back as light. The six stars are W
 
 ![Twelve frames from the moon film with timestamps](moon.jpg)
 
-The editable source is the **moon film** block (`mn…`, `MN_…`), with the **brush and ink** block (`ink…`), which it shares with the incense film. It lasts 6.9 seconds, and everything comes to rest at 10.2. It was painted again on 27 Dec, "to match the style" of the incense film; the Baroque one with the owl (25 to 27 Dec) is in the repo's history.
+The editable source is the **moon film** block (`mn…`, `MN_…`; the cranes `mc…`, `MC_…`), with the **brush and ink** block (`ink…`), which it shares with the incense film. It lasts 7.4 seconds, and everything comes to rest at 11. It was made anew on 31 Dec, the owner's request: "make it dramatic and cinematic". The ones before, on the incense film's valley (27 to 31 Dec) and in the Baroque style with the owl (25 to 27 Dec), are in the repo's history.
 
 ### Brief for the next animator
 
-The incense film's valley on another night: ink, stone blue, stone green, bare mist. The clouds are the curled ones of old Chinese scrolls: scalloped heads, thin ink lines that hook inward, feet that dissolve into mist, long trailing tails. They open slowly, and the light arrives in order: the edges of the clouds, the moon, the clouds themselves, the valley, the star. The moon was there all along; that is the point of the film, so it stays above the words. Warm only in the moon, the rims of the clouds and the pavilion's windows, where someone is still awake. No figure and no owl: the owner took him out, because the painted owl looks foreign in this hand.
+A wind bell stirs under a pavilion's eave; the clouds tear open, moonlight falls through them in shafts, a flock of cranes climbs the light and crosses the moon, and one spark of it falls to the star above the words. Dark and close, then awe, then relief. Dramatic, but never loud: slow starts, soft stops, no flashes. The moon was there all along; that is the point of the film, so it stays. Ink, stone blue and stone green by night, warm only in the moon, in light that comes through things, and in the windows, where someone is still awake. No figure and no owl. It must not look like a 3D render: ink and washes finish every surface.
+
+The owner named six techniques. What each does here:
+
+| Technique | In this film |
+| --- | --- |
+| Hard surface modeling | The pavilion, built tile by tile: roofs, brackets, railings, lattice doors, bells. |
+| Displacement mapping | Plain columns pushed into mountains by a height map, whose relief the ink follows. The bark of the pine, the heads of the clouds and the moon's craters too. |
+| Flocking simulation | The cranes (`mnFlock`): each keeps its distance, goes the way its neighbors go, and stays with them. One leads. |
+| Volumetric light | The shafts (`mnShafts`), worked out in every frame from the gaps between the clouds, so they move as the clouds do. |
+| Subsurface scattering | The glowing edges of the clouds, the cranes' wings against the moon (`mcTones`), the paper windows. |
+| Procedural animation | Everything that moves, from formulas: the camera, twelve bells, wings, clouds, mist, lamplight. |
+
+The cranes lean on "Auspicious Cranes" (瑞鶴圖), the silk painting of 1112 attributed to Emperor Huizong. No part of it is copied. They beat their wings about once a second, slow on purpose; no measured rate for cranes was found.
 
 ### Timing sheet
 
 | Cue in `MN_CUES` | Time | Action |
 | --- | ---: | --- |
-| Start | 0.00 | Dark until the paintings are ready, then up in 0.7 seconds. A dull glow behind the clouds. |
-| `part` | 0.30 | The clouds begin to move, too slowly to notice. The camera draws back a little until 6.7. |
-| `edge` | 1.00 | Their edges catch the light, the ones near the moon first. The moon's first piece shows at about 2.2. |
-| `line` | 4.05 | The quote goes in, unseen. The star's place is final from here, and the picture glides to it until 5.25. |
-| `clear` | 4.60 | The moon is free. One breath of light. |
-| `rise` | 4.90 | It climbs to its place above the star. |
-| `fall` | 5.80 | One spark leaves the moon for the page star, on a thread of light. |
-| `release` | 6.90 | It meets the star. 0.25 seconds later the light starts writing the quote. |
-| `rest` | 10.20 | Everything stands still. From here nothing is drawn any more. |
+| Start | 0.00 | The clock starts when the paintings are ready (`begin` in `introOpen`), 2.5 seconds after the tap at the latest. Up from the dark in 0.9 seconds: the eave, close up. The quote is in already, unseen, because the cranes fly around the words. |
+| `part` | 1.20 | The clouds draw apart, from the moon outward. Their edges catch the light from about 0.6 on, the ones near the moon first. The camera draws back from 0.3 to 6.9 in one move. |
+| `line` | 2.60 | Is the quote still to come in this round? If another device has shown it meanwhile, another one goes in, and the picture and the cranes glide to their new places in 1.2 seconds. |
+| (day) | 3.20 | The moonlight spreads over the valley until 4.8. The shafts are strongest from 2.7 to 3.9. |
+| `turn` | 4.70 | The moon moves to its place beside the words, or above the star on a tall screen. The cranes turn away from it. |
+| `fall` | 6.00 | One spark leaves the moon for the page star, on a thread of light. |
+| `release` | 7.40 | It meets the star. 0.25 seconds later the light starts writing the quote. |
+| `rest` | 11.00 | Everything stands still. From here nothing is drawn any more. |
 
 ### How it was painted
 
-[moon-art.html](moon-art.html) is the painter: open it in a browser and it paints the three clouds and the moon. No picture was used. A cloud is a bank of heads, each a ring of scallops with a lit rim, a shaded side and one ink stroke per scallop. Each is stored in two lights: in full moonlight, and with only its edges lit; and, as in the incense film, small in the page and large in `intro/` (`#1700`; the edge ones at quality 80). `mnFade` dissolves its foot in the page, because soft edges come out in steps when they are stored small. `inkTint` darkens the first one for the night, and the film fades from one to the next. Twelve clouds are these three, at different sizes and turned to face the moon. The mountains, mist, terrace and pavilion are the incense film's own paintings (`WC_ART`), tinted for this night.
+[moon-art](moon-art/scene.py) holds the painter, for Blender 5: `blender --background --python scene.py`. No picture was used. Each file in `models/` builds one thing in three dimensions and photographs it once for every light, with its depth and slopes. A painter then reads those photographs and paints from them: flat washes in two or three tones, and ink lines where forms meet. The results land in `art/` (small, in `MN_ART`) and `art/large/` (in `intro/`, for any screen over 500 px, as in the incense film). In the app `moon` is called `moon_lit`, and `mist_0` to `mist_2` are `haze_0` to `haze_2`. After repainting one, change both.
+
+There are twenty: three clouds, each in full moonlight (`_free`) and with only its edges lit (`_edge`); the mountains left and right, the pine and the pavilion in moonlight, and the pavilion's lamps; the eave close up; the bell and its plate by night and by moonlight; the moon; three mists. `mnMake` makes the rest from them once: everything by night, the same mountains far away, and small black shapes that stop the light. Of the moon's seas and craters, 21 were checked against published tables: all stand within about one degree of their true places. The valley is drawn twice, by night and by moonlight, and the light itself decides where the second one shows (`both` in `mnScene`).
 
 ### Editing map
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
-| The clouds' places and ways | `MN_SKY` | They cover the whole moon at the start, on every screen shape, and rest beside the words. On a phone, those behind the words thin out. |
-| Speed of the clouds | `part`, `clear`; `mnDrift` | From standstill to one steady speed and gently back. |
-| Night and moonlight | `MN_NIGHT`, `MN_LIT`, the sky colours in `mnPaint` | Under long words the pale horizon stays lower (`low`), so they stay easy to read. |
-| Where the moon ends | `room`, `r1` and `y1` in `mnLayout` | It uses the space above the star, so it never touches the star or the words. |
-| The ground | `w` in `mnLayout` | Smaller on nearly square screens, so that the words stay clear of the pavilion. Long words push the ground down. |
-| A painting | `MN_ART`, `MN_AT` (its corner and size) | Keep all seven under 160 KB together. The large ones in `intro/` have the same corners. |
-| No stops while it moves | `f.first`, `inkRehearse` | A browser stops for a moment the first time it draws the paintings or draws in a new way. These moments are painted unseen while the screen is still dark. |
+| Where things stand | `mnLayout` | All of it follows from the screen's shape, the star and the words. The pavilion and the pine stand beside the words where there is room, and below them on narrow screens. |
+| The camera | `mnEye`, `MN_FAR` | One long breath, no cut. It starts at the corner of the top roof (`tip`). |
+| The clouds' places and ways | `MN_SKY`, `MN_HIGH` | They cover the whole moon at the start, on every screen shape, and rest beside the words. |
+| The shafts | `mnShafts` | Below the moon only. Drawn 300 dots wide, whatever the screen. |
+| The cranes' flight | `lead` (the leader's way), `arch` and `ring` (where they go after the moon) in `mnFlock` | Worked out once, in about 0.1 seconds. No crane over a word or the star once they show; each flies the way it faces. |
+| The look of a crane | `MC_INK`, `MC_BODY` and the other `MC_…`; `mcDraw` | The bones beat by formula and every feather follows. Fewer feathers when it is small. |
+| Where the moon ends | `m1` and `r1` in `mnLayout` | It never touches the star or the words. |
+| Night and moonlight | the sky colours in `mnScene`; `mnDusk` in `mnMake` | Under long words the pale horizon stays lower (`low`), so they stay easy to read. |
+| A painting | `MN_ART`, `MN_AT` (its corner and size) | Keep all twenty under 160 KB together. The large ones in `intro/` have the same corners. |
+| No stops while it moves | `f.first`, `inkRehearse` | A browser stops for a moment the first time it draws the paintings or draws in a new way. These moments are painted unseen, one at a time, while the screen is still dark. |
 | Speed on slow devices | `inkDraw` | After four slow frames it paints smaller, and full size again at rest. |
 
 ## Review before committing
 
-Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the smoke runs without kinks on a tall screen, that the six stars stand over the page's star, and that long words stay easy to read. In the moon film, check that the clouds hide the moon at the start and that it touches neither the star nor the words at the end. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
+Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the smoke runs without kinks on a tall screen, that the six stars stand over the page's star, and that long words stay easy to read. In the moon film, check that the clouds hide the moon at the start, that it touches neither the star nor the words at the end, and that no crane flies over them. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
 
 The last frame of each storyboard illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.

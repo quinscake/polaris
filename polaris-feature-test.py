@@ -1316,13 +1316,14 @@ async def sims_in_notes(browser, w):   # a sim in a note: runs in a sealed frame
     check('w%d sim: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
 INTRO_TAPS = [(None, 'moon'), (None, 'incense'), (19, 'incense'), (None, 'moon'), (39, 'launch'), (None, 'moon')]   # since 28 Dec: the moon and the incense film in turn, and every 40th time the launch. (intros this device has shown, the film that follows)
-INTRO_LEAD = {'incense': 7.15, 'launch': 11.19, 'moon': 6.55}   # seconds of film before the page's star
+INTRO_LEAD = {'incense': 7.15, 'launch': 11.19, 'moon': 7.05}   # seconds of film before the page's star
 BEE_LINE = 'Aerodynamically, the bumblebee shouldn’t be able to fly, but the bumblebee doesn’t know that, so it goes on flying anyway.'
 INTRO_NOW = """() => { const e = document.getElementById('intro'); if (!e) return null; let lit = 0;
   const c = e.querySelector('.intro-sky'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 3; k < d.length; k += 36) if (d[k] > 10) lit++;
   const n = e.querySelector('.intro-n');
   const w = e.querySelector('.intro-ns .w'), by = e.querySelector('.intro-by');
-  return { scene: e.dataset.scene, lit: lit, q: e.querySelector('.intro-q').textContent, by: by.textContent, bd: parseFloat(getComputedStyle(by).animationDelay), n: n ? [n.textContent, n.lang] : null,
+  const see = Math.max(...['.intro-q', '.intro-by', '.intro-star'].map(s => +getComputedStyle(e.querySelector(s)).opacity));
+  return { scene: e.dataset.scene, lit: lit, see: see, q: e.querySelector('.intro-q').textContent, by: by.textContent, bd: parseFloat(getComputedStyle(by).animationDelay), n: n ? [n.textContent, n.lang] : null,
     lead: e.classList.contains('is-lead'), w0: w ? parseFloat(w.style.animationDelay) : null, qd: parseFloat(getComputedStyle(e.querySelector('.intro-q')).animationDelay) }; }"""
 def ns_board(): return dict(board(), mission={'title': 'North Star', 'goals': [{'id': 'g1', 'title': 'Understand one hard thing deeply', 'date': None, 'done': False, 'placeholder': False}]})
 def intro_lines():   # the intro's own list, read from the app: [text, who said it] or [what it means, who, saying, lang]
@@ -1362,7 +1363,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
         else: check(tag + ': the film plays first, then the star, the line, who said it, and the North Star line under it', all(x and x['lead'] and abs(x['qd'] - 0.6 - INTRO_LEAD[x['scene']]) < 0.02 and x['qd'] < x['bd'] < x['w0'] for x in seen), [x and [x['lead'], x['qd'], x['bd'], x['w0']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
         if still: check(tag + ': a line, and who said it', all(x and (x['q'], x['by']) in lines for x in seen), [x and [x['q'], x['by']] for x in seen])
-        else: check(tag + ': no line while the film plays', all(x and x['q'] == x['by'] == '' for x in seen), [x and [x['q'], x['by']] for x in seen])
+        else: check(tag + ': no line while the film plays', all(x and x['see'] == 0 and bool(x['q'] and x['by']) == (x['scene'] == 'moon') for x in seen), [x and [x['see'], x['q'], x['by']] for x in seen])   # the moon film has it from the start, unseen: its cranes fly around the words
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
         check(tag + ': no page errors', not p.errs, p.errs[:2])
         await ctx.close()
@@ -1382,12 +1383,12 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     b = await p.evaluate(INTRO_NOW)
     check('w%d intro: then the name plays the incense film' % w, b and b['scene'] == 'incense', b and b['scene'])
     await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(1500)
-    # The line is picked at the end of the film, from the board as it is by then. This browser's copy has one line left; meanwhile
+    # The moon film looks at its line once more while it plays, on the board as it is by then. This browser's copy has one line left; meanwhile
     # another device saw that one and all the rest of the next round but the Japanese proverb, so the proverb must come.
     Q = intro_lines(); ids = [quote_id(q) for q in Q]; say = [i for i, q in enumerate(Q) if q[2:3] == ['七転び八起き']][0]
     o = saved(g); o['rev'] += 1; o['quotes'] = all_but(ids, ids[say:say + 1], 2); g['store'](json.dumps(o).encode())
     await p.evaluate("localStorage.removeItem('polaris:intro')"); await p.reload()
-    await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent", 20000); a = await p.evaluate(INTRO_NOW)
+    await ns['until'](p, "(document.querySelector('#intro .intro-by') || {}).textContent === 'Japanese proverb'", 20000); a = await p.evaluate(INTRO_NOW)
     check('w%d intro: and the next block the moon film again' % w, a and a['scene'] == 'moon', a and a['scene'])
     check('w%d intro: a line another device just showed is skipped, and a saying shows in its own script above what it means' % w, a and a['n'] == ['七転び八起き', 'ja'] and (a['q'], a['by']) == ('七転び八起きFall seven times, stand up eight.', 'Japanese proverb'), a and [a['n'], a['q'], a['by']])
     await p.wait_for_timeout(9000); s = [x for x in (await synced(p, g)).get('quotes', []) if x['id'] == ids[say]]
@@ -1420,7 +1421,10 @@ async def intro_moon(browser):   # the moon film: painted clouds, a clear moon a
         g, route = ns['fake_github'](ns_board()); ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion='reduce' if still else 'no-preference')
         await ctx.route('**/*', route); await ctx.add_init_script(SEED); await ctx.add_init_script("if (!sessionStorage.f) { sessionStorage.f = 1; localStorage.setItem('polaris:intro-film', 'launch'); }")   # what an older version left there
         p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800); tag = 'moon film%s: ' % (' (reduced motion)' if still else '')
-        await p.click('#btn-intro'); await p.wait_for_timeout(3900 if still else 11500); a = await p.evaluate(INTRO_NOW)
+        if not still:
+            held = await p.evaluate("() => { document.getElementById('btn-intro').click(); return document.getElementById('intro').classList.contains('is-held'); }"); go = await ns['until'](p, "!document.querySelector('#intro.is-held')", 9000); check(tag + 'it waits for its paintings, then starts', held and go, [held, go])
+        else: await p.click('#btn-intro')
+        await p.wait_for_timeout(3900 if still else 11900); a = await p.evaluate(INTRO_NOW)
         check(tag + 'it brings its own line', a and a['scene'] == 'moon' and (a['q'], a['by']) == shown(own[0]), a and [a['scene'], a['q'], a['by']])
         m = await p.evaluate(top); check(tag + 'the moon is out above the star', m > 200, m)
         if still:
@@ -1481,7 +1485,7 @@ async def intro_large(browser):   # a laptop gets the large paintings from intro
         for film, k in ((1, 'incense'), (2, 'moon')):
             got = await p.evaluate("""async (n) => { const P = CanvasRenderingContext2D.prototype, o = P.drawImage, seen = {}; P.drawImage = function (im) { if (this.canvas.isConnected && im.width > 800) seen[im.width] = 1; return o.apply(this, arguments); };
               localStorage.setItem('polaris:intro-film', n); document.getElementById('btn-intro').click(); await new Promise(r => setTimeout(r, 5000)); P.drawImage = o; const e = document.getElementById('intro'), k = e.dataset.scene; e.click(); await new Promise(r => setTimeout(r, 1400)); return [k, Object.keys(seen).map(Number)]; }""", film)
-            large = got[1] and max(got[1]) > 2500 and 1764 not in got[1]; check('large paintings, %s: the %s film is drawn with %s' % (what, k, 'them' if what == 'there' else 'the small ones'), got[0] == k and bool(got[1]) and bool(large) == (what == 'there') and (what == 'there' or 1764 in got[1]), got)
+            big, small = {'incense': (2999, 1764), 'moon': (1400, 860)}[k]; large = big in got[1] and small not in got[1]; check('large paintings, %s: the %s film is drawn with %s' % (what, k, 'them' if what == 'there' else 'the small ones'), got[0] == k and bool(got[1]) and bool(large) == (what == 'there') and (what == 'there' or small in got[1]), got)
         check('large paintings, %s: %s' % (what, 'none is asked for' if what == 'phone' else 'no mistakes on the page'), not errs and bool(asked) == (what != 'phone'), [errs[:2], len(asked)]); await ctx.close()
 
 async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kurz Space, Pasadena and back, saved on the board, taps still reach the page
