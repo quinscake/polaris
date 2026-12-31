@@ -66,52 +66,67 @@ For a longer close-up, move `pullBack`, `wide` and all subsequent cues later by 
 
 ![Twelve frames from the incense film with timestamps](incense.jpg)
 
-The editable source is the **incense film** block (`wc…`, `WC_…`) and the **brush and ink** block above it (`ink…`), which draws the figure and the burner. It lasts 7.5 seconds, and everything comes to rest at 10.8.
+The editable source is the **incense film** block (`wc…`, `WC_…`), with the **painted films** block above it (`ink…`), which it shares with the moon film. It lasts 7.5 seconds, and everything comes to rest at 11. It was made anew on 31 Dec, the owner's request: the moon film's six techniques, and "change it to something different than what the cloud scene looks like". The one before (27 to 31 Dec), a landscape on silk with the six stars of learning, is in the repo's history.
 
 ### Brief for the next animator
 
-An old Chinese landscape on silk: ink, stone blue, stone green, and mist where the silk is left bare. One figure in it is drawn like an anime key frame: thin ink lines that swell and taper, flat colour, sharp shadows. The student has their back to us, so it can be anyone; never add a face. It is calm all the way: slow starts, soft stops, nothing flashes.
+Inside a dark temple hall hung with great coils of incense, dawn falls through the roof in shafts. The smoke in the light becomes a school of carp that swims up it, and at the top they turn to light and meet in the star above the words. In the old story, the carp that swims up the waterfall at the Dragon Gate becomes a dragon; in China it long stood for passing the civil service examinations. So what is asked for goes up as smoke, and arrives as light.
 
-What is asked for goes up as smoke, and comes back as light. The six stars are Wenchang's (文昌), the old Chinese stars of learning and writing, in the half-moon the old charts give them. The character on the burner is 文, writing.
+Hushed and close, then awe, then calm. Dramatic, but never loud: slow starts, soft stops, no flashes. Everything the moon film is not: indoors, at daybreak, warm and deep. Lacquer red, old gold, bronze and brown-black; the only cool notes are the painted blue and green bands on the beams. Thin ink lines and flat washes, like an old Chinese painting drawn by an anime studio, never like a 3D render. The student has their back to us, so it can be anyone; never add a face. No owl. The character on the burner is 文, writing.
+
+The owner named six techniques. What each does here:
+
+| Technique | In this film |
+| --- | --- |
+| Hard surface modeling | The hall, built piece by piece: columns with brackets, painted beams, lattice doors, the altar screen, the bronze burner, the candle stand, the lanterns. |
+| Displacement mapping | The pattern and the clouds pressed out of the burner's bronze, the lotus stones under the columns, the carved gold screen, the cracked ash on the burning coil. |
+| Flocking simulation | The carp (`wcSchool`): each keeps its distance, goes the way its neighbors go, and stays with them. One leads. |
+| Volumetric light | The shafts (`wcShafts`), worked out in every frame. The hanging coils cut their shadows into them. |
+| Subsurface scattering | Light that goes into a thing and comes out elsewhere: the wax of the candles, the silk of the lanterns, the fins of the carp (`wcPaintFins`). |
+| Procedural animation | Everything that moves, from formulas: the camera, the coils, smoke, flames, embers, dust, bodies and fins. |
+
+The coils lean on those that hang in the Man Mo Temple in Hong Kong, which is dedicated to the gods of literature and of war. The hall is invented; no real one is copied. That the sun falls through the roof there like this was not confirmed.
 
 ### Timing sheet
 
 | Cue in `WC_CUES` | Time | Action |
 | --- | ---: | --- |
-| Start | 0.00 | Dark until the paintings are ready, then up in 0.9 seconds. |
-| `ember` | 0.30 | The three sticks are lit, one after the other. |
-| `smoke` | 0.90 | The smoke sets out. The camera has begun to draw back, until `wide` (5.0). |
-| `line` | 2.60 | The quote goes in, unseen. The star's place is final from here, and the picture glides to it until 3.8. |
-| `lamps`, `color` | 3.00 | The pavilion lights up, ground floor first. Day begins, far mountains first. |
-| (first star) | about 4 | The smoke reaches the first star. The student looks up while the stars wake. |
-| `last` | 6.10 | The sixth star is awake. |
-| `fall` | 6.30 | Each star sends its light down. |
-| `release` | 7.50 | The six lights meet in the page star. 0.25 seconds later the light starts writing the quote. |
-| `rest` | 10.80 | Everything stands still. From here nothing is drawn any more. |
+| Start | 0.00 | Dark until the paintings are ready (2.5 seconds at most, `is-held`), then up in 0.9 seconds: the burning end of a coil, close up, the hall out of focus behind it. |
+| `back` | 0.50 | The camera draws back and down, in one breath, until 5.9. By 2.5 all is sharp. |
+| `dawn` | 2.30 | The first sun falls through the roof, full at 4. Smoke gathers in it. |
+| `line` | 2.60 | It looks once more whether its quote is still to come. The quote has been in since the start, unseen. On wide screens the black bars open from here to 4.8. |
+| `school` | 2.90 | The smoke turns into carp, one after the other: across the hall, low past us, over the student, and up the beam. |
+| (the first is light) | 6.02 | The leader turns into light, then each of the others, until 7.5. |
+| `release` | 7.50 | All the light has met in the page star. 0.25 seconds later it starts writing the quote. A soft shade has come up behind the words. |
+| `rest` | 11.00 | Everything stands still. From here nothing is drawn any more. |
 
 ### How it was painted
 
-[incense-art.html](incense-art.html) is the painter: open it in a browser and it paints all eleven sheets. No picture was used. A mountain is stones heaped from the summit down, each dark at its head and pale at its foot, with washes, clefts, dry strokes and a broken outline, all from one tapered stroke (`brush`). The sheets are kept by day, as WebP. **Each is there twice** (29 Dec, the owner's request: the scenes looked blurry on the laptop): small in `index.html`, for a phone and as a reserve, and 1.7 times as large in `intro/`, for any screen over 500 px (`INK_BIG` in `inkLoad`). Mist is only small: it's soft anyway. After repainting one, change both: `#1700` after the painter's address paints the large ones, stored at quality 82, alpha 90. `wcLoad` multiplies them by one blue (`WC_NIGHT`) for the night, and the film fades from one to the other.
+[incense-art](incense-art/scene.py) holds the painter, for Blender 5: `blender --background --python scene.py`. No picture was used. Each file in `models/` builds one thing in three dimensions and photographs it, by candlelight and in the first sun, with its depth and slopes. A painter then reads those photographs and paints from them: flat washes and ink lines. The results land in `art/` (small) and `art/large/`. The small ones are `WC_ART` in `index.html`, for a phone and as a reserve; the large ones are in `intro/`, for any screen over 500 px (`INK_BIG` in `inkLoad`). After repainting one, change both.
+
+There are sixteen, eight things in two lights (`_dim` and `_day`): a column, a beam, the far end of the hall with its altar, the burner, the candles, the student, a lantern, and the burning end of a coil. Everything is painted twice in each frame, and the shafts decide where the second light shows (`both` in `wcScene`). The coils, the carp, the smoke, the flames, the roof and the floor have no painting: they are drawn from formulas, so they can be seen from every side.
 
 ### Editing map
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
-| Where things stand | `wcLayout` | All of it follows from the screen's shape, the star and how far down the words reach. |
-| The way of the smoke | `by` and `depth` in `wcRoute` | One line, one speed. `far` is 0 on a phone, where it climbs at once. On a tall screen, check 2.4 to 3.2 seconds for kinks. |
-| The smoke itself | `wcSmoke` | 24 threads around one line. It turns gold before the first star. |
-| The student | `INK_FIG`, `INK_DAY`, `inkStudent` | Seen from behind. `up` leans the head back. |
-| The burner | `inkPot`, `inkBurner`, `INK_STICKS` | The sticks' tips are where the smoke starts (`ember` in `wcLayout`). |
-| Night and day | `WC_NIGHT`, the sky colours in `wcPaint` | Under long words the sunrise stays lower (`low`), so they stay easy to read. |
-| A painting | `WC_ART`, `WC_AT` (its corner and size) | Keep all eleven under 160 KB together. The large ones in `intro/` have the same corners. |
-| Speed on slow devices | `inkDraw` | As in the moon film. The silk (`f.over`) goes on afterwards, at full size. |
-| No stops while it moves | `f.first`, `inkRehearse` | As in the moon film. |
+| Where things stand | `wcLayout`, `WC_ROWS`, `WC_COILS` | All of it follows from the screen's shape, the star and the words, in meters. Under wide words the front columns step aside (`gate`), so they never hide the student. |
+| The camera | `wcEye` | One long breath, no cut. It starts at the burning end of the first coil. |
+| The shafts | `wcShafts`; `from` and `to` in `wcLayout` | Drawn 300 dots wide, whatever the screen, then smeared along the way of the light. |
+| The way of the carp | `marks` in `wcSchool` | Worked out once, in about 0.02 seconds. The leader follows it at one even pace. None changes from behind the burner to the front while it swims. |
+| The look of a carp | `WC_GIRTH`, `wcPaintFins`, `wcCarp` | The body follows the way its head has taken. The fins are painted once, for eight strengths of the sun. |
+| A coil | `wcWound`, `wcCoil` | One long line, sorted into its far and its near side. The number of points never changes while it is seen, or it shimmers. |
+| The smoke | `wcWisp` | Soft threads that fold over themselves. Less of it over the words on a phone. |
+| The air the carp stir | `wcBreath` | One push, and it swings back softly. |
+| The shade behind the words | `wcShade` | Of 864 words measured on 12 screens, 861 stand out by 4.5 to 1 or more. The lowest is 3.8, in the small North Star line. |
+| A painting | `WC_ART`, `WC_BOX` (its corners, in meters) | Keep all sixteen under 160 KB together. The large ones in `intro/` have the same corners. |
+| Speed on slow devices, no stops | `inkDraw`; `f.first`, `inkRehearse` | As in the moon film. What stands still once the camera rests is painted once (`wcStill`). |
 
 ## The moon film
 
 ![Twelve frames from the moon film with timestamps](moon.jpg)
 
-The editable source is the **moon film** block (`mn…`, `MN_…`; the cranes `mc…`, `MC_…`), with the **brush and ink** block (`ink…`), which it shares with the incense film. It lasts 7.4 seconds, and everything comes to rest at 11. It was made anew on 31 Dec, the owner's request: "make it dramatic and cinematic". The ones before, on the incense film's valley (27 to 31 Dec) and in the Baroque style with the owl (25 to 27 Dec), are in the repo's history.
+The editable source is the **moon film** block (`mn…`, `MN_…`; the cranes `mc…`, `MC_…`), with the **painted films** block (`ink…`), which it shares with the incense film. It lasts 7.4 seconds, and everything comes to rest at 11. It was made anew on 31 Dec, the owner's request: "make it dramatic and cinematic". The ones before, on the incense film's valley (27 to 31 Dec) and in the Baroque style with the owl (25 to 27 Dec), are in the repo's history.
 
 ### Brief for the next animator
 
@@ -163,10 +178,10 @@ There are twenty: three clouds, each in full moonlight (`_free`) and with only i
 | Night and moonlight | the sky colours in `mnScene`; `mnDusk` in `mnMake` | Under long words the pale horizon stays lower (`low`), so they stay easy to read. |
 | A painting | `MN_ART`, `MN_AT` (its corner and size) | Keep all twenty under 160 KB together. The large ones in `intro/` have the same corners. |
 | No stops while it moves | `f.first`, `inkRehearse` | A browser stops for a moment the first time it draws the paintings or draws in a new way. These moments are painted unseen, one at a time, while the screen is still dark. |
-| Speed on slow devices | `inkDraw` | After four slow frames it paints smaller, and full size again at rest. |
+| Speed on slow devices | `inkDraw` | After four slow frames it paints smaller, and full size again at rest. Not when the script itself takes the time: then a smaller picture is no faster, only blurry. |
 
 ## Review before committing
 
-Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the smoke runs without kinks on a tall screen, that the six stars stand over the page's star, and that long words stay easy to read. In the moon film, check that the clouds hide the moon at the start, that it touches neither the star nor the words at the end, and that no crane flies over them. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
+Use the [handbook checks](../../POLARIS-HANDBOOK.md#10-changing-polaris-safely) and synthetic data. Tap **Polaris** to play the intro; the handbook says how to call up the other two. Inspect portrait and landscape, short and long quotes, and a translated saying. In the launch film, verify that the rocket goes in at the hole's edge and never shows over the hole, that nothing stands still between the close-up and the burst, and that the light returns before the words show. In the incense film, check that the carp are gone when the words show, that the student is in full view on a sideways phone with a long quote, and that nothing shimmers at the coils. In the moon film, check that the clouds hide the moon at the start, that it touches neither the star nor the words at the end, and that no crane flies over them. Try tap and keyboard dismissal. With reduced motion enabled the words and still sky should appear immediately.
 
 The last frame of each storyboard illustrates the page text with a sample saying. Use the running app to check actual wrapping. Keep this sheet and [the handbook](../../POLARIS-HANDBOOK.md#flight-sequence) in sync with any timing changes.

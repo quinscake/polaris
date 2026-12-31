@@ -226,7 +226,8 @@ async def python_sealed(browser):
         btn = p.locator('[data-act="th-run"][data-id="s1"]').first
         if not await btn.count():
             await p.evaluate("""() => { const c = document.querySelector('[data-id="s1"]'); if (c) c.click(); }"""); await p.wait_for_timeout(400)
-        await p.locator('[data-act="th-run"][data-id="s1"]').first.click(); await p.wait_for_timeout(4000)
+        await p.locator('[data-act="th-run"][data-id="s1"]').first.click()
+        await ns['until'](p, "/origin=|Couldn’t get Python/.test((document.querySelector('.th-run') || document.body).innerText)", 20000); await p.wait_for_timeout(600)
         return await p.evaluate("(document.querySelector('.th-run') || document.body).innerText")
     out = await go()
     check('Python’s files are checked before they run: a changed one is refused', g.get('py') and 'Couldn’t get Python' in out and 'origin=' not in out, [g.get('py'), out[:200]])
@@ -1353,7 +1354,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
         seen = []
         for shown_n, _ in INTRO_TAPS:
             if shown_n: await p.evaluate("n => localStorage.setItem('polaris:intro-film', n)", shown_n)
-            a = await p.evaluate("ms => new Promise(r => { document.getElementById('btn-intro').click(); setTimeout(() => r((" + INTRO_NOW + ")()), ms); })", 300 if still else 1000)   # timed inside the page: well before the line goes in (the incense film's at 2.6 s), also when the computer is busy
+            a = await p.evaluate("ms => new Promise(r => { document.getElementById('btn-intro').click(); setTimeout(() => r((" + INTRO_NOW + ")()), ms); })", 300 if still else 1000)   # timed inside the page: well before the words come up, also when the computer is busy
             await p.click('#intro', position={'x': 20, 'y': 20}); await p.wait_for_timeout(150 if still else 1500)
             if a: a['gone'] = await ns['until'](p, "!document.getElementById('intro')")
             seen.append(a)
@@ -1363,7 +1364,7 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
         else: check(tag + ': the film plays first, then the star, the line, who said it, and the North Star line under it', all(x and x['lead'] and abs(x['qd'] - 0.6 - INTRO_LEAD[x['scene']]) < 0.02 and x['qd'] < x['bd'] < x['w0'] for x in seen), [x and [x['lead'], x['qd'], x['bd'], x['w0']] for x in seen])
         check(tag + ': every scene draws its sky', all(x and x['lit'] > 60 for x in seen), [x and x['lit'] for x in seen])
         if still: check(tag + ': a line, and who said it', all(x and (x['q'], x['by']) in lines for x in seen), [x and [x['q'], x['by']] for x in seen])
-        else: check(tag + ': no line while the film plays', all(x and x['see'] == 0 and bool(x['q'] and x['by']) == (x['scene'] == 'moon') for x in seen), [x and [x['see'], x['q'], x['by']] for x in seen])   # the moon film has it from the start, unseen: its cranes fly around the words
+        else: check(tag + ': no line while the film plays', all(x and x['see'] == 0 and bool(x['q'] and x['by']) == (x['scene'] != 'launch') for x in seen), [x and [x['see'], x['q'], x['by']] for x in seen])   # the painted films have it from the start, unseen: the cranes fly around the words, and the hall and its carp make room for them
         check(tag + ': a tap closes it', all(x and x['gone'] for x in seen))
         check(tag + ': no page errors', not p.errs, p.errs[:2])
         await ctx.close()
@@ -1396,18 +1397,19 @@ async def intro_scenes(browser, w):   # the intro on a tap of the name: which fi
     check('w%d intro: no page errors on its own' % w, not p.errs, p.errs[:2])
     await ctx.close()
 
-async def intro_incense(browser):   # the incense film: its line goes in early, the day has come at the end, and no work once it stands still
-    day = """() => { const c = document.querySelector('.intro-sky'), g = c.getContext('2d'), s = document.querySelector('.intro-star').getBoundingClientRect(), k = c.width / c.clientWidth; let low = 0, gold = 0;
-      for (let y = 0.7; y < 0.99; y += 0.01) { const d = g.getImageData(Math.round(c.width * 0.45), Math.round(c.height * y), 1, 1).data; low = Math.max(low, d[0]); }
-      const top = g.getImageData(0, 0, c.width, Math.round((s.top - 6) * k)).data; for (let i = 0; i < top.length; i += 4) if (top[i] > 235 && top[i + 1] > 215) gold++; return [low, gold]; }"""   # how bright the horizon is, and whether stars shine above the page's star
+async def intro_incense(browser):   # the incense film: it waits for its paintings, a school of carp swims by, the sun is in at the end, and no work once it stands still
+    see = """() => { const c = document.querySelector('.intro-sky'), g = c.getContext('2d'), d = g.getImageData(0, Math.round(c.height * 0.5), c.width, Math.round(c.height * 0.22)).data; let carp = 0, sun = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 60 && d[i + 1] < 130 && d[i + 2] < 90) carp++;
+      for (let y = 0.7; y < 0.99; y += 0.01) sun = Math.max(sun, g.getImageData(Math.round(c.width * 0.45), Math.round(c.height * y), 1, 1).data[0]); return [Math.round(1000 * carp / (d.length / 4)) / 10, sun]; }"""   # how much of the middle is the orange of the carp, in %, and how bright the floor of the hall is
     for still in (True, False):
         g, route = ns['fake_github'](ns_board()); ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion='reduce' if still else 'no-preference')
         await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800); tag = 'incense film%s: ' % (' (reduced motion)' if still else '')
-        await p.evaluate("localStorage.setItem('polaris:intro-film', 1)"); await p.click('#btn-intro')
+        await p.evaluate("localStorage.setItem('polaris:intro-film', 1)")
         if not still:
-            await p.wait_for_timeout(4200); a = await p.evaluate(INTRO_NOW); check(tag + 'its line goes in while the film plays, before the stars wake', a and a['q'] and a['by'], a and [a['q'], a['by']])
-        await p.wait_for_timeout(3900 if still else 7800); a = await p.evaluate(INTRO_NOW); check(tag + 'it plays, with a line and who said it', a and a['scene'] == 'incense' and a['q'] and a['by'], a and [a['scene'], a['q'], a['by']])
-        m = await p.evaluate(day); check(tag + 'the day has come, and the stars stand above the page’s star', m[0] > 150 and m[1] > 6, m)
+            held = await p.evaluate("() => { document.getElementById('btn-intro').click(); return document.getElementById('intro').classList.contains('is-held'); }"); go = await ns['until'](p, "!document.querySelector('#intro.is-held')", 9000); check(tag + 'it waits for its paintings, then starts', held and go, [held, go])
+            most = await p.evaluate("async s => { const f = eval(s), t0 = performance.now(); let most = 0; while (performance.now() - t0 < 6200) { most = Math.max(most, f()[0]); await new Promise(r => setTimeout(r, 200)); } return most; }", see); check(tag + 'the smoke becomes a school of carp', most > 4, most)
+        else: await p.click('#btn-intro')
+        await p.wait_for_timeout(3900 if still else 5700); a = await p.evaluate(INTRO_NOW); check(tag + 'it plays, with a line and who said it', a and a['scene'] == 'incense' and a['q'] and a['by'], a and [a['scene'], a['q'], a['by']])
+        m = await p.evaluate(see); check(tag + 'at the end the sun is in the hall and the carp are gone', m[1] > 150 and m[0] < 1, m)
         if not still:
             n = await p.evaluate("""async () => { const P = CanvasRenderingContext2D.prototype, o = P.drawImage; let n = 0; P.drawImage = function () { n++; return o.apply(this, arguments); }; await new Promise(r => setTimeout(r, 600)); P.drawImage = o; return n; }""")
             check(tag + 'once it stands still, nothing is drawn any more', n == 0, n)
@@ -1473,7 +1475,7 @@ async def intro_deck(browser, w):   # the intro's lines are a shuffled deck: non
 
 async def intro_large(browser):   # a laptop gets the large paintings from intro/, a phone the ones in the page, and so does a laptop when they aren't there or come too late
     where = os.path.join(os.path.dirname(os.path.abspath(APP)), 'intro'); have = {n[:-5] for n in os.listdir(where)}; page = open(APP, encoding='utf-8').read()
-    arts = set(re.findall(r"(?m)^    (\w+): 'UklG", page)); check('large paintings: one for each in the page but the mist', have == {n for n in arts if not n.startswith('mist')}, have ^ arts)
+    arts = set(re.findall(r"(?m)^    (\w+): 'UklG", page)); check('large paintings: one for each in the page', have == arts, have ^ arts)
     for what, w, h in (('there', 1366, 768), ('gone', 1366, 768), ('slow', 1366, 768), ('phone', 390, 844)):
         g, route = ns['fake_github'](ns_board()); asked = []; ctx = await browser.new_context(viewport={'width': w, 'height': h})
         async def art(r):
@@ -1485,7 +1487,7 @@ async def intro_large(browser):   # a laptop gets the large paintings from intro
         for film, k in ((1, 'incense'), (2, 'moon')):
             got = await p.evaluate("""async (n) => { const P = CanvasRenderingContext2D.prototype, o = P.drawImage, seen = {}; P.drawImage = function (im) { if (this.canvas.isConnected && im.width > 800) seen[im.width] = 1; return o.apply(this, arguments); };
               localStorage.setItem('polaris:intro-film', n); document.getElementById('btn-intro').click(); await new Promise(r => setTimeout(r, 5000)); P.drawImage = o; const e = document.getElementById('intro'), k = e.dataset.scene; e.click(); await new Promise(r => setTimeout(r, 1400)); return [k, Object.keys(seen).map(Number)]; }""", film)
-            big, small = {'incense': (2999, 1764), 'moon': (1400, 860)}[k]; large = big in got[1] and small not in got[1]; check('large paintings, %s: the %s film is drawn with %s' % (what, k, 'them' if what == 'there' else 'the small ones'), got[0] == k and bool(got[1]) and bool(large) == (what == 'there') and (what == 'there' or small in got[1]), got)
+            big, small = {'incense': (4075, 1100), 'moon': (1400, 860)}[k]; large = big in got[1] and small not in got[1]; check('large paintings, %s: the %s film is drawn with %s' % (what, k, 'them' if what == 'there' else 'the small ones'), got[0] == k and bool(got[1]) and bool(large) == (what == 'there') and (what == 'there' or small in got[1]), got)
         check('large paintings, %s: %s' % (what, 'none is asked for' if what == 'phone' else 'no mistakes on the page'), not errs and bool(asked) == (what != 'phone'), [errs[:2], len(asked)]); await ctx.close()
 
 async def themes(browser, w):   # the theme library: Themes in the ⋯ menu, Kurz Space, Pasadena and back, saved on the board, taps still reach the page
