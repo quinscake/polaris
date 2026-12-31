@@ -862,6 +862,9 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .th-item.is-on{background:var(--panel-2);border-left-color:var(--accent)}
 .th-pin{flex-direction:row;align-items:center;gap:9px}
 .th-pin .star,.th-pin .ico{width:14px;height:14px;flex:none;color:var(--accent)}
+/* a pinned note with check boxes is a to-do: it leads, with Path, under "Do first"; the rest is "Look up" (31 Dec) */
+.th-pins-l{padding:4px 12px 2px;font:600 10px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.th-pins-l~.th-pins-l{margin-top:6px;padding-top:8px;border-top:1px solid var(--rule)}
 /* Habits and the Research canvas: one small, faint row under the two pins that matter (20 Dec) */
 .th-pins-q{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;opacity:.5;transition:opacity .15s}
 .th-pins-q:hover,.th-pins-q:focus-within,.th-pins-q:has(.is-on){opacity:1}
@@ -972,10 +975,11 @@ body[data-view="apply"] #th-pen .pen-imp,body[data-view="apply"] #th-pen .pen-im
 .md .md-mathblock{margin:.4em 0 1em;overflow-x:auto;overflow-y:hidden;text-align:center;padding:2px 0}
 .md .md-mathblock .md-math:not(.is-typeset){display:block;white-space:pre-wrap;text-align:left;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px}
 .md .katex{font-size:1.06em}
-.md .md-box{color:var(--muted)}
-/* a check box in a note: "- [ ] words"; a tap ticks it (27 Dec) */
+.md .md-box{color:var(--muted);display:inline-block;text-decoration:none}
+/* a check box in a note: "- [ ] words"; a tap ticks it (27 Dec); a ticked line is struck through in green (31 Dec) */
 .md li:has(>.md-box){list-style:none}
-.md li:has(>.md-box.is-on){color:var(--muted)}
+.md li:has(>.md-box.is-on){color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ok)}
+.md li:has(>.md-box.is-on) strong{color:inherit}
 .md .md-box.is-on{color:var(--ok)}
 .th-page [data-ed="b"] .md-box{display:inline-block;font-size:1.3em;line-height:1;vertical-align:-.08em;padding:6px 8px;margin:-6px -4px -6px -30px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .th-page [data-ed="b"] .md-box:hover{color:var(--ok)}
@@ -9175,10 +9179,15 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
     }
     var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage(), proc = thProcPage(), tour = tourPage(), way = rtNow();
+    // a pinned note with check boxes is a to-do: it stands first, then Path, under "Do first"; everything else is "Look up". No such note: no labels, the list as it was (31 Dec)
+    var nbp = thNbPins().filter(function (pg) { return pg !== hab && pg !== proc && !(way && pg === way.pg); });
+    function isDo(pg) { return (pg.blocks || []).some(function (b) { return /^[ \t]*[-*+][ \t]+\[[ xX]\][ \t]/m.test(b.text || ''); }); }
+    function npin(pg) { return pin(esc(pg.id), PIN_ICO.replace('<svg ', '<svg class="ico" '), esc(pg.title), ''); }
+    function lab(t) { return nbp.some(isDo) ? '<div class="th-pins-l">' + t + '</div>' : ''; }
     var h = (hpp && !q ? '<button type="button" class="th-here" data-act="th-here" data-pid="' + esc(hpp.id) + '" title="Notes for what you’re working on go there">Working on <b>' + esc(hpp.name) + '</b> · its notes →</button>' : '') +
-      '<div class="th-pins">' + (way ? pin('th:path', PATH_ICO, 'Path', way.steps.filter(function (x) { return x.done; }).length + '/' + way.steps.length) : '') + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
+      '<div class="th-pins">' + lab('Do first') + nbp.filter(isDo).map(npin).join('') + (way ? pin('th:path', PATH_ICO, 'Path', way.steps.filter(function (x) { return x.done; }).length + '/' + way.steps.length) : '') + lab('Look up') + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) + (proc ? pin(esc(proc.id), PROC_ICO, 'Procurement', '') : '') +
-      thNbPins().filter(function (pg) { return pg !== hab && pg !== proc && !(way && pg === way.pg); }).map(function (pg) { return pin(esc(pg.id), PIN_ICO.replace('<svg ', '<svg class="ico" '), esc(pg.title), ''); }).join('') +
+      nbp.filter(function (pg) { return !isDo(pg); }).map(npin).join('') +
       // Habits, the Tour and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
       '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
       (tour ? '<button type="button" class="th-item th-pin" data-act="th-tour" title="Your daily tour, full screen">' + TOUR_ICO + '<span class="th-iname">Tour</span></button>' : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';

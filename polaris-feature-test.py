@@ -11,6 +11,7 @@
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and the path: a Path note drawn as steps, from a reading card to a sim to your own words, all of it saved in the note (29 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec), and tables in notes on a phone (29 Dec).
+# and the notebook's top in order of what to do first, and a green line through a ticked box (31 Dec).
 # and Research's left cards folded away (29 Dec), and comments that stay with their words (30 Dec).
 # and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
 # no personal data.
@@ -394,6 +395,19 @@ async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its 
     check(n + 'the board keeps the pins, and none on the parked note', kept.get('pg1') is True and kept.get('pn1') is True and not kept.get('pn0') and not kept.get('pn3'), kept)
     check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
+async def pin_order(browser, w):   # 31 Dec: a pinned note with check boxes is a to-do: it leads, then Path, under "Do first"; the rest stands under "Look up". Without one the list has no labels
+    b = board(); pg = b['thesis']['pages'][0]
+    b['thesis']['pages'].append(dict(pg, id='pl', title='A map', created=6, updated=6, pin=True))
+    b['thesis']['pages'].append(dict(pg, id='pw', title='Path', created=7, updated=7, blocks=[{'role': 'note', 'text': '# Path\nGo.\n\n## Part one | Mon\n1. [ ] Read the first thing\n2. [ ] Write a line\n'}]))
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d pin order: ' % w
+    seq = "[...document.querySelectorAll('#th-list .th-pins > .th-pins-l, #th-list .th-pins > .th-pin .th-iname')].map(x => x.textContent)"
+    await p.goto(SITE + '#research'); await p.wait_for_timeout(1800); a = await p.evaluate(seq)
+    check(n + 'no to-do note pinned: no labels, the list as it was', a == ['Path', 'Important', 'Reading cards', 'A map'], a)
+    b['thesis']['pages'].append(dict(pg, id='pd', title='This week', created=5, updated=5, pin=True, blocks=[{'role': 'note', 'text': 'Plan:\n\n- [ ] One thing\n- [x] Another'}]))
+    b['rev'] += 1; g['store'](json.dumps(b).encode()); await p.reload(); await p.wait_for_timeout(1800); a = await p.evaluate(seq)
+    check(n + 'a pinned note with check boxes leads, then Path; the rest is to look up', a == ['Do first', 'This week', 'Path', 'Look up', 'Important', 'Reading cards', 'A map'], a)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
 async def note_boxes(browser, w):   # 27 Dec: a check box in a note ticks and clears with a tap; the words, links and other boxes around it stay as they were
     b = board(); pg = b['thesis']['pages'][0]
     text = 'What to pack:\n\n- [ ] 2 × [Blue pens](https://example.com/p/1) · with **caps**\n- [x] One notebook\n- [ ] A ruler\n\n**Later:** nothing.'
@@ -404,6 +418,8 @@ async def note_boxes(browser, w):   # 27 Dec: a check box in a note ticks and cl
     await p.evaluate("""() => { document.querySelector('[data-act="th-open"][data-id="pg1"]').click(); }"""); await p.wait_for_timeout(600)
     bx = p.locator('#th-page [data-ed="b"] .md-box')
     check('%d: a note shows its check boxes' % w, await bx.all_inner_texts() == ['☐', '☑', '☐'], await bx.all_inner_texts())
+    st = await p.evaluate("""() => { const li = [...document.querySelectorAll('#th-page [data-ed="b"] li')].map(l => getComputedStyle(l)); return { lines: li.map(c => c.textDecorationLine), same: li[1].textDecorationColor === getComputedStyle(document.querySelector('#th-page .md-box.is-on')).color }; }""")
+    check('%d: a ticked line is struck through, in the green of its box (31 Dec)' % w, st == {'lines': ['none', 'line-through', 'none'], 'same': True}, st)
     await bx.nth(0).click(); await bx.nth(1).click(); await p.wait_for_timeout(300)
     check('%d: a tap ticks or clears a box, and no keyboard opens' % w, await bx.all_inner_texts() == ['☑', '☐', '☐'] and not await p.evaluate('document.activeElement.isContentEditable'), await bx.all_inner_texts())
     await p.wait_for_timeout(3500)
@@ -1927,7 +1943,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, path, go_box, day_close]
+                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, path, go_box, day_close]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
