@@ -16,7 +16,8 @@
 // Who gets in: nobody from outside. It listens on this computer only (127.0.0.1 and ::1). A page gets nothing without a pass, a cookie that only --open
 // hands out, for a code that works once; other websites are turned away by the address they ask for, where they come from and that cookie. Files open
 // in the laptop's programs only when they are documents, pictures, sound or film. A folder outside this one opens only when the owner picked it in Windows' own
-// window: a page can't name one. New code from GitHub waits until the owner takes it.
+// window: a page can't name one. New code comes in by itself, but only from
+// the owner's own repository, so who can save there can run code here: its GitHub account is part of this door.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), http = require('http'), zlib = require('zlib'), crypto = require('crypto');
 const { GIT, who, loadApp, mergeBoards, lost, pretty } = require('./polaris-save.js');
@@ -304,19 +305,27 @@ function sync(ask) {
     }
   })().finally(() => { syncing = null; if (changes !== had) changed(); }));   // something came in meanwhile: another round
 }
-// A newer Polaris on GitHub is only looked at here. It comes in when the owner says so: code that came from outside never starts on this laptop by itself.
-let news = { n: 0, what: [] }, hourly = 0;
+// A newer Polaris on GitHub comes in by itself, so there is one version everywhere (31 Dec, the owner's choice; before, a button had to be pressed). It is looked
+// for every minute while Polaris is open, else every five. It waits, with that button, while the app's folder has unsaved work, or if its script can't start.
+const SELF = ['polaris-laptop.js', 'polaris-save.js'], self = () => SELF.map((f) => sha1(Buffer.from(readOr(path.join(__dirname, f), '')))).join(), born = self();
+let news = { n: 0, what: [] }, asked = 0, hourly = 0, taking = null;
 async function peek() {
-  if (!fs.existsSync(path.join(__dirname, '.git'))) return;
   const what = (await git(__dirname, ['log', '--format=%s', 'HEAD..origin/main'])).text.split('\n').filter(Boolean); news = { n: what.length, what: what.slice(0, 5).map((x) => x.slice(0, 140)) };
 }
-const fetchApp = () => git(__dirname, ['fetch', '-q', 'origin', '+main:refs/remotes/origin/main']).then(peek);
-async function update() {
-  const g = (...a) => git(__dirname, a), self = () => [__filename, path.join(__dirname, 'polaris-save.js')].map(stamp).join(), mine = self();
-  await fetchApp(); if (!news.n) return;
-  if ((await g('rev-parse', '--abbrev-ref', 'HEAD')).text !== 'main' || (await g('status', '--porcelain', '--untracked-files=no')).text || (await count(__dirname, 'origin/main..HEAD'))) throw fail(409, 'The app folder has work in it that isn’t on GitHub yet. Save that first, then get the new version.');
-  const r = await g('merge', '-q', '--ff-only', 'origin/main'); if (r.status) throw fail(409, 'The new version couldn’t come in: ' + r.err.slice(0, 300));
-  log('the owner took ' + news.n + ' new version(s) of Polaris'); await peek(); if (mine !== self()) leave('--next');   // --next: it waits for this one to leave
+const update = () => taking || (taking = takeNew().finally(() => { taking = null; }));
+async function takeNew() {
+  const g = (...a) => git(__dirname, a); if (!fs.existsSync(path.join(__dirname, '.git'))) return;
+  await g('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); const n = await count(__dirname, 'HEAD..origin/main');
+  try {
+    if (!n && born === self()) return;
+    if ((await g('rev-parse', '--abbrev-ref', 'HEAD')).text !== 'main' || (await g('status', '--porcelain', '--untracked-files=no')).text || (await count(__dirname, 'origin/main..HEAD'))) throw fail(409, 'The app folder has work in it that isn’t on GitHub yet. Save that first, then the new version comes in.');
+    for (const f of SELF) {
+      const t = path.join(OWN, 'next.js'); fs.writeFileSync(t, must(await g('show', 'origin/main:' + f)).out); const r = cp.spawnSync(process.execPath, ['--check', t], { windowsHide: true }); drop(t);   // reads it, runs nothing
+      if (r.status) throw fail(409, 'The new version has a mistake in ' + f + ', so this one stays until it’s mended.');
+    }
+    if (n) { const r = await g('merge', '-q', '--ff-only', 'origin/main'); if (r.status) throw fail(409, 'The new version couldn’t come in: ' + r.err.slice(0, 300)); log(n + ' new version(s) of Polaris came in'); }
+  } finally { await peek(); }
+  if (born !== self()) leave('--next');   // the script itself is new, from GitHub or saved from this folder. --next: it waits for this one to leave
 }
 let ready = false;
 function leave(next) {   // the answer goes out first; then nothing new comes in, what is being written is finished, and out
@@ -553,8 +562,9 @@ async function run() {
   for (const d of ['files', 'sims', 'mail']) { try { fs.watch(path.join(DATA, d), { recursive: true }, (e, f) => { if (f && !JUNK.test(String(f).replace(/\\/g, '/'))) changed(); }).on('error', () => {}); } catch (e) {} }   // a PDF you marked up goes up by itself
   const tick = () => {
     see(); const t = Date.now(); if (!syncing && t - tried > (t - pageAt < 90000 ? 60000 : 300000)) sync();
+    if (t - asked > (t - pageAt < 90000 ? 60000 : 300000)) { asked = t; update().catch(() => {}); }   // what stops it is said when the button is pressed
     if (t - hourly > 3600000) {
-      hourly = t; fetchApp();
+      hourly = t;
       if ([...seen.keys()].filter((x) => fs.existsSync(loose(x))).length > 300) git(DATA, ['-c', 'gc.pruneExpire=4.days.ago', 'gc', '-q']);   // 300 versions take 50 MB; packed together, next to nothing
     }
   };

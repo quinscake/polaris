@@ -84,7 +84,7 @@ They are short on purpose: what a tool or a test can guard is no longer a rule t
 
 **Getting a change live**
 
-GitHub Pages publishes `main`. [The save command](#10-changing-polaris-safely) puts tested work there, and it's live at `https://<user>.github.io/<repo>/` within about a minute. The app shows it on its next open or reload, and a device left open reloads itself when the board comes from a newer Polaris ([section 6](#6-saving-and-sync)). On the laptop an edit to `index.html` shows at once, and a new version from GitHub waits until the owner takes it (**Get it**). To undo a change, revert its commit and save that the same way.
+GitHub Pages publishes `main`. [The save command](#10-changing-polaris-safely) puts tested work there, and it's live at `https://<user>.github.io/<repo>/` within about a minute. The app shows it on its next open or reload, and a device left open reloads itself when the board comes from a newer Polaris ([section 6](#6-saving-and-sync)). On the laptop an edit to `index.html` shows at once, and a new version from GitHub comes in by itself within about a minute. To undo a change, revert its commit and save that the same way.
 
 ---
 
@@ -530,7 +530,7 @@ flowchart TD
 | (nothing) and a grey G | GitHub isn't set up: the board is saved in this browser only. On the laptop: saved in the folder, GitHub not reached yet |
 | **Polaris isn't running · kept in this window** (plum) | On the laptop: the script stopped. Open Polaris from the Start menu; the window sends what it kept. |
 | **Not all on GitHub · Fix** (amber) | On the laptop: everything is in the folder, but GitHub refused it, usually because git has to sign in again. **Fix** does that. |
-| **New version ready · Get it** | On the laptop: a newer Polaris is on GitHub. It comes in when you take it. |
+| **New version ready · Get it** | On the laptop: a newer Polaris is on GitHub, but it couldn't come in by itself. **Get it** says why: usually unsaved work in the app's folder. |
 
 **Files and sims**
 
@@ -574,7 +574,7 @@ flowchart LR
 - **A folder for each project** (29 Dec, the owner's request), anywhere on the computer: **Link folder** on the project's page asks which one, in Windows' own window; from then on **Open folder** opens it in Explorer. **Change** is in **Edit**. The page only says which project it means, never a folder (`projectDir()`). Which belongs to which is in `.git/polaris/folders.json`, so it stays on this laptop; one that has moved is asked for again. Windows only.
 - **After an edit, check it:** `node polaris-laptop.js --check` says whether Polaris took all of it and GitHub has it, and does the joining itself when Polaris isn't running. `polaris-save.js` in the data folder ends with it.
 - **GitHub's copy.** The script commits 4 seconds after the last change and joins what the phone saved in memory, then moves the folder on in one step. Offline it goes on and catches up. It never forces, and never touches a rebase or merge someone left halfway.
-- **A new version** of the app is fetched but not started: the window says **New version ready · Get it**. An edit to `index.html` in the folder shows at once; one that doesn't parse isn't served. After an edit to `polaris-laptop.js` itself: `--stop`, then `--open`.
+- **One version everywhere** (31 Dec, the owner's request: "autosync and keep just one version of polaris"). What any chat saves to `main` comes into this folder by itself: within about a minute while Polaris is open, else within five (`takeNew()`). The page then reloads, never while you're typing, and `polaris-laptop.js` starts itself again when it changed. It waits, with **New version ready · Get it**, while the folder has unsaved or unsent work, or if the new script doesn't parse. An edit to `index.html` in the folder shows at once; one that doesn't parse isn't served. An edit to `polaris-laptop.js` itself runs once it's saved to `main`; to try it before, `--stop`, then `--open`.
 - Its own things (the key, the log, the last good page) are in `.git/polaris/` in the data folder, so they never reach GitHub.
 
 **Who gets in: nobody from outside.**
@@ -587,7 +587,7 @@ flowchart LR
 | A folder opened from Polaris | Only one you picked yourself in Windows' own window. A page can't name one |
 | A file opened from Polaris | Only documents, pictures, sound and film open in the laptop's programs, never one that can run |
 | Another account on the same computer | `--install` lets only your account, Windows itself and its administrators into the two folders |
-| New code from GitHub | It waits for you |
+| New code from GitHub | It comes in by itself, from the owner's own repository only (31 Dec, the owner's choice; it used to wait for a tap). So whoever can save there can run code on this laptop: keep two-factor sign-in on for GitHub, and give nobody else write access |
 
 Another program running under your own account can read the folder, as it can read any of your files. That is Windows' line, not Polaris's.
 
