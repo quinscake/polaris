@@ -395,6 +395,29 @@ async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its 
     check(n + 'the board keeps the pins, and none on the parked note', kept.get('pg1') is True and kept.get('pn1') is True and not kept.get('pn0') and not kept.get('pn3'), kept)
     check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
+async def hide_steps(browser, w):   # 31 Dec: a finished step hides under its task with the eye at its right; the other finished ones stay; it is saved, opens with a tap, comes back into view, and an unticked one is no longer hidden
+    b = board(); st = lambda i, title, done, **k: dict({'id': i, 'title': title, 'parent': 't1', 'status': 'done' if done else 'todo', 'done': done, 'doneOn': TODAY if done else None, 'doneAt': 1 if done else 0}, **k)
+    b['projects'][0]['milestones'] = [{'id': 't1', 'title': 'Sample essay', 'status': 'doing', 'done': False}, st('s1', 'Reader two', False, fold=True), st('s2', 'Reader one', True), st('s3', 'Cut the words', True), st('s4', 'Build the draft', True)]
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d hide steps: ' % w
+    await ctx.add_init_script("localStorage.setItem('polaris:pj', 'prj1')")
+    see = lambda: p.evaluate("[...document.querySelectorAll('#th-page .task.step .task-title')].filter(e => e.offsetParent).map(e => e.textContent)")
+    async def tap(act, mid): await p.locator('#th-page [data-act="%s"][data-mid="%s"]' % (act, mid)).click(); await p.wait_for_timeout(200)
+    async def show():
+        await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800); await p.evaluate("location.hash = '#project'"); await p.wait_for_timeout(600)
+        if not await p.locator('#th-page .pj-card').is_visible(): await p.evaluate("[...document.querySelectorAll('#th-list .th-item')].filter(x => /Tasks/.test(x.textContent))[0].click()"); await p.wait_for_timeout(400)   # a phone may open on the list
+    await show(); a = await see()
+    check(n + 'nothing hidden at first, open ones never', a == ['Reader two', 'Reader one', 'Cut the words', 'Build the draft'] and not await p.locator('.pj-hid').count() and not await p.locator('[data-act="step-fold"][data-mid="s1"]').count(), a)
+    await tap('step-fold', 's3'); await tap('step-fold', 's4'); a = await see(); t = await p.inner_text('.pj-hid')
+    check(n + 'the two hide, the finished reader stays', a == ['Reader two', 'Reader one'] and t.strip() == '2 hidden', (a, t))
+    f = [m['id'] for m in (await synced(p, g))['projects'][0]['milestones'] if m.get('fold')]
+    check(n + 'saved on the board', f == ['s3', 's4'], f)
+    await p.reload(); await p.wait_for_timeout(300); await show(); a = await see(); check(n + 'still hidden after a reload', a == ['Reader two', 'Reader one'], a)
+    await tap('pj-hid', 't1'); a = await see(); check(n + 'a tap opens the fold', a == ['Reader two', 'Reader one', 'Cut the words', 'Build the draft'], a)
+    await tap('step-fold', 's3'); await tap('task-toggle', 's4'); await tap('task-toggle', 's4'); a = await see()
+    check(n + 'kept in view again, and unticking forgets the hiding', len(a) == 4 and not await p.locator('.pj-hid').count(), a)
+    check(n + 'fits the width', await p.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
 async def pin_order(browser, w):   # 31 Dec: a pinned note with check boxes is a to-do: it leads, then Path, under "Do first"; the rest stands under "Look up". Without one the list has no labels
     b = board(); pg = b['thesis']['pages'][0]
     b['thesis']['pages'].append(dict(pg, id='pl', title='A map', created=6, updated=6, pin=True))
@@ -1943,7 +1966,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, path, go_box, day_close]
+                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, hide_steps, path, go_box, day_close]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')

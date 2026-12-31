@@ -621,6 +621,10 @@ td.c-open{width:44px}
 .task.step{padding:3px 6px}
 .task.step .tbox{width:18px;height:18px;border-radius:6px}
 .task.step .task-title{font-weight:400;font-size:13.5px}
+.pj-hid{display:flex;align-items:center;gap:10px;align-self:flex-start;margin-left:94px;padding:5px 10px 5px 11px;border:0;border-radius:8px;background:none;color:var(--muted);font:400 11.5px var(--font-mono);cursor:pointer}
+.pj-hid:hover{color:var(--ink);background:var(--panel-2)}
+.pj-hid .th-chev{flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pj-hid[aria-expanded="false"] .th-chev{transform:none}
 .hub-overview{margin:12px 0 0 24px;display:flex;flex-direction:column;gap:10px}
 .hub-prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pbar{flex:1 1 160px;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
@@ -663,7 +667,7 @@ td.c-open{width:44px}
   .piece-top .task-main{grid-area:main}
   .piece-top .task-link{grid-area:link}
   .piece-top .tact{grid-area:sun}
-  .task-list.steps{margin-left:10px}
+  .task-list.steps,.pj-hid{margin-left:10px}
   .hub-overview{margin-left:0}
 }
 
@@ -2756,7 +2760,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 9;
+  var BOARD_V = 10;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -2858,6 +2862,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       '<a class="lk-open" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" title="Open" aria-label="Open ' + esc(t) + '">' + EXT + '</a></li>';
   }
 
+  var EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8z"/><circle cx="8" cy="8" r="1.9"/></svg>', EYE_OFF = EYE.replace('</svg>', '<path d="M3 13 13 3"/></svg>');
   var STAR = '<svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 9.7 6.3 15 8 9.7 9.7 8 15 6.3 9.7 1 8 6.3 6.3z"/></svg>';
   var CK = '<svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4 5 8.8 9.6 3.4"/></svg>';
   var ORBIT = '<svg class="orbit" viewBox="0 0 36 36" aria-hidden="true"><circle class="p" cx="18" cy="18" r="7"/><ellipse cx="18" cy="18" rx="15.5" ry="5.5" transform="rotate(-20 18 18)"/></svg>';
@@ -3044,12 +3049,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
           doneAt: x.done ? (Number(x.doneAt) || noonOf(x.doneOn)) : 0,
           status: st, rule: typeof x.rule === 'string' ? x.rule.trim().slice(0, 1500) : '', points: numOrNull(x.points),
           parent: typeof x.parent === 'string' && x.parent ? x.parent : null, waitSince: st === 'waiting' && isISO(x.waitSince) ? x.waitSince : null,
+          fold: !!x.done && x.fold === true,   // a finished step you hid under its task
           pct: PCT_STEPS.indexOf(x.pct) >= 0 ? x.pct : null });   // how far along: 0, 25, 50, 75 or 100, or not set
       });
       // steps hang off a top-level piece; anything else becomes a piece of its own
       var tops = {}; ms.forEach(function (m) { if (!m.parent) tops[m.id] = true; });
       ms.forEach(function (m) { if (m.parent && !tops[m.parent]) m.parent = null; });
-      ms.forEach(function (m) { if (m.parent) { m.rule = ''; m.points = null; m.pct = null; } });
+      ms.forEach(function (m) { if (m.parent) { m.rule = ''; m.points = null; m.pct = null; } else m.fold = false; });
       var dAt = Number(p.deadlineAt) || 0, dl = isISO(p.deadline) ? p.deadline : null;
       if (dAt > 0) dl = isoOf(dAt); else dAt = 0;
       out.projects.push({
@@ -3304,7 +3310,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
     } else {
       var was = m.doneOn;
-      m.doneOn = null; m.doneAt = 0;
+      m.doneOn = null; m.doneAt = 0; m.fold = false;
       s.updates = s.updates.filter(function (u) { return !(u.task === m.id && (u.date === T || u.date === was)); });
     }
   }
@@ -9265,7 +9271,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (focusAdd && !$('#th-nn-' + c.id)) { var fi = $('#th-cbox-nn'); if (fi) fi.focus(); }
   }
   function thPageKey(id) {
-    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.thTkEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '', ui.rtPart || {}]) + '|' + JSON.stringify(state.compassTests || []).length;
+    if (/^(th|pj):/.test(id)) return id + '|' + state.rev + '|' + oppxSig + '|' + todayISO() + '|' + mode + '|' + (ui.pj || '') + '|' + (ui.pjCard || '') + '|' + (ui.pjNoteAdd || '') + '|' + !!ui.hubAllLog + '|' + state.thesis.stage + '|' + thViewStage() + '|' + (ui.thTopic || '') + '|' + (ui.thCard || '') + '|' + (ui.thMarkEd || '') + '|' + JSON.stringify([ui.apRefs || {}, !!ui.apTdDone, ui.thFileAdd || '', ui.thNoteAdd || '', ui.thGOpen || {}, ui.thGAdd || '', ui.thGRen || '', ui.thUp || '', ui.thFileErr || '', !!gh, ui.thSimAdd || '', ui.thSimOpen || '', ui.thSolo || '', ui.thMore || '', ui.thFcEd || '', ui.thTkEd || '', ui.plG || '', ui.plOpen || {}, !!ui.thMkPark, ui.plM || '', ui.rtPart || {}, ui.pjHid || {}]) + '|' + JSON.stringify(state.compassTests || []).length;
     var pg = getThPage(id); if (!pg) return id + '|gone';
     return id + '|' + pg.updated + '|' + pg.title + '|' + pg.stage + '|' + (pg.parked || '') + '|' + mode + '|' + citeSig() + '|' + state.thesis.marks.filter(function (m) { return m.page === id; }).map(function (m) { return m.id; }).join(',') +
       '|' + (pg.ann || []).map(function (a) { return a.id + a.kind + (a.u || ''); }).join(',') + '|' + thCmtSig(id) + '|' + (pg.files || []).map(function (x) { return x.f; }).join(',') + '|' + gh +
@@ -12545,7 +12551,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function newPiece(title, i) {
     return { id: uid(), title: String(title).slice(0, TITLE_MAX), date: null, time: null, at: 0, tz: '', done: false, doneOn: null, doneAt: 0, url: '', created: Date.now() + (i || 0),
-      today: null, status: 'todo', rule: '', points: null, parent: null, waitSince: null };
+      today: null, status: 'todo', rule: '', points: null, parent: null, waitSince: null, fold: false };
   }
 
   // Date + optional time + optional time zone, with a live "on your clock" line.
@@ -12832,6 +12838,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       var info = linkInfo(m.url);
       return '<a class="task-link" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(info.label) + '" aria-label="Open the link for ' + esc(m.title) + '">' + linkTile(info.svc) + '</a>';
     }
+    function foldBtn(m) {   // a finished step has this where an open one has the sun: hide it under its task, or keep it in view
+      return '<button type="button" class="tact" data-act="step-fold" data-mid="' + esc(m.id) + '" title="' + (m.fold ? 'Keep in view' : 'Hide') + '" aria-label="' + (m.fold ? 'Keep in view: ' : 'Hide: ') + esc(m.title) + '">' + (m.fold ? EYE : EYE_OFF) + '</button>';
+    }
     // a small step inside a piece: a checkbox, like any to-do
     function stepRow(m) {
       var b = dueBits(m);
@@ -12839,7 +12848,13 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         '<button type="button" class="tbox' + (m.done ? ' tstar' : '') + '" data-act="task-toggle" data-mid="' + esc(m.id) + '" aria-pressed="' + !!m.done + '" title="' + (m.done ? 'Bring it back' : 'Mark done') + '" aria-label="' +
           (m.done ? 'Bring back: ' : 'Mark done: ') + esc(m.title) + '">' + (m.done ? STAR : CK) + '</button>' +
         '<button type="button" class="task-main" data-act="task" data-mid="' + esc(m.id) + '"><span class="task-title">' + esc(m.title) + '</span>' +
-          (b.txt ? '<span class="task-meta">' + esc(b.txt) + '</span>' : '') + '</button>' + linkA(m) + sunBtn(m) + '</li>';
+          (b.txt ? '<span class="task-meta">' + esc(b.txt) + '</span>' : '') + '</button>' + linkA(m) + (m.done ? foldBtn(m) : sunBtn(m)) + '</li>';
+    }
+    function stepsHTML(m, S) {
+      var hid = S.filter(function (x) { return x.done && x.fold; }), show = S.filter(function (x) { return !(x.done && x.fold); }), un = !!(ui.pjHid || {})[m.id];
+      return (show.length ? '<ul class="task-list steps" data-sort-list="steps:' + esc(p.id) + '">' + show.map(stepRow).join('') + '</ul>' : '') +
+        (hid.length ? '<button type="button" class="pj-hid" data-act="pj-hid" data-mid="' + esc(m.id) + '" aria-expanded="' + un + '"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + hid.length + ' hidden</button>' +
+          (un ? '<ul class="task-list steps">' + hid.map(stepRow).join('') + '</ul>' : '') : '');
     }
     var P = piecesOf(p), nx = nextPiece(p), Popen = P.filter(function (m) { return !m.done; });
     function pieceRow(m) {
@@ -12859,7 +12874,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         '<button type="button" class="task-main" data-act="pj-card" data-mid="' + esc(m.id) + '" aria-expanded="' + open + '"><span class="task-title"><svg class="th-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 2l3.5 3L3 8"/></svg>' + esc(m.title) + '</span>' +
           (meta.length || m === nx || qb ? '<span class="task-meta">' + (m === nx ? '<span class="next-tag">Next</span>' : '') + qb + esc(meta.join(' · ')) + '</span>' : '') + '</button>' +
         linkA(m) + sunBtn(m) + '</div>' +
-        (open ? pjCardBody(p, m) : S.length ? '<ul class="task-list steps" data-sort-list="steps:' + esc(p.id) + '">' + S.map(stepRow).join('') + '</ul>' : '') + '</li>';
+        (open ? pjCardBody(p, m) : stepsHTML(m, S)) + '</li>';
     }
 
     // header
@@ -13499,6 +13514,11 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'task-today') {
         var mt = taskById(p, b.dataset.mid), td0 = todayISO();
         if (mt) commit(function () { mt.today = mt.today && mt.today <= td0 ? null : td0; });
+      }
+      else if (a === 'step-fold') { var mf = taskById(p, b.dataset.mid); if (mf && mf.done) commit(function () { mf.fold = !mf.fold; }); }
+      else if (a === 'pj-hid') {
+        var hm = b.dataset.mid; ui.pjHid = ui.pjHid || {}; ui.pjHid[hm] = !ui.pjHid[hm]; render();
+        $$('#th-page .pj-hid').forEach(function (x) { if (x.dataset.mid === hm) x.focus({ preventScroll: true }); });
       }
       else if (a === 'link') openLink(pid, b.dataset.lid);
       else if (a === 'open-day') openDay(pid, b.dataset.date);
