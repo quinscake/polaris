@@ -11,7 +11,7 @@
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
 # and the path: a Path note drawn as steps, from a reading card to a sim to your own words, all of it saved in the note (29 Dec).
 # and small faults found by clicking through everything (23 Dec), and overlapping highlights (24 Dec), and the open reading card (25 Dec), and check boxes in notes and the Procurement entry (27 Dec), and tables in notes on a phone (29 Dec).
-# and the notebook's top in order of what to do first, and a green line through a ticked box (31 Dec).
+# and the notebook's top in order of what to do first, a green line through a ticked box, and applications on Launchpad only (31 Dec).
 # and Research's left cards folded away (29 Dec), and comments that stay with their words (30 Dec).
 # and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
 # no personal data.
@@ -393,6 +393,22 @@ async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its 
     check(n + 'Unpin puts it back in its stage', got == 'Unpin' and 'Second note' not in a and 'Second note' in r, [got, a, r])
     await p.wait_for_timeout(2500); kept = {x['id']: x.get('pin') for x in saved(g)['thesis']['pages']}
     check(n + 'the board keeps the pins, and none on the parked note', kept.get('pg1') is True and kept.get('pn1') is True and not kept.get('pn0') and not kept.get('pn3'), kept)
+    check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+
+async def apps_off_todo(browser, w):   # 31 Dec: an application stands on Launchpad only: none of its tasks, steps or deadlines on To-do; a class project still shows there
+    b = board(); day = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
+    ms = lambda i, title, **k: dict({'id': i, 'title': title, 'status': 'todo', 'done': False}, **k)
+    b['projects'].append({'id': 'app9', 'name': 'Sample grant', 'start': TODAY, 'area': 'application', 'color': 3, 'deadline': day(3),
+                          'milestones': [ms('a1', 'Grant essay', date=TODAY), ms('a2', 'Grant letter', today=TODAY), ms('a3', 'Grant form', date=day(2)), ms('a4', 'Grant video')]})
+    b['projects'][0]['milestones'] = [ms('c1', 'Course reading', date=TODAY), ms('c2', 'Course quiz', date=day(2))]
+    g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d applications: ' % w
+    await p.goto(SITE + '#todo'); await p.wait_for_timeout(1800); txt = await p.inner_text('#todo-body')
+    check(n + 'nothing of an application on To-do', not any(x in txt for x in ('Grant', 'Sample grant')), txt[:300])
+    check(n + 'a class project is still there', 'Course reading' in txt and 'Course quiz' in txt and 'Sample course' in txt, txt[:300])
+    await p.goto(SITE + '#apply'); await p.wait_for_timeout(1200)
+    if w < 500: await p.evaluate("[...document.querySelectorAll('#th-list .th-item')].filter(x => /Overview/.test(x.textContent))[0].click()"); await p.wait_for_timeout(500)   # a phone opens on the list
+    txt = await p.inner_text('#view-thesis')
+    check(n + 'Launchpad has it, with its tasks', 'Sample grant' in txt and 'Grant essay' in txt and 'Grant video' in txt, txt[:300])
     check(n + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
 async def pin_order(browser, w):   # 31 Dec: a pinned note with check boxes is a to-do: it leads, then Path, under "Do first"; the rest stands under "Look up". Without one the list has no labels
@@ -1943,7 +1959,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, path, go_box, day_close]
+                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, apps_off_todo, path, go_box, day_close]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')
