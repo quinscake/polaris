@@ -108,7 +108,10 @@ async def two_windows(browser):   # windows of one browser share its saved copy:
         await add_task(one, 'Saved meanwhile'); await one.wait_for_timeout(2500)
         await add_task(two, 'Opened offline'); return ['Saved meanwhile', 'Opened offline']
     async def reloaded(g, win, one):   # one saves; the other, offline, hasn't heard of it yet and is opened again
-        two = await win(); await add_task(two, 'Saved first'); await two.wait_for_timeout(2500)
+        two = await win(); await add_task(two, 'Saved first')
+        for _ in range(300):   # until it is there: on a slow computer it hadn't gone out yet, and then it comes only with the next try, a minute later
+            if b'Saved first' in g['file']: break
+            await asyncio.sleep(.05)
         g['down'] = True; await add_task(one, 'Not sent yet'); await one.wait_for_timeout(600); await one.reload(); await one.wait_for_timeout(600)
         g['down'] = False; await add_task(one, 'One more'); return ['Saved first', 'Not sent yet', 'One more']
     async def gone_again(g, win, one):   # one is opened again without a connection and closed before it is back

@@ -169,6 +169,7 @@ function facts(b) {
 async function basis(b) {
   const mine = facts(b), all = [[board.sha, board]].concat([...seen].reverse()); let best = null, at = '', least = Infinity, worse = 0;
   for (const [sha, v] of all) {
+    await new Promise((ok) => setImmediate(ok));   // on a big board this takes a second: catchIt() must get in between
     const x = v.rev > b.rev ? null : await blob(sha); if (!x) continue;
     const a = facts(JSON.parse(x)); let d = 0; for (const [k, n] of mine) d += Math.abs(n - (a.get(k) || 0)); for (const [k, n] of a) if (!mine.has(k)) d += n;
     if (d <= least) { least = d; best = x; at = sha; worse = 0; } else if (++worse > 20) break;
@@ -182,9 +183,24 @@ async function meet() {
   if (b) { const all = joined(JSON.parse((await basis(b)) || '{}'), JSON.parse(board.buf), b, n), buf = Buffer.from(pretty(all)); await now(buf, all, await write(FILE, buf, board.stamp)); if (n.n) fs.writeFileSync(CLASH, ''); }   // no telling what it was made from: both, whole
   wentIn(his, b && b.rev);
 }
+// Two programs can write data.json right after each other, the second over the first, while Polaris still works on an earlier edit. So what is written is read
+// the moment it lands and waits here; whatever was written over before its turn goes into the board all the same.
+const caught = [];
+function catchIt() {
+  const st = stamp(FILE); if (!board || !st || / 0 /.test(st) || st === board.stamp || caught.some((c) => c.st === st) || held()) return;
+  try { const raw = fs.readFileSync(FILE); if (stamp(FILE) === st) caught.push({ st, raw }); } catch (e) {}   // another program has it to itself: look() tries again
+}
+const inHistory = async (s) => !!(await git(DATA, ['log', '-1', '--format=%h', '--find-object=' + s, 'HEAD', '--', 'data.json'])).text;
+async function writtenOver(raw) {   // only a real edit: not half a file, not a board that was here before (git steps through old ones), nothing that would be refused
+  const t = unpack(raw), is = t.b && Buffer.from(pretty(t.b)), s = is && sha1(is); if (!s || s === board.sha || seen.has(s) || await inHistory(s)) return;
+  const from = await basis(t.b); if (!from || judge(t.b, JSON.parse(from)).why) { keep(raw, 'refused'); return; }
+  const n = { n: 0 }, b = joined(JSON.parse(from), t.b, JSON.parse(board.buf), n), buf = Buffer.from(pretty(b)); await now(buf, b, await write(FILE, buf, board.stamp), true);
+  await store(s, is); wentIn(s, t.b.rev); if (n.n) fs.writeFileSync(CLASH, ''); log('data.json was edited by hand and written over at once by another program: both are in'); changed();
+}
 // Has someone written data.json? true: the file and `board` are one and the same again. Call it on the line.
 async function look() {
   if (held()) return false;
+  while (caught.length) { const c = caught.shift(); if (c.st !== stamp(FILE)) await writtenOver(c.raw).catch((e) => { keep(c.raw, 'refused'); log(e.stack); }); }
   const st = stamp(FILE); if (st && st === board.stamp) return true;
   const early = () => { if (odd.st !== st) odd = { st, at: Date.now() }; return Date.now() - odd.at < 3000; };   // perhaps it is still being written
   if (/ 0 /.test(st) && early()) return false;   // empty: PowerShell empties a file, then opens it again to write, and gives up if someone is reading it just then
@@ -195,7 +211,7 @@ async function look() {
   if (s === board.sha) return settle(board.buf, board, board.hand);
   // A slow program wrote back what it had read, with nothing of its own: a board that a page replaced only just now, or an edit that was joined already.
   if (old && (old.raw || (!board.hand && Date.now() - old.until < 60000))) return settle(board.buf, board, board.hand);
-  const whole = !!s && (!!old || !!(await git(DATA, ['log', '-1', '--format=%h', '--find-object=' + s, 'HEAD', '--', 'data.json'])).text);   // word for word an older board: someone went back to it on purpose
+  const whole = !!s && (!!old || await inHistory(s));   // word for word an older board: someone went back to it on purpose
   const from = whole ? board.buf : t.b && await basis(t.b), same = !!from && from.equals(board.buf);
   const j = t.why ? t : whole ? { gone: [] } : from ? judge(t.b, JSON.parse(from)) : { sure: true, why: 'The edit was made on a board from too long ago. Read data.json again and make the change there.' };
   if (j.why) {
@@ -532,7 +548,7 @@ async function run() {
   await prepare(); fs.writeFileSync(path.join(OWN, 'port'), String(PORT)); ready = true;
   process.on('uncaughtException', (e) => log(e.stack || String(e))); process.on('unhandledRejection', (e) => log((e && e.stack) || String(e)));
   log('Polaris is running: ' + SITE + ' (board and files: ' + DATA + ')');
-  let due = false; const see = () => { if (!due) { due = true; line(() => { due = false; return look(); }).catch((e) => log(e.stack)); } };
+  let due = false; const see = () => { catchIt(); if (!due) { due = true; line(() => { due = false; return look(); }).catch((e) => log(e.stack)); } };
   try { fs.watch(DATA, (e, f) => { if (f === 'data.json') see(); }).on('error', () => {}); } catch (e) {}   // at once, so when two programs write it right after each other both count
   for (const d of ['files', 'sims', 'mail']) { try { fs.watch(path.join(DATA, d), { recursive: true }, (e, f) => { if (f && !JUNK.test(String(f).replace(/\\/g, '/'))) changed(); }).on('error', () => {}); } catch (e) {} }   // a PDF you marked up goes up by itself
   const tick = () => {

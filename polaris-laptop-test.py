@@ -184,6 +184,13 @@ def edits_on_edits():   # an edit made on another one as that was written, on a 
     x = L.file()
     for t in ('Program A', 'Program B', 'Program C'): L.write('data.json', pretty(dict(x, tasks=x['tasks'] + [task(t)]))); time.sleep(.3)   # three programs that read the same copy, one right after the other
     L.info(); there('Page 6', 'Program A', 'Program B', 'Program C')
+    # the same on a board as large as a real one, where Polaris needs over a second for one edit: the middle one was written over before its turn, and gone (31 Dec)
+    b = L.file(); b['tasks'] += [task('Filler %d ' % i + 'made up words ' * 12) for i in range(2000)]; L.write('data.json', pretty(b)); L.info()
+    for i in range(12): L.add('Small save %d' % i)
+    x = L.file()
+    for t in ('Big A', 'Big B', 'Big C'): L.write('data.json', pretty(dict(x, tasks=x['tasks'] + [task(t)]))); time.sleep(.3)
+    L.info(); there('Big A', 'Big B', 'Big C', 'Program B')
+    y = L.file(); L.write('data.json', pretty(y)[:5000]); time.sleep(.02); L.write('data.json', pretty(dict(y, tasks=y['tasks'] + [task('After half a file')]))); L.info(); there('Big A', 'Big B', 'Big C', 'After half a file')   # what stood there for a moment and is no board is no edit
 
 def saved_by_others():   # commits made in the folder by hand, with something in data.json, which is then put back or was written over a page's save
     L = Lap('others').start(); L.add('Before'); L.sync(); L.kill(); x = L.read('data.json'); L.by_hand('Committed while it was off'); git(L.data, 'commit', '-qam', 'x'); L.write('data.json', x); L.start(); L.both('Before', 'Committed while it was off')
@@ -262,12 +269,13 @@ def killed():   # the laptop goes off in the middle of saves: what was saved is 
             L.add('Save %d' % i, 400); done.append('Save %d' % i)
     t = threading.Thread(target=page); t.start()
     for i in range(5): time.sleep(.3 + random.random() * .7); L.kill(); L.file(); L.start()
-    stop.append(1); t.join(); L.both(*done); git(L.data, 'fsck', '--connectivity-only')
+    stop.append(1); t.join(); L.clock(700); L.both(*done);   # git may be cut off too and leave its lock, which goes after ten minutes: until then the saves are in the folder only
+    git(L.data, 'fsck', '--connectivity-only')
     L.add('Before the merge'); L.sync(); L.kill(); b = L.file(); b['tasks'][1]['title'] = 'Laptop’s'; L.write('data.json', pretty(b)); git(L.data, 'commit', '-qam', 'x'); L.phone('During', lambda b: b['tasks'][1].update(title='Phone’s')); git(L.data, 'fetch', '-q')
     try: git(L.data, 'merge', '-q', 'origin/main'); raise Wrong('that merge should have stopped halfway')
     except Exception as e: ok('git merge' in str(e), str(e))
     x = L.read('data.json'); L.start(); s = L.sync(); time.sleep(4); ok(s['state'] == 'saving' and L.read('data.json') == x and b'<<<<<<<' in x, 'it touched a merge someone is working on: %r' % s)
-    L.clock(200); s = L.sync(); ok(s['state'] == 'problem' and 'stopped halfway' in s['why'], 'a merge that is stuck: %r' % s); git(L.data, 'merge', '--abort'); L.both('Before the merge', 'During'); ok(titles(L.file())[1] == 'Laptop’s', 'after that merge')
+    L.clock(900); s = L.sync(); ok(s['state'] == 'problem' and 'stopped halfway' in s['why'], 'a merge that is stuck: %r' % s); git(L.data, 'merge', '--abort'); L.both('Before the merge', 'During'); ok(titles(L.file())[1] == 'Laptop’s', 'after that merge')
 
 def a_stuck_lock():   # a lock git left behind in a crash; a lock someone else has right now
     L = Lap('lock').start(); L.sync(); lock = L.data + '/.git/index.lock'; open(lock, 'w').close(); L.add('Under a lock'); s = L.sync(); ok(s['state'] == 'saving' and os.path.exists(lock), 'a fresh lock: %r' % s)
@@ -407,6 +415,7 @@ async def folder_button(browser):   # the button on a project's page: Link folde
     L = Lap('button'); b = L.file(); b['projects'] = [project('kite', 'Kites')]; L.write('data.json', pretty(b)); await go(L.start); await go(L.cli, '--open'); ctx = await browser.new_context(viewport={'width': 1366, 'height': 900}); await ctx.route(OUTSIDE, lambda r: r.abort())
     p = await ctx.new_page(); p.set_default_timeout(20000); errors = []; p.on('pageerror', lambda e: errors.append(str(e))); await p.goto(L.opened()[-1] + '#todo'); see = lambda js, w: seen(p, js, w); await see("document.querySelector('#td-text')", 'no board')
     two = [os.path.normpath(L.home + '/' + x) for x in ("One & 'x'", 'Two')]; [os.makedirs(x) for x in two]; B = '[data-act="hub-dir"]'; says = lambda t: "(document.querySelector('%s') || {}).textContent === '%s'" % (B.replace('"', '\\"').replace("'", "\\'"), t)
+    await see("(JSON.parse(localStorage.getItem('kepler:v1') || '{}').projects || []).length", 'the project never came')   # the to-do box is there before the board is
     await p.evaluate("localStorage.setItem('polaris:pj', 'kite'); location.hash = '#project'"); await see(says('Link folder'), 'no button'); n = len(L.opened())
     pick(L, two[0]); await p.click(B); await see(says('Open folder'), 'picking changes nothing'); ok(await p.get_attribute(B, 'title') == two[0], 'its tooltip'); await p.click(B); await go(until, lambda: len(L.opened()) == n + 1 and L.opened()[-1] == two[0] + '\\', 'it doesn’t open: %r' % L.opened()[n:])
     await p.click('[data-act="hub-edit"]'); await p.fill('#pj-name', 'Kites two'); pick(L, two[1]); await p.click('[data-act="pj-dir"]'); await see("document.querySelector('.pj-dir span').textContent.endsWith('Two')", 'Change changes nothing'); ok(await p.input_value('#pj-name') == 'Kites two', 'Change lost a half-typed name'); await p.keyboard.press('Escape'); await p.wait_for_timeout(500)   # closing it goes one step back in the history, which would stop a reload
