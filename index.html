@@ -4576,7 +4576,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (t.day <= wkEnd) week.push({ kind: 'quick', t: t, date: t.day });
     });
     state.projects.forEach(function (p) {
-      if (p.ended || tabOf(p) !== 'todo') return;   // applications stand on Launchpad only: none of their tasks or deadlines on To-do (31 Dec)
+      if (p.ended) return;
       if (!p.parked) p.milestones.forEach(function (m) {
         if (m.done) { if (recentDone(m.doneAt)) done.push({ kind: 'ms', p: p, m: m, at: m.doneAt }); return; }
         var due = m.date && m.date <= T, pulled = m.today && m.today <= T;
@@ -4594,7 +4594,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     week = week.filter(function (x) { return x.kind !== 'quick' || !x.t.done; });
     // Next steps: projects with nothing on today's list or this week, and the first open to-do of each
     state.projects.forEach(function (p) {
-      if (p.ended || p.parked || tabOf(p) !== 'todo') return;
+      if (p.ended || p.parked) return;
       var busy = today.concat(week).some(function (x) { return x.p && x.p === p && x.kind === 'ms'; });
       if (busy) return;
       next.push({ p: p, m: nextAction(p) });
@@ -11726,7 +11726,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // Projects at a glance: every project To-do covers, soonest deadline first, with how far along it is.
   // This is the tracking the Timeline tab used to do; the week view is still one tap away.
   function trackHTML(T, workOnly) {
-    var P = state.projects.filter(function (p) { return !p.ended && !p.parked && tabOf(p) === 'todo'; })   // not the applications: Launchpad has them (31 Dec)
+    var P = state.projects.filter(function (p) { return !p.ended && !p.parked && !(workOnly && tabOf(p) !== 'todo'); })
       .sort(function (a, b) { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : (a.deadline || '9999') > (b.deadline || '9999') ? 1 : a.name.localeCompare(b.name); });
     if (!P.length) return '';
     return '<section class="hsec" aria-labelledby="td-h-trk"><div class="hsec-h"><h3 id="td-h-trk">Projects</h3><span class="count">' + P.length + '</span>' +

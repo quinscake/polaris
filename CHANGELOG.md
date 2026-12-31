@@ -4,6 +4,7 @@ Newest first. Add your line at the **top** of the table: what the owner can now 
 
 | What | Where in the code |
 |---|---|
+| **Applications are back on To-do** (31 Dec, the owner's request, the same evening): their tasks and deadlines show in Today, This week, Next steps and Projects again, as before. The fold button's fix stays | `todoLists()`, `trackHTML()` |
 | **Applications stand on Launchpad only** (31 Dec, the owner's request): none of an application's tasks, steps or deadlines shows on To-do any more, in Today, This week, Next steps or Projects. Launchpad keeps its progress bar and its list; the week view and the Calendar still show the dates | `todoLists()`, `trackHTML()`; the `apps_off_todo` test |
 | **The laptop updates itself** (31 Dec, the owner's request: "autosync and keep just one version of polaris"): what a chat saves to GitHub is in the laptop's Polaris about a minute later, without **Get it**. It waits only for unsaved work in the app's folder, or a script with a mistake | `takeNew()` in `polaris-laptop.js`; the `new_version` test |
 | **The notebook's top says what to do first** (31 Dec, the owner's request: "so that I know which one to prioritize"): a pinned note with check boxes leads, then Path, under **Do first**; Important, the stage's list and the other pinned notes stand under **Look up**. And **a ticked box strikes its line through in green** | `isDo()`, `lab()`, `npin()` in `renderThList()`, `.th-pins-l`; `.md li:has(>.md-box.is-on)`; the `pin_order` and `note_boxes` tests |
