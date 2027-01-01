@@ -4,6 +4,7 @@ Newest first. Add your line at the **top** of the table: what the owner can now 
 
 | What | Where in the code |
 |---|---|
+| **Seven notes can be pinned to the top of the notebook** (1 Jan, the owner's request; it was three) | the limit in `normThesis()` and in the `th-nb-pin` action; the `notebook_pin` test |
 | **Applications are back on To-do** (31 Dec, the owner's request, the same evening): their tasks and deadlines show in Today, This week, Next steps and Projects again, as before. The fold button's fix stays | `todoLists()`, `trackHTML()` |
 | **Hide a finished step** (31 Dec, the owner's request): the eye at the right of a finished step puts it under **2 hidden**, below the task's other steps. You pick which ones, so finished steps you still track stay in view. Tap the line to see the hidden ones; the eye there brings one back | `fold` on a step, `foldBtn()`, `stepsHTML()`, `step-fold`, `pj-hid`; the `hide_steps` test |
 | **Applications stand on Launchpad only** (31 Dec, the owner's request): none of an application's tasks, steps or deadlines shows on To-do any more, in Today, This week, Next steps or Projects. Launchpad keeps its progress bar and its list; the week view and the Calendar still show the dates | `todoLists()`, `trackHTML()`; the `apps_off_todo` test |
