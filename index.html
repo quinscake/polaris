@@ -8974,7 +8974,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // part has its steps, the words of the draft they stand behind, and your own words for it. All of it is the note's text, so
   // nothing new is saved on the board, two devices merge it line by line, and Edit shows it as it's written:
   //   ## Part | when
-  //   3. [x] Play [words](target)    a step. Target: a reading card's or a note's id, a file (sim.html#start, run.py), a web address, or none
+  //   3. [x] Play [words](target)    a step. Target: a reading card's or a note's id, a file (sim.html#start, run.py, run.m), a web address, or none
   //      ? what your line should say
   //      > your line
   //   - words and [links](target)    a hint
@@ -10273,6 +10273,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     'pyodide-lock.json': 'o8SQQvpVlZnOl04+3dFTJipKxul9GbViVusA379wlOrfHSgxbzt0yPiqCTxOiYES'
   };
   var PY_FILES = /\.(py|csv|txt|json|toml|ya?ml|npz|npy|dat|mat)$/i;
+  var M_EXT = /\.m$/i;   // a MATLAB script: MATLAB can't run in a browser, so its button downloads the file (2 Jan)
   var pyF = null, pyJob = 0, pyCache = {};
   function pyWorkerMain(CDN, PKG, SRI) {
     var ready = null, lost = null, net = self.fetch, dir = '/home/pyodide/polaris-run', job = 0;
@@ -10398,6 +10399,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thRunSim(k, cid) {
     var it = (state.thesis.lists[k] || []).filter(function (x) { return x.id === cid; })[0]; if (!it || !gh) return;
     var main = thSimMain(it); if (!main) return;
+    if (M_EXT.test(main)) { thOpenRepoFile((it.links || []).filter(function (x) { return x.f && thFileName(x) === main; })[0], document.getElementById('th-runbtn-' + cid) || document.createElement('i'), null); return; }
     if (ui.thRun && (ui.thRun.state === 'loading' || ui.thRun.state === 'running')) pyStop();   // one run at a time
     if (/\.html?$/i.test(main)) { thOpenHtmlSim(it, main); return; }
     var files = thSimFiles(it);
@@ -10420,8 +10422,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     thRunPaint();
   }
   function thRunnable(it) {
-    var all = (it.links || []).filter(function (x) { return x.f && /\.(html?|py)$/i.test(thFileName(x)); });
-    return all.filter(function (x) { return /\.html?$/i.test(thFileName(x)); }).concat(all.filter(function (x) { return /\.py$/i.test(thFileName(x)); }));
+    var of = function (re) { return (it.links || []).filter(function (x) { return x.f && re.test(thFileName(x)); }); };
+    return of(/\.html?$/i).concat(of(/\.py$/i), of(M_EXT));
   }
   function thSimMain(it) {
     var R = thRunnable(it), pick = (ui.thRunMain || {})[it.id];
@@ -10430,8 +10432,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   function thRunBtn(k, it) {
     var r = ui.thRun && ui.thRun.id === it.id ? ui.thRun : null, busy = r && (r.state === 'loading' || r.state === 'running'), dk = ' data-k="' + k + '" data-id="' + esc(it.id) + '"';
     if (busy) return '<button type="button" class="btn btn-sm th-runbtn" id="th-runbtn-' + esc(it.id) + '" data-act="th-run-stop"' + dk + '>■ Stop</button>';
-    var mn = thSimMain(it), ok = gh && mn, isHtml = /\.html?$/i.test(mn || '.html');
-    return '<button type="button" class="btn btn-sm primary th-runbtn" id="th-runbtn-' + esc(it.id) + '" data-act="th-run"' + dk + (ok ? (isHtml ? ' title="Open in a new tab"' : '') : ' disabled title="' + (gh ? 'Add its HTML file first' : 'Connect GitHub to open sims') + '"') + '>' + (isHtml ? 'Open ↗' : '▶ Run') + '</button>';
+    var mn = thSimMain(it), ok = gh && mn, isHtml = /\.html?$/i.test(mn || '.html'), isM = M_EXT.test(mn);
+    return '<button type="button" class="btn btn-sm primary th-runbtn" id="th-runbtn-' + esc(it.id) + '" data-act="th-run"' + dk + (ok ? (isHtml ? ' title="Open in a new tab"' : isM ? ' title="Download it, open it in MATLAB and press Run"' : '') : ' disabled title="' + (gh ? 'Add its HTML file first' : 'Connect GitHub to open sims') + '"') + '>' + (isHtml ? 'Open ↗' : isM ? '↓ MATLAB' : '▶ Run') + '</button>';
   }
   // what a run printed and drew
   function thRunInner(k, it) {
@@ -10490,7 +10492,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var files = (it.links || []).filter(function (x) { return x.f; }), pys = thRunnable(it);
     var h = '<div class="th-simrow' + (open ? ' is-open' : '') + '"><div class="th-simhd">' +
       '<span class="th-simn">' + (i + 1) + '</span>' +
-      '<button type="button" class="th-simname" data-act="' + (main && gh ? 'th-run' : 'th-sim-more') + '"' + dk + ' title="' + (main ? (/\.html?$/i.test(main) ? 'Open ' + esc(main) + ' in a new tab' : 'Run ' + esc(main)) : 'Add its file') + '"><span class="th-simt">' + esc(it.title) + '</span>' +
+      '<button type="button" class="th-simname" data-act="' + (main && gh ? 'th-run' : 'th-sim-more') + '"' + dk + ' title="' + (main ? (/\.html?$/i.test(main) ? 'Open ' + esc(main) + ' in a new tab' : (M_EXT.test(main) ? 'Download ' : 'Run ') + esc(main)) : 'Add its file') + '"><span class="th-simt">' + esc(it.title) + '</span>' +
         '<span class="th-simfile">' + (up ? 'Uploading ' + esc(up.name) + '…' : !main ? 'No file yet' : files.length < 2 && main.replace(/\.\w+$/, '').toLowerCase() === it.title.toLowerCase() ? '' : esc(main) + (files.length > 1 ? ' + ' + plural(files.length - 1, 'file') : '')) + '</span>' + thSimUseHTML(it) + '</button>' +
       thRunBtn(k, it) +
       '<button type="button" class="th-simmore" data-act="th-sim-more"' + dk + ' aria-expanded="' + open + '" title="Files, name and delete" aria-label="More for ' + esc(it.title) + '">⋯</button></div>' +
@@ -10536,7 +10538,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       return;
     }
     var fname = fx.n || fx.f.split('/').pop(), active = thActiveType(fx.t, fname);
-    var view = active || /^(application\/pdf|image\/|text\/|video\/|audio\/)/.test(fx.t || '');
+    var view = !M_EXT.test(fname) && (active || /^(application\/pdf|image\/|text\/|video\/|audio\/)/.test(fx.t || ''));
     var w = view ? window.open('', '_blank') : null;
     if (w) { try { w.document.title = fx.n || 'File'; w.document.body.style.cssText = 'margin:0;background:#090c1b;color:#a2a6b9;font:14px system-ui;display:grid;place-items:center;height:100vh'; w.document.body.textContent = 'Opening ' + (fx.n || 'the file') + '…'; } catch (e) {} }
     b.classList.add('is-loading');

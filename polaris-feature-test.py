@@ -1731,6 +1731,7 @@ Mine:
 3. [ ] Do [Your notes](pg1)
 4. [ ] Show it to a friend
 - Numbers: [sleep_check.py](sleep_check.py)
+- The same in MATLAB: [nap_count.m](nap_count.m)
 
 > Nobody asked students. ^3
 
@@ -1740,10 +1741,12 @@ async def path(browser, w):   # 29 Dec: a note titled Path leads from step to st
     b = board(); th = b['thesis']; th['title'] = 'Test research'
     th['lists']['lit.papers'] = [{'id': 'c1', 'title': 'A paper on sleep', 'status': 'toread', 'f': {}, 'created': 1, 'links': []}, {'id': 'c2', 'title': 'Another paper', 'status': 'toread', 'f': {}, 'created': 2, 'links': []}]
     th['lists']['sims.list'] += [{'id': 's8', 'title': 'Sleep sim', 'status': 'ok', 'f': {}, 'created': 3, 'links': [{'f': 'sims/sleep-sim/abc123-Sleep-sim.html', 'n': 'Sleep sim.html', 's': 9, 't': 'text/html', 'sha': 'w1'}]},
-                                 {'id': 's9', 'title': 'Sleep check', 'status': 'ok', 'f': {}, 'created': 4, 'links': [{'f': 'sims/sleep-check/abc123-sleep_check.py', 'n': 'sleep_check.py', 's': 9, 't': 'text/x-python', 'sha': 'w2'}]}]
+                                 {'id': 's9', 'title': 'Sleep check', 'status': 'ok', 'f': {}, 'created': 4, 'links': [{'f': 'sims/sleep-check/abc123-sleep_check.py', 'n': 'sleep_check.py', 's': 9, 't': 'text/x-python', 'sha': 'w2'}]},
+                                 {'id': 's10', 'title': 'Nap count', 'status': 'ok', 'f': {}, 'created': 5, 'links': [{'f': 'sims/nap-count/abc123-nap_count.m', 'n': 'nap_count.m', 's': 9, 't': 'text/x-matlab', 'sha': 'w3'}]}]
     th['pages'].append({'id': 'pgp', 'title': 'Path', 'kind': 'note', 'source': '', 'stage': 'lit', 'created': 7, 'updated': 7, 'parked': None, 'card': None, 'ann': [], 'blocks': [{'role': 'note', 'text': PATH}]})
     g, route0 = ns['fake_github'](b)
     async def route(r):
+        if '/contents/sims/nap-count/' in r.request.url and r.request.method == 'GET': return await r.fulfill(body='disp(1)', headers={'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
         if '/contents/sims/sleep-sim/' in r.request.url and r.request.method == 'GET': return await r.fulfill(body=PATH_HTML, headers={'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
         return await route0(r)
     ctx = await browser.new_context(viewport={'width': w, 'height': 900 if w > 500 else 844}); await ctx.route('**/*', route); await ctx.add_init_script(SEED)
@@ -1784,6 +1787,9 @@ async def path(browser, w):   # 29 Dec: a note titled Path leads from step to st
     await p.click('[data-act="rt-done"]'); await p.wait_for_timeout(500)
     ck('then a step that is ticked on the path itself', await p.locator('.rt-next-t').inner_text() == 'Show it to a friend' and await p.locator('#rt-s-4').is_visible())
     ck('a script in a hint has its Run button', await p.locator('#th-runbtn-s9').is_visible())
+    async with p.expect_download(timeout=5000) as dl: await p.click('#th-runbtn-s10')   # 2 Jan: a browser can't run MATLAB, so the file comes down by its own name
+    got = await dl.value; seen = [await p.locator('#th-runbtn-s10').inner_text(), got.suggested_filename, open(await got.path()).read(), await p.evaluate("!!document.querySelector('iframe[title=\"Polaris Python\"]')"), len(ctx.pages)]
+    ck('a MATLAB script downloads, and starts no Python and no blank tab', seen == ['↓ MATLAB', 'nap_count.m', 'disp(1)', False, 1], seen)
     await p.click('#rt-s-4 .rt-step-b'); await p.wait_for_timeout(300)
     ck('your text gathers at the end', await p.locator('.rt-all p').inner_text() == 'People who sleep remember more.' and '31 characters' in await p.locator('.rt-count').inner_text())
     d = await synced(p, g)
