@@ -1333,8 +1333,9 @@ button.th-npin:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .th-run-st{font:500 12px var(--font-mono);color:var(--muted)}
 .th-run-st.is-busy{color:var(--accent);animation:th-pulse 1.4s ease-in-out infinite}
 .th-run-st.is-bad{color:var(--stop)}
-.th-run-log{margin:0;max-height:260px;overflow:auto;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#090b15;color:#d8d0c1;font:400 12.5px/1.5 var(--font-mono);white-space:pre-wrap;word-break:break-word}
-.th-run-log.is-err{color:#ffb4a8;border-color:rgba(var(--stop-rgb),.35)}
+.th-run-log{margin:0;max-height:460px;overflow:auto;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#090b15;color:#d8d0c1;font:400 12.5px/1.5 var(--font-mono);white-space:pre}
+.th-run-log.is-err{white-space:pre-wrap;word-break:break-word;color:#ffb4a8;border-color:rgba(var(--stop-rgb),.35)}
+@media (max-width:640px){.th-run-log{font-size:11px}}
 .th-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .th-fig{margin:0;padding:8px;border:1px solid var(--rule);border-radius:10px;background:#fff}
 .th-fig img{display:block;width:100%;height:auto;border-radius:4px}
@@ -9093,7 +9094,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   // ---- how it looks ----
   var RT_ICO = { card: CARDS_ICO, note: DOC_ICO, sim: TOUR_ICO, run: SIM_ICO };   // what a step opens, at a glance
   function rtName(x) { return (x.n ? x.at && RT_ICO[x.at.kind] || '' : PENCIL_ICO) + (x.verb ? '<span class="rt-verb">' + esc(x.verb) + '</span> ' : '') + '<span class="rt-step-t">' + esc(x.t) + '</span>'; }
-  function rtRun(it) { return thRunBtn('sims.list', it); }   // a script runs right here, and prints under its line
+  function rtRun(it) {   // a script runs right here, and prints under its line; its MATLAB twin, if it has one, comes down beside it (2 Jan)
+    var L = it.links || [], m = L.filter(function (x) { return x.f && M_EXT.test(thFileName(x)); })[0];
+    return thRunBtn('sims.list', it) + (!m || M_EXT.test(thSimMain(it)) ? '' : ' <button type="button" class="btn btn-sm th-runbtn" data-act="th-file-open" data-k="sims.list" data-id="' + esc(it.id) + '" data-li="' + L.indexOf(m) + '"' + (gh ? ' title="The same code: download it, open it in MATLAB and press Run"' : ' disabled title="Connect GitHub to open files"') + '>↓ MATLAB</button>');
+  }
   function rtRunOut(it) { return '<div class="th-run-out" id="th-run-' + esc(it.id) + '">' + thRunInner('sims.list', it) + '</div>'; }
   function rtHint(t) {   // its links lead where a step's would
     var pg = rtPage(), out = '', runs = '', m, at;
@@ -11231,7 +11235,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       else if (a === 'th-file-open') {
         var fk0 = b.dataset.k, fit = (state.thesis.lists[fk0] || []).filter(function (it) { return it.id === id; })[0];
-        thOpenRepoFile(fit && fit.links && fit.links[Number(b.dataset.li)], b, id);
+        thOpenRepoFile(fit && fit.links && fit.links[Number(b.dataset.li)], b, thCurrent() === 'th:path' ? null : id);   // the path has no row to show an error in: it says it at the bottom
       }
       else if (a === 'th-pfile-open') { var opg = getThPage(b.dataset.pg); thOpenRepoFile(opg && opg.files && opg.files[Number(b.dataset.li)], b, 'pg:' + b.dataset.pg); }
       else if (a === 'th-pic-open') { var ppid = ($('#th-page') || {}).dataset ? $('#th-page').dataset.id : ''; thOpenRepoFile(thPicFile(getThPage(ppid), b.dataset.src) || (thSimByFile(b.dataset.src) || {}).x, b, 'pg:' + ppid); }
