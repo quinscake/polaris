@@ -4,6 +4,7 @@ Newest first. Add your line at the **top** of the table: what the owner can now 
 
 | What | Where in the code |
 |---|---|
+| **Pinned notes can stand in an order of your own** (2 Jan, the owner's request: what is finished goes lower): a pinned note with a place (`ord`) comes first, by that place; the others follow by date, as before | `thNbPins()`; the `notebook_pin` test |
 | **A script in both languages has both buttons** (2 Jan, the owner's request: "the matlab versions and also a python that auto plays in polaris"): on the Path, **▶ Run** plays the Python right there and **↓ MATLAB** takes the same code along. What a script prints keeps its columns now, in a taller box; before, a narrow page broke its tables | `rtRun()`, the `th-file-open` action, `.th-run-log`; the `path` test |
 | **A MATLAB script has a button that works** (2 Jan, the owner's request: scripts in MATLAB instead of Python): on the Path, a reading card and in Sims, a `.m` file shows **↓ MATLAB** and downloads by its own name. Before, its button was dead. Python scripts keep **▶ Run** | `M_EXT` in `thRunnable()`, `thRunSim()`, `thRunBtn()`, `thSimRow()` and `thOpenRepoFile()`; the `path` test |
 | **Seven notes can be pinned to the top of the notebook** (1 Jan, the owner's request; it was three) | the limit in `normThesis()` and in the `th-nb-pin` action; the `notebook_pin` test |
