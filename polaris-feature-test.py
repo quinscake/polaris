@@ -370,7 +370,7 @@ async def procurement(browser, w):   # 27 Dec: a note titled Procurement has its
 async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its ⋯ menu stands with Path and Important and leaves its stage's list; at most eight (2 Jan; three, then seven before); a parked one loses its pin
     b = board(); pg = b['thesis']['pages'][0]
     for i, name in enumerate(['Second note', 'Third note', 'Fourth note', 'Set aside']):
-        b['thesis']['pages'].append(dict(pg, id='pn%d' % i, title=name, created=10 + i, updated=10 + i, pin=i < 2 or name == 'Set aside', parked='2026-12-01' if name == 'Set aside' else None))
+        b['thesis']['pages'].append(dict(pg, id='pn%d' % i, title=name, created=10 + i, updated=907200000 if name == 'Fourth note' else 10 + i, pin=i < 2 or name == 'Set aside', parked='2026-12-01' if name == 'Set aside' else None))
     for i in range(5):   # five more pinned ones, older than the rest, so that the next pin is the eighth
         b['thesis']['pages'].append(dict(pg, id='pk%d' % i, title='Kept %d' % (i + 1), created=0.15 * (i + 1), updated=1, pin=True, parked=None, **({'ord': 0} if i == 4 else {})))
     g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d pin: ' % w
@@ -392,6 +392,8 @@ async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its 
     check(n + 'Pin to the top, from the page\u2019s menu', got == 'Pin to the top' and a[-3:] == ['Essay draft', 'Second note', 'Third note'], [got, a])
     got = await menu('pn2', 'Pin to the top'); a = await p.evaluate(pins)
     check(n + 'a ninth is turned down', got == 'Pin to the top' and 'Fourth note' not in a and len(a) >= 8 and 'Eight notes are already pinned' in await p.evaluate("(document.querySelector('#th-toast') || {}).textContent || ''"), [got, a])
+    head = (await p.locator('#th-page').inner_text()).upper().replace('\xa0', ' ')   # made on 1 January, changed on the 11th
+    check(n + 'above its title a note shows the day it last changed, not the day it was made (2 Jan)', 'JAN 11' in head[:60], head[:60])
     got = await menu('pn0', 'Unpin'); a = await p.evaluate(pins); r = await p.evaluate(rows)
     check(n + 'Unpin puts it back in its stage', got == 'Unpin' and 'Second note' not in a and 'Second note' in r, [got, a, r])
     await p.wait_for_timeout(2500); kept = {x['id']: x.get('pin') for x in saved(g)['thesis']['pages']}

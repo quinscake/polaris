@@ -9541,9 +9541,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         piecesOf(pjp).map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === pg.pm ? ' selected' : '') + '>' + esc(truncate(m.title, 50)) + '</option>'; }).join('') + '</select>')
       : apP ? apDocSel(pg) : cardOf || pg === thProcPage() ? '' : pg.parked ? (pg.parked ? 'Parked ' + fmtShort(pg.parked) : esc(thStageName(pg.stage))) : '<label class="sr-only" for="th-psec">Section</label><select id="th-psec" class="th-ksel" data-page-stage="1">' +
       TH_STAGES.map(function (g) { return '<option value="' + g.id + '"' + (g.id === pg.stage ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select>';
-    var h = thHeader(pjT ? '<button type="button" class="th-cardback" data-act="pj-card-back" data-mid="' + esc(pjT.id) + '">← ' + esc(truncate(pjT.title, 40)) + '</button> · ' + fmtLong(isoOf(pg.created)) + ' · ' + secSel
-      : pjP ? 'Note · ' + fmtLong(isoOf(pg.created)) + (secSel ? ' · ' + secSel : '') : cardOf ? '<button type="button" class="th-cardback" data-act="th-card-back" data-card="' + esc(pg.card) + '">← ' + (cardOf.k === 'sims.list' ? 'Sim' : 'Reading card') + '</button> · ' + fmtLong(isoOf(pg.created))
-        : esc(thSourceName(pg)) + ' · ' + fmtLong(isoOf(pg.created)) + (secSel ? ' · ' + secSel : ''),
+    var when = fmtLong(isoOf(pg.updated || pg.created));   // the day it last changed (2 Jan, the owner's request)
+    var h = thHeader(pjT ? '<button type="button" class="th-cardback" data-act="pj-card-back" data-mid="' + esc(pjT.id) + '">← ' + esc(truncate(pjT.title, 40)) + '</button> · ' + when + ' · ' + secSel
+      : pjP ? 'Note · ' + when + (secSel ? ' · ' + secSel : '') : cardOf ? '<button type="button" class="th-cardback" data-act="th-card-back" data-card="' + esc(pg.card) + '">← ' + (cardOf.k === 'sims.list' ? 'Sim' : 'Reading card') + '</button> · ' + when
+        : esc(thSourceName(pg)) + ' · ' + when + (secSel ? ' · ' + secSel : ''),
       '<span class="th-edtitle" contenteditable="true" spellcheck="true" data-ed="t" role="textbox" aria-label="Page title">' + esc(pg.title) + '</span>', '',
       '<div class="th-pacts"><button type="button" class="btn btn-sm" data-act="th-more">+ Add more</button>' +
         (pg.parked ? '<button type="button" class="btn btn-sm" data-act="th-unpark-page">Bring back</button>' : '') +

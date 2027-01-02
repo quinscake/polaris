@@ -4,6 +4,7 @@ Newest first. Add your line at the **top** of the table: what the owner can now 
 
 | What | Where in the code |
 |---|---|
+| **A note shows the day it last changed** (2 Jan, the owner's request): the date above its title is the last edit, no longer the day it was made | the page's header in `thPageHTML()`; the `notebook_pin` test |
 | **The Path no longer repeats your words at the end** (2 Jan, the owner's request): the box **Your text so far**, with its count and Copy, is gone. Your words stay in their own part, and in the note | `rtHTML()`; the `path` test |
 | **The first two stages have new names, and the notebook has no second Tour button** (2 Jan, the owner's requests): stage 1 is **Abstract** (it was Literature review) and stage 2 is **Literature review** (it was Topic selection). Only the names changed: notes and tools stay in their stage. The Tour keeps its gold button on the title card | `TH_STAGES`; the faint row in the notebook's list; the `tour` test |
 | **Pinned notes can stand in an order of your own** (2 Jan, the owner's request: what is finished goes lower): a pinned note with a place (`ord`) comes first, by that place; the others follow by date, as before | `thNbPins()`; the `notebook_pin` test |
