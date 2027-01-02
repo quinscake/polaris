@@ -14,6 +14,7 @@
 # and the notebook's top in order of what to do first, and a green line through a ticked box (31 Dec).
 # and Research's left cards folded away (29 Dec), and comments that stay with their words (30 Dec).
 # and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
+# and the Tree tab: it grows, rests, and stops when you leave (2 Jan).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, hashlib, importlib.util, json, os, re, struct, sys, zlib
@@ -1462,6 +1463,24 @@ async def intro_incense(browser):   # the incense film: it waits for its paintin
             check(tag + 'once it stands still, nothing is drawn any more', n == 0, n)
         check(tag + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
+async def tree(browser, w):   # 2 Jan: the Tree tab grows its tree when it opens, then rests; the same tree on every visit; whole at once with reduced motion; nothing is drawn once you leave
+    ink = "() => { const c = document.getElementById('tree-art'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) n++; return n; }"
+    work = "async () => { const P = CanvasRenderingContext2D.prototype, o = P.stroke; let n = 0; P.stroke = function () { n++; return o.apply(this, arguments); }; await new Promise(r => setTimeout(r, 500)); P.stroke = o; return n; }"
+    whole = {}
+    for still in (True, False):
+        g, route = ns['fake_github'](board()); ctx = await browser.new_context(viewport={'width': w, 'height': 844}, reduced_motion='reduce' if still else 'no-preference')
+        await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500); tag = '%d px: the Tree%s: ' % (w, ' (reduced motion)' if still else '')
+        await p.click('.view-tab[data-view="tree"]'); await p.wait_for_timeout(500); a = await p.evaluate(ink)
+        at = await p.evaluate("[location.hash, [...document.querySelectorAll('main > section')].filter(s => !s.hidden).map(s => s.id).join(), !!document.getElementById('btn-new-project').offsetParent, document.documentElement.scrollWidth <= innerWidth]"); check(tag + 'its tab opens it alone, and it fits the window', at == ['#tree', 'view-tree', False, True], at)
+        if not still:
+            for _ in range(60):
+                if not await p.evaluate(work): break
+        b = whole[still] = await p.evaluate(ink); check(tag + ('it is whole at once' if still else 'it grows'), b == a > 0 if still else b > 3 * a, [a, b])
+        check(tag + 'then it rests', not await p.evaluate(work))
+        await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(200); await p.evaluate("location.hash = '#tree'"); await p.wait_for_timeout(400); again = await p.evaluate(work); await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(200); left = await p.evaluate(work)
+        check(tag + 'it grows anew on the next visit, and stops when you leave', (again == 0) == still and left == 0, [again, left]); check(tag + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+    check('%d px: the Tree is the same one every time' % w, abs(whole[True] - whole[False]) < 0.03 * whole[True], whole)
+
 async def intro_moon(browser):   # the moon film: painted clouds, a clear moon at the end, its own line the first time in a round, and no work once it stands still
     Q = intro_lines(); own = [q for q in Q if q[2:3] == ['寬心守待浮雲散，更改相宜可望為']]; check('moon film: its line is in the list', len(own) == 1, len(own))
     top = """() => { const c = document.querySelector('.intro-sky'), s = document.querySelector('.intro-star').getBoundingClientRect(), k = c.width / c.clientWidth, g = c.getContext('2d'); let m = 0;
@@ -1984,7 +2003,7 @@ async def main():
         br = await pw.chromium.launch()
         # they mostly wait, so several run side by side; name one or more after index.html to run only those
         both = [comments, intro_scenes, intro_deck, themes, hard_days, key_and_habits, drags, sims_in_notes, tour, pictures, important, put_away, reading_card, priority_star, library, important_indent, card_focus, important_park,
-                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, hide_steps, path, go_box, day_close]
+                card_box, fold_left, comment_bubbles, fold_sections, sims_menu, note_boxes, note_tables, procurement, notebook_pin, pin_order, hide_steps, path, go_box, day_close, tree]
         once = [live_theme, keys, python_sealed, network_lock, add_window, kinds_and_delete, small_faults, highlights, intro_incense, intro_moon, intro_large]
         jobs = [(f, None) for f in once] + [(f, w) for f in both for w in (1366, 390)]   # the longest first
         jobs = [(f, w) for f, w in jobs if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]; film = lambda f: f.__name__.startswith('intro_')

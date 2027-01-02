@@ -754,6 +754,13 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 .cp-bigcard .cp-fb{padding:12px 14px;font-size:15px}
 /* ---------- hot tabs ---------- */
 
+/* ---------- tree ---------- */
+/* a picture that fills the window behind the header: nothing to log or add there */
+body[data-view="tree"] :is(#quick-add,#reminders,#btn-new-project,.bee,#vfx){display:none !important}
+.view-tree canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+html[data-theme="pasadena"] .view-tree{position:relative;height:clamp(420px,72vh,760px)}   /* by day it's a framed window on the night */
+html[data-theme="pasadena"] .view-tree canvas{position:absolute;z-index:0;border-radius:18px}
+
 /* ---------- parking: wide windows ---------- */
 
 
@@ -2610,6 +2617,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       <a class="view-tab" href="#todo" data-view="todo">To-do</a>
       <a class="view-tab" href="#research" data-view="thesis">Research</a>
       <a class="view-tab" href="#apply" data-view="apply">Launchpad</a>
+      <a class="view-tab" href="#tree" data-view="tree">Tree</a>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary" id="btn-new-project">+ New<span class="btn-word"> project</span></button>
@@ -2647,6 +2655,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   <main>
     <section id="view-compass" class="view-compass" aria-label="Compass" hidden></section>
     <section id="view-thesis" class="view-thesis" aria-label="Research" hidden></section>
+    <section id="view-tree" class="view-tree" aria-label="Tree" hidden><canvas id="tree-sky" aria-hidden="true"></canvas><canvas id="tree-art" role="img" aria-label="A tree of light with stars in its crown, under the pole star"></canvas></section>
     <section id="view-todo" class="view-todo" aria-label="To-do" hidden>
       <form class="todo-add" id="todo-add" autocomplete="off">
         <label for="td-text" class="sr-only">New task</label>
@@ -4099,9 +4108,10 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (h === '#compass') return 'compass';
     if (h === '#research' || h === '#thesis') return 'thesis';
     if (h === '#apply') return 'apply';
+    if (h === '#tree') return 'tree';
     if (h === '#project') return 'project';
     var saved = null; try { saved = localStorage.getItem(VIEW_KEY); } catch (e) {}
-    return saved === 'timeline' || saved === 'compass' || saved === 'thesis' || saved === 'apply' ? saved : 'todo';
+    return saved === 'timeline' || saved === 'compass' || saved === 'thesis' || saved === 'apply' || saved === 'tree' ? saved : 'todo';
   }
 
   // ===== themes (14 Dec) ==============================================================================================
@@ -4172,6 +4182,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     $('#view-timeline').hidden = view !== 'timeline';
     $('#view-todo').hidden = view !== 'todo';
     $('#view-compass').hidden = view !== 'compass';
+    $('#view-tree').hidden = view !== 'tree'; if (view !== 'tree') treeStop();
     if (view === 'project' && !pjId()) { location.hash = ui.pjFrom || '#timeline'; return; }   // that project is gone
     if (view === 'project') ui.pj = pjId();
     $('#view-thesis').hidden = view !== 'thesis' && view !== 'apply' && view !== 'project';   // Launchpad and projects use the notebook too, each in its own space
@@ -4179,7 +4190,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var lb = $('#btn-library'); if (lb) lb.setAttribute('aria-pressed', String(view === 'table'));
     fnoteSync(); laterSync(); calSync(); oppxLoad();
     var bee = $('#bee'); if (bee) { if (!bee.firstChild) bee.innerHTML = BEE_HTML; if (view !== 'todo') bee.hidden = false; }
-    if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
+    if (view === 'timeline') renderBoard(T); else if (view === 'todo') renderTodo(T); else if (view === 'compass') renderCompass(T); else if (view === 'tree') renderTree(); else if (view === 'thesis' || view === 'apply' || view === 'project') renderThesis(T); else renderTables(T);
     whenWatch('#td-text', '#td-when'); if (view === 'project') whenWatch('#ta-title', '#ta-when');
   }
 
@@ -6298,6 +6309,166 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     if (calmStill()) skyDraw(0); else sky.raf = requestAnimationFrame(skyFrame);
   }
   function skyStop() { if (sky.raf) cancelAnimationFrame(sky.raf); sky.raf = 0; }
+  // ===== the Tree (2 Jan) ==============================================================================================
+  // A tab of its own: a tree of light grows from the ground up to the pole star each time the tab opens, then rests. Every
+  // star in its crown has one thread that runs all the way down to the foot, and side by side the threads are the limbs and
+  // the trunk (the pipe model: Shinozaki et al. 1964). The twigs find their stars by space colonization (Runions, Lane &
+  // Prusinkiewicz 2007). The seed is fixed, so it is the same tree every time and its boughs (TREE_PADS) keep their places.
+  var TREE_T = 9;   // seconds to grow
+  var TREE_PADS = [   // the clouds of the crown: x, y and half-width, the limb each leaves (0: the trunk) and where along it
+    [-0.82, 0.44, 0.27, 0, 0.24], [-0.68, 0.67, 0.26, 0, 0.42], [-0.34, 0.845, 0.21, 0, 0.64], [0.05, 0.905, 0.22, 0, 1], [0.43, 0.815, 0.22, 0, 0.7], [0.72, 0.615, 0.26, 0, 0.46], [0.84, 0.39, 0.27, 0, 0.29],
+    [-0.50, 0.535, 0.14, 1, 0.42], [-0.32, 0.70, 0.14, 2, 0.42], [0.33, 0.675, 0.14, 6, 0.42], [0.42, 0.51, 0.16, 7, 0.42]];
+  var TREE_ROOTS = [[-0.80, 0.36, 0.22], [-0.42, 0.68, 0.17], [-0.03, 0.80, 0.14], [0.37, 0.70, 0.17], [0.78, 0.38, 0.22]];
+  var TREE_TRUNK = [[0, 0], [0, 0.08], [0.03, 0.19], [0.01, 0.33], [-0.045, 0.46], [-0.02, 0.59], [0.045, 0.71], [0.04, 0.8], [0.05, 0.86]];
+  var TREE_COL = [[240, 208, 160], [238, 226, 205], [222, 223, 240], [176, 188, 246], [190, 202, 250]];   // a thread: warm at the foot, paper white, then indigo at its tip
+  function treeBuild(W, H, top) {
+    var seed = 20270102, rnd = function () { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
+    var yb = H - Math.max(84, H * 0.16), sy = yb - top, sx = Math.min(W * 0.43, sy * 0.95), k = Math.sqrt(sx * sy) / 510, D = Math.max(4, sy / 105), X0 = W / 2;
+    function at(P, t) {   // a smooth line through points (Catmull-Rom)
+      var n = P.length - 1, f = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(f), u = f - i, g = function (j) { return P[Math.max(0, Math.min(n, j))]; }, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2);
+      return [0, 1].map(function (j) { return 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u); });
+    }
+    function limb(q, t, R, c, hw) {   // leaves its parent along its side, heading the parent's way (t), and ends level in its own cloud
+      var dx = c[0] - q[0], dy = c[1] - q[1], L = Math.sqrt(dx * dx + dy * dy), s = t[0] * dy - t[1] * dx > 0 ? 1 : -1, h = dx > 0 ? 1 : -1, P = [], i, u, v;
+      var a = [q[0] - t[1] * s * R, q[1] + t[0] * s * R], b = [a[0] + t[0] * L * 0.2, a[1] + t[1] * L * 0.2], e = [c[0] - h * hw * 0.42, c[1] + hw * 0.1], d = [c[0] - h * (hw * 0.42 + L * 0.3), c[1] + hw * 0.1 - dy * 0.06];
+      for (i = 0; i <= 8; i++) { u = i / 8; v = 1 - u; P.push([0, 1].map(function (j) { return v * v * v * a[j] + 3 * v * v * u * b[j] + 3 * v * u * u * d[j] + u * u * u * e[j]; })); }
+      return P;
+    }
+    function grow(spines, head, rTip, pow) {   // spines: { p: points, from and at: the limb it leaves, pad: its cloud [x, y, rx, ry], n: how many stars }
+      var N = [], S = [], leaf = [], stack = [[0, 0]], i, j, fresh, lo = 0, live, it = 0, kill = D * D * 2.6;
+      function add(x, y, p, g) { N.push({ x: x, y: y, p: p, g: g, c: [], star: 0 }); if (p >= 0) N[p].c.push(N.length - 1); return N.length - 1; }
+      spines.forEach(function (s, g) {
+        var L = 0, q = s.p[0], r, n, par = -1;
+        for (i = 1; i <= 40; i++) { r = at(s.p, i / 40); L += Math.sqrt((r[0] - q[0]) * (r[0] - q[0]) + (r[1] - q[1]) * (r[1] - q[1])); q = r; }
+        n = Math.max(3, Math.round(L / D)); s.ids = [];
+        if (s.from !== undefined) par = spines[s.from].ids[Math.round(s.at * (spines[s.from].ids.length - 1))];
+        for (i = s.from === undefined ? 0 : 1; i <= n; i++) { r = at(s.p, i / n); par = add(r[0], r[1], par, g); s.ids.push(par); }
+        for (i = 0; i < (s.n || 0); i++) {   // its stars, spread evenly (the best of a few tries), fuller above than below
+          var best = null, bd = -1;
+          for (j = 0; j < 7; j++) {
+            var a = rnd() * 6.2832, m = Math.sqrt(rnd()), d = 1e9, c = { x: s.pad[0] + Math.cos(a) * m * s.pad[2], y: s.pad[1] + Math.sin(a) * m * s.pad[3] * (Math.sin(a) > 0 ? 0.5 : 1), g: g, d: 1e9, near: -1 };
+            S.forEach(function (o) { if (o.g === g) d = Math.min(d, (o.x - c.x) * (o.x - c.x) + 2 * (o.y - c.y) * (o.y - c.y)); });
+            if (d > bd) { bd = d; best = c; }
+          }
+          S.push(best);
+        }
+      });
+      fresh = N.length; live = S.length;
+      while (live && it++ < 90) {   // each round, every star pulls its nearest twig one step closer, until it is reached
+        S.forEach(function (s) { if (s.done) return; for (var q = lo; q < fresh; q++) { if (N[q].g !== s.g) continue; var dx = s.x - N[q].x, dy = s.y - N[q].y, d = dx * dx + dy * dy; if (d < s.d) { s.d = d; s.near = q; } } });
+        var pull = {};
+        S.forEach(function (s) {
+          if (s.done || s.near < 0) return;
+          if (s.d < kill || it === 90) { N[add(s.x, s.y, s.near, s.g)].star = 1; s.done = 1; live--; return; }
+          var v = pull[s.near] || (pull[s.near] = [0, 0]), l = Math.sqrt(s.d); v[0] += (s.x - N[s.near].x) / l; v[1] += (s.y - N[s.near].y) / l;
+        });
+        lo = fresh;
+        Object.keys(pull).forEach(function (i) { var v = pull[i], l = Math.sqrt(v[0] * v[0] + v[1] * v[1]) || 1; add(N[i].x + v[0] / l * D + (rnd() - 0.5) * D * 0.5, N[i].y + v[1] / l * D + (rnd() - 0.5) * D * 0.5, +i, N[i].g); });
+        fresh = N.length;
+      }
+      while (stack.length) {   // number the stars from one side to the other, so no two threads have to cross
+        var f = stack[stack.length - 1], n = N[f[0]];
+        if (!f[1]) {
+          n.a = leaf.length; if (n.star) leaf.push(f[0]);
+          var h = n.p >= 0 ? Math.atan2(n.y - N[n.p].y, n.x - N[n.p].x) : head;
+          n.c.sort(function (u, v) { var e = function (w) { var z = Math.atan2(N[w].y - n.y, N[w].x - n.x) - h; return Math.atan2(Math.sin(z), Math.cos(z)); }; return e(u) - e(v); });
+        }
+        if (f[1] < n.c.length) stack.push([n.c[f[1]++], 0]); else { n.n = Math.max(1, leaf.length - n.a); n.r = rTip * Math.pow(n.n, pow); stack.pop(); }
+      }
+      return leaf.map(function (id, i) {
+        var P = [], n, j, w = rnd() * 6.2832, pts;
+        for (n = id; n >= 0; n = N[n].p) P.push(n);
+        P.reverse();
+        pts = P.map(function (id, s) {
+          var m = N[id], a = s, c = s, dx, dy, l, r = m.r * (1 + (head < 0 || !m.g ? 0.8 * Math.exp(-s / 7) : 0)), u = m.n > 1 ? (i - m.a + 0.5) / m.n * 2 - 1 : 0;
+          while (a && s - a < 3 && N[P[a - 1]].g === m.g) a--;
+          while (c < P.length - 1 && c - s < 3 && N[P[c + 1]].g === m.g) c++;
+          dx = N[P[c]].x - N[P[a]].x; dy = N[P[c]].y - N[P[a]].y; l = Math.sqrt(dx * dx + dy * dy) || 1; u = u * 0.86 + 0.14 * Math.sin(w + s * 0.11);
+          return { x: m.x - dy / l * u * r, y: m.y + dx / l * u * r, n: m.n, a: (0.7 + 0.3 * Math.sin(u * 1.26 + 0.47)) / Math.pow(Math.max(1, m.n / (r * 1.5)), 0.86), u: u };
+        });
+        for (j = 0; j < 26; j++) pts = pts.map(function (p, s) { if (!s || s === pts.length - 1 || (j > 3 && p.n < 5)) return p; var o = pts[s - 1], z = pts[s + 1]; return { x: (o.x + 2 * p.x + z.x) / 4, y: (o.y + 2 * p.y + z.y) / 4, a: (o.a + 2 * p.a + z.a) / 4, n: p.n, u: p.u }; });
+        return { p: pts, b: 0.55 + rnd() * 0.75, t0: Math.abs(pts[0].u) * 1.9 + rnd() * 1.1, i: 0, o: i % 5 };
+      });
+    }
+    var px = function (p) { return [X0 + p[0] * sx, yb - p[1] * sy]; }, trunk = TREE_TRUNK.map(px), sp = [{ p: trunk }], yr = yb - sy * 0.05, rs = [{ p: [[X0, yr - 2], [X0, yr - 1], [X0, yr]] }], RT = 0.72 * k + 0.1, all = 0, hr = H - yb, foot;
+    TREE_PADS.forEach(function (b) { var c = px(b); sp.push({ pad: [c[0], c[1], b[2] * sx, Math.max(18, sy * 0.33 * b[2])], n: Math.round(b[2] * (110 + 140 * Math.min(1.2, k))), from: b[3], at: b[4] }); all += sp[sp.length - 1].n; });
+    sp.forEach(function (s, i) {   // each limb starts on the side of its parent, as far out as the parent is thick there
+      if (!i) return; var P = sp[s.from].p, q = at(P, s.at), z = at(P, s.at - 0.04), l = Math.sqrt((q[0] - z[0]) * (q[0] - z[0]) + (q[1] - z[1]) * (q[1] - z[1])) || 1, n = 0;
+      if (s.at === 1) { s.p = [q, [q[0], s.pad[1]]]; return; }
+      sp.forEach(function (o, j) { if (j && (o.from === s.from ? o.at >= s.at : o.from && sp[o.from].from === s.from && sp[o.from].at >= s.at)) n += o.n; });
+      if (s.from) n += sp[s.from].n;
+      s.p = limb(q, [(q[0] - z[0]) / l, (q[1] - z[1]) / l], 0.72 * RT * Math.pow(n, 0.6), s.pad, s.pad[2]);
+    });
+    foot = RT * Math.pow(all, 0.6) * 1.8;
+    TREE_ROOTS.forEach(function (b) { var c = [X0 + b[0] * sx * 0.95, yb + b[1] * hr]; rs.push({ from: 0, at: 1, n: 26, pad: [c[0], c[1], b[2] * sx, hr * 0.13], p: Math.abs(b[0]) < 0.1 ? [[X0, yr + 1], [X0, yb + b[1] * hr * 0.6]] : limb([X0, yr + D], [0, 1], Math.abs(b[0]) * foot * 0.84, c, b[2] * sx) }); });
+    var crown = grow(sp, -Math.PI / 2, RT, 0.6), roots = grow(rs, Math.PI / 2, foot / 2.3 / Math.pow(26 * TREE_ROOTS.length, 0.62), 0.62);
+    roots.forEach(function (r) { r.root = 1; });
+    var pole = [X0 + sx * 0.05, top], far = Math.sqrt(Math.pow(Math.max(pole[0], W - pole[0]), 2) + yb * yb), trails = [], n = Math.round(Math.min(230, 70 + W / 9)), i, q;
+    for (i = 0; i < n; i++) { q = Math.sqrt((i + rnd()) / n); trails.push({ r: 22 + q * far, a: rnd() * 6.2832, w: 0.5 + rnd() * rnd() * 1.1, o: 0.05 + rnd() * rnd() * 0.3, c: rnd() < 0.74 ? '200,210,255' : rnd() < 0.6 ? '238,231,217' : '240,196,108' }); }
+    return { W: W, H: H, yb: yb, sy: sy, k: k, L: crown.concat(roots), pole: pole, trails: trails, gl: ['245,247,252', '171,182,243', '240,196,108'].map(treeGlow), col: Array.apply(null, Array(41)).map(function (_, i) { var f = Math.min(3.999, i / 10), a = TREE_COL[Math.floor(f)], b = TREE_COL[Math.floor(f) + 1], u = f - Math.floor(f); return 'rgb(' + a.map(function (v, j) { return Math.round(v + (b[j] - v) * u); }) + ')'; }) };
+  }
+  function treeGlow(c) {
+    var g = document.createElement('canvas'), x = g.getContext('2d'), r; g.width = g.height = 64;
+    r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + c + ',.95)'); r.addColorStop(0.09, 'rgba(' + c + ',.55)'); r.addColorStop(0.28, 'rgba(' + c + ',.13)'); r.addColorStop(1, 'rgba(' + c + ',0)');
+    x.fillStyle = r; x.fillRect(0, 0, 64, 64); return g;
+  }
+  function treeSky(c, m, t) {   // behind it: the stars turn round the pole star while it grows, as on a long exposure, over the edge of a planet
+    var W = m.W, H = m.H, R = W * 1.9 + 600, cy = m.yb + R, turn = 0.72 * (1 - Math.pow(1 - Math.min(1, t / TREE_T), 1.7)), up = Math.min(1, t / 1.2), g, i, s;
+    g = c.createLinearGradient(0, 0, 0, m.yb); g.addColorStop(0, '#080b18'); g.addColorStop(0.55, '#0b1024'); g.addColorStop(0.88, '#131a39'); g.addColorStop(1, '#1c2549');
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H); c.lineCap = 'round';
+    for (i = 0; i < m.trails.length; i++) { s = m.trails[i]; c.globalAlpha = s.o * up; c.strokeStyle = 'rgb(' + s.c + ')'; c.lineWidth = s.w; c.beginPath(); c.arc(m.pole[0], m.pole[1], s.r, s.a - turn, s.a + 0.004); c.stroke(); }
+    c.globalAlpha = 1;
+    g = c.createRadialGradient(W / 2, cy, R, W / 2, cy, R + m.sy * 0.16); g.addColorStop(0, 'rgba(126,148,232,.34)'); g.addColorStop(0.16, 'rgba(110,130,220,.14)'); g.addColorStop(1, 'rgba(110,130,220,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createLinearGradient(0, m.yb, 0, H); g.addColorStop(0, '#0a0e20'); g.addColorStop(1, '#05070f'); c.fillStyle = g; c.beginPath(); c.arc(W / 2, cy, R, 0, 6.2832); c.fill();
+    c.strokeStyle = 'rgba(196,205,247,.5)'; c.lineWidth = 1; c.beginPath(); c.arc(W / 2, cy, R, -Math.PI / 2 - 0.5 * up, -Math.PI / 2 + 0.5 * up); c.stroke();
+  }
+  function treePole(c, m, t) {   // the pole star, in the shape of Polaris's own
+    var a = Math.min(1, t / 1.4), r = 12 + 3 * m.k, x = m.pole[0], y = m.pole[1], i, q;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 * a; c.drawImage(m.gl[0], x - r * 4, y - r * 4, r * 8, r * 8);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.fillStyle = '#f5f7fc'; c.beginPath();
+    for (i = 0; i < 8; i++) { q = i % 2 ? r * 0.21 : r; c[i ? 'lineTo' : 'moveTo'](x + Math.sin(i * Math.PI / 4) * q, y - Math.cos(i * Math.PI / 4) * q); }
+    c.fill(); c.fillStyle = '#ff6c0c'; c.beginPath(); c.arc(x, y, r * 0.14, 0, 6.2832); c.fill();
+  }
+  function treeStep(c, h, m, t) {   // c: the tree, each piece drawn once; h: the sky, for the light at the growing tips. Answers how many threads still grow.
+    var live = 0;
+    c.lineCap = 'butt'; c.globalCompositeOperation = h.globalCompositeOperation = 'lighter';
+    m.L.forEach(function (s) {
+      if (s.lit) return; live++;
+      var n = s.p.length - 1, f = Math.min(1, (t - s.t0 * (s.root ? 0.7 : 1)) / (s.root ? 3.2 : 5.1)), e, j, to, q, R, a;
+      if (f <= 0) return; e = Math.round(n * (1 - Math.pow(1 - f, 1.55)));
+      for (j = s.i; j < e; j = to) {   // in short pieces, each thread's cut at its own places, so the cuts never line up across the trunk
+        to = Math.min(e, j + 5 - (j + s.o) % 5); q = s.p[(j + to) >> 1];
+        c.globalAlpha = Math.min(0.85, (s.root ? 0.45 : 0.66) * s.b * q.a) * Math.min(1, (j + to) / (s.root ? 20 : 12)); c.strokeStyle = m.col[Math.round(40 * j / n)]; c.lineWidth = (q.n > 1 ? 0.95 : 0.75) * Math.max(0.9, m.k);
+        c.beginPath(); c.moveTo(s.p[j].x, s.p[j].y); while (j++ < to) c.lineTo(s.p[j].x, s.p[j].y); c.stroke();
+      }
+      s.i = e; q = s.p[e];
+      if (e < n) { h.globalAlpha = 0.34; h.drawImage(m.gl[1], q.x - 7, q.y - 7, 14, 14); return; }
+      s.lit = 1;
+      if (s.root) { c.globalAlpha = 0.3; c.drawImage(m.gl[1], q.x - 4, q.y - 4, 8, 8); return; }
+      a = s.b > 1.22 ? 2 : s.b > 1 ? 1 : 0; R = [6.5, 11, 20][a] * m.k;
+      c.globalAlpha = 0.085; c.drawImage(m.gl[1], q.x - 60 * m.k, q.y - 60 * m.k, 120 * m.k, 120 * m.k);
+      c.globalAlpha = [0.78, 0.92, 1][a]; c.drawImage(m.gl[s.b > 1.26 ? 2 : s.b > 0.8 ? 0 : 1], q.x - R, q.y - R, 2 * R, 2 * R);
+    });
+    return live;
+  }
+  var tree = { raf: 0, t: 0, last: 0, m: null };
+  function treeCtx(id) { return $(id).getContext('2d'); }
+  function treePaint() { treeSky(treeCtx('#tree-sky'), tree.m, tree.t); var n = treeStep(treeCtx('#tree-art'), treeCtx('#tree-sky'), tree.m, tree.t); treePole(treeCtx('#tree-sky'), tree.m, tree.t); return n; }
+  function treeTick(now) {   // 30 frames a second; it waits while the intro or N covers it
+    tree.raf = requestAnimationFrame(treeTick); if (now - tree.last < 30) return;
+    if (!document.querySelector('#intro, #calm:not([hidden])')) { tree.t += Math.min(0.06, (now - tree.last) / 1000); if (!treePaint()) { cancelAnimationFrame(tree.raf); tree.raf = 0; } }
+    tree.last = now;
+  }
+  function renderTree() {   // starts it when the tab opens, and draws it again at the same age when the window's size changes
+    var cv = $('#tree-sky'), W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!W || (tree.m && tree.m.W === W && tree.m.H === H)) return;
+    if (!tree.m) tree.t = calmStill() ? TREE_T : 0;
+    ['#tree-sky', '#tree-art'].forEach(function (id) { var c = $(id); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); treeCtx(id).setTransform(dpr, 0, 0, dpr, 0, 0); });
+    tree.m = treeBuild(W, H, Math.max(0, $('.top').getBoundingClientRect().bottom - cv.getBoundingClientRect().top) + 38);
+    if (treePaint() && !tree.raf) { tree.last = performance.now(); tree.raf = requestAnimationFrame(treeTick); }
+  }
+  function treeStop() { if (tree.raf) cancelAnimationFrame(tree.raf); tree.raf = 0; tree.m = null; }
+  window.addEventListener('resize', function () { if (tree.m) renderTree(); });
   function calmWake() {
     var el = $('#calm'); if (!el || el.hidden || calm.leaving) return;
     el.classList.add('is-awake'); clearTimeout(calm.idle);
@@ -8559,7 +8730,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var page = function (name, t, h, id) { return { name: name, tab: t, run: function () { goHash(h); thOpen(id, true); goTop(); } }; };
     var bar = function (name, open) { return { name: name, tab: 'todo', run: function () { goHash('#todo'); open(); } }; };
     var over = function (name, t, run) { return { name: name, tab: t, over: true, run: run }; };
-    return [tab('To-do', 'todo', '#todo'), tab('Research', 'thesis', '#research'), tab('Launchpad', 'apply', '#apply'), tab('Compass', '', '#compass'), tab('Library', '-', '#library'), tab('Week view', '-', '#timeline'),
+    return [tab('To-do', 'todo', '#todo'), tab('Research', 'thesis', '#research'), tab('Launchpad', 'apply', '#apply'), tab('Tree', 'tree', '#tree'), tab('Compass', '', '#compass'), tab('Library', '-', '#library'), tab('Week view', '-', '#timeline'),
       page('Important', 'thesis', '#research', 'th:important'), page('Research canvas', 'thesis', '#research', 'th:canvas'), { name: 'Sims', tab: 'thesis', run: function () { goSims(null); } }]
       .concat(planGet() ? [page('Plan', 'apply', '#apply', 'th:plan')] : [],
       [bar('Note', function () { fnoteOpen(true, true); }), bar('Later', function () { laterOpen(true, true); }), bar('Calendar', function () { calOpen(true); $('#cbar-h').focus(); }),
@@ -12979,7 +13150,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
      cards, each with its own notes, and a note opens big. Project notes are notebook pages with space 'proj',
      pj (the project) and pm (its task, or null for the whole project); they stay out of Research. */
   var PJ_KEY = 'polaris:pj', PJ_TONE = { todo: 'none', doing: 'mid', waiting: 'warn', done: 'go' };
-  var PJ_FROM = { '#todo': 'To-do', '#timeline': 'Timeline', '#compass': 'Compass', '#research': 'Research', '#thesis': 'Research', '#apply': 'Launchpad', '#library': 'Library', '#table': 'Library' };
+  var PJ_FROM = { '#todo': 'To-do', '#timeline': 'Timeline', '#compass': 'Compass', '#research': 'Research', '#thesis': 'Research', '#apply': 'Launchpad', '#tree': 'Tree', '#library': 'Library', '#table': 'Library' };
   var TASKS_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2l1.3 1.3 2.2-2.4M2.5 9.7 3.8 11l2.2-2.4M8.5 4.6h5M8.5 10.1h5"/></svg>';
   var LOG_ICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="4" r="1.4"/><circle cx="4" cy="8" r="1.4"/><circle cx="4" cy="12" r="1.4"/><path d="M7.5 4h6M7.5 8h6M7.5 12h4"/></svg>';
   function isPjPage(pg) { return !!pg && pg.space === 'proj'; }

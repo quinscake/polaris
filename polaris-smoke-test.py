@@ -50,7 +50,7 @@ async def main():
             if await page.evaluate("document.body.hasAttribute('data-focus')"):
                 await page.click('#btn-focus'); await page.wait_for_timeout(500)
                 if await page.evaluate("document.body.hasAttribute('data-focus')"): problems.append(name + ': the star did not end focus')
-            for tab, view in (('#todo', 'todo'), ('#timeline', 'timeline'), ('#compass', 'compass'), ('#research', 'thesis'), ('#apply', 'apply'), ('#library', 'table')):
+            for tab, view in (('#todo', 'todo'), ('#timeline', 'timeline'), ('#compass', 'compass'), ('#research', 'thesis'), ('#apply', 'apply'), ('#tree', 'tree'), ('#library', 'table')):
                 await page.evaluate('h => location.hash = h', tab); await page.wait_for_timeout(400)
                 if not await page.locator('main section:not([hidden])').count(): problems.append(name + ': nothing shown on ' + tab)
                 shown = await page.evaluate('document.body.dataset.view')

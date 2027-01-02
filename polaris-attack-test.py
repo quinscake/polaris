@@ -80,7 +80,7 @@ async def attack(browser, w, bad):
             if not await S.until(p, '!(%s)("%s")' % (OPEN, box)): bad.append('%d px: %s doesn’t close' % (w, where))
     await p.goto(S.SITE + '#todo'); await p.wait_for_timeout(2500)
     if await p.evaluate("document.body.innerText.indexOf('onerror=') < 0"): bad.append('%d px: the test texts are not on the screen' % w)
-    for tab in ('#todo', '#timeline', '#library', '#compass', '#research', '#apply'):
+    for tab in ('#todo', '#timeline', '#library', '#compass', '#research', '#apply', '#tree'):
         await p.evaluate('h => { location.hash = h; }', tab); await p.wait_for_timeout(300); await look(tab); seen = set() if tab == '#todo' else {'mm-close|', 'td-close|'}   # Close the day looks the same from every tab, and fades out slowly
         for _ in range(140):
             k = next((k for k in await p.evaluate(FIND) if k not in seen and k.split('|')[0] not in SKIP), None)
