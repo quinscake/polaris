@@ -755,11 +755,58 @@ body[data-view="apply"] #btn-new-project{display:none !important}
 /* ---------- hot tabs ---------- */
 
 /* ---------- tree ---------- */
-/* a picture that fills the window behind the header: nothing to log or add there */
-body[data-view="tree"] :is(#quick-add,#reminders,#btn-new-project,.bee,#vfx){display:none !important}
-.view-tree canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
-html[data-theme="pasadena"] .view-tree{position:relative;height:clamp(420px,72vh,760px)}   /* by day it's a framed window on the night */
-html[data-theme="pasadena"] .view-tree canvas{position:absolute;z-index:0;border-radius:18px}
+/* a flat picture with a little house for each topic, and one panel beside it: nothing to log or add there */
+body[data-view="tree"] :is(#quick-add,#reminders,#btn-new-project,.bee){display:none !important}
+.view-tree.has-topics{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:20px;align-items:start}
+.tr-pic{position:relative;width:min(100%,(100vh - 150px) * 1.12);aspect-ratio:964/860;margin:0 auto}
+.tr-pic > svg{display:block;width:100%;height:100%;overflow:visible}
+.tr-pic > svg .g{transform-origin:482px 716px;animation:tr-up 1s cubic-bezier(.2,.8,.3,1) both}   /* it grows each time the tab opens: wood, then the crown from the lowest tier up, then the houses */
+.tr-pic > svg .l{transform-origin:482px 520px;animation:tr-pop .8s cubic-bezier(.2,1.2,.4,1) 1.05s both}
+.tr-pic > svg .l + .l{animation-delay:.8s}
+.tr-pic > svg .l + .l + .l{animation-delay:.55s}
+@keyframes tr-up{from{transform:scale(.5,0)}}
+@keyframes tr-pop{from{transform:scale(.55);opacity:0}}
+.tr-hut{position:absolute;display:flex;flex-direction:column;align-items:center;width:17.6%;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;transform:translateX(-50%);animation:tr-hut .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i,0)*.11s + 1.25s)}
+@keyframes tr-hut{from{opacity:0;scale:.5}}
+.tr-hut svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .18s ease}
+.tr-hut:hover svg{transform:translateY(-3px)}
+.tr-hut .w{fill:#39406f}   /* windows: dark until you pass the topic's test, then lit, with a star by the roof */
+.tr-hut .r{fill:#241634}
+.tr-hut .s{fill:#ffd873;opacity:0}
+.tr-hut.is-lit .w{fill:#ffd873}
+.tr-hut.is-lit .r{fill:#f3c56b}
+.tr-hut.is-lit .s{opacity:1}
+.tr-hut span{margin-top:1px;padding:2px 9px;border:1px solid var(--rule);border-radius:11px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:500;line-height:1.25;text-align:center;white-space:nowrap}
+.tr-hut i{font-style:normal}
+.tr-hut b{font-weight:600;color:var(--accent)}
+.tr-hut:hover span,.tr-hut[aria-pressed="true"] span{border-color:var(--accent)}
+.tr-hut[aria-pressed="true"] span,.tr-hut[aria-pressed="true"] b{background:var(--accent);color:var(--on-accent)}
+.tr-side{max-height:calc(100vh - 150px);overflow:auto;padding:16px 18px 18px;border:1px solid var(--rule);border-radius:14px;background:var(--panel)}
+.tr-side :is(h2,h3,p,ol,ul){margin:0}
+.tr-side h2{font:600 18px/1.3 var(--font-body)}
+.tr-side h2:focus{outline:none}
+.tr-side h3{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--accent)}
+.tr-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tr-side .tr-rows{list-style:none;margin:10px -8px 0;padding:0}
+.tr-side h3 + .tr-rows{margin-top:0}
+.tr-row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 8px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.tr-row:hover{background:var(--panel-2)}
+.tr-row > i{width:12px;height:12px;margin-left:2px;border:1.5px solid var(--muted);border-radius:50%}   /* passed: a gold star */
+.tr-row .star{width:17px;height:17px}
+.tr-row .star path{fill:var(--gold)}
+.tr-row small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tr-side .tr-line{margin-top:5px;color:var(--muted)}
+.tr-list{padding-left:20px;display:grid;gap:6px;font-size:14px}
+.tr-list li::marker{color:var(--muted);font-variant-numeric:tabular-nums}
+.tr-list span{display:block;font-size:13px;color:var(--muted)}
+.tr-side a:not(.btn){color:var(--accent)}
+.tr-side .check{margin-top:16px;color:var(--ink);font-size:14px}
+@media (max-width:899px){   /* the panel under the picture */
+  .view-tree.has-topics{display:block}
+  .tr-side{max-height:none;margin-top:26px;scroll-margin-top:12px}
+}
+@media (max-width:560px){.tr-hut{width:19%}.tr-hut span{padding:1px 8px;font-size:12px}.tr-hut b + i{display:none}}   /* no room for the names: the numbers are the list's, right under it */
+@media (prefers-reduced-motion:reduce){.tr-pic > svg :is(.g,.l),.tr-hut{animation:none}.tr-hut svg{transition:none}}
 
 /* ---------- parking: wide windows ---------- */
 
@@ -2655,7 +2702,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   <main>
     <section id="view-compass" class="view-compass" aria-label="Compass" hidden></section>
     <section id="view-thesis" class="view-thesis" aria-label="Research" hidden></section>
-    <section id="view-tree" class="view-tree" aria-label="Tree" hidden><canvas id="tree-sky" aria-hidden="true"></canvas><canvas id="tree-art" role="img" aria-label="A tree of light with stars in its crown, under the pole star"></canvas></section>
+    <section id="view-tree" class="view-tree" aria-label="Tree" hidden><div class="tr-pic" id="tr-pic"></div><aside class="tr-side" id="tr-side" aria-labelledby="tr-t" hidden></aside></section>
     <section id="view-todo" class="view-todo" aria-label="To-do" hidden>
       <form class="todo-add" id="todo-add" autocomplete="off">
         <label for="td-text" class="sr-only">New task</label>
@@ -2767,7 +2814,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 12;
+  var BOARD_V = 13;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -2990,6 +3037,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     var thOld = !(s.thesis && s.thesis.v === 2);
     out.thesis = normThesis(s);
     out.apply = normApply(s.apply);
+    out.tree = normTree(s.tree);
     out.note = typeof s.note === 'string' ? s.note.slice(0, NOTE_MAX) : '';   // the To-do note
     var apDocIds = {}; out.apply.docs.forEach(function (d) { apDocIds[d.id] = 1; });
     out.thesis.pages.forEach(function (pg) { if (pg.space === 'apply' && pg.doc && !apDocIds[pg.doc]) pg.doc = null; });
@@ -4182,7 +4230,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     $('#view-timeline').hidden = view !== 'timeline';
     $('#view-todo').hidden = view !== 'todo';
     $('#view-compass').hidden = view !== 'compass';
-    $('#view-tree').hidden = view !== 'tree'; if (view !== 'tree') treeStop();
+    $('#view-tree').hidden = view !== 'tree';
     if (view === 'project' && !pjId()) { location.hash = ui.pjFrom || '#timeline'; return; }   // that project is gone
     if (view === 'project') ui.pj = pjId();
     $('#view-thesis').hidden = view !== 'thesis' && view !== 'apply' && view !== 'project';   // Launchpad and projects use the notebook too, each in its own space
@@ -6310,165 +6358,72 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function skyStop() { if (sky.raf) cancelAnimationFrame(sky.raf); sky.raf = 0; }
   // ===== the Tree (2 Jan) ==============================================================================================
-  // A tab of its own: a tree of light grows from the ground up to the pole star each time the tab opens, then rests. Every
-  // star in its crown has one thread that runs all the way down to the foot, and side by side the threads are the limbs and
-  // the trunk (the pipe model: Shinozaki et al. 1964). The twigs find their stars by space colonization (Runions, Lane &
-  // Prusinkiewicz 2007). The seed is fixed, so it is the same tree every time and its boughs (TREE_PADS) keep their places.
-  var TREE_T = 9;   // seconds to grow
-  var TREE_PADS = [   // the clouds of the crown: x, y and half-width, the limb each leaves (0: the trunk) and where along it
-    [-0.82, 0.44, 0.27, 0, 0.24], [-0.68, 0.67, 0.26, 0, 0.42], [-0.34, 0.845, 0.21, 0, 0.64], [0.05, 0.905, 0.22, 0, 1], [0.43, 0.815, 0.22, 0, 0.7], [0.72, 0.615, 0.26, 0, 0.46], [0.84, 0.39, 0.27, 0, 0.29],
-    [-0.50, 0.535, 0.14, 1, 0.42], [-0.32, 0.70, 0.14, 2, 0.42], [0.33, 0.675, 0.14, 6, 0.42], [0.42, 0.51, 0.16, 7, 0.42]];
-  var TREE_ROOTS = [[-0.80, 0.36, 0.22], [-0.42, 0.68, 0.17], [-0.03, 0.80, 0.14], [0.37, 0.70, 0.17], [0.78, 0.38, 0.22]];
-  var TREE_TRUNK = [[0, 0], [0, 0.08], [0.03, 0.19], [0.01, 0.33], [-0.045, 0.46], [-0.02, 0.59], [0.045, 0.71], [0.04, 0.8], [0.05, 0.86]];
-  var TREE_COL = [[240, 208, 160], [238, 226, 205], [222, 223, 240], [176, 188, 246], [190, 202, 250]];   // a thread: warm at the foot, paper white, then indigo at its tip
-  function treeBuild(W, H, top) {
-    var seed = 20270102, rnd = function () { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
-    var yb = H - Math.max(84, H * 0.16), sy = yb - top, sx = Math.min(W * 0.43, sy * 0.95), k = Math.sqrt(sx * sy) / 510, D = Math.max(4, sy / 105), X0 = W / 2;
-    function at(P, t) {   // a smooth line through points (Catmull-Rom)
-      var n = P.length - 1, f = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(f), u = f - i, g = function (j) { return P[Math.max(0, Math.min(n, j))]; }, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2);
-      return [0, 1].map(function (j) { return 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u); });
+  // A tab of its own: a flat tree on a small island that grows each time the tab opens, with the board's topics in it
+  // (state.tree), a little house for each. The foundations are rooms among the roots; the others stand on the boughs from
+  // the lowest up, in the order you learn them. A tap opens one in the panel: what to learn, then what to read. Passing its
+  // test lights its windows. The drawing is Polaris's own (docs/tree/draw.py makes it).
+  var TREE_PIC = '<svg viewBox="0 0 964 860" role="img" aria-label="A tree on a small island in the sky"><circle cx="482" cy="330" r="330" fill="#abb6f3" opacity=".05"/><circle cx="482" cy="330" r="250" fill="#abb6f3" opacity=".05"/><path fill="#33204a" d="M150 712C150 800 246 854 482 854S814 800 814 712Z"/><path fill="#49305f" d="M150 712C150 776 246 816 482 816S814 776 814 712Z"/><path fill="#2a9f83" d="M138 716C138 696 172 684 222 684H742C792 684 826 696 826 716q-31.27 18 -62.55 0q-31.27 26 -62.55 0q-31.27 18 -62.55 0q-31.27 26 -62.55 0q-31.27 18 -62.55 0q-31.27 26 -62.55 0q-31.27 18 -62.55 0q-31.27 26 -62.55 0q-31.27 18 -62.55 0q-31.27 26 -62.55 0q-31.27 18 -62.55 0Z"/><path fill="#5fd0a5" d="M200 692h170a5 5 0 0 1 0 10H200a5 5 0 0 1 0-10zM604 690h130a5 5 0 0 1 0 10H604a5 5 0 0 1 0-10zM392 692h16a5 5 0 0 1 0 10h-16a5 5 0 0 1 0-10z"/><g fill="#5f4377"><rect x="236" y="752" width="34" height="14" rx="7"/><rect x="694" y="756" width="30" height="12" rx="6"/><rect x="468" y="832" width="26" height="10" rx="5"/></g><g class="l"><path fill="#1b7767" d="M211 164a39 39 0 1 0 78 0a39 39 0 1 0 -78 0M242 132a51 51 0 1 0 102 0a51 51 0 1 0 -102 0M287 115a59 59 0 1 0 118 0a59 59 0 1 0 -118 0M348 136a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M399 166a35 35 0 1 0 71 0a35 35 0 1 0 -71 0M289 168a51 51 0 1 0 102 0a51 51 0 1 0 -102 0M691 146a39 39 0 1 0 78 0a39 39 0 1 0 -78 0M636 114a51 51 0 1 0 102 0a51 51 0 1 0 -102 0M575 97a59 59 0 1 0 118 0a59 59 0 1 0 -118 0M534 118a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M511 148a35 35 0 1 0 71 0a35 35 0 1 0 -71 0M589 150a51 51 0 1 0 102 0a51 51 0 1 0 -102 0M342 183a42 42 0 1 0 85 0a42 42 0 1 0 -85 0M376 149a55 55 0 1 0 110 0a55 55 0 1 0 -110 0M425 130a64 64 0 1 0 127 0a64 64 0 1 0 -127 0M490 153a53 53 0 1 0 106 0a53 53 0 1 0 -106 0M546 185a38 38 0 1 0 76 0a38 38 0 1 0 -76 0M427 187a55 55 0 1 0 110 0a55 55 0 1 0 -110 0"/><path fill="#2a9f83" d="M212 155a33 33 0 1 0 66 0a33 33 0 1 0 -66 0M245 123a43 43 0 1 0 86 0a43 43 0 1 0 -86 0M291 106a49 49 0 1 0 99 0a49 49 0 1 0 -99 0M351 127a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M399 157a30 30 0 1 0 59 0a30 30 0 1 0 -59 0M292 159a43 43 0 1 0 86 0a43 43 0 1 0 -86 0M692 137a33 33 0 1 0 66 0a33 33 0 1 0 -66 0M639 105a43 43 0 1 0 86 0a43 43 0 1 0 -86 0M580 88a49 49 0 1 0 99 0a49 49 0 1 0 -99 0M537 109a41 41 0 1 0 82 0a41 41 0 1 0 -82 0M511 139a30 30 0 1 0 59 0a30 30 0 1 0 -59 0M592 141a43 43 0 1 0 86 0a43 43 0 1 0 -86 0M344 174a36 36 0 1 0 71 0a36 36 0 1 0 -71 0M380 140a46 46 0 1 0 93 0a46 46 0 1 0 -93 0M430 121a53 53 0 1 0 107 0a53 53 0 1 0 -107 0M494 144a45 45 0 1 0 89 0a45 45 0 1 0 -89 0M547 176a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M431 178a46 46 0 1 0 93 0a46 46 0 1 0 -93 0"/><path fill="#5fd0a5" d="M260 113a29 21 0 0 1 59 0c-16 -8 -43 -8 -59 0zM307 91a37 26 0 0 1 74 0c-20 -10 -54 -10 -74 0zM368 117a25 17 0 0 1 50 0c-13 -7 -37 -7 -50 0zM662 95a29 21 0 0 1 59 0c-16 -8 -43 -8 -59 0zM599 73a37 26 0 0 1 74 0c-20 -10 -54 -10 -74 0zM562 99a25 17 0 0 1 50 0c-13 -7 -37 -7 -50 0zM395 128a32 22 0 0 1 64 0c-17 -9 -47 -9 -64 0zM446 104a40 28 0 0 1 80 0c-21 -11 -58 -11 -80 0zM512 132a27 19 0 0 1 54 0c-14 -8 -40 -8 -54 0z"/></g><g class="l"><path fill="#1b7767" d="M281 349a42 42 0 1 0 85 0a42 42 0 1 0 -85 0M222 315a55 55 0 1 0 110 0a55 55 0 1 0 -110 0M156 296a64 64 0 1 0 127 0a64 64 0 1 0 -127 0M112 319a53 53 0 1 0 106 0a53 53 0 1 0 -106 0M86 351a38 38 0 1 0 76 0a38 38 0 1 0 -76 0M171 353a55 55 0 1 0 110 0a55 55 0 1 0 -110 0M604 321a42 42 0 1 0 85 0a42 42 0 1 0 -85 0M638 287a55 55 0 1 0 110 0a55 55 0 1 0 -110 0M687 268a64 64 0 1 0 127 0a64 64 0 1 0 -127 0M752 291a53 53 0 1 0 106 0a53 53 0 1 0 -106 0M808 323a38 38 0 1 0 76 0a38 38 0 1 0 -76 0M689 325a55 55 0 1 0 110 0a55 55 0 1 0 -110 0M544 317a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M477 278a62 62 0 1 0 125 0a62 62 0 1 0 -125 0M403 257a72 72 0 1 0 144 0a72 72 0 1 0 -144 0M352 283a60 60 0 1 0 120 0a60 60 0 1 0 -120 0M324 319a43 43 0 1 0 86 0a43 43 0 1 0 -86 0M420 322a62 62 0 1 0 125 0a62 62 0 1 0 -125 0M264 273a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M290 248a42 42 0 1 0 83 0a42 42 0 1 0 -83 0M327 233a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M376 251a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M418 275a29 29 0 1 0 58 0a29 29 0 1 0 -58 0M328 276a42 42 0 1 0 83 0a42 42 0 1 0 -83 0M498 261a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M524 236a42 42 0 1 0 83 0a42 42 0 1 0 -83 0M561 221a48 48 0 1 0 96 0a48 48 0 1 0 -96 0M610 239a40 40 0 1 0 80 0a40 40 0 1 0 -80 0M652 263a29 29 0 1 0 58 0a29 29 0 1 0 -58 0M562 264a42 42 0 1 0 83 0a42 42 0 1 0 -83 0"/><path fill="#2a9f83" d="M283 340a36 36 0 1 0 71 0a36 36 0 1 0 -71 0M226 306a46 46 0 1 0 93 0a46 46 0 1 0 -93 0M161 287a53 53 0 1 0 107 0a53 53 0 1 0 -107 0M115 310a45 45 0 1 0 89 0a45 45 0 1 0 -89 0M87 342a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M175 344a46 46 0 1 0 93 0a46 46 0 1 0 -93 0M606 312a36 36 0 1 0 71 0a36 36 0 1 0 -71 0M642 278a46 46 0 1 0 93 0a46 46 0 1 0 -93 0M692 259a53 53 0 1 0 107 0a53 53 0 1 0 -107 0M756 282a45 45 0 1 0 89 0a45 45 0 1 0 -89 0M809 314a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M693 316a46 46 0 1 0 93 0a46 46 0 1 0 -93 0M547 308a40 40 0 1 0 81 0a40 40 0 1 0 -81 0M482 269a52 52 0 1 0 105 0a52 52 0 1 0 -105 0M409 248a60 60 0 1 0 121 0a60 60 0 1 0 -121 0M357 274a50 50 0 1 0 101 0a50 50 0 1 0 -101 0M326 310a36 36 0 1 0 73 0a36 36 0 1 0 -73 0M425 313a52 52 0 1 0 105 0a52 52 0 1 0 -105 0M265 264a27 27 0 1 0 54 0a27 27 0 1 0 -54 0M292 239a35 35 0 1 0 70 0a35 35 0 1 0 -70 0M329 224a40 40 0 1 0 81 0a40 40 0 1 0 -81 0M378 242a34 34 0 1 0 67 0a34 34 0 1 0 -67 0M418 266a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M330 267a35 35 0 1 0 70 0a35 35 0 1 0 -70 0M499 252a27 27 0 1 0 54 0a27 27 0 1 0 -54 0M526 227a35 35 0 1 0 70 0a35 35 0 1 0 -70 0M563 212a40 40 0 1 0 81 0a40 40 0 1 0 -81 0M612 230a34 34 0 1 0 67 0a34 34 0 1 0 -67 0M652 254a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M564 255a35 35 0 1 0 70 0a35 35 0 1 0 -70 0"/><path fill="#5fd0a5" d="M249 294a32 22 0 0 1 64 0c-17 -9 -47 -9 -64 0zM182 270a40 28 0 0 1 80 0c-21 -11 -58 -11 -80 0zM142 298a27 19 0 0 1 54 0c-14 -8 -40 -8 -54 0zM657 266a32 22 0 0 1 64 0c-17 -9 -47 -9 -64 0zM708 242a40 28 0 0 1 80 0c-21 -11 -58 -11 -80 0zM774 270a27 19 0 0 1 54 0c-14 -8 -40 -8 -54 0zM508 254a36 25 0 0 1 72 0c-19 -10 -53 -10 -72 0zM432 228a45 32 0 0 1 90 0c-24 -13 -66 -13 -90 0zM387 259a31 21 0 0 1 61 0c-16 -9 -45 -9 -61 0zM304 232a24 17 0 0 1 48 0c-13 -7 -35 -7 -48 0zM343 214a30 21 0 0 1 60 0c-16 -8 -44 -8 -60 0zM393 235a20 14 0 0 1 41 0c-11 -6 -30 -6 -41 0zM538 220a24 17 0 0 1 48 0c-13 -7 -35 -7 -48 0zM577 202a30 21 0 0 1 60 0c-16 -8 -44 -8 -60 0zM627 223a20 14 0 0 1 41 0c-11 -6 -30 -6 -41 0z"/></g><g class="l"><path fill="#1b7767" d="M36 536a45 45 0 1 0 90 0a45 45 0 1 0 -90 0M72 500a58 58 0 1 0 116 0a58 58 0 1 0 -116 0M124 480a67 67 0 1 0 134 0a67 67 0 1 0 -134 0M193 504a56 56 0 1 0 112 0a56 56 0 1 0 -112 0M251 538a40 40 0 1 0 81 0a40 40 0 1 0 -81 0M126 540a58 58 0 1 0 116 0a58 58 0 1 0 -116 0M842 510a45 45 0 1 0 90 0a45 45 0 1 0 -90 0M780 474a58 58 0 1 0 116 0a58 58 0 1 0 -116 0M710 454a67 67 0 1 0 134 0a67 67 0 1 0 -134 0M663 478a56 56 0 1 0 112 0a56 56 0 1 0 -112 0M636 512a40 40 0 1 0 81 0a40 40 0 1 0 -81 0M726 514a58 58 0 1 0 116 0a58 58 0 1 0 -116 0"/><path fill="#2a9f83" d="M38 527a38 38 0 1 0 75 0a38 38 0 1 0 -75 0M76 491a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M129 471a56 56 0 1 0 113 0a56 56 0 1 0 -113 0M197 495a47 47 0 1 0 94 0a47 47 0 1 0 -94 0M253 529a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M130 531a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M844 501a38 38 0 1 0 75 0a38 38 0 1 0 -75 0M784 465a49 49 0 1 0 98 0a49 49 0 1 0 -98 0M716 445a56 56 0 1 0 113 0a56 56 0 1 0 -113 0M667 469a47 47 0 1 0 94 0a47 47 0 1 0 -94 0M638 503a34 34 0 1 0 68 0a34 34 0 1 0 -68 0M730 505a49 49 0 1 0 98 0a49 49 0 1 0 -98 0"/><path fill="#5fd0a5" d="M92 477a34 24 0 0 1 67 0c-18 -9 -49 -9 -67 0zM146 453a42 29 0 0 1 84 0c-22 -12 -62 -12 -84 0zM216 482a29 20 0 0 1 57 0c-15 -8 -42 -8 -57 0zM809 451a34 24 0 0 1 67 0c-18 -9 -49 -9 -67 0zM738 427a42 29 0 0 1 84 0c-22 -12 -62 -12 -84 0zM695 456a29 20 0 0 1 57 0c-15 -8 -42 -8 -57 0z"/></g><g class="g"><path fill="#74435f" d="M433 682C429 675 426 686 422 688C418 690 412 693 407 696C402 698 398 700 392 701C386 702 379 702 372 701C365 701 355 700 349 699C342 698 336 697 332 697C327 698 323 700 323 702C322 704 325 708 328 711C332 713 338 714 345 717C351 719 360 723 368 725C376 727 384 730 392 731C399 732 407 732 414 732C421 732 428 731 434 731C439 731 447 738 447 730C447 722 437 689 433 682ZM513 730C513 738 521 731 527 731C533 731 540 732 547 732C555 732 562 732 570 731C578 730 586 727 594 725C602 723 611 719 617 717C624 714 630 713 634 711C637 708 640 704 639 702C639 700 635 698 630 697C626 697 620 698 613 699C607 700 597 701 590 701C583 702 576 702 570 701C564 700 559 698 554 696C549 693 543 690 538 688C534 685 531 675 527 682C522 689 513 722 513 730ZM434 708C427 709 434 716 434 722C434 727 434 735 434 741C433 747 433 753 432 759C431 765 429 771 427 778C425 784 422 791 420 797C418 802 415 807 415 810C414 813 415 815 416 816C417 816 419 816 421 814C424 812 427 807 431 803C434 798 440 792 444 787C448 781 453 775 456 769C460 762 463 755 465 749C468 742 471 735 473 729C475 724 484 720 478 716C471 713 442 707 434 708ZM482 716C476 719 485 724 487 730C489 735 492 743 494 750C497 757 500 764 504 771C508 777 513 784 517 790C522 796 528 802 532 807C536 811 540 816 543 818C545 820 547 820 548 820C550 819 550 817 549 814C548 810 545 805 543 800C540 794 537 786 534 780C532 774 529 767 528 761C527 755 526 749 526 742C526 736 526 728 526 723C526 717 533 709 526 708C518 707 489 712 482 716ZM460 717C454 720 462 726 463 733C464 739 466 748 468 755C469 762 470 769 471 776C472 782 472 789 472 795C473 801 472 809 473 814C473 820 472 825 473 828C473 830 474 832 475 832C477 832 478 831 479 828C481 826 482 821 483 816C485 810 487 803 488 797C490 790 492 784 493 776C494 769 495 762 496 754C497 746 498 738 498 731C499 725 506 717 500 715C494 713 466 714 460 717Z"/><path fill="#74435f" d="M487 601C490 592 478 595 472 590C466 586 458 580 449 575C440 570 430 565 419 562C409 559 397 558 386 557C374 556 362 556 351 556C340 556 329 556 318 557C308 558 298 558 288 559C279 561 269 562 260 564C252 565 243 566 235 568C226 570 217 572 208 573C200 575 191 577 184 579C177 581 171 581 167 583C163 585 160 589 160 591C161 594 165 596 169 597C173 598 179 596 186 595C193 595 203 594 211 593C220 593 229 592 237 592C246 591 254 591 263 591C272 590 281 590 290 590C299 590 308 590 318 591C328 592 338 593 349 594C359 595 371 597 380 599C389 601 397 603 405 606C412 609 417 613 423 617C429 621 435 627 440 632C445 636 445 648 453 643C461 638 484 610 487 601ZM505 612C513 618 514 605 520 601C526 596 534 590 541 585C548 580 555 576 563 573C571 570 579 568 589 566C598 564 610 562 620 561C630 560 641 559 650 558C659 557 668 557 676 558C685 558 693 559 701 560C710 560 718 561 726 562C735 563 744 563 753 564C762 565 773 566 780 567C788 568 794 569 799 569C803 568 807 566 808 563C808 561 805 557 801 555C797 553 790 552 783 551C776 549 766 546 757 544C748 542 738 540 730 538C721 536 713 535 705 533C696 532 688 530 679 529C669 527 660 527 650 526C640 525 629 525 618 525C607 525 594 525 583 526C572 527 560 528 549 531C538 534 528 539 518 543C509 547 499 554 492 558C485 562 473 559 475 568C477 577 498 607 505 612ZM497 463C500 455 488 453 481 447C475 440 467 431 458 424C449 417 440 409 430 404C420 398 410 395 399 392C389 389 378 386 368 385C358 383 348 381 338 380C329 379 320 379 311 379C302 379 293 379 285 380C277 380 269 381 261 382C254 383 246 384 239 386C232 387 224 389 219 391C213 392 208 392 205 394C202 396 199 399 200 401C200 403 203 405 207 406C211 406 215 405 221 404C227 404 234 403 241 403C248 402 255 402 263 402C270 402 277 402 285 402C293 403 301 403 309 404C317 405 325 406 334 408C342 410 351 412 360 415C369 418 379 421 387 424C396 428 403 431 410 436C417 441 424 447 430 454C437 461 444 470 449 477C455 483 455 496 463 493C471 491 494 470 497 463ZM503 462C511 465 512 452 518 446C524 440 532 431 539 425C546 419 553 412 561 408C568 403 576 400 584 396C592 393 602 390 610 388C619 385 628 383 636 381C644 380 651 379 659 378C667 378 674 378 681 378C689 378 696 378 703 378C710 378 718 378 725 379C732 379 740 380 746 381C752 381 757 383 761 382C765 381 768 379 769 377C769 375 766 372 763 370C760 368 754 368 749 367C743 365 735 363 727 362C720 360 712 359 705 358C697 357 690 356 683 355C675 355 667 354 658 354C650 354 641 354 632 355C623 355 613 357 604 359C594 360 583 362 573 365C563 368 553 371 543 376C533 381 524 388 515 395C506 401 497 410 490 416C483 421 471 422 473 430C475 438 496 459 503 462ZM489 322C492 316 483 312 479 305C474 299 469 289 464 282C458 274 453 266 447 260C442 253 436 247 430 242C424 236 418 231 412 226C406 221 400 217 393 213C386 210 379 208 372 206C366 204 358 203 353 203C347 202 343 200 339 201C336 201 333 203 332 205C332 206 334 210 337 211C340 213 344 214 349 216C354 217 361 219 367 222C372 224 378 227 383 231C388 234 392 238 397 243C402 248 407 254 412 259C416 265 420 270 425 276C429 283 434 290 438 298C442 305 447 315 450 321C454 328 453 338 459 338C466 338 486 327 489 322ZM494 310C500 311 500 300 505 293C510 287 516 277 521 270C527 263 532 256 538 249C543 243 548 239 553 234C559 229 565 224 570 220C575 216 580 212 586 209C592 206 598 204 604 202C610 200 618 198 623 197C629 195 634 195 637 193C640 192 642 189 642 187C642 185 639 183 635 183C632 182 627 183 621 183C615 184 607 184 600 185C593 187 585 188 578 191C571 194 564 197 558 201C551 205 544 210 538 215C531 220 525 224 518 231C512 237 505 244 498 251C492 259 485 268 479 274C474 280 464 284 466 290C469 296 487 310 494 310ZM564 711C591 709 559 706 556 702C553 697 548 692 545 687C541 681 538 675 535 668C532 662 530 654 527 648C525 641 523 634 522 627C520 620 519 614 518 607C517 599 517 592 517 583C517 574 518 564 519 554C519 544 520 533 520 523C520 513 520 503 520 493C520 482 520 472 520 461C520 451 519 440 518 429C517 418 515 407 513 396C511 386 508 375 506 366C504 356 502 347 501 338C499 329 498 320 497 312C496 303 495 295 494 287C493 279 492 271 492 263C492 256 492 247 492 239C493 231 494 222 494 215C495 208 497 203 496 198C495 193 492 186 488 185C485 185 479 190 476 194C473 198 473 203 471 210C468 217 465 226 463 234C460 243 458 252 456 261C454 269 454 278 453 287C452 296 452 305 452 314C451 323 451 332 451 342C451 352 452 362 452 372C453 383 454 393 454 403C454 413 454 422 454 431C454 441 453 450 452 459C451 469 449 478 448 488C447 498 446 507 444 517C443 526 441 536 440 546C438 555 436 565 434 575C433 585 431 595 430 605C429 615 429 625 428 634C427 642 428 651 427 658C426 665 425 670 423 676C421 681 418 686 415 691C411 695 407 700 404 704C401 707 369 712 396 713C423 714 537 713 564 711Z"/><ellipse fill="#74435f" cx="482" cy="716" rx="80" ry="15"/><path fill="#8d5874" d="M446 702C450 700 447 693 448 687C449 681 450 673 452 665C453 657 454 649 454 641C455 633 456 624 456 616C457 607 457 598 457 589C458 579 458 570 459 561C460 551 461 541 462 531C463 521 465 511 466 500C467 490 468 480 469 471C470 461 470 451 471 442C471 433 471 424 472 415C472 406 472 398 472 390C472 382 472 374 471 366C471 359 471 351 470 345C470 339 470 333 469 330C469 327 468 328 468 328C467 328 467 327 467 330C466 333 466 339 466 345C466 351 466 359 465 366C465 374 465 382 464 390C463 398 463 406 462 415C462 423 461 432 460 441C459 451 458 460 457 469C456 479 455 489 453 499C452 509 450 519 449 530C448 540 446 550 445 559C444 569 443 578 442 588C442 597 441 606 440 615C439 623 439 631 438 639C436 647 435 655 434 662C432 670 431 677 429 683C428 689 423 695 426 698C429 701 442 704 446 702Z"/></g></svg>';
+  var TREE_SEAT = [[170, 592], [800, 564], [208, 404], [762, 380], [338, 210], [636, 192]], TREE_ROOT = [[300, 776], [664, 776]];   // where a house's floor and a room's middle are, in the picture's own units
+  var TREE_HUT = [
+    '<path fill="#f6ead2" d="M42 118V72h76v46z"/><path fill="#dfc9a6" d="M96 118V72h22v46z"/><path fill="#a8571f" d="M69 118V98a11 11 0 0 1 22 0v20z"/><path class="w" d="M48 93a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M98 93a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path fill="#f0b545" d="M25 76C48 70 66 46 77 15q3-5 6 0C94 46 112 70 135 76q4 7-3 8H28q-7-1-3-8z"/><path fill="#d08f28" d="M80 11q2 1 3 4C94 46 112 70 135 76q4 7-3 8H101C99 58 91 32 80 11z"/>',
+    '<path fill="#ef6f5b" d="M80 20q4 0 7 5l50 86q3 7-4 7H27q-7 0-4-7l50-86q3-5 7-5z"/><path fill="#c9503f" d="M80 20q4 0 7 5l50 86q3 7-4 7H118L80 52z"/><path fill="#f6ead2" d="M80 52l38 66H42z"/><path fill="#dfc9a6" d="M80 52l38 66H80z"/><path fill="#8f3a33" d="M70 118v-16a10 10 0 0 1 20 0v16z"/><path class="w" d="M72 80a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/>',
+    '<path fill="#f6ead2" d="M50 118V84h60v34zM61 74V46h38v28z"/><path fill="#dfc9a6" d="M92 118V84h18v34zM86 74V46h13v28z"/><path fill="#2f6f9c" d="M72 118v-17a8 8 0 0 1 16 0v17z"/><path class="w" d="M74 54h12v13H74zM55 95h11v12H55zM94 95h11v12H94z"/><path fill="#5bb4e5" d="M28 79c12-1 20-5 27-13h50c7 8 15 12 27 13q4 7-2 8H30q-6-1-2-8zM42 44c14-3 25-12 35-30q3-4 6 0c10 18 21 27 35 30q4 6-2 7H44q-6-1-2-7z"/><path fill="#3a8fc2" d="M88 66h17c7 8 15 12 27 13q4 7-2 8H98zM80 12q2 0 3 2c10 18 21 27 35 30q4 6-2 7H94C93 36 88 24 80 12z"/>',
+    '<path fill="#9d8bee" d="M30 118V80a50 50 0 0 1 100 0v38z"/><path fill="#7866cf" d="M80 30a50 50 0 0 1 50 50v38h-22V80c0-22-10-42-28-50z"/><path fill="#f6ead2" d="M41 118V82a39 39 0 0 1 78 0v36z"/><path fill="#dfc9a6" d="M96 118V46a39 39 0 0 1 23 36v36z"/><path class="w" d="M62 78a18 18 0 1 0 36 0a18 18 0 1 0 -36 0"/><path fill="none" stroke="#7866cf" stroke-width="4" d="M62 78h36M80 60v36M62 78a18 18 0 1 0 36 0a18 18 0 1 0-36 0"/><path fill="#7866cf" d="M70 118v-10a10 8 0 0 1 20 0v10z"/>',
+    '<path fill="#8a5372" d="M100 26h13v34h-13z"/><path fill="#b27a93" d="M97 21h19v8H97z"/><path fill="#f6ead2" d="M40 118V68l80-20v70z"/><path fill="#dfc9a6" d="M98 118V53l22-5v70z"/><path fill="#a8456c" d="M49 118V95a9 9 0 0 1 18 0v23z"/><path class="w" d="M78 76h15v17H78zM102 71h12v17h-12z"/><path fill="#ef8ab3" d="M31 64l96-25q6-1 7 5v7q0 4-4 5L34 81q-6 1-7-5v-7q0-4 4-5z"/><path fill="#cf6690" d="M100 46l27-7q6-1 7 5v7q0 4-4 5l-30 8z"/>',
+    '<path fill="#8a5372" d="M77 12h6v44h-6z"/><path fill="#f6ead2" d="M87 17c17 6 27 18 29 32H87z"/><path fill="#dfc9a6" d="M73 21c-12 6-18 16-20 28h20z"/><path fill="#f6ead2" d="M54 88V62h54v26z"/><path fill="#dfc9a6" d="M92 88V62h16v26z"/><path fill="#d8662b" d="M48 53h66a4 4 0 0 1 4 4v6H44v-6a4 4 0 0 1 4-4z"/><path class="w" d="M61 69h11v12H61zM77 69h11v12H77z"/><path fill="#ff8f4a" d="M18 86h124c-1 20-13 32-31 32H49c-18 0-30-12-31-32z"/><path fill="#d8662b" d="M104 86h38c-1 20-13 32-31 32H88c10-6 15-18 16-32z"/><path class="w" d="M45 101a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M65 101a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M85 101a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/>'];
+  var TREE_ROOM = [
+    '<circle cx="60" cy="54" r="50" fill="#9a6a4f"/><circle class="r" cx="60" cy="54" r="42"/><path fill="#9a6a4f" d="M22 72h76a42 42 0 0 1-6 9H28a42 42 0 0 1-6-9z"/><path fill="#f0b545" d="M40 72V52h9v20z"/><path fill="#5bb4e5" d="M51 72V46h8v26z"/><path fill="#ef6f5b" d="M61 72V56h9v16z"/><path fill="#f6ead2" d="M76 72a9 9 0 0 1 9-9v9z"/>',
+    '<circle cx="60" cy="54" r="50" fill="#9a6a4f"/><circle class="r" cx="60" cy="54" r="42"/><path fill="#9a6a4f" d="M22 72h76a42 42 0 0 1-6 9H28a42 42 0 0 1-6-9z"/><path fill="#8a5372" d="M58 72h4v-9h-4z"/><ellipse cx="60" cy="48" rx="20" ry="16" fill="#5bb4e5"/><path fill="#5fd0a5" d="M47 42c6-6 14-5 15 0s-8 4-9 8-9-3-6-8zM64 52c5-3 12-1 11 3s-8 6-11 4-3-5 0-7z"/><path fill="none" stroke="#f0b545" stroke-width="3" d="M37 54c12 7 34 7 46-5"/>'];
+  var TREE_DECK = '<path fill="#c98a5e" d="M12 117h136v9a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z"/><path fill="#a0654a" d="M12 125h136v1a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z"/><path fill="#8a5372" d="M44 131h9l14 11h-9zM116 131h-9l-14 11h9z"/>', TREE_STAR = '<path class="s" d="M134 2 137.6 13.4 149 17 137.6 20.6 134 32 130.4 20.6 119 17 130.4 13.4z"/>';
+  function treeTopic(id) { return state.tree.topics.filter(function (x) { return x.id === id; })[0]; }
+  function renderTree() {
+    var box = $('#tr-pic'), T = state.tree.topics, k = JSON.stringify(T.map(function (x) { return [x.id, x.name, x.tag, x.root]; })), n = 0, f = 0;
+    $('#view-tree').classList.toggle('has-topics', T.length > 0);
+    if (box._k !== k) {   // drawn once: a tick or a tap only changes what is lit and chosen
+      box._k = k;
+      box.innerHTML = TREE_PIC + T.map(function (x, i) {
+        var at = x.root ? TREE_ROOT[f++] : TREE_SEAT[n++]; if (!at) return '';   // more topics than it has places: those are in the panel only
+        return '<button type="button" class="tr-hut" data-act="tr-open" data-id="' + esc(x.id) + '" style="left:' + (at[0] / 9.64).toFixed(2) + '%;top:' + ((at[1] - (x.root ? 55 : 125)) / 8.6).toFixed(2) + '%;' + (x.root ? 'width:12.5%;' : '') + '--i:' + (x.root ? f : n + 1) + '"><svg viewBox="' + (x.root ? '0 0 120 112' : '0 0 160 144') + '" aria-hidden="true">' +
+          (x.root ? TREE_ROOM[f - 1] : TREE_DECK + TREE_HUT[n - 1]) + TREE_STAR + '</svg><span>' + (x.root ? '' : '<b>' + n + '</b>') + '<i>' + (x.root ? '' : ' ') + esc(x.tag || x.name) + '</i></span></button>';
+      }).join('');
     }
-    function limb(q, t, R, c, hw) {   // leaves its parent along its side, heading the parent's way (t), and ends level in its own cloud
-      var dx = c[0] - q[0], dy = c[1] - q[1], L = Math.sqrt(dx * dx + dy * dy), s = t[0] * dy - t[1] * dx > 0 ? 1 : -1, h = dx > 0 ? 1 : -1, P = [], i, u, v;
-      var a = [q[0] - t[1] * s * R, q[1] + t[0] * s * R], b = [a[0] + t[0] * L * 0.2, a[1] + t[1] * L * 0.2], e = [c[0] - h * hw * 0.42, c[1] + hw * 0.1], d = [c[0] - h * (hw * 0.42 + L * 0.3), c[1] + hw * 0.1 - dy * 0.06];
-      for (i = 0; i <= 8; i++) { u = i / 8; v = 1 - u; P.push([0, 1].map(function (j) { return v * v * v * a[j] + 3 * v * v * u * b[j] + 3 * v * u * u * d[j] + u * u * u * e[j]; })); }
-      return P;
-    }
-    function grow(spines, head, rTip, pow) {   // spines: { p: points, from and at: the limb it leaves, pad: its cloud [x, y, rx, ry], n: how many stars }
-      var N = [], S = [], leaf = [], stack = [[0, 0]], i, j, fresh, lo = 0, live, it = 0, kill = D * D * 2.6;
-      function add(x, y, p, g) { N.push({ x: x, y: y, p: p, g: g, c: [], star: 0 }); if (p >= 0) N[p].c.push(N.length - 1); return N.length - 1; }
-      spines.forEach(function (s, g) {
-        var L = 0, q = s.p[0], r, n, par = -1;
-        for (i = 1; i <= 40; i++) { r = at(s.p, i / 40); L += Math.sqrt((r[0] - q[0]) * (r[0] - q[0]) + (r[1] - q[1]) * (r[1] - q[1])); q = r; }
-        n = Math.max(3, Math.round(L / D)); s.ids = [];
-        if (s.from !== undefined) par = spines[s.from].ids[Math.round(s.at * (spines[s.from].ids.length - 1))];
-        for (i = s.from === undefined ? 0 : 1; i <= n; i++) { r = at(s.p, i / n); par = add(r[0], r[1], par, g); s.ids.push(par); }
-        for (i = 0; i < (s.n || 0); i++) {   // its stars, spread evenly (the best of a few tries), fuller above than below
-          var best = null, bd = -1;
-          for (j = 0; j < 7; j++) {
-            var a = rnd() * 6.2832, m = Math.sqrt(rnd()), d = 1e9, c = { x: s.pad[0] + Math.cos(a) * m * s.pad[2], y: s.pad[1] + Math.sin(a) * m * s.pad[3] * (Math.sin(a) > 0 ? 0.5 : 1), g: g, d: 1e9, near: -1 };
-            S.forEach(function (o) { if (o.g === g) d = Math.min(d, (o.x - c.x) * (o.x - c.x) + 2 * (o.y - c.y) * (o.y - c.y)); });
-            if (d > bd) { bd = d; best = c; }
-          }
-          S.push(best);
-        }
-      });
-      fresh = N.length; live = S.length;
-      while (live && it++ < 90) {   // each round, every star pulls its nearest twig one step closer, until it is reached
-        S.forEach(function (s) { if (s.done) return; for (var q = lo; q < fresh; q++) { if (N[q].g !== s.g) continue; var dx = s.x - N[q].x, dy = s.y - N[q].y, d = dx * dx + dy * dy; if (d < s.d) { s.d = d; s.near = q; } } });
-        var pull = {};
-        S.forEach(function (s) {
-          if (s.done || s.near < 0) return;
-          if (s.d < kill || it === 90) { N[add(s.x, s.y, s.near, s.g)].star = 1; s.done = 1; live--; return; }
-          var v = pull[s.near] || (pull[s.near] = [0, 0]), l = Math.sqrt(s.d); v[0] += (s.x - N[s.near].x) / l; v[1] += (s.y - N[s.near].y) / l;
-        });
-        lo = fresh;
-        Object.keys(pull).forEach(function (i) { var v = pull[i], l = Math.sqrt(v[0] * v[0] + v[1] * v[1]) || 1; add(N[i].x + v[0] / l * D + (rnd() - 0.5) * D * 0.5, N[i].y + v[1] / l * D + (rnd() - 0.5) * D * 0.5, +i, N[i].g); });
-        fresh = N.length;
-      }
-      while (stack.length) {   // number the stars from one side to the other, so no two threads have to cross
-        var f = stack[stack.length - 1], n = N[f[0]];
-        if (!f[1]) {
-          n.a = leaf.length; if (n.star) leaf.push(f[0]);
-          var h = n.p >= 0 ? Math.atan2(n.y - N[n.p].y, n.x - N[n.p].x) : head;
-          n.c.sort(function (u, v) { var e = function (w) { var z = Math.atan2(N[w].y - n.y, N[w].x - n.x) - h; return Math.atan2(Math.sin(z), Math.cos(z)); }; return e(u) - e(v); });
-        }
-        if (f[1] < n.c.length) stack.push([n.c[f[1]++], 0]); else { n.n = Math.max(1, leaf.length - n.a); n.r = rTip * Math.pow(n.n, pow); stack.pop(); }
-      }
-      return leaf.map(function (id, i) {
-        var P = [], n, j, w = rnd() * 6.2832, pts;
-        for (n = id; n >= 0; n = N[n].p) P.push(n);
-        P.reverse();
-        pts = P.map(function (id, s) {
-          var m = N[id], a = s, c = s, dx, dy, l, r = m.r * (1 + (head < 0 || !m.g ? 0.8 * Math.exp(-s / 7) : 0)), u = m.n > 1 ? (i - m.a + 0.5) / m.n * 2 - 1 : 0;
-          while (a && s - a < 3 && N[P[a - 1]].g === m.g) a--;
-          while (c < P.length - 1 && c - s < 3 && N[P[c + 1]].g === m.g) c++;
-          dx = N[P[c]].x - N[P[a]].x; dy = N[P[c]].y - N[P[a]].y; l = Math.sqrt(dx * dx + dy * dy) || 1; u = u * 0.86 + 0.14 * Math.sin(w + s * 0.11);
-          return { x: m.x - dy / l * u * r, y: m.y + dx / l * u * r, n: m.n, a: (0.7 + 0.3 * Math.sin(u * 1.26 + 0.47)) / Math.pow(Math.max(1, m.n / (r * 1.5)), 0.86), u: u };
-        });
-        for (j = 0; j < 26; j++) pts = pts.map(function (p, s) { if (!s || s === pts.length - 1 || (j > 3 && p.n < 5)) return p; var o = pts[s - 1], z = pts[s + 1]; return { x: (o.x + 2 * p.x + z.x) / 4, y: (o.y + 2 * p.y + z.y) / 4, a: (o.a + 2 * p.a + z.a) / 4, n: p.n, u: p.u }; });
-        return { p: pts, b: 0.55 + rnd() * 0.75, t0: Math.abs(pts[0].u) * 1.9 + rnd() * 1.1, i: 0, o: i % 5 };
-      });
-    }
-    var px = function (p) { return [X0 + p[0] * sx, yb - p[1] * sy]; }, trunk = TREE_TRUNK.map(px), sp = [{ p: trunk }], yr = yb - sy * 0.05, rs = [{ p: [[X0, yr - 2], [X0, yr - 1], [X0, yr]] }], RT = 0.72 * k + 0.1, all = 0, hr = H - yb, foot;
-    TREE_PADS.forEach(function (b) { var c = px(b); sp.push({ pad: [c[0], c[1], b[2] * sx, Math.max(18, sy * 0.33 * b[2])], n: Math.round(b[2] * (110 + 140 * Math.min(1.2, k))), from: b[3], at: b[4] }); all += sp[sp.length - 1].n; });
-    sp.forEach(function (s, i) {   // each limb starts on the side of its parent, as far out as the parent is thick there
-      if (!i) return; var P = sp[s.from].p, q = at(P, s.at), z = at(P, s.at - 0.04), l = Math.sqrt((q[0] - z[0]) * (q[0] - z[0]) + (q[1] - z[1]) * (q[1] - z[1])) || 1, n = 0;
-      if (s.at === 1) { s.p = [q, [q[0], s.pad[1]]]; return; }
-      sp.forEach(function (o, j) { if (j && (o.from === s.from ? o.at >= s.at : o.from && sp[o.from].from === s.from && sp[o.from].at >= s.at)) n += o.n; });
-      if (s.from) n += sp[s.from].n;
-      s.p = limb(q, [(q[0] - z[0]) / l, (q[1] - z[1]) / l], 0.72 * RT * Math.pow(n, 0.6), s.pad, s.pad[2]);
+    $$('.tr-hut', box).forEach(function (b) { var x = treeTopic(b.dataset.id); b.classList.toggle('is-lit', !!x.done); b.setAttribute('aria-pressed', String(ui.tree === x.id)); b.setAttribute('aria-label', x.name + (x.done ? ', mastered' : '')); });
+    treeSide();
+  }
+  function treeSide() {
+    var el = $('#tr-side'), t = state.tree, x = treeTopic(ui.tree), n = 0, h;
+    el.hidden = !t.topics.length; if (el.hidden) return;
+    var rows = function (root) {
+      return t.topics.filter(function (y) { return y.root === root; }).map(function (y) {
+        return '<li><button type="button" class="tr-row' + (y.done ? ' is-lit' : '') + '" data-act="tr-open" data-id="' + esc(y.id) + '">' + (y.done ? STAR : '<i></i>') + '<span>' + (root ? '' : ++n + '. ') + esc(y.name) + (y.done ? '<span class="sr-only">, mastered</span>' : '') + '</span>' + (y.weeks ? '<small>' + y.weeks + (y.weeks === 1 ? ' week' : ' weeks') + '</small>' : '') + '</button></li>';
+      }).join('');
+    };
+    if (!x) {
+      h = '<div class="tr-h"><h2 id="tr-t" tabindex="-1">' + esc(t.name || 'Topics') + '</h2>' + (t.url ? '<a class="btn btn-sm" href="' + esc(t.url) + '" target="_blank" rel="noopener">Sheet' + EXT + '</a>' : '') + '</div><ul class="tr-rows">' + rows(false) + '</ul>';
+      if (t.topics.some(function (y) { return y.root; })) h += '<h3>Start at the roots</h3><ul class="tr-rows">' + rows(true) + '</ul>';
+    } else h = '<button type="button" class="link-btn" data-act="tr-back" style="margin:0 0 8px -4px">← All topics</button><h2 id="tr-t" tabindex="-1">' + esc(x.name) + '</h2>' + (x.line ? '<p class="tr-line">' + esc(x.line) + '</p>' : '') +
+      (x.con.length ? '<h3>Concepts</h3><ol class="tr-list">' + x.con.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol>' : '') +
+      (x.res.length ? '<h3>Resources</h3><ul class="tr-list">' + x.res.map(function (r) { return '<li>' + (r.u ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + '</a>' : esc(r.t)) + (r.w ? '<span>' + esc(r.w) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+      (x.test ? '<h3>Blank-page test</h3><p>' + esc(x.test) + '</p>' : '') + '<label class="check"><input type="checkbox" id="tr-done"' + (x.done ? ' checked' : '') + '>I passed it, no notes</label>';
+    if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  }
+  function treeOpen(id) {   // '' goes back to the whole list
+    var was = ui.tree, el = $('#tr-side'), f; ui.tree = id; renderTree(); el.scrollTop = 0;
+    if (id && !matchMedia('(min-width:900px)').matches) el.scrollIntoView({ block: 'start', behavior: calmStill() ? 'auto' : 'smooth' });
+    f = id ? $('#tr-t') : $$('.tr-row', el).filter(function (b) { return b.dataset.id === was; })[0]; if (f) f.focus({ preventScroll: true });
+  }
+  function initTree() {
+    var box = $('#view-tree');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      treeOpen(b.dataset.act === 'tr-back' || (ui.tree === b.dataset.id && b.classList.contains('tr-hut')) ? '' : b.dataset.id);
     });
-    foot = RT * Math.pow(all, 0.6) * 1.8;
-    TREE_ROOTS.forEach(function (b) { var c = [X0 + b[0] * sx * 0.95, yb + b[1] * hr]; rs.push({ from: 0, at: 1, n: 26, pad: [c[0], c[1], b[2] * sx, hr * 0.13], p: Math.abs(b[0]) < 0.1 ? [[X0, yr + 1], [X0, yb + b[1] * hr * 0.6]] : limb([X0, yr + D], [0, 1], Math.abs(b[0]) * foot * 0.84, c, b[2] * sx) }); });
-    var crown = grow(sp, -Math.PI / 2, RT, 0.6), roots = grow(rs, Math.PI / 2, foot / 2.3 / Math.pow(26 * TREE_ROOTS.length, 0.62), 0.62);
-    roots.forEach(function (r) { r.root = 1; });
-    var pole = [X0 + sx * 0.05, top], far = Math.sqrt(Math.pow(Math.max(pole[0], W - pole[0]), 2) + yb * yb), trails = [], n = Math.round(Math.min(230, 70 + W / 9)), i, q;
-    for (i = 0; i < n; i++) { q = Math.sqrt((i + rnd()) / n); trails.push({ r: 22 + q * far, a: rnd() * 6.2832, w: 0.5 + rnd() * rnd() * 1.1, o: 0.05 + rnd() * rnd() * 0.3, c: rnd() < 0.74 ? '200,210,255' : rnd() < 0.6 ? '238,231,217' : '240,196,108' }); }
-    return { W: W, H: H, yb: yb, sy: sy, k: k, L: crown.concat(roots), pole: pole, trails: trails, gl: ['245,247,252', '171,182,243', '240,196,108'].map(treeGlow), col: Array.apply(null, Array(41)).map(function (_, i) { var f = Math.min(3.999, i / 10), a = TREE_COL[Math.floor(f)], b = TREE_COL[Math.floor(f) + 1], u = f - Math.floor(f); return 'rgb(' + a.map(function (v, j) { return Math.round(v + (b[j] - v) * u); }) + ')'; }) };
-  }
-  function treeGlow(c) {
-    var g = document.createElement('canvas'), x = g.getContext('2d'), r; g.width = g.height = 64;
-    r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + c + ',.95)'); r.addColorStop(0.09, 'rgba(' + c + ',.55)'); r.addColorStop(0.28, 'rgba(' + c + ',.13)'); r.addColorStop(1, 'rgba(' + c + ',0)');
-    x.fillStyle = r; x.fillRect(0, 0, 64, 64); return g;
-  }
-  function treeSky(c, m, t) {   // behind it: the stars turn round the pole star while it grows, as on a long exposure, over the edge of a planet
-    var W = m.W, H = m.H, R = W * 1.9 + 600, cy = m.yb + R, turn = 0.72 * (1 - Math.pow(1 - Math.min(1, t / TREE_T), 1.7)), up = Math.min(1, t / 1.2), g, i, s;
-    g = c.createLinearGradient(0, 0, 0, m.yb); g.addColorStop(0, '#080b18'); g.addColorStop(0.55, '#0b1024'); g.addColorStop(0.88, '#131a39'); g.addColorStop(1, '#1c2549');
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H); c.lineCap = 'round';
-    for (i = 0; i < m.trails.length; i++) { s = m.trails[i]; c.globalAlpha = s.o * up; c.strokeStyle = 'rgb(' + s.c + ')'; c.lineWidth = s.w; c.beginPath(); c.arc(m.pole[0], m.pole[1], s.r, s.a - turn, s.a + 0.004); c.stroke(); }
-    c.globalAlpha = 1;
-    g = c.createRadialGradient(W / 2, cy, R, W / 2, cy, R + m.sy * 0.16); g.addColorStop(0, 'rgba(126,148,232,.34)'); g.addColorStop(0.16, 'rgba(110,130,220,.14)'); g.addColorStop(1, 'rgba(110,130,220,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    g = c.createLinearGradient(0, m.yb, 0, H); g.addColorStop(0, '#0a0e20'); g.addColorStop(1, '#05070f'); c.fillStyle = g; c.beginPath(); c.arc(W / 2, cy, R, 0, 6.2832); c.fill();
-    c.strokeStyle = 'rgba(196,205,247,.5)'; c.lineWidth = 1; c.beginPath(); c.arc(W / 2, cy, R, -Math.PI / 2 - 0.5 * up, -Math.PI / 2 + 0.5 * up); c.stroke();
-  }
-  function treePole(c, m, t) {   // the pole star, in the shape of Polaris's own
-    var a = Math.min(1, t / 1.4), r = 12 + 3 * m.k, x = m.pole[0], y = m.pole[1], i, q;
-    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 * a; c.drawImage(m.gl[0], x - r * 4, y - r * 4, r * 8, r * 8);
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.fillStyle = '#f5f7fc'; c.beginPath();
-    for (i = 0; i < 8; i++) { q = i % 2 ? r * 0.21 : r; c[i ? 'lineTo' : 'moveTo'](x + Math.sin(i * Math.PI / 4) * q, y - Math.cos(i * Math.PI / 4) * q); }
-    c.fill(); c.fillStyle = '#ff6c0c'; c.beginPath(); c.arc(x, y, r * 0.14, 0, 6.2832); c.fill();
-  }
-  function treeStep(c, h, m, t) {   // c: the tree, each piece drawn once; h: the sky, for the light at the growing tips. Answers how many threads still grow.
-    var live = 0;
-    c.lineCap = 'butt'; c.globalCompositeOperation = h.globalCompositeOperation = 'lighter';
-    m.L.forEach(function (s) {
-      if (s.lit) return; live++;
-      var n = s.p.length - 1, f = Math.min(1, (t - s.t0 * (s.root ? 0.7 : 1)) / (s.root ? 3.2 : 5.1)), e, j, to, q, R, a;
-      if (f <= 0) return; e = Math.round(n * (1 - Math.pow(1 - f, 1.55)));
-      for (j = s.i; j < e; j = to) {   // in short pieces, each thread's cut at its own places, so the cuts never line up across the trunk
-        to = Math.min(e, j + 5 - (j + s.o) % 5); q = s.p[(j + to) >> 1];
-        c.globalAlpha = Math.min(0.85, (s.root ? 0.45 : 0.66) * s.b * q.a) * Math.min(1, (j + to) / (s.root ? 20 : 12)); c.strokeStyle = m.col[Math.round(40 * j / n)]; c.lineWidth = (q.n > 1 ? 0.95 : 0.75) * Math.max(0.9, m.k);
-        c.beginPath(); c.moveTo(s.p[j].x, s.p[j].y); while (j++ < to) c.lineTo(s.p[j].x, s.p[j].y); c.stroke();
-      }
-      s.i = e; q = s.p[e];
-      if (e < n) { h.globalAlpha = 0.34; h.drawImage(m.gl[1], q.x - 7, q.y - 7, 14, 14); return; }
-      s.lit = 1;
-      if (s.root) { c.globalAlpha = 0.3; c.drawImage(m.gl[1], q.x - 4, q.y - 4, 8, 8); return; }
-      a = s.b > 1.22 ? 2 : s.b > 1 ? 1 : 0; R = [6.5, 11, 20][a] * m.k;
-      c.globalAlpha = 0.085; c.drawImage(m.gl[1], q.x - 60 * m.k, q.y - 60 * m.k, 120 * m.k, 120 * m.k);
-      c.globalAlpha = [0.78, 0.92, 1][a]; c.drawImage(m.gl[s.b > 1.26 ? 2 : s.b > 0.8 ? 0 : 1], q.x - R, q.y - R, 2 * R, 2 * R);
+    box.addEventListener('change', function (e) {
+      if (e.target.id !== 'tr-done') return; var on = e.target.checked;
+      commit(function () { var x = treeTopic(ui.tree); if (x) x.done = on ? todayISO() : null; }); $('#tr-done').focus();
     });
-    return live;
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ui.tree && !e.defaultPrevented) { e.preventDefault(); treeOpen(''); } });   // used up: the star's focus stays
   }
-  var tree = { raf: 0, t: 0, last: 0, m: null };
-  function treeCtx(id) { return $(id).getContext('2d'); }
-  function treePaint() { treeSky(treeCtx('#tree-sky'), tree.m, tree.t); var n = treeStep(treeCtx('#tree-art'), treeCtx('#tree-sky'), tree.m, tree.t); treePole(treeCtx('#tree-sky'), tree.m, tree.t); return n; }
-  function treeTick(now) {   // 30 frames a second; it waits while the intro or N covers it
-    tree.raf = requestAnimationFrame(treeTick); if (now - tree.last < 30) return;
-    if (!document.querySelector('#intro, #calm:not([hidden])')) { tree.t += Math.min(0.06, (now - tree.last) / 1000); if (!treePaint()) { cancelAnimationFrame(tree.raf); tree.raf = 0; } }
-    tree.last = now;
-  }
-  function renderTree() {   // starts it when the tab opens, and draws it again at the same age when the window's size changes
-    var cv = $('#tree-sky'), W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (!W || (tree.m && tree.m.W === W && tree.m.H === H)) return;
-    if (!tree.m) tree.t = calmStill() ? TREE_T : 0;
-    ['#tree-sky', '#tree-art'].forEach(function (id) { var c = $(id); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); treeCtx(id).setTransform(dpr, 0, 0, dpr, 0, 0); });
-    tree.m = treeBuild(W, H, Math.max(0, $('.top').getBoundingClientRect().bottom - cv.getBoundingClientRect().top) + 38);
-    if (treePaint() && !tree.raf) { tree.last = performance.now(); tree.raf = requestAnimationFrame(treeTick); }
-  }
-  function treeStop() { if (tree.raf) cancelAnimationFrame(tree.raf); tree.raf = 0; tree.m = null; }
-  window.addEventListener('resize', function () { if (tree.m) renderTree(); });
   function calmWake() {
     var el = $('#calm'); if (!el || el.hidden || calm.leaving) return;
     el.classList.add('is-awake'); clearTimeout(calm.idle);
@@ -7177,6 +7132,20 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         return o;
       })(a.planDone)
     };
+  }
+  // What stands in the Tree (2 Jan): the topics to master. `con`: what to learn, in order; `res`: what to read, where in it and its link; `root`: a foundation; `done`: the day you passed its test
+  function normTree(t) {
+    t = t && typeof t === 'object' && !Array.isArray(t) ? t : {};
+    var s = function (v, n) { return typeof v === 'string' ? v.trim().slice(0, n) : ''; }, list = function (v) { return Array.isArray(v) ? v : []; }, seen = {};
+    return { name: s(t.name, 60), url: cleanUrl(s(t.url, 500)) || '', topics: list(t.topics).filter(function (x) {
+      if (!x || !s(x.id, 40) || !s(x.name, 80) || seen[s(x.id, 40)]) return false;
+      return (seen[s(x.id, 40)] = true);
+    }).slice(0, 40).map(function (x) {
+      return { id: s(x.id, 40), name: s(x.name, 80), tag: s(x.tag, 24), line: s(x.line, 200), root: x.root === true, weeks: numOrNull(x.weeks), test: s(x.test, 400),
+        con: list(x.con).map(function (c) { return s(c, 200); }).filter(Boolean).slice(0, 12),
+        res: list(x.res).filter(function (r) { return r && s(r.t, 160); }).slice(0, 8).map(function (r) { return { t: s(r.t, 160), w: s(r.w, 200), u: cleanUrl(s(r.u, 500)) || '' }; }),
+        done: isISO(x.done) ? x.done : null };
+    }) };
   }
   function normThesis(s) {
     var th = s.thesis && typeof s.thesis === 'object' ? s.thesis : {};
@@ -13874,6 +13843,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     try { ['polaris:gcal-token', 'polaris:gcal-rev', 'polaris:ai', 'polaris:idea', 'polaris:jdraft', 'polaris:lookback'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // left by features removed in December, two of them keys
     initDrag();
     initCompass();
+    initTree();
     initThesis();
     initFnote(); initLater(); initCal(); initResume();
     introMaybe(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') introMaybe(); });   // first open in each 4-hour block

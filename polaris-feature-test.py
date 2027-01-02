@@ -14,7 +14,7 @@
 # and the notebook's top in order of what to do first, and a green line through a ticked box (31 Dec).
 # and Research's left cards folded away (29 Dec), and comments that stay with their words (30 Dec).
 # and Go to, or add (Ctrl+K), Close the day, the #add window, and the network lock: nothing but the few hosts Polaris needs can be reached (29 Dec).
-# and the Tree tab: it grows, rests, and stops when you leave (2 Jan).
+# and the Tree tab: it grows and rests; a house for each topic, what to learn and read, and a test that lights it (2 Jan).
 # no personal data.
 # Needs: pip install playwright && playwright install chromium. Usage: python polaris-feature-test.py path/to/index.html
 import asyncio, base64, datetime, hashlib, importlib.util, json, os, re, struct, sys, zlib
@@ -1463,23 +1463,29 @@ async def intro_incense(browser):   # the incense film: it waits for its paintin
             check(tag + 'once it stands still, nothing is drawn any more', n == 0, n)
         check(tag + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
 
-async def tree(browser, w):   # 2 Jan: the Tree tab grows its tree when it opens, then rests; the same tree on every visit; whole at once with reduced motion; nothing is drawn once you leave
-    ink = "() => { const c = document.getElementById('tree-art'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) n++; return n; }"
-    work = "async () => { const P = CanvasRenderingContext2D.prototype, o = P.stroke; let n = 0; P.stroke = function () { n++; return o.apply(this, arguments); }; await new Promise(r => setTimeout(r, 500)); P.stroke = o; return n; }"
-    whole = {}
+async def tree(browser, w):   # 2 Jan: the Tree: it grows when its tab opens, then rests; a house for each topic and a room at the roots for each foundation; a tap shows what to learn, then what to read; passing the test lights it and is saved
+    names = ['Springs', 'Levers', 'Pulleys and ropes', 'Gears', 'Screws and wedges', 'Wheels', 'Forces', 'Energy', 'Ramps']   # the ninth has no place on the tree
+    tp = [{'id': 't%d' % i, 'name': n, 'tag': 'Ropes' if i == 2 else '', 'line': 'A line about ' + n, 'root': i in (6, 7), 'weeks': i + 1, 'con': ['First idea ' + n, 'Second idea ' + n], 'res': [{'t': 'A book on ' + n, 'w': 'Chapter 2', 'u': 'https://example.org/%d' % i}, {'t': 'Your own notes'}], 'test': 'Explain ' + n, 'done': None} for i, n in enumerate(names)]
     for still in (True, False):
-        g, route = ns['fake_github'](board()); ctx = await browser.new_context(viewport={'width': w, 'height': 844}, reduced_motion='reduce' if still else 'no-preference')
+        g, route = ns['fake_github'](dict(board(), tree={'name': 'Machines', 'url': 'https://example.org/sheet', 'topics': tp})); ctx = await browser.new_context(viewport={'width': w, 'height': 844}, reduced_motion='reduce' if still else 'no-preference')
         await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); await p.goto(SITE + '#todo'); await p.wait_for_timeout(1500); tag = '%d px: the Tree%s: ' % (w, ' (reduced motion)' if still else '')
-        await p.click('.view-tab[data-view="tree"]'); await p.wait_for_timeout(500); a = await p.evaluate(ink)
+        moves = "document.querySelector('#view-tree').getAnimations({subtree: true}).filter(a => a.playState === 'running').length"
+        await p.click('.view-tab[data-view="tree"]'); await p.wait_for_timeout(300); a = await p.evaluate(moves); await p.wait_for_timeout(2600); b = await p.evaluate(moves); check(tag + ('it is whole at once' if still else 'it grows, then rests'), (a == 0) == still and b == 0, [a, b])
         at = await p.evaluate("[location.hash, [...document.querySelectorAll('main > section')].filter(s => !s.hidden).map(s => s.id).join(), !!document.getElementById('btn-new-project').offsetParent, document.documentElement.scrollWidth <= innerWidth]"); check(tag + 'its tab opens it alone, and it fits the window', at == ['#tree', 'view-tree', False, True], at)
-        if not still:
-            for _ in range(60):
-                if not await p.evaluate(work): break
-        b = whole[still] = await p.evaluate(ink); check(tag + ('it is whole at once' if still else 'it grows'), b == a > 0 if still else b > 3 * a, [a, b])
-        check(tag + 'then it rests', not await p.evaluate(work))
-        await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(200); await p.evaluate("location.hash = '#tree'"); await p.wait_for_timeout(400); again = await p.evaluate(work); await p.evaluate("location.hash = '#todo'"); await p.wait_for_timeout(200); left = await p.evaluate(work)
-        check(tag + 'it grows anew on the next visit, and stops when you leave', (again == 0) == still and left == 0, [again, left]); check(tag + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
-    check('%d px: the Tree is the same one every time' % w, abs(whole[True] - whole[False]) < 0.03 * whole[True], whole)
+        see = await p.evaluate("""() => { const R = e => e.getBoundingClientRect(), H = [...document.querySelectorAll('.tr-hut')], L = H.map(h => R(h.querySelector('span'))), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          return { n: H.length, words: H.map(h => h.querySelector('span').innerText.replace(/\\s+/g, ' ').trim()), out: L.filter(r => r.left < 0 || r.right > innerWidth).length, over: L.filter((a, i) => L.some((b, j) => j > i && hit(a, b))).length,
+            roots: Math.min(...H.slice(-2).map(h => R(h).top)) > Math.max(...H.slice(0, -2).map(h => R(h).top)), rows: document.querySelectorAll('.tr-row').length, sheet: [...document.querySelectorAll('#tr-side a.btn')].map(a => [a.href, a.target, a.rel].join(' ')).join(), side: !document.getElementById('tr-side').hidden }; }""")
+        check(tag + 'a house for each topic that has a place, the foundations lowest; every topic is in the list', see['n'] == 8 and see['roots'] and see['rows'] == 9 and see['side'], see)
+        check(tag + 'their names stay in the window and off each other (numbers only on a phone)', see['out'] == see['over'] == 0 and see['words'][2] == ('3' if w < 500 else '3 Ropes') and see['words'][6] == 'Forces', see); check(tag + 'the sheet opens in its own tab', see['sheet'] == 'https://example.org/sheet _blank noopener', see['sheet'])
+        await p.click('.tr-hut[data-id="t1"]'); await p.wait_for_timeout(500)
+        card = await p.evaluate("() => { const s = document.getElementById('tr-side'); return [document.getElementById('tr-t').textContent, [...s.querySelectorAll('h3')].map(h => h.textContent).join(), [...s.querySelectorAll('ol li')].map(l => l.textContent).join(), [...s.querySelectorAll('ul a')].map(a => a.href + ' ' + a.target + ' ' + a.rel).join(), document.querySelector('.tr-hut[aria-pressed=\"true\"]').dataset.id, document.activeElement.id]; }")
+        check(tag + 'a tap shows what to learn, then what to read, then its test', card == ['Levers', 'Concepts,Resources,Blank-page test', 'First idea Levers,Second idea Levers', 'https://example.org/1 _blank noopener', 't1', 'tr-t'], card)
+        await p.click('#tr-done'); ok = await ns['until'](p, "document.querySelector('.tr-hut[data-id=\"t1\"]').classList.contains('is-lit')"); await p.wait_for_timeout(2600); saved = {x['id']: x['done'] for x in json.loads(g['file'])['tree']['topics']}
+        check(tag + 'passing the test is saved on the board, every topic still there', len(saved) == 9 and saved['t1'] and not saved['t0'], saved); check(tag + 'and lights its house', ok and await p.evaluate("getComputedStyle(document.querySelector('.tr-hut[data-id=\"t1\"] .w')).fill !== getComputedStyle(document.querySelector('.tr-hut[data-id=\"t0\"] .w')).fill && document.activeElement.id === 'tr-done'"))
+        await p.keyboard.press('Escape'); await p.wait_for_timeout(200); back = await p.evaluate("[document.getElementById('tr-t').textContent, document.activeElement.dataset.id, document.querySelectorAll('.tr-row.is-lit').length]"); check(tag + 'Esc goes back to the list, where you were', back == ['Machines', 't1', 1], back)
+        await p.reload(); await p.wait_for_timeout(1800); kept = await p.evaluate("[document.querySelectorAll('.tr-hut.is-lit').length, document.querySelectorAll('.tr-row.is-lit').length]"); check(tag + 'and it is still lit after a reload', kept == [1, 1], kept); check(tag + 'no page errors', not p.errs, p.errs[:2]); await ctx.close()
+    g, route = ns['fake_github'](board()); ctx = await browser.new_context(viewport={'width': w, 'height': 844}); await ctx.route('**/*', route); await ctx.add_init_script(SEED); p = await ctx.new_page(); await p.goto(SITE + '#tree'); await p.wait_for_timeout(1500)
+    bare = await p.evaluate("[document.querySelectorAll('.tr-hut').length, document.getElementById('tr-side').hidden, document.querySelector('#tr-pic svg').getBoundingClientRect().width > 200]"); check('%d px: the Tree with no topics is just the tree' % w, bare == [0, True, True], bare); await ctx.close()
 
 async def intro_moon(browser):   # the moon film: painted clouds, a clear moon at the end, its own line the first time in a round, and no work once it stands still
     Q = intro_lines(); own = [q for q in Q if q[2:3] == ['寬心守待浮雲散，更改相宜可望為']]; check('moon film: its line is in the list', len(own) == 1, len(own))

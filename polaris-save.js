@@ -63,7 +63,7 @@ function lost(a, b, at, out) {
 // itself instead of saving over a field it doesn't know.
 function fields(h) {
   const cut = (from, to) => { const i = h.indexOf(from); return i < 0 ? '' : h.slice(i, h.indexOf(to, i)); };
-  return ['normalize', 'normThesis', 'normApply', 'normLinks', 'thRefNorm'].map((n) => cut('  function ' + n + '(', '\n  }\n'))
+  return ['normalize', 'normThesis', 'normApply', 'normTree', 'normLinks', 'thRefNorm'].map((n) => cut('  function ' + n + '(', '\n  }\n'))
     .concat(cut('  var COMPASS_STAGES =', '\n  ];'), cut('  var TH_TOOLS =', '\n  };'), cut('  var TH_PENS =', '\n'), cut('  var PCT_STEPS =', '\n')).join('\n');
 }
 // If `differs` and the number behind `re` wasn't raised since main, raise it. Returns the text, changed or not.
