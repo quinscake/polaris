@@ -5,7 +5,7 @@
 # kept when you type, pasted where the caret is, attached with the paperclip, removed with their file), and the This card box (the open card's notes under the notebook), and card focus (one reading card alone; Esc and ← All cards leave it), and sims in notes (an HTML sim runs in a sealed frame that fits it, from the note's files or the Sims library), and the intro (the two astronaut scenes in turn, as 3D films where WebGL works, each playing before the words, a tap on the name plays the next, reduced motion, once a block by itself, sayings in their own script) with the bee line fixed, and the theme library (each theme on and off, saved on the board). Fake GitHub, Python and Crossref;
 # and put-away reading groups with Deep read and Skim (19 Dec).
 # and a Key line on Important and Habits in Compass (20 Dec), and indented lines in Important text with Hide and Show (20 Dec).
-# and the tour: a Tour note's sim full screen from a header button and a pin (20 Dec).
+# and the tour: a Tour note's sim full screen from a header button (20 Dec).
 # and the intro's lines: who said each one, and no line twice until all the others have been shown (22 Dec).
 # and the intro's films (the moon and the incense in turn, very rarely the launch),
 # and the moon film: its paintings show, it brings its own line once a round, and it stands still at the end (25 Dec).
@@ -1650,7 +1650,7 @@ def tour_board(with_note=True):
             'blocks': [{'role': 'note', 'text': 'Open it every day.\n\n![Daily tour](<Daily Tour.html>)'}]})
     return b
 
-async def tour(browser, w):   # the tour: a Research note titled Tour plays its sim full screen from To-do and from a pin; sealed frame; its own memory only
+async def tour(browser, w):   # the tour: a Research note titled Tour plays its sim full screen from the title card; sealed frame; its own memory only
     for with_note in (False, True):
         g, route0 = ns['fake_github'](tour_board(with_note))
         async def route(r, g=g, route0=route0):
@@ -1675,11 +1675,11 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
             await ctx.close(); continue
         check('w%d tour: a Tour note puts a Tour button on the Research title card, in view, in place of Edit' % w, word and not edit, [word, edit])
         check('w%d tour: no Tour button on To-do' % w, not on_todo)
-        check('w%d tour: and a Tour pin in Research' % w, pin)
+        check('w%d tour: and no second one in the notebook (2 Jan)' % w, not pin)
         title0 = await p.title()
-        await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(1500)
+        await p.evaluate("document.querySelector('#th-head #btn-tour').click()"); await p.wait_for_timeout(1500)
         st = await p.evaluate("(() => { const l = document.getElementById('tour'), f = l && l.querySelector('iframe.tour-f'), r = l && l.getBoundingClientRect(); return { open: !!l && !l.hidden, f: !!f, sb: f ? f.getAttribute('sandbox') : '', full: !!r && r.width >= innerWidth - 1 && r.height >= innerHeight - 1, x: !!(l && l.querySelector('.tour-x')) }; })()")
-        check('w%d tour: the pin plays it full screen, with a close button' % w, st['open'] and st['f'] and st['full'] and st['x'], st)
+        check('w%d tour: the button plays it full screen, with a close button' % w, st['open'] and st['f'] and st['full'] and st['x'], st)
         check('w%d tour: its frame allows scripts and nothing else' % w, st['sb'] == 'allow-scripts', st['sb'])
         tf = await (await p.query_selector('#tour iframe.tour-f')).content_frame()
         run = await tf.evaluate("() => ({ r: document.body.getAttribute('data-r') || '', m: (document.getElementById('m') || {}).textContent || '' })")
@@ -1690,7 +1690,7 @@ async def tour(browser, w):   # the tour: a Research note titled Tour plays its 
         await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
         st2 = await p.evaluate("(() => { const l = document.getElementById('tour'); return { open: !l.hidden, f: !!l.querySelector('iframe'), app: getComputedStyle(document.getElementById('app')).visibility }; })()")
         check('w%d tour: Esc in the tour closes it, the frame goes and the page is back' % w, not st2['open'] and not st2['f'] and st2['app'] == 'visible', st2)
-        await p.evaluate("document.querySelector('#th-list [data-act=\"th-tour\"]').click()"); await p.wait_for_timeout(900)
+        await p.evaluate("document.querySelector('#th-head #btn-tour').click()"); await p.wait_for_timeout(900)
         await p.evaluate("document.querySelector('#tour .tour-x').focus()"); await p.keyboard.press('Escape'); await p.wait_for_timeout(300)
         check('w%d tour: Esc on Polaris’s side closes it too' % w, await p.evaluate("document.getElementById('tour').hidden"))
         await p.goto(SITE + '#apply'); await p.wait_for_timeout(1200)

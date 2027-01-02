@@ -6866,8 +6866,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
 
   /* ================= Thesis: one notebook for the big project ================= */
   var TH_STAGES = [
-    { id: 'lit', name: 'Literature review', hint: 'Read the field, learn the foundations, find the gap' },
-    { id: 'topic', name: 'Topic selection', hint: 'Line up ideas, test them, choose one problem' },
+    { id: 'lit', name: 'Abstract', hint: 'From your reading to an abstract you can defend' },
+    { id: 'topic', name: 'Literature review', hint: 'Read the field, find the gap, choose one problem' },
     { id: 'proposal', name: 'Proposal', hint: 'Write the plan and get it approved' },
     { id: 'method', name: 'Method', hint: 'Model it, design the fix, prove it' },
     { id: 'results', name: 'Results', hint: 'Run it and explain what you see' },
@@ -9188,7 +9188,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     function pin(id, ico, name, n) {
       return '<button type="button" class="th-item th-pin' + (cur === id ? ' is-on' : '') + '" data-act="th-open" data-id="' + id + '">' + ico + '<span class="th-iname">' + name + '</span>' + (n !== '' ? '<span class="th-n">' + n + '</span>' : '') + '</button>';
     }
-    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage(), proc = thProcPage(), tour = tourPage(), way = rtNow();
+    var hp = placeGet(), hpp = hp && hp !== 'research' && hp !== 'other' ? getProject(hp) : null, hab = thHabitsPage(), proc = thProcPage(), way = rtNow();
     // a pinned note with check boxes is a to-do: it stands first, then Path, under "Do first"; everything else is "Look up". No such note: no labels, the list as it was (31 Dec)
     var nbp = thNbPins().filter(function (pg) { return pg !== hab && pg !== proc && !(way && pg === way.pg); });
     function isDo(pg) { return (pg.blocks || []).some(function (b) { return /^[ \t]*[-*+][ \t]+\[[ xX]\][ \t]/m.test(b.text || ''); }); }
@@ -9198,9 +9198,9 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       '<div class="th-pins">' + lab('Do first') + nbp.filter(isDo).map(npin).join('') + (way ? pin('th:path', PATH_ICO, 'Path', way.steps.filter(function (x) { return x.done; }).length + '/' + way.steps.length) : '') + lab('Look up') + pin('th:important', STAR, 'Important', th.marks.filter(function (m) { return !m.parked; }).length || '') +
       pin('th:stage', TH_TOOLS[thViewStage()].ico, esc(TH_TOOLS[thViewStage()].name), thToolCount(thViewStage())) + (proc ? pin(esc(proc.id), PROC_ICO, 'Procurement', '') : '') +
       nbp.filter(function (pg) { return !isDo(pg); }).map(npin).join('') +
-      // Habits, the Tour and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu)
+      // Habits and the Research canvas stay one tap away, small and faint, so Important and the reading cards lead (20 Dec; Sims are in the ⋯ menu; the Tour's button is on the title card only, 2 Jan)
       '<div class="th-pins-q">' + (hab ? pin(esc(hab.id), HABIT_ICO, 'Habits', '') : '') +
-      (tour ? '<button type="button" class="th-item th-pin" data-act="th-tour" title="Your daily tour, full screen">' + TOUR_ICO + '<span class="th-iname">Tour</span></button>' : '') + pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
+      pin('th:canvas', CANVAS_ICO, 'Research canvas', '') + '</div></div>';
     // the Habits, Procurement and Path notes and the notes you pinned have their pins above, so they aren't listed a second time (a search still finds them)
     var pages = th.pages.slice().sort(function (a, b) { return b.updated - a.updated; }).filter(isRsPage).filter(function (pg) { return !!q || (pg !== hab && pg !== proc && !(way && pg === way.pg) && !(pg.pin && !pg.card && !pg.parked)); }), shown = 0;
     var sort = !q;   // drag to reorder; not while searching
