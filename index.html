@@ -8875,7 +8875,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   // ---- the notebook's order and its "group: name" groups ----
   // Which notebook section a page sits in: a stage, the Parking lot, or (when searching) Card notes.
-  function thNbPins() { return state.thesis.pages.filter(function (pg) { return isRsPage(pg) && !pg.card && !pg.parked && pg.pin; }).sort(function (a, b) { return a.created - b.created; }); }   // 31 Dec: notes pinned to the top of Research's notebook
+  function thNbPins() { return state.thesis.pages.filter(function (pg) { return isRsPage(pg) && !pg.card && !pg.parked && pg.pin; }).sort(function (a, b) { var x = typeof a.ord === 'number' ? a.ord : Infinity, y = typeof b.ord === 'number' ? b.ord : Infinity; return x === y ? a.created - b.created : x - y; }); }   // 31 Dec: notes pinned to the top of Research's notebook; 2 Jan: one with a place of its own (ord) first, the rest by date
   function thInSec(pg, id) { return id === '__cards' ? !!pg.card : pg.card ? false : id === '__parked' ? !!pg.parked : !pg.parked && pg.stage === id; }
   // A Research note titled "Habits" gets its own pin under Important. It stays an ordinary note: rename it, park it or
   // delete it and the pin goes; nothing new is saved, so older versions simply list it with the other notes.

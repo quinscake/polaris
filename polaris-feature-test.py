@@ -372,13 +372,14 @@ async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its 
     for i, name in enumerate(['Second note', 'Third note', 'Fourth note', 'Set aside']):
         b['thesis']['pages'].append(dict(pg, id='pn%d' % i, title=name, created=10 + i, updated=10 + i, pin=i < 2 or name == 'Set aside', parked='2026-12-01' if name == 'Set aside' else None))
     for i in range(5):   # five more pinned ones, older than the rest, so that the next pin is the eighth
-        b['thesis']['pages'].append(dict(pg, id='pk%d' % i, title='Kept %d' % (i + 1), created=0.15 * (i + 1), updated=1, pin=True, parked=None))
+        b['thesis']['pages'].append(dict(pg, id='pk%d' % i, title='Kept %d' % (i + 1), created=0.15 * (i + 1), updated=1, pin=True, parked=None, **({'ord': 0} if i == 4 else {})))
     g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d pin: ' % w
     await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
     pins = "[...document.querySelectorAll('#th-list .th-pins > .th-pin .th-iname')].map(x => x.textContent)"
     rows = """(() => { const s = document.querySelector('[data-act="th-sec"][data-sec="lit"]'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); return [...document.querySelectorAll('#th-list .th-sec:not(.th-park) .th-iname')].map(x => x.textContent); })()"""
     a = await p.evaluate(pins); r = await p.evaluate(rows)
     check(n + 'pinned notes stand under the big entries, a parked one does not', a[-2:] == ['Second note', 'Third note'] and 'Set aside' not in a, a)
+    check(n + 'a pinned note with a place of its own stands before the others', [x for x in a if x.startswith('Kept')] == ['Kept 5', 'Kept 1', 'Kept 2', 'Kept 3', 'Kept 4'], a)
     check(n + 'and are not listed a second time', 'Essay draft' in r and 'Fourth note' in r and 'Second note' not in r, r)
     async def menu(pid, label):
         if w < 500 and await p.locator('#th-back').count() and await p.locator('#th-back').is_visible(): await p.click('#th-back'); await p.wait_for_timeout(300)
