@@ -1796,7 +1796,7 @@ async def path(browser, w):   # 29 Dec: a note titled Path leads from step to st
     got = await dl.value; seen = [await p.locator('#th-runbtn-s10').inner_text(), got.suggested_filename, open(await got.path()).read(), await p.evaluate("!!document.querySelector('iframe[title=\"Polaris Python\"]')"), len(ctx.pages)]
     ck('a MATLAB script downloads, and starts no Python and no blank tab', seen == ['↓ MATLAB', 'nap_count.m', 'disp(1)', False, 1], seen)
     await p.click('#rt-s-4 .rt-step-b'); await p.wait_for_timeout(300)
-    ck('your text gathers at the end', await p.locator('.rt-all p').inner_text() == 'People who sleep remember more.' and '31 characters' in await p.locator('.rt-count').inner_text())
+    ck('your words stand once, in their part: no box repeats them at the end (2 Jan)', await p.locator('#rt-mine-0').count() <= 1 and await p.locator('.rt-all').count() == 0 and 'Your text so far' not in await p.locator('#th-page').inner_text())
     d = await synced(p, g)
     want = PATH.replace('2. [ ]', '2. [x]').replace('3. [ ]', '3. [x]').replace('4. [ ]', '4. [x]').replace('   ? What it shows\n', '   ? What it shows\n   > Sleepers recall more.\n   > The effect is small.\n').replace('hours>)\n', 'hours>)\n   > Eight hours.\n').replace('Mine:', 'Mine: People who sleep remember more.', 1)
     ck('all of it is in the note, and nothing else in it changed', text(d) == want, text(d))

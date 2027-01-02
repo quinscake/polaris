@@ -2577,9 +2577,6 @@ html[data-theme="pasadena"] .cp-north-b:hover .cp-north-t{color:#0e1338}
 .rt-no.is-next{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
 .rt-files{margin:20px 0 0}
 .rt-mine textarea,.rt-do textarea{margin-top:6px;min-height:64px;font-size:15.5px;line-height:1.5;resize:none}
-.rt-all{margin:20px 0 0;padding:14px 18px 16px;border:1px solid var(--rule);border-radius:14px}
-.rt-all p{margin:8px 0 0;font-size:15px;line-height:1.7;color:var(--ink);max-width:68ch;overflow-wrap:anywhere}
-.rt-count{margin-left:auto;font:500 11.5px var(--font-mono);color:var(--muted)}
 .rt-in{margin:0 0 6px;padding:1px 0 1px 12px;border-left:3px solid var(--accent)}
 .rt-in-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
 .rt-in-h .th-mark-k{margin:0;color:var(--accent)}
@@ -9112,7 +9109,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   }
   function rtHTML() {
     var R = rtNow(); if (!R) return '';
-    var nx = R.next, all = R.parts.map(function (p) { return (p.mine || '').replace(/\s*\n\s*/g, ' '); }).filter(Boolean).join('\n\n');
+    var nx = R.next;
     var h = thHeader('', esc(R.title || 'Path'), R.intro.map(esc).join('<br>'), '<div class="th-pacts"><button type="button" class="btn btn-sm btn-quiet" data-act="th-edit-page" data-id="' + esc(R.pg.id) + '" title="The note behind it: its steps, the draft and your words">Edit</button></div>') +
       '<section class="rt-next" aria-label="Next">' + (nx ? '<p class="th-kicker">Next' + (nx.n ? ' · step ' + nx.n + ' of ' + R.steps.length : '') + '</p><p class="rt-next-t">' + rtName(nx) + '</p><button type="button" class="btn primary" data-act="rt-next">Continue →</button>' : '<p class="rt-next-t">Every step is done.</p>') + '</section>';
     h += R.parts.map(function (p) {
@@ -9128,7 +9125,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
         (p.mine === null ? '' : '<div class="rt-mine"><label class="th-lbl" for="rt-mine-' + p.i + '">Your words</label><textarea id="rt-mine-' + p.i + '" data-rt="' + p.i + '" data-rt-mine="1" data-grow rows="3" maxlength="' + RT_MAX + '">' + esc(p.mine) + '</textarea>' +
           (now && !nx.n ? '<button type="button" class="btn primary" data-act="rt-next">Done, next →</button>' : '') + '</div>') + '</div>') + '</section>';
     }).join('');
-    if (all) h += '<section class="rt-all"><div class="th-sec-row"><span class="th-lbl">Your text so far</span><span class="rt-count">' + all.length.toLocaleString('en-US') + ' characters</span><button type="button" class="link-btn" data-act="rt-copy">Copy</button></div>' + all.split('\n\n').map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</section>';
     return h + '<div class="rt-files">' + thPageFilesHTML(R.pg) + '</div>';
   }
   // On a reading card, on its notes, and on a note a step leads to: the draft's words first, your line and Done last.
@@ -11175,7 +11171,6 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       else if (a === 'rt-tick') { rtTick(+b.dataset.n, b.getAttribute('aria-pressed') !== 'true'); var rtb = $('#rt-s-' + b.dataset.n + ' .rt-dot'); if (rtb) rtb.focus({ preventScroll: true }); }
       else if (a === 'rt-done') rtDone(+b.dataset.n);
       else if (a === 'rt-part') { ui.rtPart = ui.rtPart || {}; ui.rtPart[b.dataset.i] = b.getAttribute('aria-expanded') !== 'true'; renderThPage(); }
-      else if (a === 'rt-copy') { copyText($$('.rt-all p').map(function (x) { return x.textContent; }).join('\n\n')).then(function () { flash(b, 'Copied ✓'); }, function () { thToast('Couldn’t copy.', true); }); }
       else if (a === 'th-tour') tourOpen();
       else if (a === 'th-fold') {
         var fo = !$('#th-wrap').classList.contains('is-fold'), topOf = function (x) { return x.getBoundingClientRect().top; };
