@@ -2761,7 +2761,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
   var OPP_MAX = 200;      // the opportunities calendar (openings, deadlines, events you add by hand)
   // The board's format. A Polaris older than the board reloads itself and never saves over it (ghGet), so a field it doesn't
   // know can't be dropped. polaris-save.js raises this by itself when normalize() changes.
-  var BOARD_V = 11;
+  var BOARD_V = 12;
   var MARK_TITLE_MAX = 120;   // an Important line's title
   var FLAG = '<svg class="flag" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5z"/><path d="M3.5 14.5V2"/><path d="M3.5 2.5h8.5l-2.2 3 2.2 3H3.5"/></svg>';
   var XICO = '<svg class="xico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -7115,8 +7115,8 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
     out.pages.forEach(function (pg) { if (pg.card && (!cardIds[pg.card] || pg.card.indexOf('sims.list|') === 0)) pg.card = null; });
     var pinN = {};
     out.pages.forEach(function (pg) { var pk = pg.card || (!pg.space && !pg.parked ? '|nb' : '');   // ord: a card note's place under its card, or a page's place in its notebook section
-      if (!pk) { delete pg.pin; return; }   // pin: two notes at the top of a card; seven at the top of Research's notebook (31 Dec: three; 1 Jan: seven)
-      if (pg.pin && (pinN[pk] = (pinN[pk] || 0) + 1) > (pg.card ? 2 : 7)) delete pg.pin; });
+      if (!pk) { delete pg.pin; return; }   // pin: two notes at the top of a card; eight at the top of Research's notebook (31 Dec: three; 1 Jan: seven; 2 Jan: eight)
+      if (pg.pin && (pinN[pk] = (pinN[pk] || 0) + 1) > (pg.card ? 2 : 8)) delete pg.pin; });
     legacyNotes.forEach(function (n) {
       if (out.pages.some(function (pg) { return pg.card === n.c; })) return;
       out.pages.push({ id: uid(), title: n.title.slice(0, 160), kind: 'note', source: '', stage: 'lit', created: n.created, updated: n.created, blocks: [{ role: 'note', text: n.md.slice(0, TH_MAX_BLOCK) }], parked: null, card: n.c, proj: null, ann: [] });
@@ -11310,7 +11310,7 @@ body.tour-on #app{visibility:hidden}   /* the page waits behind it, and a sim ru
       }
       else if (a === 'th-nb-pin') {
         var npid = thCurrent(), np = state.thesis.pages.filter(function (x) { return x.id === npid; })[0]; if (!np || np.card || np.parked || !isRsPage(np)) return;
-        if (!np.pin && thNbPins().length >= 7) { thToast('Seven notes are already pinned. Unpin one first.', true); return; }
+        if (!np.pin && thNbPins().length >= 8) { thToast('Eight notes are already pinned. Unpin one first.', true); return; }
         commit(function (s) { s.thesis.pages.forEach(function (x) { if (x.id !== npid) return; if (x.pin) delete x.pin; else x.pin = true; }); });
       }
       else if (a === 'th-park-page' || a === 'th-unpark-page') {

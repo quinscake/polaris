@@ -367,11 +367,11 @@ async def procurement(browser, w):   # 27 Dec: a note titled Procurement has its
     check('w%d procurement: opens with no stage in its header' % w, await p.locator('#th-page .th-edtitle').inner_text() == 'Procurement' and not await p.locator('#th-psec').count())
     check('w%d procurement: no page errors' % w, not p.errs, p.errs[:2]); await ctx.close()
 
-async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its ⋯ menu stands with Path and Important and leaves its stage's list; at most seven (1 Jan: it was three); a parked one loses its pin
+async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its ⋯ menu stands with Path and Important and leaves its stage's list; at most eight (2 Jan; three, then seven before); a parked one loses its pin
     b = board(); pg = b['thesis']['pages'][0]
     for i, name in enumerate(['Second note', 'Third note', 'Fourth note', 'Set aside']):
         b['thesis']['pages'].append(dict(pg, id='pn%d' % i, title=name, created=10 + i, updated=10 + i, pin=i < 2 or name == 'Set aside', parked='2026-12-01' if name == 'Set aside' else None))
-    for i in range(4):   # four more pinned ones, older than the rest, so that the next pin is the seventh
+    for i in range(5):   # five more pinned ones, older than the rest, so that the next pin is the eighth
         b['thesis']['pages'].append(dict(pg, id='pk%d' % i, title='Kept %d' % (i + 1), created=0.2 * (i + 1), updated=1, pin=True, parked=None))
     g, ctx, p = await setup(browser, w); g['store'](json.dumps(b).encode()); n = 'w%d pin: ' % w
     await p.goto(SITE + '#research'); await p.wait_for_timeout(1800)
@@ -390,7 +390,7 @@ async def notebook_pin(browser, w):   # 31 Dec: a Research note pinned from its 
     got = await menu('pg1', 'Pin to the top'); a = await p.evaluate(pins)
     check(n + 'Pin to the top, from the page\u2019s menu', got == 'Pin to the top' and a[-3:] == ['Essay draft', 'Second note', 'Third note'], [got, a])
     got = await menu('pn2', 'Pin to the top'); a = await p.evaluate(pins)
-    check(n + 'an eighth is turned down', got == 'Pin to the top' and 'Fourth note' not in a and len(a) >= 7 and 'Seven notes are already pinned' in await p.evaluate("(document.querySelector('#th-toast') || {}).textContent || ''"), [got, a])
+    check(n + 'a ninth is turned down', got == 'Pin to the top' and 'Fourth note' not in a and len(a) >= 8 and 'Eight notes are already pinned' in await p.evaluate("(document.querySelector('#th-toast') || {}).textContent || ''"), [got, a])
     got = await menu('pn0', 'Unpin'); a = await p.evaluate(pins); r = await p.evaluate(rows)
     check(n + 'Unpin puts it back in its stage', got == 'Unpin' and 'Second note' not in a and 'Second note' in r, [got, a, r])
     await p.wait_for_timeout(2500); kept = {x['id']: x.get('pin') for x in saved(g)['thesis']['pages']}
